@@ -1,0 +1,16 @@
+version: '3'
+services:
+  api:
+    build:
+      context: ./api   # Correct path to the API directory
+      dockerfile: Dockerfile  # Optional, only if the Dockerfile is not named "Dockerfile"
+    ports:
+      - "5000:5000"
+    depends_on:
+      - db
+  db:
+    image: postgres:13
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: mydb

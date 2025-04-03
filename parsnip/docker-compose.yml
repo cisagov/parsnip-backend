@@ -17,3 +17,16 @@ services:
       - "5432:5432"
     volumes:
       - "/home/Desktop/"
+
+  test:
+    build: ./api  # Build from the api directory
+    command: pytest /parsnip/tests/test_api.py  # Full path to the test file inside the container
+    volumes:
+      - ./api:/app  # Mount the api directory to /app inside the container
+      - ./tests:/parsnip/tests  # Mount the tests directory to /tests inside the container
+    environment:
+      - FLASK_APP=api.py
+      - FLASK_ENV=testing
+      - PYTHONPATH=/parsnip
+    depends_on:
+      - db 

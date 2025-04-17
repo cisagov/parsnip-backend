@@ -5,6 +5,7 @@ RUN apt-get update && apt-get install -y \
     libpq-dev \
     python3-dev \
     build-essential \
+    postgresql-client \
     && rm -rf /var/lib/apt/lists/*
 
 # Set the working directory inside the container
@@ -14,7 +15,8 @@ WORKDIR /api
 COPY requirements.txt .
 
 #help me get the right libpq please
-RUN apt-get update && apt-get install -y libpq-dev
+
+ADD --chmod=755 entrypoint.sh /usr/local/bin/
 
 # Install the dependencies
 RUN pip install --no-cache-dir -r requirements.txt
@@ -26,5 +28,4 @@ COPY . .
 EXPOSE 5000
 
 # Command to run the Flask app
-CMD ["python", "api.py"]
-
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

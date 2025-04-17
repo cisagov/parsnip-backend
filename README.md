@@ -5,25 +5,6 @@ Flask API with PostgreSQL Integration
 
 This project provides a Flask-based API integrated with PostgreSQL to manage different data structures like Enums, Bitfields, Objects, Protoports, and UserTypes. The application also includes functionality for exporting data and handling CRUD operations through RESTful routes.
 
-Table of Contents
------------------
-
--   [Project Overview](https://chatgpt.com/#project-overview)
--   [Technologies Used](https://chatgpt.com/#technologies-used)
--   [Installation & Setup](https://chatgpt.com/#installation-setup)
-    -   [1\. Clone the repository](https://chatgpt.com/#1-clone-the-repository)
-    -   [2\. Build and Run the Application with Docker](https://chatgpt.com/#2-build-and-run-the-application-with-docker)
-    -   [3\. Configure Database](https://chatgpt.com/#3-configure-database)
--   [API Endpoints](https://chatgpt.com/#api-endpoints)
-    -   [Enums Routes](https://chatgpt.com/#enums-routes)
-    -   [Bitfields Routes](https://chatgpt.com/#bitfields-routes)
-    -   [Objects Routes](https://chatgpt.com/#objects-routes)
-    -   [Protoports Routes](https://chatgpt.com/#protoports-routes)
-    -   [UserTypes Routes](https://chatgpt.com/#usertypes-routes)
-    -   [Export Data Route](https://chatgpt.com/#export-data-route)
--   [Testing the API](https://chatgpt.com/#testing-the-api)
--   [Contributing](https://chatgpt.com/#contributing)
-
 Project Overview
 ----------------
 

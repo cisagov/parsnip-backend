@@ -21,7 +21,17 @@ class Enum(db.Model):
     note = db.Column(db.String)
     scope = db.Column(db.String)
     size = db.Column(db.Integer)
-    additional_fields = db.Column(db.JSON)
+    values = db.relationship('EnumValue', backref='enum', cascade="all, delete-orphan", lazy=True)
+
+class EnumValue(db.Model):
+    __tablename__ = 'enum_values'
+    id = db.Column(db.Integer, primary_key=True)
+    enum_id = db.Column(db.Integer, db.ForeignKey('enums.id'), nullable=False)
+    field_name = db.Column(db.String, nullable=False)
+    field_value = db.Column(db.String)
+    log_value = db.Column(db.String)
+    field_note = db.Column(db.String)
+    value = db.Column(db.String)
 
 class Bitfield(db.Model):
     __tablename__ = 'bitfields'
@@ -39,13 +49,52 @@ class Object(db.Model):
     __tablename__ = 'objects'
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String, nullable=False, unique=True)
+    reference = db.Column(db.String)
+    note = db.Column(db.String)
+    size = db.Column(db.Integer)
     properties = db.Column(db.JSON)
+
+    switches = db.relationship('Switch', backref='object', cascade="all, delete-orphan", lazy=True)
+    offsets = db.relationship('Offset', backref='object', cascade="all, delete-orphan", lazy=True)
+
+class DirectField(db.Model):
+    __tablename__ = 'direct_fields'
+    id = db.Column(db.Integer, primary_key=True)
+
+    reference = db.Column(db.String, nullable=False, unique=True)
+    note = db.Column(db.String)
+    type = db.Column(db.String, nullable=False)
+    list_type = db.Column(db.String)  
+    size = db.Column(db.String)       
+
+    object = db.relationship('Object', backref=db.backref('direct_fields', lazy=True, cascade="all, delete-orphan"))
+
+class Switch(db.Model):
+    __tablename__ = 'switches'
+    id = db.Column(db.Integer, primary_key=True)
+    object_id = db.Column(db.Integer, db.ForeignKey('objects.id'), nullable=False)  # The owning object
+    enum_id = db.Column(db.Integer, db.ForeignKey('enums.id'), nullable=False)  # Which enum the switch is based on
+    enum_value_id = db.Column(db.Integer, db.ForeignKey('enum_values.id'), nullable=False)  # Specific value used
+    target_object_id = db.Column(db.Integer, db.ForeignKey('objects.id'), nullable=False)  # Where this enum value maps to
+
+    # Relationships for easier joins
+    enum = db.relationship('Enum', foreign_keys=[enum_id])
+    enum_value = db.relationship('EnumValue', foreign_keys=[enum_value_id])
+    target_object = db.relationship('Object', foreign_keys=[target_object_id], lazy=True)
 
 class Protoport(db.Model):
     __tablename__ = 'protoports'
     id = db.Column(db.Integer, primary_key=True)
     parentprotocol = db.Column(db.String, nullable=False)
     portnum = db.Column(db.Integer)
+
+class Offset(db.Model):
+    __tablename__ = 'offsets'
+    id = db.Column(db.Integer, primary_key=True)
+    object_id = db.Column(db.Integer, db.ForeignKey('objects.id'), nullable=False)
+    target_object_id = db.Column(db.Integer, db.ForeignKey('objects.id'), nullable=False)
+
+    target_object = db.relationship('Object', foreign_keys=[target_object_id], lazy=True)
 
 class UserType(db.Model):
     __tablename__ = 'usertypes'
@@ -54,11 +103,11 @@ class UserType(db.Model):
     func_name = db.Column(db.String)
     return_type = db.Column(db.String)
 
-# Create all tables (run this once to initialize the database)
+#initialize database
 with app.app_context():
     db.create_all()
 
-# Helper functions for validation
+# validation functions
 def validate_bitfield_data(data):
     required_fields = ["fieldName", "fieldDescription", "fieldNote", "fieldType", "bit", "startingBit", "endingBit", "referenceType"]
     missing_fields = [field for field in required_fields if field not in data]
@@ -105,12 +154,55 @@ def validate_enum_data(data):
 
     return None, None
 
+def validate_enum_value_data(data):
+    required_fields = ["fieldName"]
+    missing_fields = [field for field in required_fields if field not in data]
+    
+    if missing_fields:
+        return {"error": f"Missing required fields: {', '.join(missing_fields)}"}, 400
+
+    if not isinstance(data.get('fieldName'), str):
+        return {"error": "'fieldName' must be a string"}, 400
+
+    return None, None
+
 def validate_object_data(data):
     if not isinstance(data.get('name'), str):
         return {"error": "'name' must be a string"}, 400
     if not isinstance(data.get('properties', {}), dict):  
         return {"error": "'properties' must be a dictionary"}, 400
 
+    return None, None
+
+def validate_direct_field_data(data):
+    required = ["reference", "type"]
+    missing = [field for field in required if field not in data]
+    if missing:
+        return {"error": f"Missing fields: {', '.join(missing)}"}, 400
+
+    if not isinstance(data["reference"], str):
+        return {"error": "'reference' must be a string"}, 400
+    if not isinstance(data["type"], str):
+        return {"error": "'type' must be a string"}, 400
+    if "note" in data and not isinstance(data["note"], str):
+        return {"error": "'note' must be a string"}, 400
+    if "listType" in data and not isinstance(data["listType"], str):
+        return {"error": "'listType' must be a string"}, 400
+    if "size" in data and not isinstance(data["size"], str):
+        return {"error": "'size' must be a string"}, 400
+
+    return None, None
+
+def validate_switch_data(data):
+    required = ["enumId", "enumValueId", "targetObjectId"]
+    missing = [field for field in required if field not in data]
+    if missing:
+        return {"error": f"Missing fields: {', '.join(missing)}"}, 400
+    return None, None
+
+def validate_offset_data(data):
+    if "targetObjectId" not in data:
+        return {"error": "Missing required field: targetObjectId"}, 400
     return None, None
 
 def validate_usertype_data(data):
@@ -277,9 +369,10 @@ def get_enums():
 
 @app.route('/enums/<int:id>', methods=['GET'])
 def get_enum(id):
-    enum = Enum.query.filter_by(id=id).first()
+    enum = Enum.query.get(id)
     if not enum:
         return jsonify({"error": "Enum not found"}), 404
+
     return jsonify({
         "id": enum.id,
         "name": enum.name,
@@ -287,7 +380,15 @@ def get_enum(id):
         "note": enum.note,
         "scope": enum.scope,
         "size": enum.size,
-        "additional_fields": enum.additional_fields
+        "additional_fields": enum.additional_fields,
+        "values": [{
+            "id": val.id,
+            "field_name": val.field_name,
+            "field_value": val.field_value,
+            "log_value": val.log_value,
+            "field_note": val.field_note,
+            "value": val.value
+        } for val in enum.values]
     }), 200
 
 @app.route('/enums', methods=['POST'])
@@ -338,6 +439,95 @@ def update_enum(id):
         db.session.commit()
         return jsonify({"message": "Enum updated successfully."}), 200
     return jsonify({"error": "Enum not found"}), 404
+
+# Get all values for a given enum
+@app.route('/enums/<int:enum_id>/values', methods=['GET'])
+def get_enum_values(enum_id):
+    enum = Enum.query.get(enum_id)
+    if not enum:
+        return jsonify({"error": "Enum not found"}), 404
+
+    return jsonify([{
+        "id": val.id,
+        "field_name": val.field_name,
+        "field_value": val.field_value,
+        "log_value": val.log_value,
+        "field_note": val.field_note,
+        "value": val.value
+    } for val in enum.values]), 200
+
+# Add a value to a given enum
+@app.route('/enums/<int:enum_id>/values', methods=['POST'])
+def add_enum_value(enum_id):
+    enum = Enum.query.get(enum_id)
+    if not enum:
+        return jsonify({"error": "Enum not found"}), 404
+
+    data = request.get_json()
+    error_response, error_code = validate_enum_value_data(data)
+    if error_response:
+        return jsonify(error_response), error_code
+
+    new_value = EnumValue(
+        enum_id=enum_id,
+        field_name=data["fieldName"],
+        field_value=data.get("fieldValue"),
+        log_value=data.get("logValue"),
+        field_note=data.get("fieldNote"),
+        value=data.get("value")
+    )
+    db.session.add(new_value)
+    db.session.commit()
+    return jsonify({"message": "Enum value added successfully.", "id": new_value.id}), 201
+
+# Get a specific enum value
+@app.route('/enumvalues/<int:id>', methods=['GET'])
+def get_enum_value(id):
+    val = EnumValue.query.get(id)
+    if not val:
+        return jsonify({"error": "Enum value not found"}), 404
+
+    return jsonify({
+        "id": val.id,
+        "field_name": val.field_name,
+        "field_value": val.field_value,
+        "log_value": val.log_value,
+        "field_note": val.field_note,
+        "value": val.value,
+        "enum_id": val.enum_id
+    }), 200
+
+# Update a specific enum value
+@app.route('/enumvalues/<int:id>', methods=['PUT'])
+def update_enum_value(id):
+    val = EnumValue.query.get(id)
+    if not val:
+        return jsonify({"error": "Enum value not found"}), 404
+
+    data = request.get_json()
+    error_response, error_code = validate_enum_value_data(data)
+    if error_response:
+        return jsonify(error_response), error_code
+
+    val.field_name = data.get("fieldName", val.field_name)
+    val.field_value = data.get("fieldValue", val.field_value)
+    val.log_value = data.get("logValue", val.log_value)
+    val.field_note = data.get("fieldNote", val.field_note)
+    val.value = data.get("value", val.value)
+
+    db.session.commit()
+    return jsonify({"message": "Enum value updated successfully."}), 200
+
+# Delete a specific enum value
+@app.route('/enumvalues/<int:id>', methods=['DELETE'])
+def delete_enum_value(id):
+    val = EnumValue.query.get(id)
+    if not val:
+        return jsonify({"error": "Enum value not found"}), 404
+
+    db.session.delete(val)
+    db.session.commit()
+    return '', 204
 
 # Bitfield Routes
 @app.route('/bitfields', methods=['GET'])
@@ -471,28 +661,224 @@ def update_object(name):
         return '', 204
     return jsonify({"error": "Object not found"}), 404
 
-# Function to export all data as a JSON file
+#object routes with switches
+@app.route('/objects/<int:object_id>/switches', methods=['POST'])
+def add_switch(object_id):
+    obj = Object.query.get(object_id)
+    if not obj:
+        return jsonify({"error": "Object not found"}), 404
+
+    data = request.get_json()
+    error_response, error_code = validate_switch_data(data)
+    if error_response:
+        return jsonify(error_response), error_code
+
+    switch = Switch(
+        object_id=object_id,
+        enum_id=data["enumId"],
+        enum_value_id=data["enumValueId"],
+        target_object_id=data["targetObjectId"]
+    )
+    db.session.add(switch)
+    db.session.commit()
+
+    return jsonify({"message": "Switch added successfully", "switch_id": switch.id}), 201
+
+@app.route('/direct-fields', methods=['GET'])
+def get_all_direct_fields():
+    fields = DirectField.query.all()
+    return jsonify([{
+        "id": f.id,
+        "reference": f.reference,
+        "note": f.note,
+        "type": f.type,
+        "list_type": f.list_type,
+        "size": f.size
+    } for f in fields]), 200
+
+@app.route('/direct-fields/<int:field_id>', methods=['GET'])
+def get_direct_field(field_id):
+    f = DirectField.query.get(field_id)
+    if not f:
+        return jsonify({"error": "Direct field not found"}), 404
+    return jsonify({
+        "id": f.id,
+        "reference": f.reference,
+        "note": f.note,
+        "type": f.type,
+        "list_type": f.list_type,
+        "size": f.size
+    }), 200
+
+@app.route('/direct-fields', methods=['POST'])
+def create_direct_field():
+    data = request.get_json()
+    error_response, error_code = validate_direct_field_data(data)
+    if error_response:
+        return jsonify(error_response), error_code
+
+    new_field = DirectField(
+        reference=data["reference"],
+        note=data.get("note"),
+        type=data["type"],
+        list_type=data.get("listType"),
+        size=data.get("size")
+    )
+    db.session.add(new_field)
+    db.session.commit()
+    return jsonify({"message": "Direct field created", "field_id": new_field.id}), 201
+
+@app.route('/direct-fields/<int:field_id>', methods=['PUT'])
+def update_direct_field(field_id):
+    f = DirectField.query.get(field_id)
+    if not f:
+        return jsonify({"error": "Direct field not found"}), 404
+
+    data = request.get_json()
+    error_response, error_code = validate_direct_field_data(data)
+    if error_response:
+        return jsonify(error_response), error_code
+
+    f.reference = data["reference"]
+    f.note = data.get("note")
+    f.type = data["type"]
+    f.list_type = data.get("listType")
+    f.size = data.get("size")
+    db.session.commit()
+
+    return jsonify({"message": "Direct field updated"}), 200
+
+@app.route('/direct-fields/<int:field_id>', methods=['DELETE'])
+def delete_direct_field(field_id):
+    f = DirectField.query.get(field_id)
+    if not f:
+        return jsonify({"error": "Direct field not found"}), 404
+    db.session.delete(f)
+    db.session.commit()
+    return '', 204
+
+@app.route('/objects/<int:object_id>/switches', methods=['GET'])
+def get_switches_for_object(object_id):
+    obj = Object.query.get(object_id)
+    if not obj:
+        return jsonify({"error": "Object not found"}), 404
+
+    return jsonify([{
+        "id": sw.id,
+        "enum_id": sw.enum_id,
+        "enum_value_id": sw.enum_value_id,
+        "target_object_id": sw.target_object_id,
+        "enum_name": sw.enum.name,
+        "enum_value": sw.enum_value.value,
+        "target_object_name": sw.target_object.name
+    } for sw in obj.switches]), 200
+
+@app.route('/objects/<int:object_id>/offsets', methods=['POST'])
+def add_offset(object_id):
+    obj = Object.query.get(object_id)
+    if not obj:
+        return jsonify({"error": "Object not found"}), 404
+
+    data = request.get_json()
+    error_response, error_code = validate_offset_data(data)
+    if error_response:
+        return jsonify(error_response), error_code
+
+    target_obj = Object.query.get(data["targetObjectId"])
+    if not target_obj:
+        return jsonify({"error": "Target object not found"}), 404
+
+    new_offset = Offset(object_id=object_id, target_object_id=data["targetObjectId"])
+    db.session.add(new_offset)
+    db.session.commit()
+
+    return jsonify({"message": "Offset added successfully", "offset_id": new_offset.id}), 201
+
+@app.route('/objects/<int:object_id>/offsets', methods=['GET'])
+def get_offsets_for_object(object_id):
+    obj = Object.query.get(object_id)
+    if not obj:
+        return jsonify({"error": "Object not found"}), 404
+
+    return jsonify([{
+        "id": off.id,
+        "target_object_id": off.target_object_id,
+        "target_object_name": off.target_object.name
+    } for off in obj.offsets]), 200
+
+@app.route('/offsets/<int:offset_id>', methods=['DELETE'])
+def delete_offset(offset_id):
+    offset = Offset.query.get(offset_id)
+    if not offset:
+        return jsonify({"error": "Offset not found"}), 404
+
+    db.session.delete(offset)
+    db.session.commit()
+    return '', 204
+
 @app.route('/export_data', methods=['GET'])
 def export_data():
-    # Export data from the database
     all_data = {
         "enums": [enum.name for enum in Enum.query.all()],
         "bitfields": [bitfield.field_name for bitfield in Bitfield.query.all()],
-        "objects": [obj.name for obj in Object.query.all()],
-        "choices": [],  # Add similar queries for other data structures if necessary
-        "parser_settings": [],
+        "objects": [],
+        "direct_fields": [],
         "protoports": [protoport.parentprotocol for protoport in Protoport.query.all()],
-        "usertypes": [usertype.type_name for usertype in UserType.query.all()]
+        "usertypes": [usertype.type_name for usertype in UserType.query.all()],
+        "switches": [],
+        "offsets": []
     }
-   
-    # Debugging: Print the current data to the console
-    print("Exporting Data:", all_data)
-   
-    # Convert the dictionary to JSON string and write to a file
+
+    # Add full object details including switches and offsets
+    for obj in Object.query.all():
+        object_data = {
+            "name": obj.name,
+            "reference": obj.properties.get("reference") if obj.properties else None,
+            "note": obj.properties.get("note") if obj.properties else None,
+            "size": obj.properties.get("size") if obj.properties else None,
+            "switches": [],
+            "offsets": []
+        }
+
+        # Add associated switches
+        if hasattr(obj, 'switches'):
+            for s in obj.switches:
+                object_data["switches"].append({
+                    "id": s.id,
+                    "object_id": s.object_id,
+                    "enum_id": s.enum_id,
+                    "enum_value": s.enum_value,
+                    "target_object_id": s.target_object_id
+                })
+                all_data["switches"].append(s.id)
+
+        # Add associated offsets
+        if hasattr(obj, 'offsets'):
+            for o in obj.offsets:
+                object_data["offsets"].append({
+                    "id": o.id,
+                    "object_id": o.object_id,
+                    "target_object_id": o.target_object_id
+                })
+                all_data["offsets"].append(o.id)
+
+        all_data["objects"].append(object_data)
+
+    # Add all direct fields
+    for f in DirectField.query.all():
+        all_data["direct_fields"].append({
+            "id": f.id,
+            "reference": f.reference,
+            "note": f.note,
+            "type": f.type,
+            "list_type": f.list_type,
+            "size": f.size
+        })
+
+    # Export to JSON file
     with open('exported_data.json', 'w') as json_file:
         json.dump(all_data, json_file, indent=4)
-   
-    # Send the file to the client as an attachment
+
     return send_file('exported_data.json', as_attachment=True)
 
 if __name__ == '__main__':

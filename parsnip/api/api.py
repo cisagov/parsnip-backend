@@ -13,6 +13,29 @@ app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db = SQLAlchemy(app)
 
 # Define models for different data structures (enums, bitfields, etc.)
+#configuration model
+class Configuration(db.Model):
+    __tablename__ = 'configurations'
+    id = db.Column(db.Integer, primary_key=True)
+    parser_name = db.Column(db.String, unique=True, nullable=False)
+    entry_point = db.Column(db.String, nullable=False)
+    uses_tcp_ip = db.Column(db.Boolean, nullable=False)
+    uses_layer_2 = db.Column(db.Boolean, nullable=False)
+    ethernet_protocol_number = db.Column(db.Integer, nullable=True)
+    port_tuples = db.Column(db.ARRAY(db.String), nullable=True)
+    scope = db.Column(db.ARRAY(db.String), default=['general'])
+
+    def as_dict(self):
+        return {
+            "parser_name": self.parser_name,
+            "entry_point": self.entry_point,
+            "uses_tcp_ip": self.uses_tcp_ip,
+            "uses_layer_2": self.uses_layer_2,
+            "ethernet_protocol_number": self.ethernet_protocol_number,
+            "port_tuples": self.port_tuples,
+            "scope": self.scope
+        }
+
 class Enum(db.Model):
     __tablename__ = 'enums'
     id = db.Column(db.Integer, primary_key=True)
@@ -36,14 +59,27 @@ class EnumValue(db.Model):
 class Bitfield(db.Model):
     __tablename__ = 'bitfields'
     id = db.Column(db.Integer, primary_key=True)
-    field_name = db.Column(db.String, nullable=False, unique=True)
+    name = db.Column(db.String, nullable=False, unique=True)
+    reference = db.Column(db.String)
+    note = db.Column(db.String)
+    size = db.Column(db.Integer, nullable=False)
+    endianness = db.Column(db.String)  # "big" or "little"
+
+    fields = db.relationship('BitfieldField', backref='bitfield', cascade="all, delete-orphan", lazy=True)
+
+class BitfieldField(db.Model):
+    __tablename__ = 'bitfield_fields'
+    id = db.Column(db.Integer, primary_key=True)
+    bitfield_id = db.Column(db.Integer, db.ForeignKey('bitfields.id'), nullable=False)
+
+    field_name = db.Column(db.String, nullable=False)
     field_description = db.Column(db.String)
     field_note = db.Column(db.String)
-    field_type = db.Column(db.String)
-    bit = db.Column(db.Integer)
-    starting_bit = db.Column(db.Integer)
-    ending_bit = db.Column(db.Integer)
+    field_type = db.Column(db.String, nullable=False)  # must be one of uint, bool, void, enum
     reference_type = db.Column(db.String)
+
+    starting_bit = db.Column(db.Integer, nullable=False)
+    ending_bit = db.Column(db.Integer)  # optional if single-bit field
 
 class Object(db.Model):
     __tablename__ = 'objects'
@@ -235,6 +271,64 @@ def validate_protoport_data(data):
 
     return None, None
 
+VALID_FIELD_TYPES = {"uint", "bool", "void", "enum"}
+
+def validate_bitfield_field_data(data):
+    required = ["fieldName", "fieldType", "startingBit"]
+    missing = [f for f in required if f not in data]
+    if missing:
+        return {"error": f"Missing fields: {', '.join(missing)}"}, 400
+
+    if data["fieldType"] not in VALID_FIELD_TYPES:
+        return {"error": f"Invalid fieldType: {data['fieldType']}"}, 400
+
+    if data["fieldType"] == "enum" and not data.get("referenceType"):
+        return {"error": "'referenceType' is required for enum fieldType"}, 400
+
+    if "endingBit" in data and data["startingBit"] > data["endingBit"]:
+        return {"error": "'startingBit' cannot be greater than 'endingBit'"}, 400
+
+    return None, None
+
+#configuration routes
+@app.route('/configurations/<string:parser_name>', methods=['GET'])
+def get_configuration(parser_name):
+    config = Configuration.query.filter_by(parser_name=parser_name).first()
+    if not config:
+        # Auto-create with default values
+        config = Configuration(
+            parser_name=parser_name,
+            entry_point="",
+            uses_tcp_ip=True,
+            uses_layer_2=False,
+            port_tuples=[],
+            scope=["general"]
+        )
+        db.session.add(config)
+        db.session.commit()
+    return jsonify(config.as_dict()), 200
+
+#edit config route
+@app.route('/configurations/<string:parser_name>', methods=['PUT'])
+def update_configuration(parser_name):
+    data = request.get_json()
+    config = Configuration.query.filter_by(parser_name=parser_name).first()
+    if not config:
+        return jsonify({"error": "Configuration not found"}), 404
+
+    # Validate exclusive TCP/IP vs Layer 2
+    if data.get('uses_tcp_ip') and data.get('uses_layer_2'):
+        return jsonify({"error": "Cannot set both 'uses_tcp_ip' and 'uses_layer_2' to true."}), 400
+
+    config.entry_point = data.get('entry_point', config.entry_point)
+    config.uses_tcp_ip = data.get('uses_tcp_ip', config.uses_tcp_ip)
+    config.uses_layer_2 = data.get('uses_layer_2', config.uses_layer_2)
+    config.ethernet_protocol_number = data.get('ethernet_protocol_number', config.ethernet_protocol_number)
+    config.port_tuples = data.get('port_tuples', config.port_tuples)
+    config.scope = data.get('scope', config.scope)
+
+    db.session.commit()
+    return jsonify({"message": "Configuration updated."}), 200
 
 # Protoport Routes
 @app.route('/protoports', methods=['GET'])
@@ -614,6 +708,82 @@ def update_bitfield(id):
         db.session.commit()
         return jsonify({"message": "Bitfield updated successfully."}), 200
     return jsonify({"error": "Bitfield not found"}), 404
+
+@app.route('/bitfields/<int:bitfield_id>/fields', methods=['GET'])
+def get_bitfield_fields(bitfield_id):
+    bitfield = Bitfield.query.get(bitfield_id)
+    if not bitfield:
+        return jsonify({"error": "Bitfield not found"}), 404
+
+    return jsonify([{
+        "id": f.id,
+        "field_name": f.field_name,
+        "field_description": f.field_description,
+        "field_note": f.field_note,
+        "field_type": f.field_type,
+        "reference_type": f.reference_type,
+        "starting_bit": f.starting_bit,
+        "ending_bit": f.ending_bit
+    } for f in bitfield.fields]), 200
+
+@app.route('/bitfields/<int:bitfield_id>/fields', methods=['POST'])
+def add_bitfield_field(bitfield_id):
+    bitfield = Bitfield.query.get(bitfield_id)
+    if not bitfield:
+        return jsonify({"error": "Bitfield not found"}), 404
+
+    data = request.get_json()
+    error_response, error_code = validate_bitfield_field_data(data)
+    if error_response:
+        return jsonify(error_response), error_code
+
+    new_field = BitfieldField(
+        bitfield_id=bitfield_id,
+        field_name=data["fieldName"],
+        field_description=data.get("fieldDescription"),
+        field_note=data.get("fieldNote"),
+        field_type=data["fieldType"],
+        reference_type=data.get("referenceType"),
+        starting_bit=data["startingBit"],
+        ending_bit=data.get("endingBit")
+    )
+
+    db.session.add(new_field)
+    db.session.commit()
+    return jsonify({"message": "Bitfield field added", "id": new_field.id}), 201
+
+@app.route('/bitfield-fields/<int:field_id>', methods=['PUT'])
+def update_bitfield_field(field_id):
+    field = BitfieldField.query.get(field_id)
+    if not field:
+        return jsonify({"error": "Bitfield field not found"}), 404
+
+    data = request.get_json()
+    error_response, error_code = validate_bitfield_field_data(data)
+    if error_response:
+        return jsonify(error_response), error_code
+
+    field.field_name = data["fieldName"]
+    field.field_description = data.get("fieldDescription")
+    field.field_note = data.get("fieldNote")
+    field.field_type = data["fieldType"]
+    field.reference_type = data.get("referenceType")
+    field.starting_bit = data["startingBit"]
+    field.ending_bit = data.get("endingBit")
+
+    db.session.commit()
+    return jsonify({"message": "Bitfield field updated"}), 200
+
+@app.route('/bitfield-fields/<int:field_id>', methods=['DELETE'])
+def delete_bitfield_field(field_id):
+    field = BitfieldField.query.get(field_id)
+    if not field:
+        return jsonify({"error": "Bitfield field not found"}), 404
+
+    db.session.delete(field)
+    db.session.commit()
+    return '', 204
+
 
 # Objects Routes
 @app.route('/objects', methods=['GET'])

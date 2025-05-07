@@ -42,7 +42,6 @@ class Enum(db.Model):
     name = db.Column(db.String, nullable=False, unique=True)
     reference = db.Column(db.String)
     note = db.Column(db.String)
-    scope = db.Column(db.String)
     size = db.Column(db.Integer)
     values = db.relationship('EnumValue', backref='enum', cascade="all, delete-orphan", lazy=True)
 
@@ -54,32 +53,33 @@ class EnumValue(db.Model):
     field_value = db.Column(db.String)
     log_value = db.Column(db.String)
     field_note = db.Column(db.String)
-    value = db.Column(db.String)
 
 class Bitfield(db.Model):
     __tablename__ = 'bitfields'
-    id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String, nullable=False, unique=True)
-    reference = db.Column(db.String)
-    note = db.Column(db.String)
-    size = db.Column(db.Integer, nullable=False)
-    endianness = db.Column(db.String)  # "big" or "little"
 
-    fields = db.relationship('BitfieldField', backref='bitfield', cascade="all, delete-orphan", lazy=True)
+    id = db.Column(db.Integer, primary_key=True)
+    bitfield_name = db.Column(db.String, nullable=False)
+    bitfield_reference = db.Column(db.String, nullable=True)
+    bitfield_note = db.Column(db.String, nullable=True)
+    bitfield_size = db.Column(db.Integer, nullable=False)  # Should validate as uint
+    endianness = db.Column(db.String, nullable=True)  # "big" or "little"
+
+    fields = db.relationship("BitfieldField", backref="bitfield", cascade="all, delete-orphan")
 
 class BitfieldField(db.Model):
     __tablename__ = 'bitfield_fields'
+
     id = db.Column(db.Integer, primary_key=True)
     bitfield_id = db.Column(db.Integer, db.ForeignKey('bitfields.id'), nullable=False)
 
     field_name = db.Column(db.String, nullable=False)
-    field_description = db.Column(db.String)
-    field_note = db.Column(db.String)
-    field_type = db.Column(db.String, nullable=False)  # must be one of uint, bool, void, enum
-    reference_type = db.Column(db.String)
+    field_description = db.Column(db.String, nullable=True)
+    field_note = db.Column(db.String, nullable=True)
+    field_type = db.Column(db.String, nullable=False)  # Must be validated to allowed types
+    reference_type = db.Column(db.String, nullable=True)
 
     starting_bit = db.Column(db.Integer, nullable=False)
-    ending_bit = db.Column(db.Integer)  # optional if single-bit field
+    ending_bit = db.Column(db.Integer, nullable=True)  # Optional for single-bit fields
 
 class Object(db.Model):
     __tablename__ = 'objects'
@@ -87,64 +87,397 @@ class Object(db.Model):
     name = db.Column(db.String, nullable=False, unique=True)
     reference = db.Column(db.String)
     note = db.Column(db.String)
-    size = db.Column(db.Integer)
-    properties = db.Column(db.JSON)
 
-    switches = db.relationship('Switch', backref='object', cascade="all, delete-orphan", lazy=True)
-    offsets = db.relationship('Offset', backref='object', cascade="all, delete-orphan", lazy=True)
+    log_independently = db.Column(db.Boolean, default=False, nullable=False)
+    log_with_parent = db.Column(db.Boolean, default=True, nullable=False)
+    endianness = db.Column(db.String)
+    scope = db.Column(db.String, default='general', nullable=False)
 
-class DirectField(db.Model):
-    __tablename__ = 'direct_fields'
+    depends_on = db.relationship('ObjectDependency', backref='object', cascade="all, delete-orphan", lazy=True)
+    fields = db.relationship('ObjectField', backref='object', cascade="all, delete-orphan", lazy=True)
+
+class ObjectDependency(db.Model):
+    __tablename__ = 'object_dependencies'
     id = db.Column(db.Integer, primary_key=True)
+    object_id = db.Column(db.Integer, db.ForeignKey('objects.id'), nullable=False)
 
-    reference = db.Column(db.String, nullable=False, unique=True)
-    note = db.Column(db.String)
-    type = db.Column(db.String, nullable=False)
-    list_type = db.Column(db.String)  
-    size = db.Column(db.String)       
+    name = db.Column(db.String, nullable=False)
+    type = db.Column(db.String, nullable=False)  # Valid data type or enum
+    description = db.Column(db.String)
+    notes = db.Column(db.String)
+    endianness = db.Column(db.String)
 
-    object = db.relationship('Object', backref=db.backref('direct_fields', lazy=True, cascade="all, delete-orphan"))
+    # Size-based
+    size = db.Column(db.Integer)
+
+    # Reference type structure
+    reference_type = db.Column(db.String)
+    reference_scope = db.Column(db.String)
+
+class ObjectField(db.Model):
+    __tablename__ = 'object_fields'
+    id = db.Column(db.Integer, primary_key=True)
+    object_id = db.Column(db.Integer, db.ForeignKey('objects.id'), nullable=False)
+
+    offset = db.Column(db.Integer, nullable=False)
+    name = db.Column(db.String, nullable=False)
+    description = db.Column(db.String)
+    type = db.Column(db.String, nullable=False)  # enum, object, bitfield, switch, list, or valid type
+    size = db.Column(db.Integer)
+    notes = db.Column(db.String)
+    
+    reference_type = db.Column(db.String)
+    element_type = db.Column(db.String)
+    reference_scope = db.Column(db.String)
+
+    # Inputs
+    inputs = db.Column(db.JSON) 
+    additional_inputs = db.Column(db.JSON) 
+
+    # Conditional Fields
+    conditional_fields = db.Column(db.JSON) 
+
+    # Until Field
+    until_condition = db.Column(db.JSON) 
 
 class Switch(db.Model):
     __tablename__ = 'switches'
     id = db.Column(db.Integer, primary_key=True)
-    object_id = db.Column(db.Integer, db.ForeignKey('objects.id'), nullable=False)  # The owning object
-    enum_id = db.Column(db.Integer, db.ForeignKey('enums.id'), nullable=False)  # Which enum the switch is based on
-    enum_value_id = db.Column(db.Integer, db.ForeignKey('enum_values.id'), nullable=False)  # Specific value used
-    target_object_id = db.Column(db.Integer, db.ForeignKey('objects.id'), nullable=False)  # Where this enum value maps to
-
-    # Relationships for easier joins
-    enum = db.relationship('Enum', foreign_keys=[enum_id])
-    enum_value = db.relationship('EnumValue', foreign_keys=[enum_value_id])
-    target_object = db.relationship('Object', foreign_keys=[target_object_id], lazy=True)
-
-class Protoport(db.Model):
-    __tablename__ = 'protoports'
-    id = db.Column(db.Integer, primary_key=True)
-    parentprotocol = db.Column(db.String, nullable=False)
-    portnum = db.Column(db.Integer)
-
-class Offset(db.Model):
-    __tablename__ = 'offsets'
-    id = db.Column(db.Integer, primary_key=True)
+    
+    name = db.Column(db.String, nullable=False)
     object_id = db.Column(db.Integer, db.ForeignKey('objects.id'), nullable=False)
-    target_object_id = db.Column(db.Integer, db.ForeignKey('objects.id'), nullable=False)
 
-    target_object = db.relationship('Object', foreign_keys=[target_object_id], lazy=True)
+    default_action = db.Column(db.String)  # “void” or reference
+    until_condition = db.Column(db.JSON)  # same structure as object’s until (ENDOFDATA or COUNT)
+
+    dependencies = db.relationship('SwitchDependency', backref='switch', cascade="all, delete-orphan", lazy=True)
+    options = db.relationship('SwitchOption', backref='switch', cascade="all, delete-orphan", lazy=True)
+
+class SwitchDependency(db.Model):
+    __tablename__ = 'switch_dependencies'
+    id = db.Column(db.Integer, primary_key=True)
+    switch_id = db.Column(db.Integer, db.ForeignKey('switches.id'), nullable=False)
+
+    name = db.Column(db.String, nullable=False)
+    type = db.Column(db.String, nullable=False)  # valid type or enum
+
+    # Size-based
+    size = db.Column(db.Integer)
+
+    # Reference-based
+    reference_type = db.Column(db.String)
+    reference_scope = db.Column(db.String)
+
+class SwitchOption(db.Model):
+    __tablename__ = 'switch_options'
+    id = db.Column(db.Integer, primary_key=True)
+    switch_id = db.Column(db.Integer, db.ForeignKey('switches.id'), nullable=False)
+
+    value = db.Column(db.String, nullable=False)  # must match type of dependency
+
+    # Action structure
+    action_name = db.Column(db.String, nullable=False)
+    action_description = db.Column(db.String)
+    action_type = db.Column(db.String, nullable=False)  # valid type OR enum/bitfield/object
+    action_size = db.Column(db.Integer)
+    action_notes = db.Column(db.String)
+
+    reference_type = db.Column(db.String)
+    element_type = db.Column(db.String)
+    reference_scope = db.Column(db.String)
+
+    until_condition = db.Column(db.JSON)  # same format as in ObjectField
 
 class UserType(db.Model):
     __tablename__ = 'usertypes'
     id = db.Column(db.Integer, primary_key=True)
-    type_name = db.Column(db.String, nullable=False, unique=True)
+    type_name = db.Column(db.String, nullable=False)
     func_name = db.Column(db.String)
     return_type = db.Column(db.String)
+
+    configuration_id = db.Column(db.Integer, db.ForeignKey('configurations.id'), nullable=False)
+    configuration = db.relationship('Configuration', backref=db.backref('user_types', cascade="all, delete-orphan", lazy=True))
 
 #initialize database
 with app.app_context():
     db.create_all()
 
+VALID_FIELD_TYPES = {"uint", "bool", "void", "enum", "object", "bitfield", "switch", "list"}
+COMPLEX_TYPES = {'enum', 'object', 'bitfield'}
+VALID_UINT_SIZES = [8, 16, 32, 64]
+VALID_ENDIANNESS = ['big', 'little']
+
+def validate_configuration_data(data):
+    required_fields = ['parser_name', 'entry_point', 'uses_tcp_ip', 'uses_layer_2']
+    missing_fields = [field for field in required_fields if field not in data]
+    
+    if missing_fields:
+        return {"error": f"Missing required fields: {', '.join(missing_fields)}"}, 400
+
+    if not isinstance(data.get('parser_name'), str):
+        return {"error": "'parser_name' must be a string"}, 400
+    if not isinstance(data.get('entry_point'), str):
+        return {"error": "'entry_point' must be a string"}, 400
+    if not isinstance(data.get('uses_tcp_ip'), bool):
+        return {"error": "'uses_tcp_ip' must be a boolean"}, 400
+    if not isinstance(data.get('uses_layer_2'), bool):
+        return {"error": "'uses_layer_2' must be a boolean"}, 400
+    if data['uses_tcp_ip'] and data['uses_layer_2']:
+        return {"error": "'uses_layer_2' must be False if 'uses_tcp_ip' is True"}, 400
+    if data['uses_layer_2'] and 'ethernet_protocol_number' not in data:
+        return {"error": "'ethernet_protocol_number' is required if 'uses_layer_2' is True"}, 400
+    if data['uses_tcp_ip'] and data.get('port_tuples'):
+        if len(set(data['port_tuples'])) != len(data['port_tuples']):
+            return {"error": "'port_tuples' must contain unique entries"}, 400
+    if data.get('ethernet_protocol_number') and not isinstance(data.get('ethernet_protocol_number'), int):
+        return {"error": "'ethernet_protocol_number' must be an integer"}, 400
+    if data.get('port_tuples') and not isinstance(data.get('port_tuples'), list):
+        return {"error": "'port_tuples' must be a list of strings"}, 400
+    if data.get('scope') and not isinstance(data.get('scope'), list):
+        return {"error": "'scope' must be a list of strings"}, 400
+    
+    # Default scope if not provided
+    if 'scope' not in data:
+        data['scope'] = ["general"]
+
+    # Validate user_types structure
+    user_types = data.get('user_types', [])
+    if not isinstance(user_types, list):
+        return {"error": "'user_types' must be a list"}, 400
+
+    valid_types = {"uint", "int", "float", "bytes", "void", "bool"}
+    for ut in user_types:
+        if not all(k in ut for k in ("type_name", "interpretation_function_name", "function_return_type")):
+            return {"error": "Each user_type must include 'type_name', 'interpretation_function_name', and 'function_return_type'"}, 400
+        if ut["function_return_type"] not in valid_types:
+            return {"error": f"Invalid function return type: {ut['function_return_type']}"}, 400
+
+    return None, None
+
 # validation functions
 def validate_bitfield_data(data):
+    required_fields = ['bitfield_name', 'bitfield_size']
+    missing_fields = [field for field in required_fields if field not in data]
+    
+    if missing_fields:
+        return {"error": f"Missing required fields: {', '.join(missing_fields)}"}, 400
+
+    if not isinstance(data['bitfield_name'], str):
+        return {"error": "'bitfield_name' must be a string"}, 400
+
+    if not isinstance(data['bitfield_size'], int) or data['bitfield_size'] not in VALID_UINT_SIZES:
+        return {"error": f"'bitfield_size' must be one of: {VALID_UINT_SIZES}"}, 400
+
+    if 'endianness' in data and data['endianness'] not in VALID_ENDIANNESS:
+        return {"error": "'endianness' must be either 'big' or 'little'"}, 400
+
+    # Optional fields
+    if 'bitfield_reference' in data and not isinstance(data['bitfield_reference'], str):
+        return {"error": "'bitfield_reference' must be a string"}, 400
+
+    if 'bitfield_note' in data and not isinstance(data['bitfield_note'], str):
+        return {"error": "'bitfield_note' must be a string"}, 400
+
+    return None, None
+
+VALID_FIELD_TYPES = ['uint', 'bool', 'void', 'enum']
+
+def validate_bitfield_field_data(data):
+    required_fields = ['field_name', 'field_type']
+    if 'bit_range' not in data and 'starting_bit' not in data:
+        return {"error": "Either 'bit_range' or 'starting_bit' is required"}, 400
+
+    missing_fields = [field for field in required_fields if field not in data]
+    if missing_fields:
+        return {"error": f"Missing required fields: {', '.join(missing_fields)}"}, 400
+
+    if not isinstance(data['field_name'], str):
+        return {"error": "'field_name' must be a string"}, 400
+
+    if data['field_type'] not in VALID_FIELD_TYPES:
+        return {"error": f"'field_type' must be one of: {', '.join(VALID_FIELD_TYPES)}"}, 400
+
+    if data['field_type'] == 'enum' and not data.get('reference_type'):
+        return {"error": "'reference_type' is required when 'field_type' is 'enum'"}, 400
+
+    # Optional string checks
+    for optional_field in ['field_description', 'field_note', 'reference_type']:
+        if optional_field in data and not isinstance(data[optional_field], str):
+            return {"error": f"'{optional_field}' must be a string"}, 400
+
+    # Bit range parsing (if 'bit_range' is provided)
+    if 'bit_range' in data:
+        if not isinstance(data['bit_range'], str):
+            return {"error": "'bit_range' must be a string in the format 'x' or 'x..y'"}, 400
+        try:
+            if '..' in data['bit_range']:
+                start, end = map(int, data['bit_range'].split('..'))
+                if start > end:
+                    return {"error": "'bit_range' start cannot be greater than end"}, 400
+            else:
+                _ = int(data['bit_range'])  # Validate it's an int
+        except ValueError:
+            return {"error": "'bit_range' must contain valid integers"}, 400
+    else:
+        # Validate starting/ending bits directly
+        if not isinstance(data['starting_bit'], int):
+            return {"error": "'starting_bit' must be an integer"}, 400
+        if 'ending_bit' in data:
+            if not isinstance(data['ending_bit'], int):
+                return {"error": "'ending_bit' must be an integer"}, 400
+            if data['starting_bit'] > data['ending_bit']:
+                return {"error": "'starting_bit' cannot be greater than 'ending_bit'"}, 400
+
+    return None, None
+
+def validate_enum_data(data):
+    if not isinstance(data.get('name'), str):
+        return {"error": "'name' must be a string"}, 400
+    if not isinstance(data.get('reference', ''), str):  
+        return {"error": "'reference' must be a string if provided"}, 400
+    if not isinstance(data.get('note', ''), str):  
+        return {"error": "'note' must be a string if provided"}, 400
+    if not isinstance(data.get('size', 0), int) or data.get('size', 0) < 0:
+        return {"error": "'size' must be a non-negative integer"}, 400
+
+    if data.get('size') not in [8, 16, 32, 64]:
+        return {"error": "'size' must be one of the following values: 8, 16, 32, 64"}, 400
+
+    return None, None
+
+def validate_enum_value_data(data):
+    required_fields = ["field_value", "field_name", "log_value"]
+    missing_fields = [field for field in required_fields if field not in data]
+    
+    if missing_fields:
+        return {"error": f"Missing required fields: {', '.join(missing_fields)}"}, 400
+
+    if not isinstance(data.get('field_value'), str):  # Or int, depending on spec
+        return {"error": "'field_value' must be a string"}, 400
+    if not isinstance(data.get('log_value'), str):
+        return {"error": "'log_value' must be a string"}, 400
+
+    return None, None
+
+def validate_object_field_data(data):
+    required_fields = ["offset", "name", "type"]
+    missing_fields = [field for field in required_fields if field not in data]
+    
+    if missing_fields:
+        return {"error": f"Missing required fields: {', '.join(missing_fields)}"}, 400
+
+    if not isinstance(data.get('offset'), int):
+        return {"error": "'offset' must be an integer"}, 400
+    if not isinstance(data.get('name'), str):
+        return {"error": "'name' must be a string"}, 400
+    if data['type'] not in VALID_FIELD_TYPES:
+        return {"error": f"'type' must be one of {', '.join(VALID_FIELD_TYPES)}"}, 400
+    
+    # If the type requires a reference_type, validate it
+    if data['type'] in ['enum', 'object', 'bitfield', 'switch']:
+        if not data.get('reference_type'):
+            return {"error": "'reference_type' is required when 'type' is one of ['enum', 'object', 'bitfield', 'switch']"}, 400
+    
+    return None, None
+
+def validate_switch_field_data(data):
+    required_fields = ["name", "type"]
+    missing_fields = [field for field in required_fields if field not in data]
+    
+    if missing_fields:
+        return {"error": f"Missing required fields: {', '.join(missing_fields)}"}, 400
+
+    if not isinstance(data.get('name'), str):
+        return {"error": "'name' must be a string"}, 400
+    if data['type'] not in VALID_FIELD_TYPES:
+        return {"error": f"'type' must be one of {', '.join(VALID_FIELD_TYPES)}"}, 400
+    
+    # If the type requires a reference_type, validate it
+    if data['type'] in ['enum', 'object', 'bitfield', 'switch']:
+        if not data.get('reference_type'):
+            return {"error": "'reference_type' is required when 'type' is one of ['enum', 'object', 'bitfield', 'switch']"}, 400
+    
+    return None, None
+
+def validate_switch_dependency_data(data):
+    required_fields = ["name", "type"]
+    missing_fields = [field for field in required_fields if field not in data]
+
+    if missing_fields:
+        return {"error": f"Missing required fields: {', '.join(missing_fields)}"}, 400
+
+    if not isinstance(data["name"], str):
+        return {"error": "'name' must be a string"}, 400
+    if not isinstance(data["type"], str):
+        return {"error": "'type' must be a string"}, 400
+
+    if "size" in data and not isinstance(data["size"], int):
+        return {"error": "'size' must be an integer if provided"}, 400
+    if "reference_type" in data and not isinstance(data["reference_type"], str):
+        return {"error": "'reference_type' must be a string if provided"}, 400
+    if "reference_scope" in data and not isinstance(data["reference_scope"], str):
+        return {"error": "'reference_scope' must be a string if provided"}, 400
+    
+    if data['type'] in COMPLEX_TYPES:
+        if 'reference_type' not in data or not isinstance(data['reference_type'], str):
+            return {"error": "'reference_type' is required when 'type' is enum/object/bitfield"}, 400
+        if 'reference_scope' not in data or not isinstance(data['reference_scope'], str):
+            return {"error": "'reference_scope' is required when 'reference_type' is provided"}, 400
+
+    return None, None
+
+def validate_switch_option_data(data):
+    required_fields = ["value", "action_name", "action_type"]
+    missing_fields = [field for field in required_fields if field not in data]
+
+    if missing_fields:
+        return {"error": f"Missing required fields: {', '.join(missing_fields)}"}, 400
+
+    if not isinstance(data["value"], str):
+        return {"error": "'value' must be a string"}, 400
+    if not isinstance(data["action_name"], str):
+        return {"error": "'action_name' must be a string"}, 400
+    if not isinstance(data["action_type"], str):
+        return {"error": "'action_type' must be a string"}, 400
+
+    if "action_description" in data and not isinstance(data["action_description"], str):
+        return {"error": "'action_description' must be a string if provided"}, 400
+    if "action_size" in data and not isinstance(data["action_size"], int):
+        return {"error": "'action_size' must be an integer if provided"}, 400
+    if "action_notes" in data and not isinstance(data["action_notes"], str):
+        return {"error": "'action_notes' must be a string if provided"}, 400
+    if "reference_type" in data and not isinstance(data["reference_type"], str):
+        return {"error": "'reference_type' must be a string if provided"}, 400
+    if "element_type" in data and not isinstance(data["element_type"], str):
+        return {"error": "'element_type' must be a string if provided"}, 400
+    if "reference_scope" in data and not isinstance(data["reference_scope"], str):
+        return {"error": "'reference_scope' must be a string if provided"}, 400
+    if "until_condition" in data and not isinstance(data["until_condition"], dict):
+        return {"error": "'until_condition' must be a JSON object (dict) if provided"}, 400
+
+    return None, None
+
+def validate_usertype_data(data):
+    required_fields = ["type_name"]
+    missing_fields = [field for field in required_fields if field not in data]
+
+    if missing_fields:
+        return {"error": f"Missing required fields: {', '.join(missing_fields)}"}, 400
+
+    if not isinstance(data.get('type_name'), str):
+        return {"error": "'type_name' must be a string"}, 400
+
+    # If func_name is provided, validate it as a string
+    if data.get('func_name') and not isinstance(data.get('func_name'), str):
+        return {"error": "'func_name' must be a string if provided"}, 400
+
+    # If return_type is provided, validate it as a string
+    if data.get('return_type') and not isinstance(data.get('return_type'), str):
+        return {"error": "'return_type' must be a string if provided"}, 400
+
+    return None, None
+
+def validate_bitfield_field_data(data):
     required_fields = ["fieldName", "fieldDescription", "fieldNote", "fieldType", "bit", "startingBit", "endingBit", "referenceType"]
     missing_fields = [field for field in required_fields if field not in data]
     
@@ -159,8 +492,6 @@ def validate_bitfield_data(data):
         return {"error": "'fieldNote' must be a string"}, 400
     if not isinstance(data.get('fieldType'), str):
         return {"error": "'fieldType' must be a string"}, 400
-    if not isinstance(data.get('bit'), int):
-        return {"error": "'bit' must be an integer"}, 400
     if not isinstance(data.get('startingBit'), int):
         return {"error": "'startingBit' must be an integer"}, 400
     if not isinstance(data.get('endingBit'), int):
@@ -172,122 +503,9 @@ def validate_bitfield_data(data):
     if data['startingBit'] > data['endingBit']:
         return {"error": "'startingBit' cannot be greater than 'endingBit'"}, 400
 
-    return None, None
-
-def validate_enum_data(data):
-    if not isinstance(data.get('name'), str):
-        return {"error": "'name' must be a string"}, 400
-    if not isinstance(data.get('reference', ''), str):  
-        return {"error": "'reference' must be a string if provided"}, 400
-    if not isinstance(data.get('note', ''), str):  
-        return {"error": "'note' must be a string if provided"}, 400
-    if not isinstance(data.get('scope', ''), str):  
-        return {"error": "'scope' must be a string if provided"}, 400
-    if not isinstance(data.get('size', 0), int) or data.get('size', 0) < 0:
-        return {"error": "'size' must be a non-negative integer"}, 400
-    if not isinstance(data.get('additional_fields', {}), dict):  
-        return {"error": "'additional_fields' must be a dictionary if provided"}, 400
-
-    return None, None
-
-def validate_enum_value_data(data):
-    required_fields = ["fieldName"]
-    missing_fields = [field for field in required_fields if field not in data]
+    if data.get('endianness') not in ['big', 'little']:
+        return {"error": "'endianness' must be either 'big' or 'little'"}, 400
     
-    if missing_fields:
-        return {"error": f"Missing required fields: {', '.join(missing_fields)}"}, 400
-
-    if not isinstance(data.get('fieldName'), str):
-        return {"error": "'fieldName' must be a string"}, 400
-
-    return None, None
-
-def validate_object_data(data):
-    if not isinstance(data.get('name'), str):
-        return {"error": "'name' must be a string"}, 400
-    if not isinstance(data.get('properties', {}), dict):  
-        return {"error": "'properties' must be a dictionary"}, 400
-
-    return None, None
-
-def validate_direct_field_data(data):
-    required = ["reference", "type"]
-    missing = [field for field in required if field not in data]
-    if missing:
-        return {"error": f"Missing fields: {', '.join(missing)}"}, 400
-
-    if not isinstance(data["reference"], str):
-        return {"error": "'reference' must be a string"}, 400
-    if not isinstance(data["type"], str):
-        return {"error": "'type' must be a string"}, 400
-    if "note" in data and not isinstance(data["note"], str):
-        return {"error": "'note' must be a string"}, 400
-    if "listType" in data and not isinstance(data["listType"], str):
-        return {"error": "'listType' must be a string"}, 400
-    if "size" in data and not isinstance(data["size"], str):
-        return {"error": "'size' must be a string"}, 400
-
-    return None, None
-
-def validate_switch_data(data):
-    required = ["enumId", "enumValueId", "targetObjectId"]
-    missing = [field for field in required if field not in data]
-    if missing:
-        return {"error": f"Missing fields: {', '.join(missing)}"}, 400
-    return None, None
-
-def validate_offset_data(data):
-    if "targetObjectId" not in data:
-        return {"error": "Missing required field: targetObjectId"}, 400
-    return None, None
-
-def validate_usertype_data(data):
-    required_fields = ["typeName"]
-    missing_fields = [field for field in required_fields if field not in data]
-
-    if missing_fields:
-        return {"error": f"Missing required fields: {', '.join(missing_fields)}"}, 400
-
-    if not isinstance(data.get('typeName'), str):
-        return {"error": "'typeName' must be a string"}, 400
-    if data.get('funcName') and not isinstance(data.get('funcName'), str):
-        return {"error": "'funcName' must be a string if provided"}, 400
-    if data.get('returnType') and not isinstance(data.get('returnType'), str):
-        return {"error": "'returnType' must be a string if provided"}, 400
-
-    return None, None
-
-def validate_protoport_data(data):
-    required_fields = ["parentProtocol", "portNum"]
-    missing_fields = [field for field in required_fields if field not in data]
-    
-    if missing_fields:
-        return {"error": f"Missing required fields: {', '.join(missing_fields)}"}, 400
-
-    if not isinstance(data.get('parentProtocol'), str):
-        return {"error": "'parentProtocol' must be a string"}, 400
-    if not isinstance(data.get('portNum'), int):
-        return {"error": "'portNum' must be an integer"}, 400
-
-    return None, None
-
-VALID_FIELD_TYPES = {"uint", "bool", "void", "enum"}
-
-def validate_bitfield_field_data(data):
-    required = ["fieldName", "fieldType", "startingBit"]
-    missing = [f for f in required if f not in data]
-    if missing:
-        return {"error": f"Missing fields: {', '.join(missing)}"}, 400
-
-    if data["fieldType"] not in VALID_FIELD_TYPES:
-        return {"error": f"Invalid fieldType: {data['fieldType']}"}, 400
-
-    if data["fieldType"] == "enum" and not data.get("referenceType"):
-        return {"error": "'referenceType' is required for enum fieldType"}, 400
-
-    if "endingBit" in data and data["startingBit"] > data["endingBit"]:
-        return {"error": "'startingBit' cannot be greater than 'endingBit'"}, 400
-
     return None, None
 
 #configuration routes
@@ -329,63 +547,6 @@ def update_configuration(parser_name):
 
     db.session.commit()
     return jsonify({"message": "Configuration updated."}), 200
-
-# Protoport Routes
-@app.route('/protoports', methods=['GET'])
-def get_protoports():
-    protoports = Protoport.query.all()
-    return jsonify([protoport.parentprotocol for protoport in protoports]), 200
-
-@app.route('/protoports/<string:parentprotocol>', methods=['GET'])
-def get_protoport(parentprotocol):
-    protoport = Protoport.query.filter_by(parentprotocol=parentprotocol).first()
-    if not protoport:
-        return jsonify({"error": "Protoport not found"}), 404
-    return jsonify({
-        "parentprotocol": protoport.parentprotocol,
-        "portnum": protoport.portnum
-    }), 200
-
-@app.route('/protoports', methods=['POST'])
-def add_protoport():
-    data = request.get_json()
-
-    error_response, error_code = validate_protoport_data(data)
-    if error_response:
-        return jsonify(error_response), error_code
-
-    new_protoport = Protoport(
-        parentprotocol=data["parentProtocol"],
-        portnum=data["portNum"]
-    )
-    db.session.add(new_protoport)
-    db.session.commit()
-    return jsonify({"message": f"Protoport '{data['parentProtocol']}' added successfully."}), 201
-
-@app.route('/protoports/<string:parentprotocol>', methods=['DELETE'])
-def delete_protoport(parentprotocol):
-    protoport = Protoport.query.filter_by(parentprotocol=parentprotocol).first()
-    if protoport:
-        db.session.delete(protoport)
-        db.session.commit()
-        return '', 204
-    return jsonify({"error": "Protoport not found"}), 404
-
-@app.route('/protoports/<string:parentprotocol>', methods=['PUT'])
-def update_protoport(parentprotocol):
-    data = request.get_json()
-    protoport = Protoport.query.filter_by(parentprotocol=parentprotocol).first()
-
-    error_response, error_code = validate_protoport_data(data)
-    if error_response:
-        return jsonify(error_response), error_code
-
-    if protoport:
-        protoport.parentprotocol = data["parentProtocol"]
-        protoport.portnum = data["portNum"]
-        db.session.commit()
-        return '', 204
-    return jsonify({"error": "Protoport not found"}), 404
 
 # UserType Routes
 @app.route('/usertypes', methods=['GET'])
@@ -624,91 +785,85 @@ def delete_enum_value(id):
     return '', 204
 
 # Bitfield Routes
+# GET all bitfields
 @app.route('/bitfields', methods=['GET'])
 def get_bitfields():
     bitfields = Bitfield.query.all()
     return jsonify([{
-        "id": bitfield.id,
-        "field_name": bitfield.field_name,
-        "field_description": bitfield.field_description,
-        "field_note": bitfield.field_note,
-        "field_type": bitfield.field_type,
-        "bit": bitfield.bit,
-        "starting_bit": bitfield.starting_bit,
-        "ending_bit": bitfield.ending_bit,
-        "reference_type": bitfield.reference_type
-    } for bitfield in bitfields]), 200
+        "id": b.id,
+        "bitfield_name": b.bitfield_name,
+        "bitfield_reference": b.bitfield_reference,
+        "bitfield_note": b.bitfield_note,
+        "bitfield_size": b.bitfield_size,
+        "endianness": b.endianness
+    } for b in bitfields]), 200
 
+# GET a specific bitfield
 @app.route('/bitfields/<int:id>', methods=['GET'])
 def get_bitfield(id):
-    bitfield = Bitfield.query.filter_by(id=id).first()
+    bitfield = Bitfield.query.get(id)
     if not bitfield:
         return jsonify({"error": "Bitfield not found"}), 404
     return jsonify({
         "id": bitfield.id,
-        "field_name": bitfield.field_name,
-        "field_description": bitfield.field_description,
-        "field_note": bitfield.field_note,
-        "field_type": bitfield.field_type,
-        "bit": bitfield.bit,
-        "starting_bit": bitfield.starting_bit,
-        "ending_bit": bitfield.ending_bit,
-        "reference_type": bitfield.reference_type
+        "bitfield_name": bitfield.bitfield_name,
+        "bitfield_reference": bitfield.bitfield_reference,
+        "bitfield_note": bitfield.bitfield_note,
+        "bitfield_size": bitfield.bitfield_size,
+        "endianness": bitfield.endianness
     }), 200
 
+# CREATE a bitfield
 @app.route('/bitfields', methods=['POST'])
 def add_bitfield():
     data = request.get_json()
-
-    error_response, error_code = validate_bitfield_data(data)
+    error_response, status = validate_bitfield_data(data)
     if error_response:
-        return jsonify(error_response), error_code
+        return jsonify(error_response), status
 
-    new_bitfield = Bitfield(
-        field_name=data["fieldName"],
-        field_description=data["fieldDescription"],
-        field_note=data["fieldNote"],
-        field_type=data["fieldType"],
-        bit=data["bit"],
-        starting_bit=data["startingBit"],
-        ending_bit=data["endingBit"],
-        reference_type=data["referenceType"]
+    bitfield = Bitfield(
+        bitfield_name=data['bitfield_name'],
+        bitfield_reference=data.get('bitfield_reference'),
+        bitfield_note=data.get('bitfield_note'),
+        bitfield_size=data['bitfield_size'],
+        endianness=data.get('endianness')
     )
-    db.session.add(new_bitfield)
+    db.session.add(bitfield)
     db.session.commit()
-    return jsonify({"message": f"Bitfield '{data['fieldName']}' added successfully."}), 201
+    return jsonify({"message": f"Bitfield '{bitfield.bitfield_name}' created successfully", "id": bitfield.id}), 201
 
+# DELETE a bitfield
 @app.route('/bitfields/<int:id>', methods=['DELETE'])
 def delete_bitfield(id):
-    bitfield = Bitfield.query.filter_by(id=id).first()
-    if bitfield:
-        db.session.delete(bitfield)
-        db.session.commit()
-        return '', 204
-    return jsonify({"error": "Bitfield not found"}), 404
+    bitfield = Bitfield.query.get(id)
+    if not bitfield:
+        return jsonify({"error": "Bitfield not found"}), 404
+    db.session.delete(bitfield)
+    db.session.commit()
+    return '', 204
 
+# UPDATE a bitfield
 @app.route('/bitfields/<int:id>', methods=['PUT'])
 def update_bitfield(id):
+    bitfield = Bitfield.query.get(id)
+    if not bitfield:
+        return jsonify({"error": "Bitfield not found"}), 404
+
     data = request.get_json()
-    bitfield = Bitfield.query.filter_by(id=id).first()
-
-    error_response, error_code = validate_bitfield_data(data)
+    error_response, status = validate_bitfield_data(data)
     if error_response:
-        return jsonify(error_response), error_code
+        return jsonify(error_response), status
 
-    if bitfield:
-        bitfield.field_name = data.get("fieldName", bitfield.field_name)
-        bitfield.field_description = data.get("fieldDescription", bitfield.field_description)
-        bitfield.field_note = data.get("fieldNote", bitfield.field_note)
-        bitfield.field_type = data.get("fieldType", bitfield.field_type)
-        bitfield.bit = data.get("bit", bitfield.bit)
-        bitfield.starting_bit = data.get("startingBit", bitfield.starting_bit)
-        bitfield.ending_bit = data.get("endingBit", bitfield.ending_bit)
-        bitfield.reference_type = data.get("referenceType", bitfield.reference_type)
-        db.session.commit()
-        return jsonify({"message": "Bitfield updated successfully."}), 200
-    return jsonify({"error": "Bitfield not found"}), 404
+    bitfield.bitfield_name = data['bitfield_name']
+    bitfield.bitfield_reference = data.get('bitfield_reference')
+    bitfield.bitfield_note = data.get('bitfield_note')
+    bitfield.bitfield_size = data['bitfield_size']
+    bitfield.endianness = data.get('endianness')
+    
+    db.session.commit()
+    return jsonify({"message": "Bitfield updated successfully"}), 200
 
+# GET fields of a specific bitfield
 @app.route('/bitfields/<int:bitfield_id>/fields', methods=['GET'])
 def get_bitfield_fields(bitfield_id):
     bitfield = Bitfield.query.get(bitfield_id)
@@ -726,6 +881,7 @@ def get_bitfield_fields(bitfield_id):
         "ending_bit": f.ending_bit
     } for f in bitfield.fields]), 200
 
+# CREATE a field within a bitfield
 @app.route('/bitfields/<int:bitfield_id>/fields', methods=['POST'])
 def add_bitfield_field(bitfield_id):
     bitfield = Bitfield.query.get(bitfield_id)
@@ -733,25 +889,25 @@ def add_bitfield_field(bitfield_id):
         return jsonify({"error": "Bitfield not found"}), 404
 
     data = request.get_json()
-    error_response, error_code = validate_bitfield_field_data(data)
+    error_response, status = validate_bitfield_field_data(data)
     if error_response:
-        return jsonify(error_response), error_code
+        return jsonify(error_response), status
 
     new_field = BitfieldField(
         bitfield_id=bitfield_id,
-        field_name=data["fieldName"],
-        field_description=data.get("fieldDescription"),
-        field_note=data.get("fieldNote"),
-        field_type=data["fieldType"],
-        reference_type=data.get("referenceType"),
-        starting_bit=data["startingBit"],
-        ending_bit=data.get("endingBit")
+        field_name=data['field_name'],
+        field_description=data.get('field_description'),
+        field_note=data.get('field_note'),
+        field_type=data['field_type'],
+        reference_type=data.get('reference_type'),
+        starting_bit=data.get('starting_bit'),
+        ending_bit=data.get('ending_bit')
     )
-
     db.session.add(new_field)
     db.session.commit()
     return jsonify({"message": "Bitfield field added", "id": new_field.id}), 201
 
+# UPDATE a bitfield field
 @app.route('/bitfield-fields/<int:field_id>', methods=['PUT'])
 def update_bitfield_field(field_id):
     field = BitfieldField.query.get(field_id)
@@ -759,21 +915,22 @@ def update_bitfield_field(field_id):
         return jsonify({"error": "Bitfield field not found"}), 404
 
     data = request.get_json()
-    error_response, error_code = validate_bitfield_field_data(data)
+    error_response, status = validate_bitfield_field_data(data)
     if error_response:
-        return jsonify(error_response), error_code
+        return jsonify(error_response), status
 
-    field.field_name = data["fieldName"]
-    field.field_description = data.get("fieldDescription")
-    field.field_note = data.get("fieldNote")
-    field.field_type = data["fieldType"]
-    field.reference_type = data.get("referenceType")
-    field.starting_bit = data["startingBit"]
-    field.ending_bit = data.get("endingBit")
+    field.field_name = data['field_name']
+    field.field_description = data.get('field_description')
+    field.field_note = data.get('field_note')
+    field.field_type = data['field_type']
+    field.reference_type = data.get('reference_type')
+    field.starting_bit = data.get('starting_bit')
+    field.ending_bit = data.get('ending_bit')
 
     db.session.commit()
     return jsonify({"message": "Bitfield field updated"}), 200
 
+# DELETE a bitfield field
 @app.route('/bitfield-fields/<int:field_id>', methods=['DELETE'])
 def delete_bitfield_field(field_id):
     field = BitfieldField.query.get(field_id)
@@ -831,158 +988,159 @@ def update_object(name):
         return '', 204
     return jsonify({"error": "Object not found"}), 404
 
-#object routes with switches
+# GET all switches for a given object
+@app.route('/objects/<int:object_id>/switches', methods=['GET'])
+def get_switches_for_object(object_id):
+    switches = Switch.query.filter_by(object_id=object_id).all()
+    return jsonify([{
+        "id": sw.id,
+        "name": sw.name,
+        "default_action": sw.default_action,
+        "until_condition": sw.until_condition
+    } for sw in switches]), 200
+
+# GET a specific switch
+@app.route('/switches/<int:switch_id>', methods=['GET'])
+def get_switch(switch_id):
+    switch = Switch.query.get(switch_id)
+    if not switch:
+        return jsonify({"error": "Switch not found"}), 404
+
+    return jsonify({
+        "id": switch.id,
+        "name": switch.name,
+        "object_id": switch.object_id,
+        "default_action": switch.default_action,
+        "until_condition": switch.until_condition
+    }), 200
+
+# CREATE a switch
 @app.route('/objects/<int:object_id>/switches', methods=['POST'])
-def add_switch(object_id):
+def create_switch(object_id):
     obj = Object.query.get(object_id)
     if not obj:
         return jsonify({"error": "Object not found"}), 404
 
     data = request.get_json()
-    error_response, error_code = validate_switch_data(data)
-    if error_response:
-        return jsonify(error_response), error_code
-
-    switch = Switch(
+    new_switch = Switch(
+        name=data["name"],
         object_id=object_id,
-        enum_id=data["enumId"],
-        enum_value_id=data["enumValueId"],
-        target_object_id=data["targetObjectId"]
+        default_action=data.get("default_action"),
+        until_condition=data.get("until_condition")
     )
-    db.session.add(switch)
+    db.session.add(new_switch)
     db.session.commit()
+    return jsonify({"message": "Switch created", "id": new_switch.id}), 201
 
-    return jsonify({"message": "Switch added successfully", "switch_id": switch.id}), 201
-
-@app.route('/direct-fields', methods=['GET'])
-def get_all_direct_fields():
-    fields = DirectField.query.all()
-    return jsonify([{
-        "id": f.id,
-        "reference": f.reference,
-        "note": f.note,
-        "type": f.type,
-        "list_type": f.list_type,
-        "size": f.size
-    } for f in fields]), 200
-
-@app.route('/direct-fields/<int:field_id>', methods=['GET'])
-def get_direct_field(field_id):
-    f = DirectField.query.get(field_id)
-    if not f:
-        return jsonify({"error": "Direct field not found"}), 404
-    return jsonify({
-        "id": f.id,
-        "reference": f.reference,
-        "note": f.note,
-        "type": f.type,
-        "list_type": f.list_type,
-        "size": f.size
-    }), 200
-
-@app.route('/direct-fields', methods=['POST'])
-def create_direct_field():
-    data = request.get_json()
-    error_response, error_code = validate_direct_field_data(data)
-    if error_response:
-        return jsonify(error_response), error_code
-
-    new_field = DirectField(
-        reference=data["reference"],
-        note=data.get("note"),
-        type=data["type"],
-        list_type=data.get("listType"),
-        size=data.get("size")
-    )
-    db.session.add(new_field)
-    db.session.commit()
-    return jsonify({"message": "Direct field created", "field_id": new_field.id}), 201
-
-@app.route('/direct-fields/<int:field_id>', methods=['PUT'])
-def update_direct_field(field_id):
-    f = DirectField.query.get(field_id)
-    if not f:
-        return jsonify({"error": "Direct field not found"}), 404
+# UPDATE a switch
+@app.route('/switches/<int:switch_id>', methods=['PUT'])
+def update_switch(switch_id):
+    switch = Switch.query.get(switch_id)
+    if not switch:
+        return jsonify({"error": "Switch not found"}), 404
 
     data = request.get_json()
-    error_response, error_code = validate_direct_field_data(data)
-    if error_response:
-        return jsonify(error_response), error_code
-
-    f.reference = data["reference"]
-    f.note = data.get("note")
-    f.type = data["type"]
-    f.list_type = data.get("listType")
-    f.size = data.get("size")
+    switch.name = data.get("name", switch.name)
+    switch.default_action = data.get("default_action", switch.default_action)
+    switch.until_condition = data.get("until_condition", switch.until_condition)
     db.session.commit()
+    return jsonify({"message": "Switch updated"}), 200
 
-    return jsonify({"message": "Direct field updated"}), 200
-
-@app.route('/direct-fields/<int:field_id>', methods=['DELETE'])
-def delete_direct_field(field_id):
-    f = DirectField.query.get(field_id)
-    if not f:
-        return jsonify({"error": "Direct field not found"}), 404
-    db.session.delete(f)
+# DELETE a switch
+@app.route('/switches/<int:switch_id>', methods=['DELETE'])
+def delete_switch(switch_id):
+    switch = Switch.query.get(switch_id)
+    if not switch:
+        return jsonify({"error": "Switch not found"}), 404
+    db.session.delete(switch)
     db.session.commit()
     return '', 204
 
-@app.route('/objects/<int:object_id>/switches', methods=['GET'])
-def get_switches_for_object(object_id):
-    obj = Object.query.get(object_id)
-    if not obj:
-        return jsonify({"error": "Object not found"}), 404
-
+# GET dependencies for a switch
+@app.route('/switches/<int:switch_id>/dependencies', methods=['GET'])
+def get_switch_dependencies(switch_id):
+    deps = SwitchDependency.query.filter_by(switch_id=switch_id).all()
     return jsonify([{
-        "id": sw.id,
-        "enum_id": sw.enum_id,
-        "enum_value_id": sw.enum_value_id,
-        "target_object_id": sw.target_object_id,
-        "enum_name": sw.enum.name,
-        "enum_value": sw.enum_value.value,
-        "target_object_name": sw.target_object.name
-    } for sw in obj.switches]), 200
+        "id": dep.id,
+        "name": dep.name,
+        "type": dep.type,
+        "size": dep.size,
+        "reference_type": dep.reference_type,
+        "reference_scope": dep.reference_scope
+    } for dep in deps]), 200
 
-@app.route('/objects/<int:object_id>/offsets', methods=['POST'])
-def add_offset(object_id):
-    obj = Object.query.get(object_id)
-    if not obj:
-        return jsonify({"error": "Object not found"}), 404
-
+# POST a dependency
+@app.route('/switches/<int:switch_id>/dependencies', methods=['POST'])
+def add_switch_dependency(switch_id):
     data = request.get_json()
-    error_response, error_code = validate_offset_data(data)
-    if error_response:
-        return jsonify(error_response), error_code
-
-    target_obj = Object.query.get(data["targetObjectId"])
-    if not target_obj:
-        return jsonify({"error": "Target object not found"}), 404
-
-    new_offset = Offset(object_id=object_id, target_object_id=data["targetObjectId"])
-    db.session.add(new_offset)
+    dep = SwitchDependency(
+        switch_id=switch_id,
+        name=data["name"],
+        type=data["type"],
+        size=data.get("size"),
+        reference_type=data.get("reference_type"),
+        reference_scope=data.get("reference_scope")
+    )
+    db.session.add(dep)
     db.session.commit()
+    return jsonify({"message": "Dependency added", "id": dep.id}), 201
 
-    return jsonify({"message": "Offset added successfully", "offset_id": new_offset.id}), 201
+# DELETE a dependency
+@app.route('/switch-dependencies/<int:dep_id>', methods=['DELETE'])
+def delete_switch_dependency(dep_id):
+    dep = SwitchDependency.query.get(dep_id)
+    if not dep:
+        return jsonify({"error": "Dependency not found"}), 404
+    db.session.delete(dep)
+    db.session.commit()
+    return '', 204
 
-@app.route('/objects/<int:object_id>/offsets', methods=['GET'])
-def get_offsets_for_object(object_id):
-    obj = Object.query.get(object_id)
-    if not obj:
-        return jsonify({"error": "Object not found"}), 404
-
+# GET options for a switch
+@app.route('/switches/<int:switch_id>/options', methods=['GET'])
+def get_switch_options(switch_id):
+    opts = SwitchOption.query.filter_by(switch_id=switch_id).all()
     return jsonify([{
-        "id": off.id,
-        "target_object_id": off.target_object_id,
-        "target_object_name": off.target_object.name
-    } for off in obj.offsets]), 200
+        "id": opt.id,
+        "value": opt.value,
+        "action_name": opt.action_name,
+        "action_description": opt.action_description,
+        "action_type": opt.action_type,
+        "action_size": opt.action_size,
+        "action_notes": opt.action_notes,
+        "reference_type": opt.reference_type,
+        "element_type": opt.element_type,
+        "reference_scope": opt.reference_scope,
+        "until_condition": opt.until_condition
+    } for opt in opts]), 200
 
-@app.route('/offsets/<int:offset_id>', methods=['DELETE'])
-def delete_offset(offset_id):
-    offset = Offset.query.get(offset_id)
-    if not offset:
-        return jsonify({"error": "Offset not found"}), 404
+# POST a switch option
+@app.route('/switches/<int:switch_id>/options', methods=['POST'])
+def add_switch_option(switch_id):
+    data = request.get_json()
+    option = SwitchOption(
+        switch_id=switch_id,
+        value=data["value"],
+        action_name=data["action_name"],
+        action_description=data.get("action_description"),
+        action_type=data["action_type"],
+        action_size=data.get("action_size"),
+        action_notes=data.get("action_notes"),
+        reference_type=data.get("reference_type"),
+        element_type=data.get("element_type"),
+        reference_scope=data.get("reference_scope"),
+        until_condition=data.get("until_condition")
+    )
+    db.session.add(option)
+    db.session.commit()
+    return jsonify({"message": "Switch option added", "id": option.id}), 201
 
-    db.session.delete(offset)
+# DELETE a switch option
+@app.route('/switch-options/<int:option_id>', methods=['DELETE'])
+def delete_switch_option(option_id):
+    option = SwitchOption.query.get(option_id)
+    if not option:
+        return jsonify({"error": "Switch option not found"}), 404
+    db.session.delete(option)
     db.session.commit()
     return '', 204
 

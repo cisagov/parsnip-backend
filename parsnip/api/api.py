@@ -1,3 +1,4 @@
+#import packages, Flask for the routes SQL alchemy for SQL help
 from flask import Flask, jsonify, request
 from flask_sqlalchemy import SQLAlchemy
 import json
@@ -12,8 +13,8 @@ app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 # Initialize SQLAlchemy
 db = SQLAlchemy(app)
 
-# Define models for different data structures (enums, bitfields, etc.)
-#configuration model
+# Define models for different data structures
+#Configuration Model. includes Parser_name, entry_point, uses_tcp_ip, uses_layer_2, ethernet_protocol_number, port_tuples, scope  
 class Configuration(db.Model):
     __tablename__ = 'configurations'
     id = db.Column(db.Integer, primary_key=True)
@@ -35,25 +36,19 @@ class Configuration(db.Model):
             "port_tuples": self.port_tuples,
             "scope": self.scope
         }
-
-class Enum(db.Model):
-    __tablename__ = 'enums'
+    
+#User type. Linked with the Configuration on the configuration ID. includes type_name, func_name, return_type
+class UserType(db.Model):
+    __tablename__ = 'usertypes'
     id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String, nullable=False, unique=True)
-    reference = db.Column(db.String)
-    note = db.Column(db.String)
-    size = db.Column(db.Integer)
-    values = db.relationship('EnumValue', backref='enum', cascade="all, delete-orphan", lazy=True)
+    type_name = db.Column(db.String, nullable=False)
+    func_name = db.Column(db.String)
+    return_type = db.Column(db.String)
 
-class EnumValue(db.Model):
-    __tablename__ = 'enum_values'
-    id = db.Column(db.Integer, primary_key=True)
-    enum_id = db.Column(db.Integer, db.ForeignKey('enums.id'), nullable=False)
-    field_name = db.Column(db.String, nullable=False)
-    field_value = db.Column(db.String)
-    log_value = db.Column(db.String)
-    field_note = db.Column(db.String)
+    configuration_id = db.Column(db.Integer, db.ForeignKey('configurations.id'), nullable=False)
+    configuration = db.relationship('Configuration', backref=db.backref('user_types', cascade="all, delete-orphan", lazy=True))
 
+#Bitfield. includes bitfield_name, bitfield_reference, bitfield_note, bitfield_size, and fields which contains more info for bitfield fields 
 class Bitfield(db.Model):
     __tablename__ = 'bitfields'
 
@@ -61,11 +56,13 @@ class Bitfield(db.Model):
     bitfield_name = db.Column(db.String, nullable=False)
     bitfield_reference = db.Column(db.String, nullable=True)
     bitfield_note = db.Column(db.String, nullable=True)
-    bitfield_size = db.Column(db.Integer, nullable=False)  # Should validate as uint
-    endianness = db.Column(db.String, nullable=True)  # "big" or "little"
+    bitfield_size = db.Column(db.Integer, nullable=False)  
+    endianness = db.Column(db.String, nullable=True)
 
     fields = db.relationship("BitfieldField", backref="bitfield", cascade="all, delete-orphan")
 
+
+#linked to bitfields by ID, contains field_name, field_description, field_note, fireld_type, and reference type as well as starting bit and ending bit
 class BitfieldField(db.Model):
     __tablename__ = 'bitfield_fields'
 
@@ -75,12 +72,33 @@ class BitfieldField(db.Model):
     field_name = db.Column(db.String, nullable=False)
     field_description = db.Column(db.String, nullable=True)
     field_note = db.Column(db.String, nullable=True)
-    field_type = db.Column(db.String, nullable=False)  # Must be validated to allowed types
+    field_type = db.Column(db.String, nullable=False) 
     reference_type = db.Column(db.String, nullable=True)
 
     starting_bit = db.Column(db.Integer, nullable=False)
     ending_bit = db.Column(db.Integer, nullable=True)  # Optional for single-bit fields
 
+#Enums. includes, name, reference, note, size, values which contains Enum fields 
+class Enum(db.Model):
+    __tablename__ = 'enums'
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String, nullable=False, unique=True)
+    reference = db.Column(db.String)
+    note = db.Column(db.String)
+    size = db.Column(db.Integer)
+    values = db.relationship('EnumValue', backref='enum', cascade="all, delete-orphan", lazy=True)
+
+#EnumValue. linked by enum_id, includes field_name, field_value, log_value, field_note 
+class EnumValue(db.Model):
+    __tablename__ = 'enum_values'
+    id = db.Column(db.Integer, primary_key=True)
+    enum_id = db.Column(db.Integer, db.ForeignKey('enums.id'), nullable=False)
+    field_name = db.Column(db.String, nullable=False)
+    field_value = db.Column(db.String)
+    log_value = db.Column(db.String)
+    field_note = db.Column(db.String)
+
+#objects, includes, name, reference, note, log_independently, log_with_parent, endianess, scope, depends_on, and fields 
 class Object(db.Model):
     __tablename__ = 'objects'
     id = db.Column(db.Integer, primary_key=True)
@@ -96,6 +114,7 @@ class Object(db.Model):
     depends_on = db.relationship('ObjectDependency', backref='object', cascade="all, delete-orphan", lazy=True)
     fields = db.relationship('ObjectField', backref='object', cascade="all, delete-orphan", lazy=True)
 
+#used by the depends_on field, linked by object id, includes name, type, description, notes, endianess, size, reference type, reference structure
 class ObjectDependency(db.Model):
     __tablename__ = 'object_dependencies'
     id = db.Column(db.Integer, primary_key=True)
@@ -114,6 +133,7 @@ class ObjectDependency(db.Model):
     reference_type = db.Column(db.String)
     reference_scope = db.Column(db.String)
 
+#object fields list, linked on object_id, inclues offset, name, description, type, size, notes, reference_type, element_type, inputs, additional inputs, conditional fields 
 class ObjectField(db.Model):
     __tablename__ = 'object_fields'
     id = db.Column(db.Integer, primary_key=True)
@@ -140,6 +160,7 @@ class ObjectField(db.Model):
     # Until Field
     until_condition = db.Column(db.JSON) 
 
+#switches, linked by object ID, contains name, default action, until_condition, dependencies, options 
 class Switch(db.Model):
     __tablename__ = 'switches'
     id = db.Column(db.Integer, primary_key=True)
@@ -153,6 +174,7 @@ class Switch(db.Model):
     dependencies = db.relationship('SwitchDependency', backref='switch', cascade="all, delete-orphan", lazy=True)
     options = db.relationship('SwitchOption', backref='switch', cascade="all, delete-orphan", lazy=True)
 
+#switch dependency, linked on switch id. includes, name, type, size, reference_type, reference_scope
 class SwitchDependency(db.Model):
     __tablename__ = 'switch_dependencies'
     id = db.Column(db.Integer, primary_key=True)
@@ -168,6 +190,9 @@ class SwitchDependency(db.Model):
     reference_type = db.Column(db.String)
     reference_scope = db.Column(db.String)
 
+#need Default for switch here <-------
+
+#switch options linked on switch ID, includes value, and all actions as well as until conditions
 class SwitchOption(db.Model):
     __tablename__ = 'switch_options'
     id = db.Column(db.Integer, primary_key=True)
@@ -187,16 +212,6 @@ class SwitchOption(db.Model):
     reference_scope = db.Column(db.String)
 
     until_condition = db.Column(db.JSON)  # same format as in ObjectField
-
-class UserType(db.Model):
-    __tablename__ = 'usertypes'
-    id = db.Column(db.Integer, primary_key=True)
-    type_name = db.Column(db.String, nullable=False)
-    func_name = db.Column(db.String)
-    return_type = db.Column(db.String)
-
-    configuration_id = db.Column(db.Integer, db.ForeignKey('configurations.id'), nullable=False)
-    configuration = db.relationship('Configuration', backref=db.backref('user_types', cascade="all, delete-orphan", lazy=True))
 
 #initialize database
 with app.app_context():
@@ -1144,6 +1159,8 @@ def delete_switch_option(option_id):
     db.session.commit()
     return '', 204
 
+
+#NEEDS ATTENTION, USING OLD FRAMEWORK
 @app.route('/export_data', methods=['GET'])
 def export_data():
     all_data = {

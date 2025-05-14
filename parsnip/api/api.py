@@ -168,7 +168,13 @@ class Switch(db.Model):
     name = db.Column(db.String, nullable=False)
     object_id = db.Column(db.Integer, db.ForeignKey('objects.id'), nullable=False)
 
-    default_action = db.Column(db.String)  # “void” or reference
+    default_action = db.relationship(
+        'SwitchDefaultAction',
+        backref='switch',
+        uselist=False,
+        cascade="all, delete-orphan",
+        lazy=True
+    )
     until_condition = db.Column(db.JSON)  # same structure as object’s until (ENDOFDATA or COUNT)
 
     dependencies = db.relationship('SwitchDependency', backref='switch', cascade="all, delete-orphan", lazy=True)
@@ -190,8 +196,6 @@ class SwitchDependency(db.Model):
     reference_type = db.Column(db.String)
     reference_scope = db.Column(db.String)
 
-#need Default for switch here <-------
-
 #switch options linked on switch ID, includes value, and all actions as well as until conditions
 class SwitchOption(db.Model):
     __tablename__ = 'switch_options'
@@ -212,6 +216,23 @@ class SwitchOption(db.Model):
     reference_scope = db.Column(db.String)
 
     until_condition = db.Column(db.JSON)  # same format as in ObjectField
+
+class SwitchDefaultAction(db.Model):
+    __tablename__ = 'switch_default_actions'
+    id = db.Column(db.Integer, primary_key=True)
+    switch_id = db.Column(db.Integer, db.ForeignKey('switches.id'), nullable=False, unique=True)
+
+    # If the default is "void", all other fields can be null
+    type = db.Column(db.String)  # valid type or enum/bitfield/object
+    name = db.Column(db.String)
+    description = db.Column(db.String)
+    size = db.Column(db.Integer)
+    notes = db.Column(db.String)
+    reference_type = db.Column(db.String)
+    element_type = db.Column(db.String)
+    reference_scope = db.Column(db.String)
+    until_condition = db.Column(db.JSON)  # ENDOFDATA or COUNT-based
+
 
 #initialize database
 with app.app_context():
@@ -1021,11 +1042,26 @@ def get_switch(switch_id):
     if not switch:
         return jsonify({"error": "Switch not found"}), 404
 
+    # Fetch the associated default action
+    default_action = None
+    if switch.default_action:
+        default_action = {
+            "type": switch.default_action.type,
+            "name": switch.default_action.name,
+            "description": switch.default_action.description,
+            "size": switch.default_action.size,
+            "notes": switch.default_action.notes,
+            "reference_type": switch.default_action.reference_type,
+            "element_type": switch.default_action.element_type,
+            "reference_scope": switch.default_action.reference_scope,
+            "until_condition": switch.default_action.until_condition
+        }
+
     return jsonify({
         "id": switch.id,
         "name": switch.name,
         "object_id": switch.object_id,
-        "default_action": switch.default_action,
+        "default_action": default_action,
         "until_condition": switch.until_condition
     }), 200
 
@@ -1040,11 +1076,29 @@ def create_switch(object_id):
     new_switch = Switch(
         name=data["name"],
         object_id=object_id,
-        default_action=data.get("default_action"),
         until_condition=data.get("until_condition")
     )
     db.session.add(new_switch)
     db.session.commit()
+
+    # Handle default action if provided
+    default_action_data = data.get("default_action")
+    if default_action_data:
+        default_action = SwitchDefaultAction(
+            switch_id=new_switch.id,
+            type=default_action_data["type"],
+            name=default_action_data["name"],
+            description=default_action_data.get("description"),
+            size=default_action_data.get("size"),
+            notes=default_action_data.get("notes"),
+            reference_type=default_action_data.get("reference_type"),
+            element_type=default_action_data.get("element_type"),
+            reference_scope=default_action_data.get("reference_scope"),
+            until_condition=default_action_data.get("until_condition")
+        )
+        db.session.add(default_action)
+        db.session.commit()
+
     return jsonify({"message": "Switch created", "id": new_switch.id}), 201
 
 # UPDATE a switch
@@ -1056,8 +1110,36 @@ def update_switch(switch_id):
 
     data = request.get_json()
     switch.name = data.get("name", switch.name)
-    switch.default_action = data.get("default_action", switch.default_action)
     switch.until_condition = data.get("until_condition", switch.until_condition)
+
+    # Update or create default action
+    default_action_data = data.get("default_action")
+    if default_action_data:
+        if not switch.default_action:  # If no default action exists, create one
+            default_action = SwitchDefaultAction(
+                switch_id=switch.id,
+                type=default_action_data["type"],
+                name=default_action_data["name"],
+                description=default_action_data.get("description"),
+                size=default_action_data.get("size"),
+                notes=default_action_data.get("notes"),
+                reference_type=default_action_data.get("reference_type"),
+                element_type=default_action_data.get("element_type"),
+                reference_scope=default_action_data.get("reference_scope"),
+                until_condition=default_action_data.get("until_condition")
+            )
+            db.session.add(default_action)
+        else:  # If default action exists, update it
+            switch.default_action.type = default_action_data["type"]
+            switch.default_action.name = default_action_data["name"]
+            switch.default_action.description = default_action_data.get("description")
+            switch.default_action.size = default_action_data.get("size")
+            switch.default_action.notes = default_action_data.get("notes")
+            switch.default_action.reference_type = default_action_data.get("reference_type")
+            switch.default_action.element_type = default_action_data.get("element_type")
+            switch.default_action.reference_scope = default_action_data.get("reference_scope")
+            switch.default_action.until_condition = default_action_data.get("until_condition")
+
     db.session.commit()
     return jsonify({"message": "Switch updated"}), 200
 
@@ -1067,6 +1149,11 @@ def delete_switch(switch_id):
     switch = Switch.query.get(switch_id)
     if not switch:
         return jsonify({"error": "Switch not found"}), 404
+
+    # Delete the default action (if it exists)
+    if switch.default_action:
+        db.session.delete(switch.default_action)
+
     db.session.delete(switch)
     db.session.commit()
     return '', 204

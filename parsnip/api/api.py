@@ -37,7 +37,6 @@ class Configuration(db.Model):
             "scope": self.scope
         }
     
-#User type. Linked with the Configuration on the configuration ID. includes type_name, func_name, return_type
 class UserType(db.Model):
     __tablename__ = 'usertypes'
     id = db.Column(db.Integer, primary_key=True)
@@ -45,7 +44,10 @@ class UserType(db.Model):
     func_name = db.Column(db.String)
     return_type = db.Column(db.String)
 
-    configuration_id = db.Column(db.Integer, db.ForeignKey('configurations.id'), nullable=False)
+    # Make sure to add the configuration_id column here
+    configuration_id = db.Column(db.Integer, db.ForeignKey('configurations.id'), nullable=True)
+
+    # Define the relationship with the Configuration model
     configuration = db.relationship('Configuration', backref=db.backref('user_types', cascade="all, delete-orphan", lazy=True))
 
 #Bitfield. includes bitfield_name, bitfield_reference, bitfield_note, bitfield_size, and fields which contains more info for bitfield fields 
@@ -494,7 +496,7 @@ def validate_switch_option_data(data):
     return None, None
 
 def validate_usertype_data(data):
-    required_fields = ["type_name"]
+    required_fields = ["type_name"] 
     missing_fields = [field for field in required_fields if field not in data]
 
     if missing_fields:
@@ -570,10 +572,15 @@ def update_configuration(parser_name):
     if not config:
         return jsonify({"error": "Configuration not found"}), 404
 
-    # Validate exclusive TCP/IP vs Layer 2
-    if data.get('uses_tcp_ip') and data.get('uses_layer_2'):
-        return jsonify({"error": "Cannot set both 'uses_tcp_ip' and 'uses_layer_2' to true."}), 400
+    # Inject parser_name into the data so validation works
+    data['parser_name'] = parser_name
 
+    # Validate both logic and structure
+    error_response, error_code = validate_configuration_data(data)
+    if error_response:
+        return jsonify(error_response), error_code
+
+    # Apply updates
     config.entry_point = data.get('entry_point', config.entry_point)
     config.uses_tcp_ip = data.get('uses_tcp_ip', config.uses_tcp_ip)
     config.uses_layer_2 = data.get('uses_layer_2', config.uses_layer_2)
@@ -588,7 +595,11 @@ def update_configuration(parser_name):
 @app.route('/usertypes', methods=['GET'])
 def get_usertypes():
     usertypes = UserType.query.all()
-    return jsonify([usertype.type_name for usertype in usertypes]), 200
+    return jsonify([{
+        "type_name": usertype.type_name,
+        "func_name": usertype.func_name,
+        "return_type": usertype.return_type
+    } for usertype in usertypes]), 200
 
 @app.route('/usertypes/<string:type_name>', methods=['GET'])
 def get_usertype(type_name):
@@ -605,18 +616,22 @@ def get_usertype(type_name):
 def add_usertype():
     data = request.get_json()
 
+    # Validate the incoming data
     error_response, error_code = validate_usertype_data(data)
     if error_response:
         return jsonify(error_response), error_code
 
+    # Create new UserType with snake_case fields
     new_usertype = UserType(
-        type_name=data["typeName"],
-        func_name=data.get("funcName"),
-        return_type=data.get("returnType")
+        type_name=data["type_name"],  
+        func_name=data.get("func_name"),  
+        return_type=data.get("return_type")  
     )
     db.session.add(new_usertype)
     db.session.commit()
-    return jsonify({"message": f"UserType '{data['typeName']}' added successfully."}), 201
+
+    return jsonify({"message": f"UserType '{data['type_name']}' added successfully."}), 201
+
 
 @app.route('/usertypes/<string:type_name>', methods=['DELETE'])
 def delete_usertype(type_name):
@@ -637,9 +652,9 @@ def update_usertype(type_name):
         return jsonify(error_response), error_code
 
     if usertype:
-        usertype.type_name = data["typeName"]
-        usertype.func_name = data.get("funcName", usertype.func_name)
-        usertype.return_type = data.get("returnType", usertype.return_type)
+        usertype.type_name = data["type_name"]  
+        usertype.func_name = data.get("func_name", usertype.func_name)  
+        usertype.return_type = data.get("return_type", usertype.return_type)  
         db.session.commit()
         return '', 204
     return jsonify({"error": "UserType not found"}), 404
@@ -1314,4 +1329,4 @@ def export_data():
     return send_file('exported_data.json', as_attachment=True)
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(host="0.0.0.0", port=5000, debug=True)

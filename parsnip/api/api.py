@@ -87,10 +87,9 @@ class Enum(db.Model):
     name = db.Column(db.String, nullable=False, unique=True)
     reference = db.Column(db.String)
     note = db.Column(db.String)
-    size = db.Column(db.Integer)
+    size = db.Column(db.Integer, nullable=False)  
     values = db.relationship('EnumValue', backref='enum', cascade="all, delete-orphan", lazy=True)
 
-#EnumValue. linked by enum_id, includes field_name, field_value, log_value, field_note 
 class EnumValue(db.Model):
     __tablename__ = 'enum_values'
     id = db.Column(db.Integer, primary_key=True)
@@ -369,31 +368,46 @@ def validate_bitfield_field_data(data):
     return None, None
 
 def validate_enum_data(data):
+    # Check if 'name' is a string
     if not isinstance(data.get('name'), str):
         return {"error": "'name' must be a string"}, 400
+    
+    # Check if 'reference' is a string if provided
     if not isinstance(data.get('reference', ''), str):  
         return {"error": "'reference' must be a string if provided"}, 400
+    
+    # Check if 'note' is a string if provided
     if not isinstance(data.get('note', ''), str):  
         return {"error": "'note' must be a string if provided"}, 400
-    if not isinstance(data.get('size', 0), int) or data.get('size', 0) < 0:
+    
+    # Check if 'size' is a non-negative integer and part of valid values
+    if data.get('size') is None or not isinstance(data.get('size'), int) or data.get('size') < 0:
         return {"error": "'size' must be a non-negative integer"}, 400
-
+    
     if data.get('size') not in [8, 16, 32, 64]:
         return {"error": "'size' must be one of the following values: 8, 16, 32, 64"}, 400
 
     return None, None
 
 def validate_enum_value_data(data):
+    # Check for missing required fields
     required_fields = ["field_value", "field_name", "log_value"]
     missing_fields = [field for field in required_fields if field not in data]
     
     if missing_fields:
         return {"error": f"Missing required fields: {', '.join(missing_fields)}"}, 400
-
-    if not isinstance(data.get('field_value'), str):  # Or int, depending on spec
+    
+    # Check if 'field_value' is a string
+    if not isinstance(data.get('field_value'), str):
         return {"error": "'field_value' must be a string"}, 400
+    
+    # Check if 'log_value' is a string
     if not isinstance(data.get('log_value'), str):
         return {"error": "'log_value' must be a string"}, 400
+
+    # Optionally, check if 'field_note' is a string (optional field)
+    if 'field_note' in data and not isinstance(data.get('field_note'), str):
+        return {"error": "'field_note' must be a string if provided"}, 400
 
     return None, None
 
@@ -674,9 +688,7 @@ def get_enums():
         "name": enum.name,
         "reference": enum.reference,
         "note": enum.note,
-        "scope": enum.scope,
         "size": enum.size,
-        "additional_fields": enum.additional_fields
     } for enum in enums]), 200
 
 @app.route('/enums/<int:id>', methods=['GET'])
@@ -690,16 +702,13 @@ def get_enum(id):
         "name": enum.name,
         "reference": enum.reference,
         "note": enum.note,
-        "scope": enum.scope,
         "size": enum.size,
-        "additional_fields": enum.additional_fields,
         "values": [{
             "id": val.id,
             "field_name": val.field_name,
             "field_value": val.field_value,
             "log_value": val.log_value,
             "field_note": val.field_note,
-            "value": val.value
         } for val in enum.values]
     }), 200
 
@@ -715,9 +724,7 @@ def add_enum():
         name=data["name"],
         reference=data.get("reference"),
         note=data.get("note"),
-        scope=data.get("scope"),
         size=data.get("size", 0),
-        additional_fields=data.get("additional_fields", {})
     )
     db.session.add(new_enum)
     db.session.commit()
@@ -745,9 +752,7 @@ def update_enum(id):
         enum.name = data.get("name", enum.name)
         enum.reference = data.get("reference", enum.reference)
         enum.note = data.get("note", enum.note)
-        enum.scope = data.get("scope", enum.scope)
         enum.size = data.get("size", enum.size)
-        enum.additional_fields = data.get("additional_fields", enum.additional_fields)
         db.session.commit()
         return jsonify({"message": "Enum updated successfully."}), 200
     return jsonify({"error": "Enum not found"}), 404
@@ -765,7 +770,6 @@ def get_enum_values(enum_id):
         "field_value": val.field_value,
         "log_value": val.log_value,
         "field_note": val.field_note,
-        "value": val.value
     } for val in enum.values]), 200
 
 # Add a value to a given enum
@@ -786,7 +790,6 @@ def add_enum_value(enum_id):
         field_value=data.get("fieldValue"),
         log_value=data.get("logValue"),
         field_note=data.get("fieldNote"),
-        value=data.get("value")
     )
     db.session.add(new_value)
     db.session.commit()
@@ -805,7 +808,6 @@ def get_enum_value(id):
         "field_value": val.field_value,
         "log_value": val.log_value,
         "field_note": val.field_note,
-        "value": val.value,
         "enum_id": val.enum_id
     }), 200
 
@@ -825,7 +827,6 @@ def update_enum_value(id):
     val.field_value = data.get("fieldValue", val.field_value)
     val.log_value = data.get("logValue", val.log_value)
     val.field_note = data.get("fieldNote", val.field_note)
-    val.value = data.get("value", val.value)
 
     db.session.commit()
     return jsonify({"message": "Enum value updated successfully."}), 200

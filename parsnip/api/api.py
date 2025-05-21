@@ -592,72 +592,78 @@ def update_configuration(parser_name):
     return jsonify({"message": "Configuration updated."}), 200
 
 # UserType Routes
+# GET all usertypes
 @app.route('/usertypes', methods=['GET'])
 def get_usertypes():
     usertypes = UserType.query.all()
-    return jsonify([{
-        "type_name": usertype.type_name,
-        "func_name": usertype.func_name,
-        "return_type": usertype.return_type
-    } for usertype in usertypes]), 200
+    return jsonify([
+        {
+            "id": ut.id,
+            "type_name": ut.type_name,
+            "func_name": ut.func_name,
+            "return_type": ut.return_type,
+            "configuration_id": ut.configuration_id
+        }
+        for ut in usertypes
+    ]), 200
 
-@app.route('/usertypes/<string:type_name>', methods=['GET'])
-def get_usertype(type_name):
-    usertype = UserType.query.filter_by(type_name=type_name).first()
-    if not usertype:
-        return jsonify({"error": "UserType not found"}), 404
+# GET a single usertype by ID
+@app.route('/usertypes/<int:id>', methods=['GET'])
+def get_usertype(id):
+    usertype = UserType.query.get_or_404(id)
     return jsonify({
+        "id": usertype.id,
         "type_name": usertype.type_name,
         "func_name": usertype.func_name,
-        "return_type": usertype.return_type
+        "return_type": usertype.return_type,
+        "configuration_id": usertype.configuration_id
     }), 200
 
+# POST: Create a new usertype
 @app.route('/usertypes', methods=['POST'])
 def add_usertype():
     data = request.get_json()
 
-    # Validate the incoming data
     error_response, error_code = validate_usertype_data(data)
     if error_response:
         return jsonify(error_response), error_code
 
-    # Create new UserType with snake_case fields
     new_usertype = UserType(
-        type_name=data["type_name"],  
-        func_name=data.get("func_name"),  
-        return_type=data.get("return_type")  
+        type_name=data["type_name"],
+        func_name=data.get("func_name"),
+        return_type=data.get("return_type"),
+        configuration_id=data.get("configuration_id")
     )
     db.session.add(new_usertype)
     db.session.commit()
 
-    return jsonify({"message": f"UserType '{data['type_name']}' added successfully."}), 201
+    return jsonify({"message": f"UserType '{new_usertype.type_name}' added successfully.", "id": new_usertype.id}), 201
 
-
-@app.route('/usertypes/<string:type_name>', methods=['DELETE'])
-def delete_usertype(type_name):
-    usertype = UserType.query.filter_by(type_name=type_name).first()
-    if usertype:
-        db.session.delete(usertype)
-        db.session.commit()
-        return '', 204
-    return jsonify({"error": "UserType not found"}), 404
-
-@app.route('/usertypes/<string:type_name>', methods=['PUT'])
-def update_usertype(type_name):
+# PUT: Update an existing usertype by ID
+@app.route('/usertypes/<int:id>', methods=['PUT'])
+def update_usertype(id):
+    usertype = UserType.query.get_or_404(id)
     data = request.get_json()
-    usertype = UserType.query.filter_by(type_name=type_name).first()
 
     error_response, error_code = validate_usertype_data(data)
     if error_response:
         return jsonify(error_response), error_code
 
-    if usertype:
-        usertype.type_name = data["type_name"]  
-        usertype.func_name = data.get("func_name", usertype.func_name)  
-        usertype.return_type = data.get("return_type", usertype.return_type)  
-        db.session.commit()
-        return '', 204
-    return jsonify({"error": "UserType not found"}), 404
+    usertype.type_name = data["type_name"]
+    usertype.func_name = data.get("func_name", usertype.func_name)
+    usertype.return_type = data.get("return_type", usertype.return_type)
+    usertype.configuration_id = data.get("configuration_id", usertype.configuration_id)
+
+    db.session.commit()
+    return '', 204
+
+# DELETE a usertype by ID
+@app.route('/usertypes/<int:id>', methods=['DELETE'])
+def delete_usertype(id):
+    usertype = UserType.query.get_or_404(id)
+    db.session.delete(usertype)
+    db.session.commit()
+    return '', 204
 
 # Enum Routes
 @app.route('/enums', methods=['GET'])

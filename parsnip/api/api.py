@@ -786,10 +786,10 @@ def add_enum_value(enum_id):
 
     new_value = EnumValue(
         enum_id=enum_id,
-        field_name=data["fieldName"],
-        field_value=data.get("fieldValue"),
-        log_value=data.get("logValue"),
-        field_note=data.get("fieldNote"),
+        field_name=data["field_name"],
+        field_value=data.get("field_value"),
+        log_value=data.get("log_value"),
+        field_note=data.get("field_note"),
     )
     db.session.add(new_value)
     db.session.commit()
@@ -823,10 +823,10 @@ def update_enum_value(id):
     if error_response:
         return jsonify(error_response), error_code
 
-    val.field_name = data.get("fieldName", val.field_name)
-    val.field_value = data.get("fieldValue", val.field_value)
-    val.log_value = data.get("logValue", val.log_value)
-    val.field_note = data.get("fieldNote", val.field_note)
+    val.field_name = data.get("field_name", val.field_name)
+    val.field_value = data.get("field_value", val.field_value)
+    val.log_value = data.get("log_value", val.log_value)
+    val.field_note = data.get("field_note", val.field_note)
 
     db.session.commit()
     return jsonify({"message": "Enum value updated successfully."}), 200

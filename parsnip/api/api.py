@@ -5,6 +5,9 @@ import json
 import io
 import zipfile
 
+# Constants
+VALID_FIELD_TYPES = {"uint", "bool", "void", "enum", "object", "bitfield", "switch", "list"} # add time as a valid type
+
 # Initialize Flask app
 app = Flask(__name__)
 
@@ -16,7 +19,7 @@ app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db = SQLAlchemy(app)
 
 # Define models for different data structures
-#Configuration Model. includes Parser_name, entry_point, uses_tcp_ip, uses_layer_2, ethernet_protocol_number, port_tuples, scope, description, user_types  
+#Configuration Model. includes Parser_name, entry_point, uses_tcp_ip, uses_layer_2, ethernet_protocol_number, port_tuples, scope, description, user_types
 class Configuration(db.Model):
     __tablename__ = 'configurations'
     id = db.Column(db.Integer, primary_key=True)
@@ -50,7 +53,7 @@ class Configuration(db.Model):
             "uses_udp": self.uses_udp,
             "user_types": [ut.as_dict(custom_keys=False) for ut in self.user_types]
         }
-    
+
 class UserType(db.Model):
     __tablename__ = 'usertypes'
     id = db.Column(db.Integer, primary_key=True)
@@ -62,7 +65,7 @@ class UserType(db.Model):
     configuration_id = db.Column(db.Integer, db.ForeignKey('configurations.id'), nullable=True)
 
     def as_dict(self, custom_keys=False):
-        if custom_keys: 
+        if custom_keys:
             return {
                 "type_name": self.type_name,
                 "func_name": self.func_name,
@@ -85,7 +88,7 @@ class PortTuple(db.Model):
     configuration_id = db.Column(db.Integer, db.ForeignKey('configurations.id'), nullable=True)
 
     def as_dict(self, custom_keys=False):
-        if custom_keys: 
+        if custom_keys:
             return {
                     "protocol": self.protocol,
                     "port": self.port
@@ -98,8 +101,7 @@ class PortTuple(db.Model):
                 "configuration_id": self.configuration_id
             }
 
-
-#Bitfield. includes bitfield_name, bitfield_reference, bitfield_note, bitfield_size, and fields which contains more info for bitfield fields 
+#Bitfield. includes bitfield_name, bitfield_reference, bitfield_note, bitfield_size, and fields which contains more info for bitfield fields
 class Bitfield(db.Model):
     __tablename__ = 'bitfields'
 
@@ -107,7 +109,7 @@ class Bitfield(db.Model):
     bitfield_name = db.Column(db.String, nullable=False)
     bitfield_reference = db.Column(db.String, nullable=True)
     bitfield_note = db.Column(db.String, nullable=True)
-    bitfield_size = db.Column(db.Integer, nullable=False)  
+    bitfield_size = db.Column(db.Integer, nullable=False)
     endianness = db.Column(db.String, nullable=True)
 
     fields = db.relationship("BitfieldField", backref="bitfield", cascade="all, delete-orphan")
@@ -120,7 +122,7 @@ class Bitfield(db.Model):
                 "notes": self.bitfield_note,
                 "size": self.bitfield_size,
                 "fields": [ut.as_dict(custom_keys=True) for ut in self.fields],
-                "referenceCount": sum(1 for ut in self.fields if ut.reference_type is not None) 
+                "referenceCount": sum(1 for ut in self.fields if ut.reference_type is not None)
             }
 
         else:
@@ -134,9 +136,7 @@ class Bitfield(db.Model):
                 "fields": [ut.as_dict(custom_keys=False) for ut in self.fields]
             }
 
-
-
-#linked to bitfields by ID, contains field_name, field_description, field_note, fireld_type, and reference type as well as starting bit and ending bit
+#linked to bitfields by ID, contains field_name, field_description, field_note, field_type, and reference type as well as starting bit and ending bit
 class BitfieldField(db.Model):
     __tablename__ = 'bitfield_fields'
 
@@ -146,7 +146,7 @@ class BitfieldField(db.Model):
     field_name = db.Column(db.String, nullable=False)
     field_description = db.Column(db.String, nullable=True)
     field_note = db.Column(db.String, nullable=True)
-    field_type = db.Column(db.String, nullable=False) 
+    field_type = db.Column(db.String, nullable=False)
     reference_type = db.Column(db.String, nullable=True)
     #add scope field
     field_scope = db.Column(db.String, nullable=True)
@@ -190,16 +190,34 @@ class BitfieldField(db.Model):
 
             return data
 
-
-#Enums. includes, name, reference, note, size, values which contains Enum fields 
+#Enums. includes, name, reference, note, size, values which contains Enum fields
 class Enum(db.Model):
     __tablename__ = 'enums'
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String, nullable=False, unique=True)
     reference = db.Column(db.String)
     note = db.Column(db.String)
-    size = db.Column(db.Integer, nullable=False)  
+    size = db.Column(db.Integer, nullable=False)
     values = db.relationship('EnumValue', backref='enum', cascade="all, delete-orphan", lazy=True)
+
+    def as_dict(self, custom_keys=False):
+        if custom_keys:
+            return {
+                "name": self.name,
+                "reference": self.reference,
+                "notes": self.note,
+                "size": self.size,
+                "values": [v.as_dict(custom_keys=True) for v in self.values]
+            }
+        else:
+            return {
+                "id": self.id,
+                "name": self.name,
+                "reference": self.reference,
+                "note": self.note,
+                "size": self.size,
+                "values": [v.as_dict() for v in self.values]
+            }
 
 class EnumValue(db.Model):
     __tablename__ = 'enum_values'
@@ -210,7 +228,25 @@ class EnumValue(db.Model):
     log_value = db.Column(db.String)
     field_note = db.Column(db.String)
 
-#objects, includes, name, reference, note, log_independently, log_with_parent, endianess, scope, depends_on, and fields 
+    def as_dict(self, custom_keys=False):
+        if custom_keys:
+            return {
+                "name": self.field_name,
+                "value": self.field_value,
+                "log": self.log_value,
+                "notes": self.field_note
+            }
+        else:
+            return {
+                "id": self.id,
+                "enum_id": self.enum_id,
+                "field_name": self.field_name,
+                "field_value": self.field_value,
+                "log_value": self.log_value,
+                "field_note": self.field_note
+            }
+
+#objects, includes, name, reference, note, log_independently, log_with_parent, endianess, scope, depends_on, and fields
 class Object(db.Model):
     __tablename__ = 'objects'
     id = db.Column(db.Integer, primary_key=True)
@@ -225,6 +261,33 @@ class Object(db.Model):
 
     depends_on = db.relationship('ObjectDependency', backref='object', cascade="all, delete-orphan", lazy=True)
     fields = db.relationship('ObjectField', backref='object', cascade="all, delete-orphan", lazy=True)
+
+    def as_dict(self, custom_keys=False):
+        if custom_keys:
+            return {
+                "Name": self.name,
+                "Reference": self.reference,
+                "Notes": self.note,
+                "LogIndependently": self.log_independently,
+                "LogWithParent": self.log_with_parent,
+                "Endianness": self.endianness,
+                "Scope": self.scope,
+                "DependsOn": [dep.as_dict(custom_keys=True) for dep in self.depends_on],
+                "Fields": [field.as_dict(custom_keys=True) for field in self.fields]
+            }
+        else:
+            return {
+                "id": self.id,
+                "name": self.name,
+                "reference": self.reference,
+                "note": self.note,
+                "log_independently": self.log_independently,
+                "log_with_parent": self.log_with_parent,
+                "endianness": self.endianness,
+                "scope": self.scope,
+                "depends_on": [dep.as_dict() for dep in self.depends_on],
+                "fields": [field.as_dict() for field in self.fields]
+            }
 
 #used by the depends_on field, linked by object id, includes name, type, description, notes, endianess, size, reference type, reference structure
 class ObjectDependency(db.Model):
@@ -245,7 +308,33 @@ class ObjectDependency(db.Model):
     reference_type = db.Column(db.String)
     reference_scope = db.Column(db.String)
 
-#object fields list, linked on object_id, inclues offset, name, description, type, size, notes, reference_type, element_type, inputs, additional inputs, conditional fields 
+    def as_dict(self, custom_keys=False):
+        if custom_keys:
+            return {
+                "Name": self.name,
+                "Type": self.type,
+                "Description": self.description,
+                "Notes": self.notes,
+                "Endianness": self.endianness,
+                "Size": self.size,
+                "ReferenceType": self.reference_type,
+                "ReferenceScope": self.reference_scope
+            }
+        else:
+            return {
+                "id": self.id,
+                "object_id": self.object_id,
+                "name": self.name,
+                "type": self.type,
+                "description": self.description,
+                "notes": self.notes,
+                "endianness": self.endianness,
+                "size": self.size,
+                "reference_type": self.reference_type,
+                "reference_scope": self.reference_scope
+            }
+
+#object fields list, linked on object_id, inclues offset, name, description, type, size, notes, reference_type, element_type, inputs, additional inputs, conditional fields
 class ObjectField(db.Model):
     __tablename__ = 'object_fields'
     id = db.Column(db.Integer, primary_key=True)
@@ -257,26 +346,62 @@ class ObjectField(db.Model):
     type = db.Column(db.String, nullable=False)  # enum, object, bitfield, switch, list, or valid type
     size = db.Column(db.Integer)
     notes = db.Column(db.String)
-    
+
     reference_type = db.Column(db.String)
     element_type = db.Column(db.String)
     reference_scope = db.Column(db.String)
 
     # Inputs
-    inputs = db.Column(db.JSON) 
-    additional_inputs = db.Column(db.JSON) 
+    inputs = db.Column(db.JSON)
+    additional_inputs = db.Column(db.JSON)
 
     # Conditional Fields
-    conditional_fields = db.Column(db.JSON) 
+    conditional_fields = db.Column(db.JSON)
 
     # Until Field
-    until_condition = db.Column(db.JSON) 
+    until_condition = db.Column(db.JSON)
 
-#switches, linked by object ID, contains name, default action, until_condition, dependencies, options 
+    def as_dict(self, custom_keys=False):
+        if custom_keys:
+            return {
+                "Offset": self.offset,
+                "Name": self.name,
+                "Description": self.description,
+                "Type": self.type,
+                "Size": self.size,
+                "Notes": self.notes,
+                "ReferenceType": self.reference_type,
+                "ElementType": self.element_type,
+                "ReferenceScope": self.reference_scope,
+                "Inputs": self.inputs,
+                "AdditionalInputs": self.additional_inputs,
+                "ConditionalFields": self.conditional_fields,
+                "UntilCondition": self.until_condition
+            }
+        else:
+            return {
+                "id": self.id,
+                "object_id": self.object_id,
+                "offset": self.offset,
+                "name": self.name,
+                "description": self.description,
+                "type": self.type,
+                "size": self.size,
+                "notes": self.notes,
+                "reference_type": self.reference_type,
+                "element_type": self.element_type,
+                "reference_scope": self.reference_scope,
+                "inputs": self.inputs,
+                "additional_inputs": self.additional_inputs,
+                "conditional_fields": self.conditional_fields,
+                "until_condition": self.until_condition
+            }
+
+#switches, linked by object ID, contains name, default action, until_condition, dependencies, options
 class Switch(db.Model):
     __tablename__ = 'switches'
     id = db.Column(db.Integer, primary_key=True)
-    
+
     name = db.Column(db.String, nullable=False)
     object_id = db.Column(db.Integer, db.ForeignKey('objects.id'), nullable=False)
 
@@ -345,12 +470,11 @@ class SwitchDefaultAction(db.Model):
     reference_scope = db.Column(db.String)
     until_condition = db.Column(db.JSON)  # ENDOFDATA or COUNT-based
 
-
 #initialize database
 with app.app_context():
     db.create_all()
 
-VALID_FIELD_TYPES = {"uint", "bool", "void", "enum", "object", "bitfield", "switch", "list"} # add time as a valid type
+
 COMPLEX_TYPES = {'enum', 'object', 'bitfield'}
 VALID_UINT_SIZES = [8, 16, 32, 64]
 VALID_ENDIANNESS = ['big', 'little']
@@ -358,7 +482,7 @@ VALID_ENDIANNESS = ['big', 'little']
 def validate_configuration_data(data):
     required_fields = ['parser_name', 'entry_point', 'uses_tcp_ip', 'uses_layer_2']
     missing_fields = [field for field in required_fields if field not in data]
-    
+
     if missing_fields:
         return {"error": f"Missing required fields: {', '.join(missing_fields)}"}, 400
 
@@ -390,8 +514,7 @@ def validate_configuration_data(data):
         return {"error": "'long description must be a string"}, 400
     if not isinstance(data.get('uses_udp'), bool):
         return {"error": "'uses_udp must be a boolean"}, 400
-    
-    
+
     # Default scope if not provided
     if 'scope' not in data:
         data['scope'] = ["general"]
@@ -423,7 +546,7 @@ def validate_configuration_data(data):
 def validate_bitfield_data(data):
     required_fields = ['bitfield_name', 'bitfield_size']
     missing_fields = [field for field in required_fields if field not in data]
-    
+
     if missing_fields:
         return {"error": f"Missing required fields: {', '.join(missing_fields)}"}, 400
 
@@ -444,8 +567,6 @@ def validate_bitfield_data(data):
         return {"error": "'bitfield_note' must be a string"}, 400
 
     return None, None
-
-VALID_FIELD_TYPES = ['uint', 'bool', 'void', 'enum']
 
 def validate_bitfield_field_data(data):
     required_fields = ['field_name', 'field_type']
@@ -507,19 +628,19 @@ def validate_enum_data(data):
     # Check if 'name' is a string
     if not isinstance(data.get('name'), str):
         return {"error": "'name' must be a string"}, 400
-    
+
     # Check if 'reference' is a string if provided
-    if not isinstance(data.get('reference', ''), str):  
+    if not isinstance(data.get('reference', ''), str):
         return {"error": "'reference' must be a string if provided"}, 400
-    
+
     # Check if 'note' is a string if provided
-    if not isinstance(data.get('note', ''), str):  
+    if not isinstance(data.get('note', ''), str):
         return {"error": "'note' must be a string if provided"}, 400
-    
+
     # Check if 'size' is a non-negative integer and part of valid values
     if data.get('size') is None or not isinstance(data.get('size'), int) or data.get('size') < 0:
         return {"error": "'size' must be a non-negative integer"}, 400
-    
+
     if data.get('size') not in [8, 16, 32, 64]:
         return {"error": "'size' must be one of the following values: 8, 16, 32, 64"}, 400
 
@@ -529,14 +650,14 @@ def validate_enum_value_data(data):
     # Check for missing required fields
     required_fields = ["field_value", "field_name", "log_value"]
     missing_fields = [field for field in required_fields if field not in data]
-    
+
     if missing_fields:
         return {"error": f"Missing required fields: {', '.join(missing_fields)}"}, 400
-    
+
     # Check if 'field_value' is a string
     if not isinstance(data.get('field_value'), str):
         return {"error": "'field_value' must be a string"}, 400
-    
+
     # Check if 'log_value' is a string
     if not isinstance(data.get('log_value'), str):
         return {"error": "'log_value' must be a string"}, 400
@@ -550,7 +671,7 @@ def validate_enum_value_data(data):
 def validate_object_field_data(data):
     required_fields = ["offset", "name", "type"]
     missing_fields = [field for field in required_fields if field not in data]
-    
+
     if missing_fields:
         return {"error": f"Missing required fields: {', '.join(missing_fields)}"}, 400
 
@@ -560,18 +681,18 @@ def validate_object_field_data(data):
         return {"error": "'name' must be a string"}, 400
     if data['type'] not in VALID_FIELD_TYPES:
         return {"error": f"'type' must be one of {', '.join(VALID_FIELD_TYPES)}"}, 400
-    
+
     # If the type requires a reference_type, validate it
     if data['type'] in ['enum', 'object', 'bitfield', 'switch']:
         if not data.get('reference_type'):
             return {"error": "'reference_type' is required when 'type' is one of ['enum', 'object', 'bitfield', 'switch']"}, 400
-    
+
     return None, None
 
 def validate_switch_field_data(data):
     required_fields = ["name", "type"]
     missing_fields = [field for field in required_fields if field not in data]
-    
+
     if missing_fields:
         return {"error": f"Missing required fields: {', '.join(missing_fields)}"}, 400
 
@@ -579,12 +700,39 @@ def validate_switch_field_data(data):
         return {"error": "'name' must be a string"}, 400
     if data['type'] not in VALID_FIELD_TYPES:
         return {"error": f"'type' must be one of {', '.join(VALID_FIELD_TYPES)}"}, 400
-    
+
     # If the type requires a reference_type, validate it
     if data['type'] in ['enum', 'object', 'bitfield', 'switch']:
         if not data.get('reference_type'):
             return {"error": "'reference_type' is required when 'type' is one of ['enum', 'object', 'bitfield', 'switch']"}, 400
-    
+
+    return None, None
+
+def validate_object_dependency_data(data):
+    required_fields = ["name", "type"]
+    missing_fields = [field for field in required_fields if field not in data]
+
+    if missing_fields:
+        return {"error": f"Missing required fields: {', '.join(missing_fields)}"}, 400
+
+    if not isinstance(data["name"], str):
+        return {"error": "'name' must be a string"}, 400
+    if not isinstance(data["type"], str):
+        return {"error": "'type' must be a string"}, 400
+
+    if "size" in data and not isinstance(data["size"], int):
+        return {"error": "'size' must be an integer if provided"}, 400
+    if "reference_type" in data and not isinstance(data["reference_type"], str):
+        return {"error": "'reference_type' must be a string if provided"}, 400
+    if "reference_scope" in data and not isinstance(data["reference_scope"], str):
+        return {"error": "'reference_scope' must be a string if provided"}, 400
+
+    if data['type'] in COMPLEX_TYPES:
+        if 'reference_type' not in data or not isinstance(data['reference_type'], str):
+            return {"error": "'reference_type' is required when 'type' is enum/object/bitfield"}, 400
+        if 'reference_scope' not in data or not isinstance(data['reference_scope'], str):
+            return {"error": "'reference_scope' is required when 'reference_type' is provided"}, 400
+
     return None, None
 
 def validate_switch_dependency_data(data):
@@ -605,7 +753,7 @@ def validate_switch_dependency_data(data):
         return {"error": "'reference_type' must be a string if provided"}, 400
     if "reference_scope" in data and not isinstance(data["reference_scope"], str):
         return {"error": "'reference_scope' must be a string if provided"}, 400
-    
+
     if data['type'] in COMPLEX_TYPES:
         if 'reference_type' not in data or not isinstance(data['reference_type'], str):
             return {"error": "'reference_type' is required when 'type' is enum/object/bitfield"}, 400
@@ -646,7 +794,7 @@ def validate_switch_option_data(data):
     return None, None
 
 def validate_usertype_data(data):
-    required_fields = ["type_name"] 
+    required_fields = ["type_name"]
     missing_fields = [field for field in required_fields if field not in data]
 
     if missing_fields:
@@ -767,12 +915,12 @@ def update_configuration(parser_name):
     #error_response, error_code = validate_configuration_data(data)
     #if error_response:
         #return jsonify(error_response), error_code
-    
+
     if not config:
         config = Configuration(
             parser_name=parser_name,
             entry_point="",
-            uses_tcp_ip=True, 
+            uses_tcp_ip=True,
             uses_layer_2=False,
             uses_udp=False,
             port_tuples=[],
@@ -785,7 +933,7 @@ def update_configuration(parser_name):
     error_response, error_code = validate_configuration_data(data)
     if error_response:
         return jsonify(error_response), error_code
-    
+
     # Apply updates
     config.entry_point = data.get('entry_point', config.entry_point)
     config.uses_tcp_ip = data.get('uses_tcp_ip', config.uses_tcp_ip)
@@ -799,8 +947,7 @@ def update_configuration(parser_name):
     db.session.commit()
     return jsonify({"message": "Configuration updated."}), 200
 
-
-# UserType Routes
+# PortTuple Routes
 # GET all port tuples
 @app.route('/porttuples', methods=['GET'])
 def get_porttuples():
@@ -870,6 +1017,79 @@ def delete_porttuple(id):
     db.session.commit()
     return '', 204
 
+# UserType Routes
+# GET all usertypes
+@app.route('/usertypes', methods=['GET'])
+def get_usertypes():
+    usertypes = UserType.query.all()
+    return jsonify([
+        {
+            "id": ut.id,
+            "type_name": ut.type_name,
+            "func_name": ut.func_name,
+            "return_type": ut.return_type,
+            "configuration_id": ut.configuration_id
+        }
+        for ut in usertypes
+    ]), 200
+
+# GET a single usertype by ID
+@app.route('/usertypes/<int:id>', methods=['GET'])
+def get_usertype(id):
+    usertype = UserType.query.get_or_404(id)
+    return jsonify({
+        "id": usertype.id,
+        "type_name": usertype.type_name,
+        "func_name": usertype.func_name,
+        "return_type": usertype.return_type,
+        "configuration_id": usertype.configuration_id
+    }), 200
+
+# POST: Create a new usertype
+@app.route('/usertypes', methods=['POST'])
+def add_usertype():
+    data = request.get_json()
+
+    error_response, error_code = validate_usertype_data(data)
+    if error_response:
+        return jsonify(error_response), error_code
+
+    new_usertype = UserType(
+        type_name=data["type_name"],
+        func_name=data.get("func_name"),
+        return_type=data.get("return_type"),
+        configuration_id=data.get("configuration_id")
+    )
+    db.session.add(new_usertype)
+    db.session.commit()
+
+    return jsonify({"message": f"UserType '{new_usertype.type_name}' added successfully.", "id": new_usertype.id}), 201
+
+# PUT: Update an existing usertype by ID
+@app.route('/usertypes/<int:id>', methods=['PUT'])
+def update_usertype(id):
+    usertype = UserType.query.get_or_404(id)
+    data = request.get_json()
+
+    error_response, error_code = validate_usertype_data(data)
+    if error_response:
+        return jsonify(error_response), error_code
+
+    usertype.type_name = data["type_name"]
+    usertype.func_name = data.get("func_name", usertype.func_name)
+    usertype.return_type = data.get("return_type", usertype.return_type)
+    usertype.configuration_id = data.get("configuration_id", usertype.configuration_id)
+
+    db.session.commit()
+    return '', 204
+
+# DELETE a usertype by ID
+@app.route('/usertypes/<int:id>', methods=['DELETE'])
+def delete_usertype(id):
+    usertype = UserType.query.get_or_404(id)
+    db.session.delete(usertype)
+    db.session.commit()
+    return '', 204
 
 # UserType Routes
 # GET all usertypes
@@ -1062,6 +1282,31 @@ def add_enum_value(enum_id):
     db.session.commit()
     return jsonify({"message": "Enum value added successfully.", "id": new_value.id}), 201
 
+@app.route('/enums/download', methods=['GET'])
+def download_enums_il():
+    try:
+        enums = Enum.query.all()
+        enums_dict = [e.as_dict(custom_keys=True) for e in enums]
+        il_content = json.dumps(enums_dict,indent=2)
+
+        # Create zip in memory
+        memory_file = io.BytesIO()
+        with zipfile.ZipFile(memory_file, 'w', zipfile.ZIP_DEFLATED) as zipf:
+            zipf.writestr(f"enums.json", il_content)
+
+        memory_file.seek(0)
+
+        # Return the zip file
+        return send_file(
+            memory_file,
+            mimetype='application/zip',
+            as_attachment=True,
+            download_name=f"enums.zip"
+        )
+    except Exception as e:
+        print(f"Error: {e}")
+        return {"error": str(e)}, 500
+
 # Get a specific enum value
 @app.route('/enumvalues/<int:id>', methods=['GET'])
 def get_enum_value(id):
@@ -1184,7 +1429,7 @@ def update_bitfield(id):
     bitfield.bitfield_note = data.get('bitfield_note')
     bitfield.bitfield_size = data['bitfield_size']
     bitfield.endianness = data.get('endianness')
-    
+
     db.session.commit()
     return jsonify({"message": "Bitfield updated successfully"}), 200
 
@@ -1208,33 +1453,37 @@ def get_bitfield_fields(bitfield_id):
         "field_scope": f.field_scope
     } for f in bitfield.fields]), 200
 
-# CREATE a field within a bitfield
-@app.route('/bitfields/<int:bitfield_id>/fields', methods=['POST'])
-def add_bitfield_field(bitfield_id):
-    bitfield = Bitfield.query.get(bitfield_id)
-    if not bitfield:
-        return jsonify({"error": "Bitfield not found"}), 404
+# GET bitfields in json format to download
+@app.route('/bitfields/download', methods=['GET'])
+def download_bitfields_il():
+    try:
+        #use as example to extract all the bitfields
+        bitfields = Bitfield.query.all()
 
-    data = request.get_json()
-    error_response, status = validate_bitfield_field_data(data)
-    if error_response:
-        return jsonify(error_response), status
+        bitfields_dict = [b.as_dict(custom_keys=True) for b in bitfields]
+        # Get dictionary from model
+        il_content = json.dumps(bitfields_dict, indent=2)
 
-    new_field = BitfieldField(
-        bitfield_id=bitfield_id,
-        field_name=data['field_name'],
-        field_description=data.get('field_description'),
-        field_note=data.get('field_note'),
-        field_type=data['field_type'],
-        reference_type=data.get('reference_type'),
-        starting_bit=data.get('starting_bit'),
-        ending_bit=data.get('ending_bit'),
-        bit_range=data.get('bit_range'),
-        field_scope=data.get('field_scope')
-    )
-    db.session.add(new_field)
-    db.session.commit()
-    return jsonify({"message": "Bitfield field added", "id": new_field.id}), 201
+        #raw_dict = bitfields.as_dict()
+
+        # Create zip in memory
+        memory_file = io.BytesIO()
+        with zipfile.ZipFile(memory_file, 'w', zipfile.ZIP_DEFLATED) as zipf:
+            zipf.writestr(f"bitfields.json", il_content)
+
+        memory_file.seek(0)
+
+        # Return the zip file
+        return send_file(
+            memory_file,
+            mimetype='application/zip',
+            as_attachment=True,
+            download_name=f"bitfields.zip"
+        )
+
+    except Exception as e:
+        print(f"ERROR: {e}")
+        return {"error": str(e)}, 500
 
 # UPDATE a bitfield field
 @app.route('/bitfield-fields/<int:field_id>', methods=['PUT'])
@@ -1272,84 +1521,31 @@ def delete_bitfield_field(field_id):
     db.session.commit()
     return '', 204
 
-# GET bitfields in json format to download
-@app.route('/bitfields/download', methods=['GET'])
-def download_bitfields_il():
+@app.route('/objects/download', methods=['GET'])
+def download_objects_il():
     try:
-        #use as example to extract all the bitfields
-        bitfields = Bitfield.query.all()
-    
-        bitfields_dict = [b.as_dict(custom_keys=True) for b in bitfields]
-        # Get dictionary from model
-        il_content = json.dumps(bitfields_dict, indent=2)
+        objects = Object.query.all()
+        objects_dict = [obj.as_dict(custom_keys=True) for obj in objects]
+        il_content = json.dumps(objects_dict, indent=2)
 
-        #raw_dict = bitfields.as_dict()
-
-        # Create zip in memory
         memory_file = io.BytesIO()
         with zipfile.ZipFile(memory_file, 'w', zipfile.ZIP_DEFLATED) as zipf:
-            zipf.writestr(f"bitfields.json", il_content)
+            zipf.writestr(f"objects.json", il_content)
 
         memory_file.seek(0)
 
-        # Return the zip file
         return send_file(
             memory_file,
             mimetype='application/zip',
             as_attachment=True,
-            download_name=f"bitfields.zip"
+            download_name=f"objects.zip"
         )
 
     except Exception as e:
         print(f"ERROR: {e}")
         return {"error": str(e)}, 500
 
-# Objects Routes
-@app.route('/objects', methods=['GET'])
-def get_objects():
-    objects = Object.query.all()
-    return jsonify([obj.name for obj in objects]), 200
-
-@app.route('/objects/<string:name>', methods=['GET'])
-def get_object(name):
-    obj = Object.query.filter_by(name=name).first()
-    if obj:
-        return jsonify({
-            "name": obj.name,
-            "properties": obj.properties
-        }), 200
-    return jsonify({"error": "Object not found"}), 404
-
-@app.route('/objects', methods=['POST'])
-def add_object():
-    data = request.get_json()
-    name = data.get('name')
-    properties = data.get('properties')
-    new_object = Object(name=name, properties=properties)
-    db.session.add(new_object)
-    db.session.commit()
-    return '', 201
-
-@app.route('/objects/<string:name>', methods=['DELETE'])
-def delete_object(name):
-    obj = Object.query.filter_by(name=name).first()
-    if obj:
-        db.session.delete(obj)
-        db.session.commit()
-        return '', 204
-    return jsonify({"error": "Object not found"}), 404
-
-@app.route('/objects/<string:name>', methods=['PUT'])
-def update_object(name):
-    data = request.get_json()
-    new_properties = data.get('properties')
-    obj = Object.query.filter_by(name=name).first()
-    if obj:
-        obj.properties = new_properties
-        db.session.commit()
-        return '', 204
-    return jsonify({"error": "Object not found"}), 404
-
+# Switch Routes
 # GET all switches for a given object
 @app.route('/objects/<int:object_id>/switches', methods=['GET'])
 def get_switches_for_object(object_id):
@@ -1360,36 +1556,6 @@ def get_switches_for_object(object_id):
         "default_action": sw.default_action,
         "until_condition": sw.until_condition
     } for sw in switches]), 200
-
-# GET a specific switch
-@app.route('/switches/<int:switch_id>', methods=['GET'])
-def get_switch(switch_id):
-    switch = Switch.query.get(switch_id)
-    if not switch:
-        return jsonify({"error": "Switch not found"}), 404
-
-    # Fetch the associated default action
-    default_action = None
-    if switch.default_action:
-        default_action = {
-            "type": switch.default_action.type,
-            "name": switch.default_action.name,
-            "description": switch.default_action.description,
-            "size": switch.default_action.size,
-            "notes": switch.default_action.notes,
-            "reference_type": switch.default_action.reference_type,
-            "element_type": switch.default_action.element_type,
-            "reference_scope": switch.default_action.reference_scope,
-            "until_condition": switch.default_action.until_condition
-        }
-
-    return jsonify({
-        "id": switch.id,
-        "name": switch.name,
-        "object_id": switch.object_id,
-        "default_action": default_action,
-        "until_condition": switch.until_condition
-    }), 200
 
 # CREATE a switch
 @app.route('/objects/<int:object_id>/switches', methods=['POST'])
@@ -1426,6 +1592,133 @@ def create_switch(object_id):
         db.session.commit()
 
     return jsonify({"message": "Switch created", "id": new_switch.id}), 201
+
+# Object Routes
+@app.route('/objects', methods=['GET'])
+def get_objects():
+    objects = Object.query.all()
+    return jsonify([obj.name for obj in objects]), 200
+
+@app.route('/objects/<string:name>', methods=['GET'])
+def get_object(name):
+    obj = Object.query.filter_by(name=name).first()
+    if obj:
+        return jsonify({
+            "id": obj.id,
+            "name": obj.name,
+            "reference": obj.reference,
+            "note": obj.note,
+            "log_independently": obj.log_independently,
+            "log_with_parent": obj.log_with_parent,
+            "endianness": obj.endianness,
+            "scope": obj.scope,
+            "depends_on": [dep.as_dict() for dep in obj.depends_on],
+            "fields": [field.as_dict() for field in obj.fields]
+        }), 200
+    return jsonify({"error": "Object not found"}), 404
+
+@app.route('/objects', methods=['POST'])
+def add_object():
+    data = request.get_json()
+    name = data.get('name')
+    reference = data.get('reference')
+    note = data.get('note')
+    log_independently = data.get('log_independently', False)
+    log_with_parent = data.get('log_with_parent', True)
+    endianness = data.get('endianness')
+    scope = data.get('scope', 'general')
+    new_object = Object(
+        name=name,
+        reference=reference,
+        note=note,
+        log_independently=log_independently,
+        log_with_parent=log_with_parent,
+        endianness=endianness,
+        scope=scope
+    )
+    db.session.add(new_object)
+    db.session.commit()
+    return jsonify({"message": f"Object '{name}' added successfully.", "id": new_object.id}), 201
+
+@app.route('/objects/<string:name>', methods=['DELETE'])
+def delete_object(name):
+    obj = Object.query.filter_by(name=name).first()
+    if obj:
+        db.session.delete(obj)
+        db.session.commit()
+        return '', 204
+    return jsonify({"error": "Object not found"}), 404
+
+@app.route('/objects/<string:name>', methods=['PUT'])
+def update_object(name):
+    data = request.get_json()
+    obj = Object.query.filter_by(name=name).first()
+    if obj:
+        obj.reference = data.get('reference', obj.reference)
+        obj.note = data.get('note', obj.note)
+        obj.log_independently = data.get('log_independently', obj.log_independently)
+        obj.log_with_parent = data.get('log_with_parent', obj.log_with_parent)
+        obj.endianness = data.get('endianness', obj.endianness)
+        obj.scope = data.get('scope', obj.scope)
+        db.session.commit()
+        return jsonify({"message": f"Object '{name}' updated successfully."}), 200
+    return jsonify({"error": "Object not found"}), 404
+
+# CREATE a field within an object
+@app.route('/objects/<int:object_id>/fields', methods=['POST'])
+def add_object_field(object_id):
+    obj = Object.query.get(object_id)
+    if not obj:
+        return jsonify({"error": "Object not found"}), 404
+
+    data = request.get_json()
+    error_response, error_code = validate_object_field_data(data)
+    if error_response:
+        return jsonify(error_response), error_code
+
+    new_field = ObjectField(
+        object_id=object_id,
+        offset=data['offset'],
+        name=data['name'],
+        description=data.get('description'),
+        type=data['type'],
+        size=data.get('size'),
+        notes=data.get('notes'),
+        reference_type=data.get('reference_type'),
+        element_type=data.get('element_type'),
+        reference_scope=data.get('reference_scope'),
+        inputs=data.get('inputs'),
+        additional_inputs=data.get('additional_inputs'),
+        conditional_fields=data.get('conditional_fields'),
+        until_condition=data.get('until_condition')
+    )
+    db.session.add(new_field)
+    db.session.commit()
+    return jsonify({"message": "Object field added successfully.", "id": new_field.id}), 201
+
+# POST a dependency
+@app.route('/objects/<int:object_id>/dependencies', methods=['POST'])
+def add_object_dependency(object_id):
+    obj = Object.query.get(object_id)
+    if not obj:
+        return jsonify({"error": "Object not found"}), 404
+
+    data = request.get_json()
+    error_response, error_code = validate_object_dependency_data(data)
+    if error_response:
+        return jsonify(error_response), error_code
+
+    dep = ObjectDependency(
+        object_id=object_id,
+        name=data["name"],
+        type=data["type"],
+        size=data.get("size"),
+        reference_type=data.get("reference_type"),
+        reference_scope=data.get("reference_scope")
+    )
+    db.session.add(dep)
+    db.session.commit()
+    return jsonify({"message": "Object dependency added successfully.", "id": dep.id}), 201
 
 # UPDATE a switch
 @app.route('/switches/<int:switch_id>', methods=['PUT'])
@@ -1484,6 +1777,36 @@ def delete_switch(switch_id):
     db.session.commit()
     return '', 204
 
+# GET a specific switch
+@app.route('/switches/<int:switch_id>', methods=['GET'])
+def get_switch(switch_id):
+    switch = Switch.query.get(switch_id)
+    if not switch:
+        return jsonify({"error": "Switch not found"}), 404
+
+    # Fetch the associated default action
+    default_action = None
+    if switch.default_action:
+        default_action = {
+            "type": switch.default_action.type,
+            "name": switch.default_action.name,
+            "description": switch.default_action.description,
+            "size": switch.default_action.size,
+            "notes": switch.default_action.notes,
+            "reference_type": switch.default_action.reference_type,
+            "element_type": switch.default_action.element_type,
+            "reference_scope": switch.default_action.reference_scope,
+            "until_condition": switch.default_action.until_condition
+        }
+
+    return jsonify({
+        "id": switch.id,
+        "name": switch.name,
+        "object_id": switch.object_id,
+        "default_action": default_action,
+        "until_condition": switch.until_condition
+    }), 200
+
 # GET dependencies for a switch
 @app.route('/switches/<int:switch_id>/dependencies', methods=['GET'])
 def get_switch_dependencies(switch_id):
@@ -1496,22 +1819,6 @@ def get_switch_dependencies(switch_id):
         "reference_type": dep.reference_type,
         "reference_scope": dep.reference_scope
     } for dep in deps]), 200
-
-# POST a dependency
-@app.route('/switches/<int:switch_id>/dependencies', methods=['POST'])
-def add_switch_dependency(switch_id):
-    data = request.get_json()
-    dep = SwitchDependency(
-        switch_id=switch_id,
-        name=data["name"],
-        type=data["type"],
-        size=data.get("size"),
-        reference_type=data.get("reference_type"),
-        reference_scope=data.get("reference_scope")
-    )
-    db.session.add(dep)
-    db.session.commit()
-    return jsonify({"message": "Dependency added", "id": dep.id}), 201
 
 # DELETE a dependency
 @app.route('/switch-dependencies/<int:dep_id>', methods=['DELETE'])
@@ -1578,7 +1885,7 @@ def delete_switch_option(option_id):
 def export_data():
     all_data = {
         "enums": [enum.name for enum in Enum.query.all()],
-        "bitfields": [bitfield.field_name for bitfield in Bitfield.query.all()],
+        "bitfields": [bitfield.bitfield_name for bitfield in Bitfield.query.all()],
         "objects": [],
         "direct_fields": [],
         "protoports": [protoport.parentprotocol for protoport in Protoport.query.all()],

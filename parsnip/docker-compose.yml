@@ -1,12 +1,15 @@
 services:
   api:
     build:
-      context: ./api   # Correct path to the API directory
-      dockerfile: Dockerfile  # Optional, only if the Dockerfile is not named "Dockerfile"
+      context: ./api
+      dockerfile: Dockerfile
     ports:
       - "5000:5000"
     depends_on:
       - db
+    volumes:
+      - ./api:/api
+      - ./test:/api/test
   db:
     image: postgres:16
     environment:
@@ -16,4 +19,7 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - "/home/Desktop/"
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:

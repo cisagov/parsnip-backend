@@ -1,0 +1,76 @@
+from .base import db
+
+
+class Bitfield(db.Model):
+    __tablename__ = 'bitfields'
+    id = db.Column(db.Integer, primary_key=True)
+    bitfield_name = db.Column(db.String, nullable=False)
+    bitfield_reference = db.Column(db.String, nullable=True)
+    bitfield_note = db.Column(db.String, nullable=True)
+    bitfield_size = db.Column(db.Integer, nullable=False)
+    endianness = db.Column(db.String, nullable=True)
+    fields = db.relationship("BitfieldField", backref="bitfield", cascade="all, delete-orphan")
+
+    def as_dict(self, custom_keys=False):
+        if custom_keys:
+            return {
+                "name": self.bitfield_name,
+                "reference": self.bitfield_reference,
+                "notes": self.bitfield_note,
+                "size": self.bitfield_size,
+                "fields": [ut.as_dict(custom_keys=True) for ut in self.fields],
+                "referenceCount": sum(1 for ut in self.fields if ut.reference_type is not None)
+            }
+        else:
+            return {
+                "id": self.id,
+                "bitfield_name": self.bitfield_name,
+                "bitfield_reference": self.bitfield_reference,
+                "bitfield_note": self.bitfield_note,
+                "bitfield_size": self.bitfield_size,
+                "endianness": self.endianness,
+                "fields": [ut.as_dict(custom_keys=False) for ut in self.fields]
+            }
+
+
+class BitfieldField(db.Model):
+    __tablename__ = 'bitfield_fields'
+    id = db.Column(db.Integer, primary_key=True)
+    bitfield_id = db.Column(db.Integer, db.ForeignKey('bitfields.id'), nullable=False)
+    field_name = db.Column(db.String, nullable=False)
+    field_description = db.Column(db.String, nullable=True)
+    field_note = db.Column(db.String, nullable=True)
+    field_type = db.Column(db.String, nullable=False)
+    reference_type = db.Column(db.String, nullable=True)
+    field_scope = db.Column(db.String, nullable=True)
+    bit_range = db.Column(db.String, nullable=False)
+    starting_bit = db.Column(db.Integer, nullable=False)
+    ending_bit = db.Column(db.Integer, nullable=True)
+
+    def as_dict(self, custom_keys=False):
+        if custom_keys:
+            data = {
+                "name": self.field_name,
+                "description": self.field_description,
+                "notes": self.field_note,
+                "type": self.field_type,
+                "referenceType": self.reference_type,
+                "bits": self.bit_range
+            }
+            if self.field_scope:
+                data["scope"] = self.field_scope
+            return data
+        else:
+            data = {
+                "id": self.id,
+                "bitfield_id": self.bitfield_id,
+                "field_name": self.field_name,
+                "field_description": self.field_description,
+                "field_note": self.field_note,
+                "field_type": self.field_type,
+                "reference_type": self.reference_type,
+                "bit_range": self.bit_range
+            }
+            if self.field_scope:
+                data["field_scope"] = self.field_scope
+            return data

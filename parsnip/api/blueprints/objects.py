@@ -1,0 +1,157 @@
+from flask import Blueprint, jsonify, request, send_file
+import json
+import io
+import zipfile
+
+from models import db, Object, ObjectField, ObjectDependency
+from validators import validate_object_field_data, validate_object_dependency_data
+
+objects_bp = Blueprint('objects', __name__)
+
+@objects_bp.route('/objects/download', methods=['GET'])
+def download_objects_il():
+    try:
+        objects = Object.query.all()
+        objects_dict = [obj.as_dict(custom_keys=True) for obj in objects]
+        il_content = json.dumps(objects_dict, indent=2)
+
+        memory_file = io.BytesIO()
+        with zipfile.ZipFile(memory_file, 'w', zipfile.ZIP_DEFLATED) as zipf:
+            zipf.writestr(f"objects.json", il_content)
+
+        memory_file.seek(0)
+
+        return send_file(
+            memory_file,
+            mimetype='application/zip',
+            as_attachment=True,
+            download_name=f"objects.zip"
+        )
+
+    except Exception as e:
+        print(f"ERROR: {e}")
+        return {"error": str(e)}, 500
+
+@objects_bp.route('/objects', methods=['GET'])
+def get_objects():
+    objects = Object.query.all()
+    return jsonify([obj.name for obj in objects]), 200
+
+@objects_bp.route('/objects/<string:name>', methods=['GET'])
+def get_object(name):
+    obj = Object.query.filter_by(name=name).first()
+    if obj:
+        return jsonify({
+            "id": obj.id,
+            "name": obj.name,
+            "reference": obj.reference,
+            "note": obj.note,
+            "log_independently": obj.log_independently,
+            "log_with_parent": obj.log_with_parent,
+            "endianness": obj.endianness,
+            "scope": obj.scope,
+            "depends_on": [dep.as_dict() for dep in obj.depends_on],
+            "fields": [field.as_dict() for field in obj.fields]
+        }), 200
+    return jsonify({"error": "Object not found"}), 404
+
+@objects_bp.route('/objects', methods=['POST'])
+def add_object():
+    data = request.get_json()
+    name = data.get('name')
+    reference = data.get('reference')
+    note = data.get('note')
+    log_independently = data.get('log_independently', False)
+    log_with_parent = data.get('log_with_parent', True)
+    endianness = data.get('endianness')
+    scope = data.get('scope', 'general')
+    new_object = Object(
+        name=name,
+        reference=reference,
+        note=note,
+        log_independently=log_independently,
+        log_with_parent=log_with_parent,
+        endianness=endianness,
+        scope=scope
+    )
+    db.session.add(new_object)
+    db.session.commit()
+    return jsonify({"message": f"Object '{name}' added successfully.", "id": new_object.id}), 201
+
+@objects_bp.route('/objects/<string:name>', methods=['DELETE'])
+def delete_object(name):
+    obj = Object.query.filter_by(name=name).first()
+    if obj:
+        db.session.delete(obj)
+        db.session.commit()
+        return '', 204
+    return jsonify({"error": "Object not found"}), 404
+
+@objects_bp.route('/objects/<string:name>', methods=['PUT'])
+def update_object(name):
+    data = request.get_json()
+    obj = Object.query.filter_by(name=name).first()
+    if obj:
+        obj.reference = data.get('reference', obj.reference)
+        obj.note = data.get('note', obj.note)
+        obj.log_independently = data.get('log_independently', obj.log_independently)
+        obj.log_with_parent = data.get('log_with_parent', obj.log_with_parent)
+        obj.endianness = data.get('endianness', obj.endianness)
+        obj.scope = data.get('scope', obj.scope)
+        db.session.commit()
+        return jsonify({"message": f"Object '{name}' updated successfully."}), 200
+    return jsonify({"error": "Object not found"}), 404
+
+@objects_bp.route('/objects/<int:object_id>/fields', methods=['POST'])
+def add_object_field(object_id):
+    obj = Object.query.get(object_id)
+    if not obj:
+        return jsonify({"error": "Object not found"}), 404
+
+    data = request.get_json()
+    error_response, error_code = validate_object_field_data(data)
+    if error_response:
+        return jsonify(error_response), error_code
+
+    new_field = ObjectField(
+        object_id=object_id,
+        offset=data['offset'],
+        name=data['name'],
+        description=data.get('description'),
+        type=data['type'],
+        size=data.get('size'),
+        notes=data.get('notes'),
+        reference_type=data.get('reference_type'),
+        element_type=data.get('element_type'),
+        reference_scope=data.get('reference_scope'),
+        inputs=data.get('inputs'),
+        additional_inputs=data.get('additional_inputs'),
+        conditional_fields=data.get('conditional_fields'),
+        until_condition=data.get('until_condition')
+    )
+    db.session.add(new_field)
+    db.session.commit()
+    return jsonify({"message": "Object field added successfully.", "id": new_field.id}), 201
+
+@objects_bp.route('/objects/<int:object_id>/dependencies', methods=['POST'])
+def add_object_dependency(object_id):
+    obj = Object.query.get(object_id)
+    if not obj:
+        return jsonify({"error": "Object not found"}), 404
+
+    data = request.get_json()
+    error_response, error_code = validate_object_dependency_data(data)
+    if error_response:
+        return jsonify(error_response), error_code
+
+    dep = ObjectDependency(
+        object_id=object_id,
+        name=data["name"],
+        type=data["type"],
+        size=data.get("size"),
+        reference_type=data.get("reference_type"),
+        reference_scope=data.get("reference_scope")
+    )
+    db.session.add(dep)
+    db.session.commit()
+    return jsonify({"message": "Object dependency added successfully.", "id": dep.id}), 201

@@ -8,6 +8,11 @@ from validators import validate_configuration_data, validate_usertype_data, vali
 
 configurations_bp = Blueprint('configurations', __name__)
 
+@configurations_bp.route('/configurations', methods=['GET'])
+def get_all_configurations():
+    configurations = Configuration.query.all()
+    return jsonify([config.as_dict() for config in configurations]), 200
+
 @configurations_bp.route('/configurations/<string:parser_name>', methods=['GET'])
 def get_configuration(parser_name):
     config = Configuration.query.filter_by(parser_name=parser_name).first()

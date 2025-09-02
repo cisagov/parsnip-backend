@@ -7,6 +7,11 @@ from models import db, Object, Switch, SwitchDefaultAction, SwitchDependency, Sw
 
 switches_bp = Blueprint('switches', __name__)
 
+@switches_bp.route('/switches', methods=['GET'])
+def get_all_switches():
+    switches = Switch.query.all()
+    return jsonify([switch.as_dict() for switch in switches]), 200
+
 @switches_bp.route('/switches/download', methods=['GET'])
 def download_switches_il():
     try:

@@ -13,6 +13,7 @@ class Object(db.Model):
     scope = db.Column(db.String, default='general', nullable=False)
     depends_on = db.relationship('ObjectDependency', backref='object', cascade="all, delete-orphan", lazy=True)
     fields = db.relationship('ObjectField', backref='object', cascade="all, delete-orphan", lazy=True)
+    switches = db.relationship('Switch', backref='object', cascade="all, delete-orphan", lazy=True)
 
     def as_dict(self, custom_keys=False):
         if custom_keys:

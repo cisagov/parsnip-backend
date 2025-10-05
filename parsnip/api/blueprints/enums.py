@@ -52,13 +52,16 @@ def add_enum():
 # NEW: Parser-scoped create enum
 @enums_bp.route('/configurations/<string:parser_name>/enums', methods=['POST'])
 def add_enum_to_parser(parser_name):
+    import logging
     config = Configuration.query.filter_by(parser_name=parser_name).first()
     if not config:
         return jsonify({"error": "Configuration not found"}), 404
     
     data = request.get_json()
+    logging.info(f"Received enum data: {data}")
     error_response, error_code = validate_enum_data(data)
     if error_response:
+        logging.error(f"Validation failed: {error_response}")
         return jsonify(error_response), error_code
 
     new_enum = Enum(

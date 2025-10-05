@@ -4,6 +4,7 @@ import io
 import zipfile
 
 from models import db, Object, Switch, SwitchDefaultAction, SwitchDependency, SwitchOption
+from validators import validate_switch_dependency_data
 
 switches_bp = Blueprint('switches', __name__)
 
@@ -178,6 +179,30 @@ def get_switch_dependencies(switch_id):
         "reference_type": dep.reference_type,
         "reference_scope": dep.reference_scope
     } for dep in deps]), 200
+
+# NEW: Add this missing endpoint
+@switches_bp.route('/switches/<int:switch_id>/dependencies', methods=['POST'])
+def add_switch_dependency(switch_id):
+    switch = Switch.query.get(switch_id)
+    if not switch:
+        return jsonify({"error": "Switch not found"}), 404
+
+    data = request.get_json()
+    error_response, error_code = validate_switch_dependency_data(data)
+    if error_response:
+        return jsonify(error_response), error_code
+
+    dep = SwitchDependency(
+        switch_id=switch_id,
+        name=data["name"],
+        type=data["type"],
+        size=data.get("size"),
+        reference_type=data.get("reference_type"),
+        reference_scope=data.get("reference_scope")
+    )
+    db.session.add(dep)
+    db.session.commit()
+    return jsonify({"message": "Switch dependency added", "id": dep.id}), 201
 
 @switches_bp.route('/switch-dependencies/<int:dep_id>', methods=['DELETE'])
 def delete_switch_dependency(dep_id):

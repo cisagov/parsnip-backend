@@ -4,11 +4,16 @@ from .base import db
 class Enum(db.Model):
     __tablename__ = 'enums'
     id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String, nullable=False, unique=True)
+    configuration_id = db.Column(db.Integer, db.ForeignKey('configurations.id', ondelete='CASCADE'), nullable=True)
+    name = db.Column(db.String, nullable=False)
     reference = db.Column(db.String)
     note = db.Column(db.String)
     size = db.Column(db.Integer, nullable=False)
     values = db.relationship('EnumValue', backref='enum', cascade="all, delete-orphan", lazy=True)
+    
+    __table_args__ = (
+        db.UniqueConstraint('configuration_id', 'name', name='_config_enum_name_uc'),
+    )
 
     def as_dict(self, custom_keys=False):
         if custom_keys:

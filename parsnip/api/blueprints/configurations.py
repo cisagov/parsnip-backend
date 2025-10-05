@@ -69,6 +69,11 @@ def download_configuration_il(parser_name):
 @configurations_bp.route('/configurations/<string:parser_name>', methods=['PUT'])
 def update_configuration(parser_name):
     data = request.get_json()
+    
+    # Log incoming request for debugging
+    import logging
+    logging.info(f"PUT /configurations/{parser_name} with data: {data}")
+    
     data['parser_name'] = parser_name
 
     config = Configuration.query.filter_by(parser_name=parser_name).first()
@@ -88,6 +93,7 @@ def update_configuration(parser_name):
 
     error_response, error_code = validate_configuration_data(data)
     if error_response:
+        logging.error(f"Validation error for {parser_name}: {error_response}")
         return jsonify(error_response), error_code
 
     config.entry_point = data.get('entry_point', config.entry_point)
@@ -98,9 +104,20 @@ def update_configuration(parser_name):
     config.scope = data.get('scope', config.scope)
     config.short_description = data.get('short_description', config.short_description)
     config.long_description = data.get('long_description', config.long_description)
+    config.uses_udp = data.get('uses_udp', config.uses_udp)
 
     db.session.commit()
     return jsonify({"message": "Configuration updated."}), 200
+
+@configurations_bp.route('/configurations/<string:parser_name>', methods=['DELETE'])
+def delete_configuration(parser_name):
+    config = Configuration.query.filter_by(parser_name=parser_name).first()
+    if not config:
+        return jsonify({"error": "Configuration not found"}), 404
+    
+    db.session.delete(config)
+    db.session.commit()
+    return '', 204
 
 # PortTuple Routes
 @configurations_bp.route('/porttuples', methods=['GET'])

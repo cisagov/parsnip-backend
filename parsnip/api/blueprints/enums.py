@@ -3,14 +3,25 @@ import json
 import io
 import zipfile
 
-from models import db, Enum, EnumValue
+from models import db, Enum, EnumValue, Configuration
 from validators import validate_enum_data, validate_enum_value_data
 
 enums_bp = Blueprint('enums', __name__)
 
+# Legacy global endpoint (for backwards compatibility during migration)
 @enums_bp.route('/enums', methods=['GET'])
 def get_enums():
     enums = Enum.query.all()
+    return jsonify([enum.as_dict() for enum in enums]), 200
+
+# NEW: Parser-scoped endpoints
+@enums_bp.route('/configurations/<string:parser_name>/enums', methods=['GET'])
+def get_enums_for_parser(parser_name):
+    config = Configuration.query.filter_by(parser_name=parser_name).first()
+    if not config:
+        return jsonify({"error": "Configuration not found"}), 404
+    
+    enums = Enum.query.filter_by(configuration_id=config.id).all()
     return jsonify([enum.as_dict() for enum in enums]), 200
 
 @enums_bp.route('/enums/<int:id>', methods=['GET'])
@@ -28,6 +39,30 @@ def add_enum():
         return jsonify(error_response), error_code
 
     new_enum = Enum(
+        name=data["name"],
+        reference=data.get("reference"),
+        note=data.get("note"),
+        size=data.get("size", 0),
+        configuration_id=data.get("configuration_id")
+    )
+    db.session.add(new_enum)
+    db.session.commit()
+    return jsonify({"message": f"Enum '{data['name']}' added successfully.", "id": new_enum.id}), 201
+
+# NEW: Parser-scoped create enum
+@enums_bp.route('/configurations/<string:parser_name>/enums', methods=['POST'])
+def add_enum_to_parser(parser_name):
+    config = Configuration.query.filter_by(parser_name=parser_name).first()
+    if not config:
+        return jsonify({"error": "Configuration not found"}), 404
+    
+    data = request.get_json()
+    error_response, error_code = validate_enum_data(data)
+    if error_response:
+        return jsonify(error_response), error_code
+
+    new_enum = Enum(
+        configuration_id=config.id,
         name=data["name"],
         reference=data.get("reference"),
         note=data.get("note"),
@@ -109,6 +144,32 @@ def download_enums_il():
             mimetype='application/zip',
             as_attachment=True,
             download_name=f"enums.zip"
+        )
+    except Exception as e:
+        return {"error": str(e)}, 500
+
+# NEW: Parser-scoped download
+@enums_bp.route('/configurations/<string:parser_name>/enums/download', methods=['GET'])
+def download_parser_enums_il(parser_name):
+    try:
+        config = Configuration.query.filter_by(parser_name=parser_name).first()
+        if not config:
+            return jsonify({"error": "Configuration not found"}), 404
+        
+        enums = Enum.query.filter_by(configuration_id=config.id).all()
+        enums_dict = [e.as_dict(custom_keys=True) for e in enums]
+        il_content = json.dumps(enums_dict, indent=2)
+
+        memory_file = io.BytesIO()
+        with zipfile.ZipFile(memory_file, 'w', zipfile.ZIP_DEFLATED) as zipf:
+            zipf.writestr(f"enums.json", il_content)
+        memory_file.seek(0)
+
+        return send_file(
+            memory_file,
+            mimetype='application/zip',
+            as_attachment=True,
+            download_name=f"{parser_name}_enums.zip"
         )
     except Exception as e:
         return {"error": str(e)}, 500

@@ -252,3 +252,27 @@ def validate_porttuple_data(data):
         return {"error": "'port' must be an integer"}, 400
 
     return None, None
+
+def validate_switch_dependency_data(data):
+    required_fields = ["name", "type"]
+    missing_fields = [field for field in required_fields if field not in data]
+
+    if missing_fields:
+        return {"error": f"Missing required fields: {', '.join(missing_fields)}"}, 400
+
+    if not isinstance(data.get('name'), str):
+        return {"error": "'name' must be a string"}, 400
+
+    if not isinstance(data.get('type'), str):
+        return {"error": "'type' must be a string"}, 400
+
+    # Validate type is valid
+    if data['type'] not in VALID_FIELD_TYPES and data['type'] not in COMPLEX_TYPES:
+        return {"error": f"'type' must be one of {VALID_FIELD_TYPES + COMPLEX_TYPES}"}, 400
+
+    # If type requires size, validate it
+    if data['type'] in ['uint', 'int'] and 'size' in data:
+        if data['size'] not in VALID_UINT_SIZES:
+            return {"error": f"'size' must be one of {VALID_UINT_SIZES}"}, 400
+
+    return None, None

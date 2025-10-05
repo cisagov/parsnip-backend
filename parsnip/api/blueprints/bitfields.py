@@ -3,14 +3,25 @@ import json
 import io
 import zipfile
 
-from models import db, Bitfield, BitfieldField
+from models import db, Bitfield, BitfieldField, Configuration
 from validators import validate_bitfield_data, validate_bitfield_field_data
 
 bitfields_bp = Blueprint('bitfields', __name__)
 
+# Legacy global endpoint (for backwards compatibility)
 @bitfields_bp.route('/bitfields', methods=['GET'])
 def get_bitfields():
     bitfields = Bitfield.query.all()
+    return jsonify([bf.as_dict() for bf in bitfields]), 200
+
+# NEW: Parser-scoped endpoints
+@bitfields_bp.route('/configurations/<string:parser_name>/bitfields', methods=['GET'])
+def get_bitfields_for_parser(parser_name):
+    config = Configuration.query.filter_by(parser_name=parser_name).first()
+    if not config:
+        return jsonify({"error": "Configuration not found"}), 404
+    
+    bitfields = Bitfield.query.filter_by(configuration_id=config.id).all()
     return jsonify([bf.as_dict() for bf in bitfields]), 200
 
 @bitfields_bp.route('/bitfields/<int:id>', methods=['GET'])
@@ -28,6 +39,31 @@ def add_bitfield():
         return jsonify(error_response), status
 
     bitfield = Bitfield(
+        bitfield_name=data['bitfield_name'],
+        bitfield_reference=data.get('bitfield_reference'),
+        bitfield_note=data.get('bitfield_note'),
+        bitfield_size=data['bitfield_size'],
+        endianness=data.get('endianness'),
+        configuration_id=data.get('configuration_id')
+    )
+    db.session.add(bitfield)
+    db.session.commit()
+    return jsonify({"message": f"Bitfield '{bitfield.bitfield_name}' created successfully", "id": bitfield.id}), 201
+
+# NEW: Parser-scoped create bitfield
+@bitfields_bp.route('/configurations/<string:parser_name>/bitfields', methods=['POST'])
+def add_bitfield_to_parser(parser_name):
+    config = Configuration.query.filter_by(parser_name=parser_name).first()
+    if not config:
+        return jsonify({"error": "Configuration not found"}), 404
+    
+    data = request.get_json()
+    error_response, status = validate_bitfield_data(data)
+    if error_response:
+        return jsonify(error_response), status
+
+    bitfield = Bitfield(
+        configuration_id=config.id,
         bitfield_name=data['bitfield_name'],
         bitfield_reference=data.get('bitfield_reference'),
         bitfield_note=data.get('bitfield_note'),
@@ -72,6 +108,34 @@ def get_bitfield_fields(bitfield_id):
     if not bitfield:
         return jsonify({"error": "Bitfield not found"}), 404
     return jsonify([field.as_dict() for field in bitfield.fields]), 200
+
+# NEW: Add this missing endpoint
+@bitfields_bp.route('/bitfields/<int:bitfield_id>/fields', methods=['POST'])
+def add_bitfield_field(bitfield_id):
+    bitfield = Bitfield.query.get(bitfield_id)
+    if not bitfield:
+        return jsonify({"error": "Bitfield not found"}), 404
+
+    data = request.get_json()
+    error_response, status = validate_bitfield_field_data(data)
+    if error_response:
+        return jsonify(error_response), status
+
+    field = BitfieldField(
+        bitfield_id=bitfield_id,
+        field_name=data['field_name'],
+        field_description=data.get('field_description'),
+        field_note=data.get('field_note'),
+        field_type=data['field_type'],
+        reference_type=data.get('reference_type'),
+        starting_bit=data.get('starting_bit'),
+        ending_bit=data.get('ending_bit'),
+        bit_range=data.get('bit_range'),
+        field_scope=data.get('field_scope')
+    )
+    db.session.add(field)
+    db.session.commit()
+    return jsonify({"message": "Bitfield field added successfully", "id": field.id}), 201
 
 @bitfields_bp.route('/bitfields/download', methods=['GET'])
 def download_bitfields_il():

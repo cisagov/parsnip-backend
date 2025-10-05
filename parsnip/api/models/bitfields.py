@@ -70,7 +70,9 @@ class BitfieldField(db.Model):
                 "field_note": self.field_note,
                 "field_type": self.field_type,
                 "reference_type": self.reference_type,
-                "bit_range": self.bit_range
+                "bit_range": self.bit_range,
+                "starting_bit": self.starting_bit,
+                "ending_bit": self.ending_bit
             }
             if self.field_scope:
                 data["field_scope"] = self.field_scope

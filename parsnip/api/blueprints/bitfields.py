@@ -121,6 +121,14 @@ def add_bitfield_field(bitfield_id):
     if error_response:
         return jsonify(error_response), status
 
+    # Calculate bit_range from starting_bit and ending_bit
+    starting_bit = data.get('starting_bit', 0)
+    ending_bit = data.get('ending_bit', starting_bit)
+    if starting_bit == ending_bit:
+        bit_range = str(starting_bit)
+    else:
+        bit_range = f"{starting_bit}-{ending_bit}"
+
     field = BitfieldField(
         bitfield_id=bitfield_id,
         field_name=data['field_name'],
@@ -128,9 +136,9 @@ def add_bitfield_field(bitfield_id):
         field_note=data.get('field_note'),
         field_type=data['field_type'],
         reference_type=data.get('reference_type'),
-        starting_bit=data.get('starting_bit'),
-        ending_bit=data.get('ending_bit'),
-        bit_range=data.get('bit_range'),
+        starting_bit=starting_bit,
+        ending_bit=ending_bit,
+        bit_range=bit_range,
         field_scope=data.get('field_scope')
     )
     db.session.add(field)
@@ -174,9 +182,18 @@ def update_bitfield_field(field_id):
     field.field_note = data.get('field_note')
     field.field_type = data['field_type']
     field.reference_type = data.get('reference_type')
-    field.starting_bit = data.get('starting_bit')
-    field.ending_bit = data.get('ending_bit')
-    field.bit_range = data.get('bit_range')
+    
+    # Update bit positions and recalculate bit_range
+    starting_bit = data.get('starting_bit', field.starting_bit)
+    ending_bit = data.get('ending_bit', field.ending_bit)
+    field.starting_bit = starting_bit
+    field.ending_bit = ending_bit
+    
+    if starting_bit == ending_bit:
+        field.bit_range = str(starting_bit)
+    else:
+        field.bit_range = f"{starting_bit}-{ending_bit}"
+    
     field.field_scope = data.get('field_scope')
     db.session.commit()
     return jsonify({"message": "Bitfield field updated"}), 200

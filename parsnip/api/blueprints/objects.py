@@ -3,11 +3,72 @@ import json
 import io
 import zipfile
 
-from models import db, Object, ObjectField, ObjectDependency
+from models import db, Object, ObjectField, ObjectDependency, Configuration
 from validators import validate_object_field_data, validate_object_dependency_data
 
 objects_bp = Blueprint('objects', __name__)
 
+# Parser-scoped endpoints
+@objects_bp.route('/configurations/<string:parser_name>/objects', methods=['GET'])
+def get_objects_for_parser(parser_name):
+    config = Configuration.query.filter_by(parser_name=parser_name).first()
+    if not config:
+        return jsonify({"error": "Configuration not found"}), 404
+    
+    objects = Object.query.filter_by(configuration_id=config.id).all()
+    return jsonify([obj.name for obj in objects]), 200
+
+@objects_bp.route('/configurations/<string:parser_name>/objects', methods=['POST'])
+def add_object_to_parser(parser_name):
+    config = Configuration.query.filter_by(parser_name=parser_name).first()
+    if not config:
+        return jsonify({"error": "Configuration not found"}), 404
+    
+    data = request.get_json()
+    
+    new_object = Object(
+        configuration_id=config.id,
+        name=data["name"],
+        reference=data.get("reference"),
+        note=data.get("note"),
+        log_independently=data.get("log_independently", False),
+        log_with_parent=data.get("log_with_parent", True),
+        endianness=data.get("endianness"),
+        scope=data.get("scope", "general")
+    )
+    db.session.add(new_object)
+    db.session.commit()
+    return jsonify({"message": f"Object '{data['name']}' added successfully.", "id": new_object.id}), 201
+
+@objects_bp.route('/configurations/<string:parser_name>/objects/download', methods=['GET'])
+def download_objects_for_parser(parser_name):
+    try:
+        config = Configuration.query.filter_by(parser_name=parser_name).first()
+        if not config:
+            return jsonify({"error": "Configuration not found"}), 404
+        
+        objects = Object.query.filter_by(configuration_id=config.id).all()
+        objects_dict = [obj.as_dict(custom_keys=True) for obj in objects]
+        il_content = json.dumps(objects_dict, indent=2)
+
+        memory_file = io.BytesIO()
+        with zipfile.ZipFile(memory_file, 'w', zipfile.ZIP_DEFLATED) as zipf:
+            zipf.writestr(f"objects.json", il_content)
+
+        memory_file.seek(0)
+
+        return send_file(
+            memory_file,
+            mimetype='application/zip',
+            as_attachment=True,
+            download_name=f"{parser_name}_objects.zip"
+        )
+
+    except Exception as e:
+        print(f"ERROR: {e}")
+        return {"error": str(e)}, 500
+
+# Global endpoints (legacy)
 @objects_bp.route('/objects/download', methods=['GET'])
 def download_objects_il():
     try:

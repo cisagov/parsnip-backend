@@ -20,7 +20,9 @@ def validate_configuration_data(data):
     if data['uses_layer_2'] and 'ethernet_protocol_number' not in data:
         return {"error": "'ethernet_protocol_number' is required if 'uses_layer_2' is True"}, 400
     if data['uses_tcp_ip'] and data.get('port_tuples'):
-        if len(set(data['port_tuples'])) != len(data['port_tuples']):
+        # Convert port_tuples to a hashable format for duplicate checking
+        port_tuple_set = set((pt.get('protocol'), pt.get('port')) for pt in data['port_tuples'])
+        if len(port_tuple_set) != len(data['port_tuples']):
             return {"error": "'port_tuples' must contain unique entries"}, 400
     if data.get('ethernet_protocol_number') and not isinstance(data.get('ethernet_protocol_number'), int):
         return {"error": "'ethernet_protocol_number' must be an integer"}, 400

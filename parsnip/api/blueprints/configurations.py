@@ -100,7 +100,19 @@ def update_configuration(parser_name):
     config.uses_tcp_ip = data.get('uses_tcp_ip', config.uses_tcp_ip)
     config.uses_layer_2 = data.get('uses_layer_2', config.uses_layer_2)
     config.ethernet_protocol_number = data.get('ethernet_protocol_number', config.ethernet_protocol_number)
-    config.port_tuples = data.get('port_tuples', config.port_tuples)
+    
+    # Handle port_tuples update - clear existing and create new instances
+    if 'port_tuples' in data:
+        # Clear existing port tuples
+        config.port_tuples.clear()
+        # Create new PortTuple instances from the data
+        for pt_data in data['port_tuples']:
+            new_port_tuple = PortTuple(
+                protocol=pt_data['protocol'],
+                port=pt_data['port']
+            )
+            config.port_tuples.append(new_port_tuple)
+    
     config.scope = data.get('scope', config.scope)
     config.short_description = data.get('short_description', config.short_description)
     config.long_description = data.get('long_description', config.long_description)

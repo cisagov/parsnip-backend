@@ -91,7 +91,7 @@ class ObjectDependency(db.Model):
 class ObjectField(db.Model):
     __tablename__ = 'object_fields'
     id = db.Column(db.Integer, primary_key=True)
-    object_id = db.Column(db.Integer, db.ForeignKey('objects.id'), nullable=False)
+    object_id = db.Column(db.Integer, db.ForeignKey('objects.id', ondelete='CASCADE'), nullable=False)
     offset = db.Column(db.Integer, nullable=False)
     name = db.Column(db.String, nullable=False)
     description = db.Column(db.String)

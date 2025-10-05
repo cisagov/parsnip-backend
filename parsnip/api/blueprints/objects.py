@@ -194,6 +194,58 @@ def add_object_field(object_id):
     db.session.commit()
     return jsonify({"message": "Object field added successfully.", "id": new_field.id}), 201
 
+@objects_bp.route('/object-fields/<int:field_id>', methods=['PUT'])
+def update_object_field(field_id):
+    field = ObjectField.query.get(field_id)
+    if not field:
+        return jsonify({"error": "Object field not found"}), 404
+
+    data = request.get_json()
+    error_response, error_code = validate_object_field_data(data, is_update=True)
+    if error_response:
+        return jsonify(error_response), error_code
+
+    # Update fields
+    if 'offset' in data:
+        field.offset = data['offset']
+    if 'name' in data:
+        field.name = data['name']
+    if 'description' in data:
+        field.description = data['description']
+    if 'type' in data:
+        field.type = data['type']
+    if 'size' in data:
+        field.size = data['size']
+    if 'notes' in data:
+        field.notes = data['notes']
+    if 'reference_type' in data:
+        field.reference_type = data['reference_type']
+    if 'element_type' in data:
+        field.element_type = data['element_type']
+    if 'reference_scope' in data:
+        field.reference_scope = data['reference_scope']
+    if 'inputs' in data:
+        field.inputs = data['inputs']
+    if 'additional_inputs' in data:
+        field.additional_inputs = data['additional_inputs']
+    if 'conditional_fields' in data:
+        field.conditional_fields = data['conditional_fields']
+    if 'until_condition' in data:
+        field.until_condition = data['until_condition']
+
+    db.session.commit()
+    return jsonify({"message": "Object field updated successfully."}), 200
+
+@objects_bp.route('/object-fields/<int:field_id>', methods=['DELETE'])
+def delete_object_field(field_id):
+    field = ObjectField.query.get(field_id)
+    if not field:
+        return jsonify({"error": "Object field not found"}), 404
+
+    db.session.delete(field)
+    db.session.commit()
+    return '', 204
+
 @objects_bp.route('/objects/<int:object_id>/dependencies', methods=['POST'])
 def add_object_dependency(object_id):
     obj = Object.query.get(object_id)

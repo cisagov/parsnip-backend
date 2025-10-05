@@ -173,21 +173,24 @@ def validate_enum_value_data(data):
 
     return None, None
 
-def validate_object_field_data(data):
-    required_fields = ["offset", "name", "type"]
-    missing_fields = [field for field in required_fields if field not in data]
+def validate_object_field_data(data, is_update=False):
+    # For updates, fields are optional; for creation, they're required
+    if not is_update:
+        required_fields = ["offset", "name", "type"]
+        missing_fields = [field for field in required_fields if field not in data]
 
-    if missing_fields:
-        return {"error": f"Missing required fields: {', '.join(missing_fields)}"}, 400
+        if missing_fields:
+            return {"error": f"Missing required fields: {', '.join(missing_fields)}"}, 400
 
-    if not isinstance(data.get('offset'), int):
+    # Validate types if provided
+    if 'offset' in data and not isinstance(data.get('offset'), int):
         return {"error": "'offset' must be an integer"}, 400
-    if not isinstance(data.get('name'), str):
+    if 'name' in data and not isinstance(data.get('name'), str):
         return {"error": "'name' must be a string"}, 400
-    if data['type'] not in VALID_FIELD_TYPES:
+    if 'type' in data and data['type'] not in VALID_FIELD_TYPES:
         return {"error": f"'type' must be one of {', '.join(VALID_FIELD_TYPES)}"}, 400
 
-    if data['type'] in ['enum', 'object', 'bitfield', 'switch']:
+    if 'type' in data and data['type'] in ['enum', 'object', 'bitfield', 'switch']:
         if not data.get('reference_type'):
             return {"error": "'reference_type' is required when 'type' is one of ['enum', 'object', 'bitfield', 'switch']"}, 400
 

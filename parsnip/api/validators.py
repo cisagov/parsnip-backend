@@ -170,7 +170,7 @@ def validate_enum_value_data(data):
     if not isinstance(data.get('log_value'), str):
         return {"error": "'log_value' must be a string"}, 400
 
-    if 'field_note' in data and not isinstance(data.get('field_note'), str):
+    if 'field_note' in data and data.get('field_note') is not None and not isinstance(data.get('field_note'), str):
         return {"error": "'field_note' must be a string if provided"}, 400
 
     return None, None

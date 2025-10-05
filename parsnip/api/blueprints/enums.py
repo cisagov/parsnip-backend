@@ -2,6 +2,7 @@ from flask import Blueprint, jsonify, request, send_file
 import json
 import io
 import zipfile
+import logging
 
 from models import db, Enum, EnumValue, Configuration
 from validators import validate_enum_data, validate_enum_value_data
@@ -115,8 +116,10 @@ def add_enum_value(enum_id):
         return jsonify({"error": "Enum not found"}), 404
 
     data = request.get_json()
+    logging.info(f"Received enum value data: {data}")
     error_response, error_code = validate_enum_value_data(data)
     if error_response:
+        logging.error(f"Validation error for enum value: {error_response}")
         return jsonify(error_response), error_code
 
     new_value = EnumValue(

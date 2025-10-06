@@ -133,6 +133,81 @@ def add_enum_value(enum_id):
     db.session.commit()
     return jsonify({"message": "Enum value added successfully.", "id": new_value.id}), 201
 
+@enums_bp.route('/enums/<int:enum_id>/values/bulk', methods=['POST'])
+def bulk_add_enum_values(enum_id):
+    """
+    Bulk import enum values from CSV/JSON data.
+    Expected format: array of objects with field_value, field_name, log_value, field_note
+    """
+    enum = Enum.query.get(enum_id)
+    if not enum:
+        return jsonify({"error": "Enum not found"}), 404
+
+    data = request.get_json()
+    if not isinstance(data, dict) or 'values' not in data:
+        return jsonify({"error": "Request must contain 'values' array"}), 400
+    
+    values_to_add = data['values']
+    if not isinstance(values_to_add, list):
+        return jsonify({"error": "'values' must be an array"}), 400
+    
+    if len(values_to_add) == 0:
+        return jsonify({"error": "No values provided"}), 400
+    
+    # Validate all values first before inserting any
+    validation_errors = []
+    for i, value_data in enumerate(values_to_add):
+        error_response, error_code = validate_enum_value_data(value_data)
+        if error_response:
+            validation_errors.append({"index": i, "error": error_response})
+    
+    if validation_errors:
+        return jsonify({
+            "error": "Validation failed for some values",
+            "details": validation_errors
+        }), 400
+    
+    # Check for duplicate field_names within the batch
+    field_names = [v.get("field_name") for v in values_to_add]
+    if len(field_names) != len(set(field_names)):
+        return jsonify({"error": "Duplicate field names detected in import batch"}), 400
+    
+    # Check for duplicates with existing values
+    existing_names = {v.field_name for v in enum.values}
+    duplicates = [name for name in field_names if name in existing_names]
+    if duplicates:
+        return jsonify({
+            "error": "Some field names already exist in this enum",
+            "duplicates": duplicates
+        }), 400
+    
+    # All validation passed, insert all values in a transaction
+    try:
+        new_values = []
+        for value_data in values_to_add:
+            new_value = EnumValue(
+                enum_id=enum_id,
+                field_name=value_data["field_name"],
+                field_value=value_data.get("field_value"),
+                log_value=value_data.get("log_value"),
+                field_note=value_data.get("field_note"),
+            )
+            db.session.add(new_value)
+            new_values.append(new_value)
+        
+        db.session.commit()
+        logging.info(f"Successfully added {len(new_values)} enum values to enum {enum_id}")
+        return jsonify({
+            "message": f"Successfully imported {len(new_values)} enum values",
+            "count": len(new_values),
+            "ids": [v.id for v in new_values]
+        }), 201
+    
+    except Exception as e:
+        db.session.rollback()
+        logging.error(f"Error during bulk enum value import: {str(e)}")
+        return jsonify({"error": f"Database error: {str(e)}"}), 500
+
 @enums_bp.route('/enums/download', methods=['GET'])
 def download_enums_il():
     try:

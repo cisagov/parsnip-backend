@@ -194,6 +194,94 @@ def add_object_field(object_id):
     db.session.commit()
     return jsonify({"message": "Object field added successfully.", "id": new_field.id}), 201
 
+@objects_bp.route('/objects/<int:object_id>/fields/bulk', methods=['POST'])
+def bulk_add_object_fields(object_id):
+    """
+    Bulk import object fields from CSV/JSON data.
+    Expected format: array of field objects with offset, name, type, size, etc.
+    """
+    obj = Object.query.get(object_id)
+    if not obj:
+        return jsonify({"error": "Object not found"}), 404
+
+    data = request.get_json()
+    if not isinstance(data, dict) or 'fields' not in data:
+        return jsonify({"error": "Request must contain 'fields' array"}), 400
+    
+    fields_to_add = data['fields']
+    if not isinstance(fields_to_add, list):
+        return jsonify({"error": "'fields' must be an array"}), 400
+    
+    if len(fields_to_add) == 0:
+        return jsonify({"error": "No fields provided"}), 400
+    
+    # Validate all fields first before inserting any
+    validation_errors = []
+    for i, field_data in enumerate(fields_to_add):
+        error_response, error_code = validate_object_field_data(field_data)
+        if error_response:
+            validation_errors.append({"index": i, "error": error_response})
+    
+    if validation_errors:
+        return jsonify({
+            "error": "Validation failed for some fields",
+            "details": validation_errors
+        }), 400
+    
+    # Check for duplicate field names within the batch
+    field_names = [f.get("name") for f in fields_to_add]
+    if len(field_names) != len(set(field_names)):
+        return jsonify({"error": "Duplicate field names detected in import batch"}), 400
+    
+    # Check for duplicates with existing fields
+    existing_names = {f.name for f in obj.fields}
+    duplicates = [name for name in field_names if name in existing_names]
+    if duplicates:
+        return jsonify({
+            "error": "Some field names already exist in this object",
+            "duplicates": duplicates
+        }), 400
+    
+    # Check for offset overlaps (warning, not error)
+    offsets = [f.get("offset") for f in fields_to_add if f.get("offset") is not None]
+    if len(offsets) != len(set(offsets)):
+        # Has duplicate offsets - could be intentional for variable-length fields
+        pass  # Just log it, don't fail
+    
+    # All validation passed, insert all fields in a transaction
+    try:
+        new_fields = []
+        for field_data in fields_to_add:
+            new_field = ObjectField(
+                object_id=object_id,
+                offset=field_data['offset'],
+                name=field_data['name'],
+                description=field_data.get('description'),
+                type=field_data['type'],
+                size=field_data.get('size'),
+                notes=field_data.get('notes'),
+                reference_type=field_data.get('reference_type'),
+                element_type=field_data.get('element_type'),
+                reference_scope=field_data.get('reference_scope'),
+                inputs=field_data.get('inputs'),
+                additional_inputs=field_data.get('additional_inputs'),
+                conditional_fields=field_data.get('conditional_fields'),
+                until_condition=field_data.get('until_condition')
+            )
+            db.session.add(new_field)
+            new_fields.append(new_field)
+        
+        db.session.commit()
+        return jsonify({
+            "message": f"Successfully imported {len(new_fields)} object fields",
+            "count": len(new_fields),
+            "ids": [f.id for f in new_fields]
+        }), 201
+    
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({"error": f"Database error: {str(e)}"}), 500
+
 @objects_bp.route('/object-fields/<int:field_id>', methods=['PUT'])
 def update_object_field(field_id):
     field = ObjectField.query.get(field_id)

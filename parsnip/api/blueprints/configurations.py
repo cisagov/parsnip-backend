@@ -17,20 +17,63 @@ def get_all_configurations():
 def get_configuration(parser_name):
     config = Configuration.query.filter_by(parser_name=parser_name).first()
     if not config:
-        config = Configuration(
-            parser_name=parser_name,
-            entry_point="",
-            uses_tcp_ip=True,
-            uses_layer_2=False,
-            uses_udp=False,
-            port_tuples=[],
-            scope=["general"],
-            short_description="",
-            long_description=""
-        )
-        db.session.add(config)
-        db.session.commit()
+        return jsonify({"error": "Configuration not found"}), 404
     return jsonify(config.as_dict()), 200
+
+@configurations_bp.route('/configurations', methods=['POST'])
+def create_configuration():
+    data = request.get_json()
+    
+    import logging
+    logging.info(f"POST /configurations with data: {data}")
+    
+    if not data or 'parser_name' not in data:
+        return jsonify({"error": "parser_name is required"}), 400
+    
+    parser_name = data['parser_name']
+    
+    # Check if configuration already exists
+    existing_config = Configuration.query.filter_by(parser_name=parser_name).first()
+    if existing_config:
+        return jsonify({"error": f"Configuration with parser_name '{parser_name}' already exists"}), 409
+    
+    # Apply defaults for required fields if not provided
+    data.setdefault('entry_point', '')
+    data.setdefault('uses_tcp_ip', True)
+    data.setdefault('uses_layer_2', False)
+    data.setdefault('uses_udp', False)
+    
+    error_response, error_code = validate_configuration_data(data)
+    if error_response:
+        logging.error(f"Validation error for {parser_name}: {error_response}")
+        return jsonify(error_response), error_code
+    
+    config = Configuration(
+        parser_name=parser_name,
+        entry_point=data.get("entry_point", ""),
+        uses_tcp_ip=data.get("uses_tcp_ip", True),
+        uses_layer_2=data.get("uses_layer_2", False),
+        uses_udp=data.get("uses_udp", False),
+        ethernet_protocol_number=data.get("ethernet_protocol_number"),
+        scope=data.get("scope", ["general"]),
+        short_description=data.get("short_description", ""),
+        long_description=data.get("long_description", "")
+    )
+    
+    # Handle port_tuples if provided
+    if 'port_tuples' in data:
+        for pt_data in data['port_tuples']:
+            new_port_tuple = PortTuple(
+                protocol=pt_data['protocol'],
+                port=pt_data['port']
+            )
+            config.port_tuples.append(new_port_tuple)
+    
+    db.session.add(config)
+    db.session.commit()
+    
+    logging.info(f"Created configuration '{parser_name}' with id {config.id}")
+    return jsonify({"message": f"Configuration '{parser_name}' created successfully.", "id": config.id}), 201
 
 @configurations_bp.route('/configurations/<string:parser_name>/download', methods=['GET'])
 def download_configuration_il(parser_name):
@@ -78,18 +121,7 @@ def update_configuration(parser_name):
 
     config = Configuration.query.filter_by(parser_name=parser_name).first()
     if not config:
-        config = Configuration(
-            parser_name=parser_name,
-            entry_point="",
-            uses_tcp_ip=True,
-            uses_layer_2=False,
-            uses_udp=False,
-            port_tuples=[],
-            scope=["general"],
-            short_description="",
-            long_description=""
-        )
-        db.session.add(config)
+        return jsonify({"error": "Configuration not found"}), 404
 
     error_response, error_code = validate_configuration_data(data)
     if error_response:

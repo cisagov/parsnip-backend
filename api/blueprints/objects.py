@@ -2,13 +2,13 @@ from flask import Blueprint, jsonify, request, send_file
 import json
 import io
 import zipfile
+import logging
 
 from models import db, Object, ObjectField, ObjectDependency, Configuration
 from validators import validate_object_field_data, validate_object_dependency_data
 
 objects_bp = Blueprint('objects', __name__)
 
-# Parser-scoped endpoints
 @objects_bp.route('/configurations/<string:parser_name>/objects', methods=['GET'])
 def get_objects_for_parser(parser_name):
     config = Configuration.query.filter_by(parser_name=parser_name).first()
@@ -65,10 +65,9 @@ def download_objects_for_parser(parser_name):
         )
 
     except Exception as e:
-        print(f"ERROR: {e}")
+        logging.error(f"Error downloading objects for parser {parser_name}: {e}")
         return {"error": str(e)}, 500
 
-# Global endpoints (legacy)
 @objects_bp.route('/objects/download', methods=['GET'])
 def download_objects_il():
     try:
@@ -90,7 +89,7 @@ def download_objects_il():
         )
 
     except Exception as e:
-        print(f"ERROR: {e}")
+        logging.error(f"Error downloading objects: {e}")
         return {"error": str(e)}, 500
 
 @objects_bp.route('/objects', methods=['GET'])
@@ -196,10 +195,6 @@ def add_object_field(object_id):
 
 @objects_bp.route('/objects/<int:object_id>/fields/bulk', methods=['POST'])
 def bulk_add_object_fields(object_id):
-    """
-    Bulk import object fields from CSV/JSON data.
-    Expected format: array of field objects with offset, name, type, size, etc.
-    """
     obj = Object.query.get(object_id)
     if not obj:
         return jsonify({"error": "Object not found"}), 404
@@ -357,11 +352,8 @@ def add_object_dependency(object_id):
     db.session.commit()
     return jsonify({"message": "Object dependency added successfully.", "id": dep.id}), 201
 
-# ==================== PARSER-SCOPED OBJECT FIELD ENDPOINTS ====================
-
 @objects_bp.route('/configurations/<string:parser_name>/objects/<int:object_id>/fields', methods=['GET'])
 def get_object_fields_scoped(parser_name, object_id):
-    """Get all fields for an object within a specific parser context."""
     config = Configuration.query.filter_by(parser_name=parser_name).first()
     if not config:
         return jsonify({"error": "Configuration not found"}), 404
@@ -378,7 +370,6 @@ def get_object_fields_scoped(parser_name, object_id):
 
 @objects_bp.route('/configurations/<string:parser_name>/objects/<int:object_id>/fields', methods=['POST'])
 def add_object_field_scoped(parser_name, object_id):
-    """Add a field to an object within a specific parser context."""
     config = Configuration.query.filter_by(parser_name=parser_name).first()
     if not config:
         return jsonify({"error": "Configuration not found"}), 404
@@ -418,7 +409,6 @@ def add_object_field_scoped(parser_name, object_id):
 
 @objects_bp.route('/configurations/<string:parser_name>/objects/<int:object_id>/fields/bulk', methods=['POST'])
 def bulk_add_object_fields_scoped(parser_name, object_id):
-    """Bulk import object fields within a specific parser context."""
     config = Configuration.query.filter_by(parser_name=parser_name).first()
     if not config:
         return jsonify({"error": "Configuration not found"}), 404
@@ -505,7 +495,6 @@ def bulk_add_object_fields_scoped(parser_name, object_id):
 
 @objects_bp.route('/configurations/<string:parser_name>/objects/<int:object_id>/fields/<int:field_id>', methods=['GET'])
 def get_object_field_scoped(parser_name, object_id, field_id):
-    """Get a specific object field within a parser context."""
     config = Configuration.query.filter_by(parser_name=parser_name).first()
     if not config:
         return jsonify({"error": "Configuration not found"}), 404
@@ -530,7 +519,6 @@ def get_object_field_scoped(parser_name, object_id, field_id):
 
 @objects_bp.route('/configurations/<string:parser_name>/objects/<int:object_id>/fields/<int:field_id>', methods=['PUT'])
 def update_object_field_scoped(parser_name, object_id, field_id):
-    """Update an object field within a parser context."""
     config = Configuration.query.filter_by(parser_name=parser_name).first()
     if not config:
         return jsonify({"error": "Configuration not found"}), 404
@@ -589,7 +577,6 @@ def update_object_field_scoped(parser_name, object_id, field_id):
 
 @objects_bp.route('/configurations/<string:parser_name>/objects/<int:object_id>/fields/<int:field_id>', methods=['DELETE'])
 def delete_object_field_scoped(parser_name, object_id, field_id):
-    """Delete an object field within a parser context."""
     config = Configuration.query.filter_by(parser_name=parser_name).first()
     if not config:
         return jsonify({"error": "Configuration not found"}), 404

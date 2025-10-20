@@ -2,6 +2,7 @@ from flask import Blueprint, jsonify, request, send_file
 import json
 import io
 import zipfile
+import logging
 
 from models import db, Configuration, UserType, PortTuple, PARSNIP_VERSION
 from validators import validate_configuration_data, validate_usertype_data, validate_porttuple_data
@@ -23,8 +24,7 @@ def get_configuration(parser_name):
 @configurations_bp.route('/configurations', methods=['POST'])
 def create_configuration():
     data = request.get_json()
-    
-    import logging
+
     logging.info(f"POST /configurations with data: {data}")
     
     if not data or 'parser_name' not in data:
@@ -112,9 +112,7 @@ def download_configuration_il(parser_name):
 @configurations_bp.route('/configurations/<string:parser_name>', methods=['PUT'])
 def update_configuration(parser_name):
     data = request.get_json()
-    
-    # Log incoming request for debugging
-    import logging
+
     logging.info(f"PUT /configurations/{parser_name} with data: {data}")
     
     data['parser_name'] = parser_name
@@ -163,7 +161,6 @@ def delete_configuration(parser_name):
     db.session.commit()
     return '', 204
 
-# PortTuple Routes
 @configurations_bp.route('/porttuples', methods=['GET'])
 def get_porttuples():
     porttuples = PortTuple.query.all()
@@ -211,7 +208,6 @@ def delete_porttuple(id):
     db.session.commit()
     return '', 204
 
-# UserType Routes
 @configurations_bp.route('/usertypes', methods=['GET'])
 def get_usertypes():
     usertypes = UserType.query.all()

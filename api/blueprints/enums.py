@@ -9,13 +9,11 @@ from validators import validate_enum_data, validate_enum_value_data
 
 enums_bp = Blueprint('enums', __name__)
 
-# Legacy global endpoint (for backwards compatibility during migration)
 @enums_bp.route('/enums', methods=['GET'])
 def get_enums():
     enums = Enum.query.all()
     return jsonify([enum.as_dict() for enum in enums]), 200
 
-# NEW: Parser-scoped endpoints
 @enums_bp.route('/configurations/<string:parser_name>/enums', methods=['GET'])
 def get_enums_for_parser(parser_name):
     config = Configuration.query.filter_by(parser_name=parser_name).first()
@@ -50,10 +48,8 @@ def add_enum():
     db.session.commit()
     return jsonify({"message": f"Enum '{data['name']}' added successfully.", "id": new_enum.id}), 201
 
-# NEW: Parser-scoped create enum
 @enums_bp.route('/configurations/<string:parser_name>/enums', methods=['POST'])
 def add_enum_to_parser(parser_name):
-    import logging
     config = Configuration.query.filter_by(parser_name=parser_name).first()
     if not config:
         return jsonify({"error": "Configuration not found"}), 404
@@ -135,10 +131,6 @@ def add_enum_value(enum_id):
 
 @enums_bp.route('/enums/<int:enum_id>/values/bulk', methods=['POST'])
 def bulk_add_enum_values(enum_id):
-    """
-    Bulk import enum values from CSV/JSON data.
-    Expected format: array of objects with field_value, field_name, log_value, field_note
-    """
     enum = Enum.query.get(enum_id)
     if not enum:
         return jsonify({"error": "Enum not found"}), 404
@@ -229,7 +221,6 @@ def download_enums_il():
     except Exception as e:
         return {"error": str(e)}, 500
 
-# NEW: Parser-scoped download
 @enums_bp.route('/configurations/<string:parser_name>/enums/download', methods=['GET'])
 def download_parser_enums_il(parser_name):
     try:
@@ -289,11 +280,8 @@ def delete_enum_value(id):
     db.session.commit()
     return '', 204
 
-# ==================== PARSER-SCOPED ENUM VALUE ENDPOINTS ====================
-
 @enums_bp.route('/configurations/<string:parser_name>/enums/<int:enum_id>/values', methods=['GET'])
 def get_enum_values_scoped(parser_name, enum_id):
-    """Get all values for an enum within a specific parser context."""
     config = Configuration.query.filter_by(parser_name=parser_name).first()
     if not config:
         return jsonify({"error": "Configuration not found"}), 404
@@ -310,7 +298,6 @@ def get_enum_values_scoped(parser_name, enum_id):
 
 @enums_bp.route('/configurations/<string:parser_name>/enums/<int:enum_id>/values', methods=['POST'])
 def add_enum_value_scoped(parser_name, enum_id):
-    """Add a value to an enum within a specific parser context."""
     config = Configuration.query.filter_by(parser_name=parser_name).first()
     if not config:
         return jsonify({"error": "Configuration not found"}), 404
@@ -344,7 +331,6 @@ def add_enum_value_scoped(parser_name, enum_id):
 
 @enums_bp.route('/configurations/<string:parser_name>/enums/<int:enum_id>/values/bulk', methods=['POST'])
 def bulk_add_enum_values_scoped(parser_name, enum_id):
-    """Bulk import enum values within a specific parser context."""
     config = Configuration.query.filter_by(parser_name=parser_name).first()
     if not config:
         return jsonify({"error": "Configuration not found"}), 404
@@ -424,7 +410,6 @@ def bulk_add_enum_values_scoped(parser_name, enum_id):
 
 @enums_bp.route('/configurations/<string:parser_name>/enums/<int:enum_id>/values/<int:value_id>', methods=['GET'])
 def get_enum_value_scoped(parser_name, enum_id, value_id):
-    """Get a specific enum value within a parser context."""
     config = Configuration.query.filter_by(parser_name=parser_name).first()
     if not config:
         return jsonify({"error": "Configuration not found"}), 404
@@ -449,7 +434,6 @@ def get_enum_value_scoped(parser_name, enum_id, value_id):
 
 @enums_bp.route('/configurations/<string:parser_name>/enums/<int:enum_id>/values/<int:value_id>', methods=['PUT'])
 def update_enum_value_scoped(parser_name, enum_id, value_id):
-    """Update an enum value within a parser context."""
     config = Configuration.query.filter_by(parser_name=parser_name).first()
     if not config:
         return jsonify({"error": "Configuration not found"}), 404
@@ -485,7 +469,6 @@ def update_enum_value_scoped(parser_name, enum_id, value_id):
 
 @enums_bp.route('/configurations/<string:parser_name>/enums/<int:enum_id>/values/<int:value_id>', methods=['DELETE'])
 def delete_enum_value_scoped(parser_name, enum_id, value_id):
-    """Delete an enum value within a parser context."""
     config = Configuration.query.filter_by(parser_name=parser_name).first()
     if not config:
         return jsonify({"error": "Configuration not found"}), 404

@@ -2,6 +2,7 @@ from flask import Blueprint, jsonify, request, send_file
 import json
 import io
 import zipfile
+import logging
 
 from models import db, Object, Switch, SwitchDefaultAction, SwitchDependency, SwitchOption, Configuration
 from validators import validate_switch_dependency_data
@@ -36,7 +37,7 @@ def download_switches_il():
         )
 
     except Exception as e:
-        print(f"ERROR: {e}")
+        logging.error(f"Error downloading switches: {e}")
         return {"error": str(e)}, 500
 
 @switches_bp.route('/objects/<int:object_id>/switches', methods=['GET'])
@@ -131,10 +132,6 @@ def delete_switch(switch_id):
     if not switch:
         return jsonify({"error": "Switch not found"}), 404
 
-    # Delete the default action (if it exists)
-    if switch.default_action:
-        db.session.delete(switch.default_action)
-
     db.session.delete(switch)
     db.session.commit()
     return '', 204
@@ -180,7 +177,6 @@ def get_switch_dependencies(switch_id):
         "reference_scope": dep.reference_scope
     } for dep in deps]), 200
 
-# NEW: Add this missing endpoint
 @switches_bp.route('/switches/<int:switch_id>/dependencies', methods=['POST'])
 def add_switch_dependency(switch_id):
     switch = Switch.query.get(switch_id)
@@ -259,11 +255,8 @@ def delete_switch_option(option_id):
     db.session.commit()
     return '', 204
 
-# ==================== PARSER-SCOPED SWITCH ENDPOINTS ====================
-
 @switches_bp.route('/configurations/<string:parser_name>/objects/<int:object_id>/switches', methods=['GET'])
 def get_switches_for_object_scoped(parser_name, object_id):
-    """Get all switches for an object within a specific parser context."""
     config = Configuration.query.filter_by(parser_name=parser_name).first()
     if not config:
         return jsonify({"error": "Configuration not found"}), 404
@@ -286,7 +279,6 @@ def get_switches_for_object_scoped(parser_name, object_id):
 
 @switches_bp.route('/configurations/<string:parser_name>/objects/<int:object_id>/switches', methods=['POST'])
 def create_switch_scoped(parser_name, object_id):
-    """Create a switch for an object within a specific parser context."""
     config = Configuration.query.filter_by(parser_name=parser_name).first()
     if not config:
         return jsonify({"error": "Configuration not found"}), 404
@@ -330,7 +322,6 @@ def create_switch_scoped(parser_name, object_id):
 
 @switches_bp.route('/configurations/<string:parser_name>/objects/<int:object_id>/switches/<int:switch_id>/dependencies', methods=['GET'])
 def get_switch_dependencies_scoped(parser_name, object_id, switch_id):
-    """Get dependencies for a switch within a parser context."""
     config = Configuration.query.filter_by(parser_name=parser_name).first()
     if not config:
         return jsonify({"error": "Configuration not found"}), 404
@@ -355,7 +346,6 @@ def get_switch_dependencies_scoped(parser_name, object_id, switch_id):
 
 @switches_bp.route('/configurations/<string:parser_name>/objects/<int:object_id>/switches/<int:switch_id>/dependencies', methods=['POST'])
 def add_switch_dependency_scoped(parser_name, object_id, switch_id):
-    """Add a dependency to a switch within a parser context."""
     config = Configuration.query.filter_by(parser_name=parser_name).first()
     if not config:
         return jsonify({"error": "Configuration not found"}), 404
@@ -387,7 +377,6 @@ def add_switch_dependency_scoped(parser_name, object_id, switch_id):
 
 @switches_bp.route('/configurations/<string:parser_name>/objects/<int:object_id>/switches/<int:switch_id>/options', methods=['GET'])
 def get_switch_options_scoped(parser_name, object_id, switch_id):
-    """Get options for a switch within a parser context."""
     config = Configuration.query.filter_by(parser_name=parser_name).first()
     if not config:
         return jsonify({"error": "Configuration not found"}), 404
@@ -417,7 +406,6 @@ def get_switch_options_scoped(parser_name, object_id, switch_id):
 
 @switches_bp.route('/configurations/<string:parser_name>/objects/<int:object_id>/switches/<int:switch_id>/options', methods=['POST'])
 def add_switch_option_scoped(parser_name, object_id, switch_id):
-    """Add an option to a switch within a parser context."""
     config = Configuration.query.filter_by(parser_name=parser_name).first()
     if not config:
         return jsonify({"error": "Configuration not found"}), 404

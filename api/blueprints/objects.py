@@ -11,6 +11,7 @@ objects_bp = Blueprint('objects', __name__)
 
 @objects_bp.route('/configurations/<string:parser_name>/objects', methods=['GET'])
 def get_objects_for_parser(parser_name):
+    """List object names for a configuration. Returns 200 or 404."""
     config = Configuration.query.filter_by(parser_name=parser_name).first()
     if not config:
         return jsonify({"error": "Configuration not found"}), 404
@@ -20,6 +21,7 @@ def get_objects_for_parser(parser_name):
 
 @objects_bp.route('/configurations/<string:parser_name>/objects', methods=['POST'])
 def add_object_to_parser(parser_name):
+    """Create an object within a configuration context. Returns 201 or 404."""
     config = Configuration.query.filter_by(parser_name=parser_name).first()
     if not config:
         return jsonify({"error": "Configuration not found"}), 404
@@ -42,6 +44,7 @@ def add_object_to_parser(parser_name):
 
 @objects_bp.route('/configurations/<string:parser_name>/objects/download', methods=['GET'])
 def download_objects_for_parser(parser_name):
+    """Download configuration-scoped objects as zip (custom export)."""
     try:
         config = Configuration.query.filter_by(parser_name=parser_name).first()
         if not config:
@@ -70,6 +73,7 @@ def download_objects_for_parser(parser_name):
 
 @objects_bp.route('/objects/download', methods=['GET'])
 def download_objects_il():
+    """Download all objects as zip (custom export)."""
     try:
         objects = Object.query.all()
         objects_dict = [obj.as_dict(custom_keys=True) for obj in objects]
@@ -94,11 +98,13 @@ def download_objects_il():
 
 @objects_bp.route('/objects', methods=['GET'])
 def get_objects():
+    """List all object names globally. Returns 200."""
     objects = Object.query.all()
     return jsonify([obj.name for obj in objects]), 200
 
 @objects_bp.route('/objects/<string:name>', methods=['GET'])
 def get_object(name):
+    """Get full object by name, including fields and dependencies."""
     obj = Object.query.filter_by(name=name).first()
     if obj:
         return jsonify({
@@ -117,6 +123,7 @@ def get_object(name):
 
 @objects_bp.route('/objects', methods=['POST'])
 def add_object():
+    """Create a global object (unscoped). Returns 201."""
     data = request.get_json()
     name = data.get('name')
     reference = data.get('reference')
@@ -140,6 +147,7 @@ def add_object():
 
 @objects_bp.route('/objects/<string:name>', methods=['DELETE'])
 def delete_object(name):
+    """Delete a global object by name. Returns 204 or 404."""
     obj = Object.query.filter_by(name=name).first()
     if obj:
         db.session.delete(obj)
@@ -149,6 +157,7 @@ def delete_object(name):
 
 @objects_bp.route('/objects/<string:name>', methods=['PUT'])
 def update_object(name):
+    """Update a global object by name. Returns 200 or 404."""
     data = request.get_json()
     obj = Object.query.filter_by(name=name).first()
     if obj:
@@ -164,6 +173,7 @@ def update_object(name):
 
 @objects_bp.route('/objects/<int:object_id>/fields', methods=['POST'])
 def add_object_field(object_id):
+    """Add a field to an object by id. Validates payload; returns 201 or 404."""
     obj = Object.query.get(object_id)
     if not obj:
         return jsonify({"error": "Object not found"}), 404
@@ -195,6 +205,7 @@ def add_object_field(object_id):
 
 @objects_bp.route('/objects/<int:object_id>/fields/bulk', methods=['POST'])
 def bulk_add_object_fields(object_id):
+    """Bulk add fields to an object in one request. Validates all before insert."""
     obj = Object.query.get(object_id)
     if not obj:
         return jsonify({"error": "Object not found"}), 404
@@ -279,6 +290,7 @@ def bulk_add_object_fields(object_id):
 
 @objects_bp.route('/object-fields/<int:field_id>', methods=['PUT'])
 def update_object_field(field_id):
+    """Update an object field by id (partial). Returns 200 or 404."""
     field = ObjectField.query.get(field_id)
     if not field:
         return jsonify({"error": "Object field not found"}), 404
@@ -321,6 +333,7 @@ def update_object_field(field_id):
 
 @objects_bp.route('/object-fields/<int:field_id>', methods=['DELETE'])
 def delete_object_field(field_id):
+    """Delete an object field by id. Returns 204 or 404."""
     field = ObjectField.query.get(field_id)
     if not field:
         return jsonify({"error": "Object field not found"}), 404

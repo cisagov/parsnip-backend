@@ -2,6 +2,8 @@ from .base import db
 
 
 class Bitfield(db.Model):
+    """Bitfield model (bit-level structure).
+    """
     __tablename__ = 'bitfields'
     id = db.Column(db.Integer, primary_key=True)
     configuration_id = db.Column(db.Integer, db.ForeignKey('configurations.id', ondelete='CASCADE'), nullable=True)
@@ -35,6 +37,10 @@ class Bitfield(db.Model):
 
 
 class BitfieldField(db.Model):
+    """Field within a Bitfield (single bit or contiguous range).
+
+    Preferred API input uses starting_bit/ending_bit; server computes bit_range.
+    """
     __tablename__ = 'bitfield_fields'
     id = db.Column(db.Integer, primary_key=True)
     bitfield_id = db.Column(db.Integer, db.ForeignKey('bitfields.id'), nullable=False)

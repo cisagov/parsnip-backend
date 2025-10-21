@@ -2,6 +2,8 @@ from .base import db
 
 
 class Configuration(db.Model):
+    """Parser configuration metadata (protocol-level settings).
+    """
     __tablename__ = 'configurations'
     id = db.Column(db.Integer, primary_key=True)
     parser_name = db.Column(db.String, unique=True, nullable=False)
@@ -34,6 +36,7 @@ class Configuration(db.Model):
 
 
 class UserType(db.Model):
+    """Custom user-defined data type available within a configuration."""
     __tablename__ = 'usertypes'
     id = db.Column(db.Integer, primary_key=True)
     type_name = db.Column(db.String, nullable=False)
@@ -58,6 +61,7 @@ class UserType(db.Model):
 
 
 class PortTuple(db.Model):
+    """Protocol/port mapping associated with a configuration."""
     __tablename__ = 'ports'
     id = db.Column(db.Integer, primary_key=True)
     protocol = db.Column(db.String, nullable=False)

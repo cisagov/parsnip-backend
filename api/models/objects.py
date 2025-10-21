@@ -2,6 +2,8 @@ from .base import db
 
 
 class Object(db.Model):
+    """Protocol object (message structure) with fields/dependencies/switches.
+    """
     __tablename__ = 'objects'
     id = db.Column(db.Integer, primary_key=True)
     configuration_id = db.Column(db.Integer, db.ForeignKey('configurations.id', ondelete='CASCADE'), nullable=True)
@@ -49,6 +51,7 @@ class Object(db.Model):
 
 
 class ObjectDependency(db.Model):
+    """A named dependency input required to parse an Object."""
     __tablename__ = 'object_dependencies'
     id = db.Column(db.Integer, primary_key=True)
     object_id = db.Column(db.Integer, db.ForeignKey('objects.id'), nullable=False)
@@ -89,6 +92,7 @@ class ObjectDependency(db.Model):
 
 
 class ObjectField(db.Model):
+    """Field within an Object (byte-offset based with optional references)."""
     __tablename__ = 'object_fields'
     id = db.Column(db.Integer, primary_key=True)
     object_id = db.Column(db.Integer, db.ForeignKey('objects.id', ondelete='CASCADE'), nullable=False)

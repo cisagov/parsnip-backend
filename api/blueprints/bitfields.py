@@ -1,4 +1,4 @@
-from flask import Blueprint, jsonify, request, send_file
+from flask import Blueprint, jsonify, request, send_file, Response
 import json
 import io
 import zipfile
@@ -9,12 +9,25 @@ from validators import validate_bitfield_data, validate_bitfield_field_data
 bitfields_bp = Blueprint('bitfields', __name__)
 
 @bitfields_bp.route('/bitfields', methods=['GET'])
-def get_bitfields():
+def get_bitfields() -> tuple[Response, int]:
+    """List all bitfields across configurations.
+
+    Returns:
+        tuple[flask.Response, int]: JSON array of bitfields and HTTP 200.
+    """
     bitfields = Bitfield.query.all()
     return jsonify([bf.as_dict() for bf in bitfields]), 200
 
 @bitfields_bp.route('/configurations/<string:parser_name>/bitfields', methods=['GET'])
-def get_bitfields_for_parser(parser_name):
+def get_bitfields_for_parser(parser_name: str) -> tuple[Response, int]:
+    """List bitfields for a given configuration by parser name.
+
+    Args:
+        parser_name (str): Configuration parser name.
+
+    Returns:
+        tuple[flask.Response, int]: JSON array and HTTP 200, or error and HTTP 404.
+    """
     config = Configuration.query.filter_by(parser_name=parser_name).first()
     if not config:
         return jsonify({"error": "Configuration not found"}), 404
@@ -24,6 +37,10 @@ def get_bitfields_for_parser(parser_name):
 
 @bitfields_bp.route('/bitfields/<int:id>', methods=['GET'])
 def get_bitfield(id):
+    """Get a bitfield by id.
+
+    Returns 200 with the bitfield or 404 if not found.
+    """
     bitfield = Bitfield.query.get(id)
     if not bitfield:
         return jsonify({"error": "Bitfield not found"}), 404
@@ -31,6 +48,11 @@ def get_bitfield(id):
 
 @bitfields_bp.route('/bitfields', methods=['POST'])
 def add_bitfield():
+    """Create a new bitfield (global).
+
+    Expects JSON with at least 'bitfield_name' and 'bitfield_size'.
+    Optionally 'endianness' (big|little), 'bitfield_reference', 'bitfield_note'.
+    """
     data = request.get_json()
     error_response, status = validate_bitfield_data(data)
     if error_response:
@@ -50,6 +72,7 @@ def add_bitfield():
 
 @bitfields_bp.route('/configurations/<string:parser_name>/bitfields', methods=['POST'])
 def add_bitfield_to_parser(parser_name):
+    """Create a new bitfield associated to a configuration by parser name."""
     config = Configuration.query.filter_by(parser_name=parser_name).first()
     if not config:
         return jsonify({"error": "Configuration not found"}), 404
@@ -73,6 +96,7 @@ def add_bitfield_to_parser(parser_name):
 
 @bitfields_bp.route('/bitfields/<int:id>', methods=['DELETE'])
 def delete_bitfield(id):
+    """Delete a bitfield and its fields. Returns 204 or 404."""
     bitfield = Bitfield.query.get(id)
     if not bitfield:
         return jsonify({"error": "Bitfield not found"}), 404
@@ -82,6 +106,7 @@ def delete_bitfield(id):
 
 @bitfields_bp.route('/bitfields/<int:id>', methods=['PUT'])
 def update_bitfield(id):
+    """Update a bitfield. Returns 200 on success or 404 if not found."""
     bitfield = Bitfield.query.get(id)
     if not bitfield:
         return jsonify({"error": "Bitfield not found"}), 404
@@ -101,6 +126,7 @@ def update_bitfield(id):
 
 @bitfields_bp.route('/bitfields/<int:bitfield_id>/fields', methods=['GET'])
 def get_bitfield_fields(bitfield_id):
+    """List fields for a bitfield by id. Returns 200 or 404."""
     bitfield = Bitfield.query.get(bitfield_id)
     if not bitfield:
         return jsonify({"error": "Bitfield not found"}), 404
@@ -108,6 +134,12 @@ def get_bitfield_fields(bitfield_id):
 
 @bitfields_bp.route('/bitfields/<int:bitfield_id>/fields', methods=['POST'])
 def add_bitfield_field(bitfield_id):
+    """Add a field to a bitfield.
+
+    Preferred request: provide 'starting_bit' and optional 'ending_bit';
+    server computes 'bit_range'. If 'bit_range' is provided, it must be
+    'N' or 'N..M' (double-dot) per validator.
+    """
     bitfield = Bitfield.query.get(bitfield_id)
     if not bitfield:
         return jsonify({"error": "Bitfield not found"}), 404
@@ -143,6 +175,7 @@ def add_bitfield_field(bitfield_id):
 
 @bitfields_bp.route('/bitfields/download', methods=['GET'])
 def download_bitfields_il():
+    """Download all bitfields (custom keys) as a zip containing bitfields.json."""
     try:
         bitfields = Bitfield.query.all()
         bitfields_dict = [b.as_dict(custom_keys=True) for b in bitfields]
@@ -164,6 +197,11 @@ def download_bitfields_il():
 
 @bitfields_bp.route('/bitfield-fields/<int:field_id>', methods=['PUT'])
 def update_bitfield_field(field_id):
+    """Update a bitfield field.
+
+    Recomputes bit_range from starting/ending bits if provided.
+    Returns 200 or 404 if field not found.
+    """
     field = BitfieldField.query.get(field_id)
     if not field:
         return jsonify({"error": "Bitfield field not found"}), 404
@@ -196,6 +234,7 @@ def update_bitfield_field(field_id):
 
 @bitfields_bp.route('/bitfield-fields/<int:field_id>', methods=['DELETE'])
 def delete_bitfield_field(field_id):
+    """Delete a bitfield field by id. Returns 204 or 404."""
     field = BitfieldField.query.get(field_id)
     if not field:
         return jsonify({"error": "Bitfield field not found"}), 404
@@ -205,6 +244,7 @@ def delete_bitfield_field(field_id):
 
 @bitfields_bp.route('/configurations/<string:parser_name>/bitfields/<int:bitfield_id>/fields', methods=['GET'])
 def get_bitfield_fields_scoped(parser_name, bitfield_id):
+    """List fields for a bitfield within a configuration context."""
     config = Configuration.query.filter_by(parser_name=parser_name).first()
     if not config:
         return jsonify({"error": "Configuration not found"}), 404
@@ -221,6 +261,7 @@ def get_bitfield_fields_scoped(parser_name, bitfield_id):
 
 @bitfields_bp.route('/configurations/<string:parser_name>/bitfields/<int:bitfield_id>/fields', methods=['POST'])
 def add_bitfield_field_scoped(parser_name, bitfield_id):
+    """Add a field to a bitfield within a configuration context."""
     config = Configuration.query.filter_by(parser_name=parser_name).first()
     if not config:
         return jsonify({"error": "Configuration not found"}), 404
@@ -264,6 +305,7 @@ def add_bitfield_field_scoped(parser_name, bitfield_id):
 
 @bitfields_bp.route('/configurations/<string:parser_name>/bitfields/<int:bitfield_id>/fields/<int:field_id>', methods=['GET'])
 def get_bitfield_field_scoped(parser_name, bitfield_id, field_id):
+    """Get a single bitfield field in a configuration context."""
     config = Configuration.query.filter_by(parser_name=parser_name).first()
     if not config:
         return jsonify({"error": "Configuration not found"}), 404
@@ -288,6 +330,7 @@ def get_bitfield_field_scoped(parser_name, bitfield_id, field_id):
 
 @bitfields_bp.route('/configurations/<string:parser_name>/bitfields/<int:bitfield_id>/fields/<int:field_id>', methods=['PUT'])
 def update_bitfield_field_scoped(parser_name, bitfield_id, field_id):
+    """Update a bitfield field in a configuration context."""
     config = Configuration.query.filter_by(parser_name=parser_name).first()
     if not config:
         return jsonify({"error": "Configuration not found"}), 404
@@ -336,6 +379,7 @@ def update_bitfield_field_scoped(parser_name, bitfield_id, field_id):
 
 @bitfields_bp.route('/configurations/<string:parser_name>/bitfields/<int:bitfield_id>/fields/<int:field_id>', methods=['DELETE'])
 def delete_bitfield_field_scoped(parser_name, bitfield_id, field_id):
+    """Delete a bitfield field in a configuration context."""
     config = Configuration.query.filter_by(parser_name=parser_name).first()
     if not config:
         return jsonify({"error": "Configuration not found"}), 404

@@ -11,11 +11,13 @@ enums_bp = Blueprint('enums', __name__)
 
 @enums_bp.route('/enums', methods=['GET'])
 def get_enums():
+    """List all enums across configurations. Returns 200."""
     enums = Enum.query.all()
     return jsonify([enum.as_dict() for enum in enums]), 200
 
 @enums_bp.route('/configurations/<string:parser_name>/enums', methods=['GET'])
 def get_enums_for_parser(parser_name):
+    """List enums for a configuration by parser_name. Returns 200 or 404."""
     config = Configuration.query.filter_by(parser_name=parser_name).first()
     if not config:
         return jsonify({"error": "Configuration not found"}), 404
@@ -25,6 +27,7 @@ def get_enums_for_parser(parser_name):
 
 @enums_bp.route('/enums/<int:id>', methods=['GET'])
 def get_enum(id):
+    """Get a single enum by id. Returns 200 or 404."""
     enum = Enum.query.get(id)
     if not enum:
         return jsonify({"error": "Enum not found"}), 404
@@ -32,6 +35,7 @@ def get_enum(id):
 
 @enums_bp.route('/enums', methods=['POST'])
 def add_enum():
+    """Create an enum (global). Returns 201 or 400 on validation error."""
     data = request.get_json()
     error_response, error_code = validate_enum_data(data)
     if error_response:
@@ -50,6 +54,7 @@ def add_enum():
 
 @enums_bp.route('/configurations/<string:parser_name>/enums', methods=['POST'])
 def add_enum_to_parser(parser_name):
+    """Create an enum scoped to a configuration by parser_name."""
     config = Configuration.query.filter_by(parser_name=parser_name).first()
     if not config:
         return jsonify({"error": "Configuration not found"}), 404
@@ -74,6 +79,7 @@ def add_enum_to_parser(parser_name):
 
 @enums_bp.route('/enums/<int:id>', methods=['DELETE'])
 def delete_enum(id):
+    """Delete an enum by id. Returns 204 or 404."""
     enum = Enum.query.filter_by(id=id).first()
     if enum:
         db.session.delete(enum)
@@ -83,6 +89,7 @@ def delete_enum(id):
 
 @enums_bp.route('/enums/<int:id>', methods=['PUT'])
 def update_enum(id):
+    """Update an enum by id. Returns 200 or 404. Validates input."""
     data = request.get_json()
     enum = Enum.query.filter_by(id=id).first()
     error_response, error_code = validate_enum_data(data)
@@ -100,6 +107,7 @@ def update_enum(id):
 
 @enums_bp.route('/enums/<int:enum_id>/values', methods=['GET'])
 def get_enum_values(enum_id):
+    """List values for an enum. Returns 200 or 404."""
     enum = Enum.query.get(enum_id)
     if not enum:
         return jsonify({"error": "Enum not found"}), 404
@@ -107,6 +115,7 @@ def get_enum_values(enum_id):
 
 @enums_bp.route('/enums/<int:enum_id>/values', methods=['POST'])
 def add_enum_value(enum_id):
+    """Add a single enum value. Returns 201 or 400; 404 if enum missing."""
     enum = Enum.query.get(enum_id)
     if not enum:
         return jsonify({"error": "Enum not found"}), 404
@@ -131,6 +140,7 @@ def add_enum_value(enum_id):
 
 @enums_bp.route('/enums/<int:enum_id>/values/bulk', methods=['POST'])
 def bulk_add_enum_values(enum_id):
+    """Bulk add enum values in one request. Validates all before insert."""
     enum = Enum.query.get(enum_id)
     if not enum:
         return jsonify({"error": "Enum not found"}), 404
@@ -202,6 +212,7 @@ def bulk_add_enum_values(enum_id):
 
 @enums_bp.route('/enums/download', methods=['GET'])
 def download_enums_il():
+    """Download all enums as a zip containing enums.json (custom export)."""
     try:
         enums = Enum.query.all()
         enums_dict = [e.as_dict(custom_keys=True) for e in enums]
@@ -223,6 +234,7 @@ def download_enums_il():
 
 @enums_bp.route('/configurations/<string:parser_name>/enums/download', methods=['GET'])
 def download_parser_enums_il(parser_name):
+    """Download configuration-scoped enums as zip (custom export)."""
     try:
         config = Configuration.query.filter_by(parser_name=parser_name).first()
         if not config:

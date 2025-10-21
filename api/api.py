@@ -1,4 +1,5 @@
 from flask import Flask, jsonify, send_file
+from flask_cors import CORS
 import json
 
 from models import db, Enum, Bitfield, Object, UserType
@@ -11,6 +12,9 @@ from blueprints.switches import switches_bp
 app = Flask(__name__)
 app.config['SQLALCHEMY_DATABASE_URI'] = 'postgresql://user:password@db:5432/mydb'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+
+# Enable CORS for Angular development
+CORS(app, resources={r"/*": {"origins": "http://localhost:4200"}})
 
 db.init_app(app)
 

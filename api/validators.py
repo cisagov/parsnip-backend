@@ -20,7 +20,9 @@ def validate_configuration_data(data):
     if data['uses_layer_2'] and 'ethernet_protocol_number' not in data:
         return {"error": "'ethernet_protocol_number' is required if 'uses_layer_2' is True"}, 400
     if data['uses_tcp_ip'] and data.get('port_tuples'):
-        if len(set(data['port_tuples'])) != len(data['port_tuples']):
+        # Convert port_tuples to a hashable format for duplicate checking
+        port_tuple_set = set((pt.get('protocol'), pt.get('port')) for pt in data['port_tuples'])
+        if len(port_tuple_set) != len(data['port_tuples']):
             return {"error": "'port_tuples' must contain unique entries"}, 400
     if data.get('ethernet_protocol_number') and not isinstance(data.get('ethernet_protocol_number'), int):
         return {"error": "'ethernet_protocol_number' must be an integer"}, 400
@@ -168,26 +170,29 @@ def validate_enum_value_data(data):
     if not isinstance(data.get('log_value'), str):
         return {"error": "'log_value' must be a string"}, 400
 
-    if 'field_note' in data and not isinstance(data.get('field_note'), str):
+    if 'field_note' in data and data.get('field_note') is not None and not isinstance(data.get('field_note'), str):
         return {"error": "'field_note' must be a string if provided"}, 400
 
     return None, None
 
-def validate_object_field_data(data):
-    required_fields = ["offset", "name", "type"]
-    missing_fields = [field for field in required_fields if field not in data]
+def validate_object_field_data(data, is_update=False):
+    # For updates, fields are optional; for creation, they're required
+    if not is_update:
+        required_fields = ["offset", "name", "type"]
+        missing_fields = [field for field in required_fields if field not in data]
 
-    if missing_fields:
-        return {"error": f"Missing required fields: {', '.join(missing_fields)}"}, 400
+        if missing_fields:
+            return {"error": f"Missing required fields: {', '.join(missing_fields)}"}, 400
 
-    if not isinstance(data.get('offset'), int):
+    # Validate types if provided
+    if 'offset' in data and not isinstance(data.get('offset'), int):
         return {"error": "'offset' must be an integer"}, 400
-    if not isinstance(data.get('name'), str):
+    if 'name' in data and not isinstance(data.get('name'), str):
         return {"error": "'name' must be a string"}, 400
-    if data['type'] not in VALID_FIELD_TYPES:
+    if 'type' in data and data['type'] not in VALID_FIELD_TYPES:
         return {"error": f"'type' must be one of {', '.join(VALID_FIELD_TYPES)}"}, 400
 
-    if data['type'] in ['enum', 'object', 'bitfield', 'switch']:
+    if 'type' in data and data['type'] in ['enum', 'object', 'bitfield', 'switch']:
         if not data.get('reference_type'):
             return {"error": "'reference_type' is required when 'type' is one of ['enum', 'object', 'bitfield', 'switch']"}, 400
 
@@ -250,5 +255,29 @@ def validate_porttuple_data(data):
 
     if not isinstance(data.get('port'), int):
         return {"error": "'port' must be an integer"}, 400
+
+    return None, None
+
+def validate_switch_dependency_data(data):
+    required_fields = ["name", "type"]
+    missing_fields = [field for field in required_fields if field not in data]
+
+    if missing_fields:
+        return {"error": f"Missing required fields: {', '.join(missing_fields)}"}, 400
+
+    if not isinstance(data.get('name'), str):
+        return {"error": "'name' must be a string"}, 400
+
+    if not isinstance(data.get('type'), str):
+        return {"error": "'type' must be a string"}, 400
+
+    # Validate type is valid
+    if data['type'] not in VALID_FIELD_TYPES and data['type'] not in COMPLEX_TYPES:
+        return {"error": f"'type' must be one of {VALID_FIELD_TYPES + COMPLEX_TYPES}"}, 400
+
+    # If type requires size, validate it
+    if data['type'] in ['uint', 'int'] and 'size' in data:
+        if data['size'] not in VALID_UINT_SIZES:
+            return {"error": f"'size' must be one of {VALID_UINT_SIZES}"}, 400
 
     return None, None

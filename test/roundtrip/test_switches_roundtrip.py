@@ -1,8 +1,7 @@
 import requests
 import pytest
-import sys; import os; sys.path.append(os.path.dirname(os.path.dirname(__file__))); from parsnip.test.utils import TestData
 
-from ..utils import BASE_URL
+from ..utils import BASE_URL, TestData
 
 
 class TestSwitchesRoundtrip:

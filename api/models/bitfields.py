@@ -4,6 +4,7 @@ from .base import db
 class Bitfield(db.Model):
     __tablename__ = 'bitfields'
     id = db.Column(db.Integer, primary_key=True)
+    configuration_id = db.Column(db.Integer, db.ForeignKey('configurations.id', ondelete='CASCADE'), nullable=True)
     bitfield_name = db.Column(db.String, nullable=False)
     bitfield_reference = db.Column(db.String, nullable=True)
     bitfield_note = db.Column(db.String, nullable=True)
@@ -69,7 +70,9 @@ class BitfieldField(db.Model):
                 "field_note": self.field_note,
                 "field_type": self.field_type,
                 "reference_type": self.reference_type,
-                "bit_range": self.bit_range
+                "bit_range": self.bit_range,
+                "starting_bit": self.starting_bit,
+                "ending_bit": self.ending_bit
             }
             if self.field_scope:
                 data["field_scope"] = self.field_scope

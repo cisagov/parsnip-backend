@@ -4,7 +4,8 @@ from .base import db
 class Object(db.Model):
     __tablename__ = 'objects'
     id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String, nullable=False, unique=True)
+    configuration_id = db.Column(db.Integer, db.ForeignKey('configurations.id', ondelete='CASCADE'), nullable=True)
+    name = db.Column(db.String, nullable=False)
     reference = db.Column(db.String)
     note = db.Column(db.String)
     log_independently = db.Column(db.Boolean, default=False, nullable=False)
@@ -14,6 +15,10 @@ class Object(db.Model):
     depends_on = db.relationship('ObjectDependency', backref='object', cascade="all, delete-orphan", lazy=True)
     fields = db.relationship('ObjectField', backref='object', cascade="all, delete-orphan", lazy=True)
     switches = db.relationship('Switch', backref='object', cascade="all, delete-orphan", lazy=True)
+    
+    __table_args__ = (
+        db.UniqueConstraint('configuration_id', 'name', name='_config_object_name_uc'),
+    )
 
     def as_dict(self, custom_keys=False):
         if custom_keys:
@@ -86,7 +91,7 @@ class ObjectDependency(db.Model):
 class ObjectField(db.Model):
     __tablename__ = 'object_fields'
     id = db.Column(db.Integer, primary_key=True)
-    object_id = db.Column(db.Integer, db.ForeignKey('objects.id'), nullable=False)
+    object_id = db.Column(db.Integer, db.ForeignKey('objects.id', ondelete='CASCADE'), nullable=False)
     offset = db.Column(db.Integer, nullable=False)
     name = db.Column(db.String, nullable=False)
     description = db.Column(db.String)

@@ -10,6 +10,7 @@ from blueprints.objects import objects_bp
 from blueprints.switches import switches_bp
 
 app = Flask(__name__)
+app.name = 'Parsnip'
 app.config['SQLALCHEMY_DATABASE_URI'] = 'postgresql://user:password@db:5432/mydb'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
@@ -26,6 +27,25 @@ app.register_blueprint(enums_bp)
 app.register_blueprint(bitfields_bp)
 app.register_blueprint(objects_bp)
 app.register_blueprint(switches_bp)
+
+@app.route('/', methods=['GET'])
+def index():
+    """Simple index for humans: points to useful endpoints."""
+    return jsonify({
+        "message": "Parsnip Parser Backend API",
+        "try": [
+            "/configurations",
+            "/enums",
+            "/bitfields",
+            "/objects",
+            "/switches"
+        ],
+    }), 200
+
+@app.route('/health', methods=['GET'])
+def health():
+    """Health check endpoint."""
+    return jsonify({"status": "ok"}), 200
 
 @app.route('/export_data', methods=['GET'])
 def export_data():

@@ -12,17 +12,17 @@ RUN apt-get update && apt-get install -y \
 WORKDIR /api
 
 # Copy the dependencies file (requirements.txt)
-COPY requirements.txt .
+COPY api/requirements.txt /tmp/requirements.txt
 
 #help me get the right libpq please
 
-ADD --chmod=755 entrypoint.sh /usr/local/bin/
+ADD --chmod=755 api/entrypoint.sh /usr/local/bin/
 
 # Install the dependencies
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir -r /tmp/requirements.txt
 
 # Copy the rest of the application files into the container
-COPY . .
+COPY api/ .
 
 # Expose the port on which the API will run
 EXPOSE 5000

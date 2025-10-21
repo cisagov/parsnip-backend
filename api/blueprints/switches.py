@@ -11,11 +11,13 @@ switches_bp = Blueprint('switches', __name__)
 
 @switches_bp.route('/switches', methods=['GET'])
 def get_all_switches():
+    """List all switches across objects/configurations. Returns 200."""
     switches = Switch.query.all()
     return jsonify([switch.as_dict() for switch in switches]), 200
 
 @switches_bp.route('/switches/download', methods=['GET'])
 def download_switches_il():
+    """Download all switches as zip (custom export)."""
     try:
         switches = Switch.query.all()
         switches_dict = [s.as_dict(custom_keys=True) for s in switches]
@@ -42,6 +44,7 @@ def download_switches_il():
 
 @switches_bp.route('/objects/<int:object_id>/switches', methods=['GET'])
 def get_switches_for_object(object_id):
+    """List switches for a given object id. Returns 200."""
     switches = Switch.query.filter_by(object_id=object_id).all()
     return jsonify([{
         "id": sw.id,
@@ -52,6 +55,7 @@ def get_switches_for_object(object_id):
 
 @switches_bp.route('/objects/<int:object_id>/switches', methods=['POST'])
 def create_switch(object_id):
+    """Create a switch for an object. Returns 201 or 404 if object missing."""
     obj = Object.query.get(object_id)
     if not obj:
         return jsonify({"error": "Object not found"}), 404
@@ -87,6 +91,7 @@ def create_switch(object_id):
 
 @switches_bp.route('/switches/<int:switch_id>', methods=['PUT'])
 def update_switch(switch_id):
+    """Update a switch and its default action. Returns 200 or 404."""
     switch = Switch.query.get(switch_id)
     if not switch:
         return jsonify({"error": "Switch not found"}), 404
@@ -128,6 +133,7 @@ def update_switch(switch_id):
 
 @switches_bp.route('/switches/<int:switch_id>', methods=['DELETE'])
 def delete_switch(switch_id):
+    """Delete a switch by id. Returns 204 or 404."""
     switch = Switch.query.get(switch_id)
     if not switch:
         return jsonify({"error": "Switch not found"}), 404
@@ -138,6 +144,7 @@ def delete_switch(switch_id):
 
 @switches_bp.route('/switches/<int:switch_id>', methods=['GET'])
 def get_switch(switch_id):
+    """Get a switch by id, including default action. Returns 200 or 404."""
     switch = Switch.query.get(switch_id)
     if not switch:
         return jsonify({"error": "Switch not found"}), 404
@@ -167,6 +174,7 @@ def get_switch(switch_id):
 
 @switches_bp.route('/switches/<int:switch_id>/dependencies', methods=['GET'])
 def get_switch_dependencies(switch_id):
+    """List dependencies for a switch. Returns 200."""
     deps = SwitchDependency.query.filter_by(switch_id=switch_id).all()
     return jsonify([{
         "id": dep.id,
@@ -179,6 +187,7 @@ def get_switch_dependencies(switch_id):
 
 @switches_bp.route('/switches/<int:switch_id>/dependencies', methods=['POST'])
 def add_switch_dependency(switch_id):
+    """Add a dependency to a switch. Returns 201 or 404/400 on errors."""
     switch = Switch.query.get(switch_id)
     if not switch:
         return jsonify({"error": "Switch not found"}), 404
@@ -202,6 +211,7 @@ def add_switch_dependency(switch_id):
 
 @switches_bp.route('/switch-dependencies/<int:dep_id>', methods=['DELETE'])
 def delete_switch_dependency(dep_id):
+    """Delete a dependency by id. Returns 204 or 404."""
     dep = SwitchDependency.query.get(dep_id)
     if not dep:
         return jsonify({"error": "Dependency not found"}), 404
@@ -211,6 +221,7 @@ def delete_switch_dependency(dep_id):
 
 @switches_bp.route('/switches/<int:switch_id>/options', methods=['GET'])
 def get_switch_options(switch_id):
+    """List options for a switch. Returns 200."""
     opts = SwitchOption.query.filter_by(switch_id=switch_id).all()
     return jsonify([{
         "id": opt.id,
@@ -228,6 +239,7 @@ def get_switch_options(switch_id):
 
 @switches_bp.route('/switches/<int:switch_id>/options', methods=['POST'])
 def add_switch_option(switch_id):
+    """Add an option to a switch. Returns 201."""
     data = request.get_json()
     option = SwitchOption(
         switch_id=switch_id,
@@ -248,6 +260,7 @@ def add_switch_option(switch_id):
 
 @switches_bp.route('/switch-options/<int:option_id>', methods=['DELETE'])
 def delete_switch_option(option_id):
+    """Delete a switch option by id. Returns 204 or 404."""
     option = SwitchOption.query.get(option_id)
     if not option:
         return jsonify({"error": "Switch option not found"}), 404
@@ -257,6 +270,7 @@ def delete_switch_option(option_id):
 
 @switches_bp.route('/configurations/<string:parser_name>/objects/<int:object_id>/switches', methods=['GET'])
 def get_switches_for_object_scoped(parser_name, object_id):
+    """List switches for an object within a configuration context."""
     config = Configuration.query.filter_by(parser_name=parser_name).first()
     if not config:
         return jsonify({"error": "Configuration not found"}), 404
@@ -279,6 +293,7 @@ def get_switches_for_object_scoped(parser_name, object_id):
 
 @switches_bp.route('/configurations/<string:parser_name>/objects/<int:object_id>/switches', methods=['POST'])
 def create_switch_scoped(parser_name, object_id):
+    """Create a switch within a configuration context."""
     config = Configuration.query.filter_by(parser_name=parser_name).first()
     if not config:
         return jsonify({"error": "Configuration not found"}), 404
@@ -322,6 +337,7 @@ def create_switch_scoped(parser_name, object_id):
 
 @switches_bp.route('/configurations/<string:parser_name>/objects/<int:object_id>/switches/<int:switch_id>/dependencies', methods=['GET'])
 def get_switch_dependencies_scoped(parser_name, object_id, switch_id):
+    """List switch dependencies within a configuration context."""
     config = Configuration.query.filter_by(parser_name=parser_name).first()
     if not config:
         return jsonify({"error": "Configuration not found"}), 404
@@ -346,6 +362,7 @@ def get_switch_dependencies_scoped(parser_name, object_id, switch_id):
 
 @switches_bp.route('/configurations/<string:parser_name>/objects/<int:object_id>/switches/<int:switch_id>/dependencies', methods=['POST'])
 def add_switch_dependency_scoped(parser_name, object_id, switch_id):
+    """Add a dependency to a switch within a configuration context."""
     config = Configuration.query.filter_by(parser_name=parser_name).first()
     if not config:
         return jsonify({"error": "Configuration not found"}), 404
@@ -377,6 +394,7 @@ def add_switch_dependency_scoped(parser_name, object_id, switch_id):
 
 @switches_bp.route('/configurations/<string:parser_name>/objects/<int:object_id>/switches/<int:switch_id>/options', methods=['GET'])
 def get_switch_options_scoped(parser_name, object_id, switch_id):
+    """List switch options within a configuration context."""
     config = Configuration.query.filter_by(parser_name=parser_name).first()
     if not config:
         return jsonify({"error": "Configuration not found"}), 404
@@ -406,6 +424,7 @@ def get_switch_options_scoped(parser_name, object_id, switch_id):
 
 @switches_bp.route('/configurations/<string:parser_name>/objects/<int:object_id>/switches/<int:switch_id>/options', methods=['POST'])
 def add_switch_option_scoped(parser_name, object_id, switch_id):
+    """Add a switch option within a configuration context."""
     config = Configuration.query.filter_by(parser_name=parser_name).first()
     if not config:
         return jsonify({"error": "Configuration not found"}), 404

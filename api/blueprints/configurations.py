@@ -11,11 +11,16 @@ configurations_bp = Blueprint('configurations', __name__)
 
 @configurations_bp.route('/configurations', methods=['GET'])
 def get_all_configurations():
+    """List all configurations.
+
+    Returns 200 with an array of configuration dicts.
+    """
     configurations = Configuration.query.all()
     return jsonify([config.as_dict() for config in configurations]), 200
 
 @configurations_bp.route('/configurations/<string:parser_name>', methods=['GET'])
 def get_configuration(parser_name):
+    """Get a configuration by parser_name. Returns 200 or 404."""
     config = Configuration.query.filter_by(parser_name=parser_name).first()
     if not config:
         return jsonify({"error": "Configuration not found"}), 404
@@ -23,6 +28,12 @@ def get_configuration(parser_name):
 
 @configurations_bp.route('/configurations', methods=['POST'])
 def create_configuration():
+    """Create a configuration.
+
+    Expects JSON with parser_name and related fields; applies defaults
+    and validates via validate_configuration_data.
+    Returns 201, 400, or 409 if duplicate.
+    """
     data = request.get_json()
 
     logging.info(f"POST /configurations with data: {data}")
@@ -77,6 +88,7 @@ def create_configuration():
 
 @configurations_bp.route('/configurations/<string:parser_name>/download', methods=['GET'])
 def download_configuration_il(parser_name):
+    """Download a single configuration as a zip (custom export format)."""
     config = Configuration.query.filter_by(parser_name=parser_name).first()
     if not config:
         return jsonify({"error": "Configuration not found"}), 404
@@ -111,6 +123,7 @@ def download_configuration_il(parser_name):
 
 @configurations_bp.route('/configurations/<string:parser_name>', methods=['PUT'])
 def update_configuration(parser_name):
+    """Update a configuration by parser_name. Returns 200 or 404."""
     data = request.get_json()
 
     logging.info(f"PUT /configurations/{parser_name} with data: {data}")
@@ -153,6 +166,7 @@ def update_configuration(parser_name):
 
 @configurations_bp.route('/configurations/<string:parser_name>', methods=['DELETE'])
 def delete_configuration(parser_name):
+    """Delete a configuration and cascade resources. Returns 204 or 404."""
     config = Configuration.query.filter_by(parser_name=parser_name).first()
     if not config:
         return jsonify({"error": "Configuration not found"}), 404
@@ -163,16 +177,19 @@ def delete_configuration(parser_name):
 
 @configurations_bp.route('/porttuples', methods=['GET'])
 def get_porttuples():
+    """List all port tuples. Returns 200."""
     porttuples = PortTuple.query.all()
     return jsonify([pt.as_dict() for pt in porttuples]), 200
 
 @configurations_bp.route('/porttuples/<int:id>', methods=['GET'])
 def get_porttuple(id):
+    """Get a single port tuple by id. Returns 200 or 404."""
     porttuple = PortTuple.query.get_or_404(id)
     return jsonify(porttuple.as_dict()), 200
 
 @configurations_bp.route('/porttuples', methods=['POST'])
 def add_porttuple():
+    """Create a port tuple. Returns 201 or 400 on validation error."""
     data = request.get_json()
     error_response, error_code = validate_porttuple_data(data)
     if error_response:
@@ -189,6 +206,7 @@ def add_porttuple():
 
 @configurations_bp.route('/porttuples/<int:id>', methods=['PUT'])
 def update_porttuple(id):
+    """Update a port tuple by id. Returns 204 or 404."""
     porttuple = PortTuple.query.get_or_404(id)
     data = request.get_json()
     error_response, error_code = validate_porttuple_data(data)
@@ -203,6 +221,7 @@ def update_porttuple(id):
 
 @configurations_bp.route('/porttuples/<int:id>', methods=['DELETE'])
 def delete_porttuple(id):
+    """Delete a port tuple. Returns 204 or 404."""
     porttuple = PortTuple.query.get_or_404(id)
     db.session.delete(porttuple)
     db.session.commit()
@@ -210,16 +229,19 @@ def delete_porttuple(id):
 
 @configurations_bp.route('/usertypes', methods=['GET'])
 def get_usertypes():
+    """List all user-defined types. Returns 200."""
     usertypes = UserType.query.all()
     return jsonify([ut.as_dict() for ut in usertypes]), 200
 
 @configurations_bp.route('/usertypes/<int:id>', methods=['GET'])
 def get_usertype(id):
+    """Get a user-defined type by id. Returns 200 or 404."""
     usertype = UserType.query.get_or_404(id)
     return jsonify(usertype.as_dict()), 200
 
 @configurations_bp.route('/usertypes', methods=['POST'])
 def add_usertype():
+    """Create a user-defined type. Returns 201 or 400 on validation error."""
     data = request.get_json()
     error_response, error_code = validate_usertype_data(data)
     if error_response:
@@ -237,6 +259,7 @@ def add_usertype():
 
 @configurations_bp.route('/usertypes/<int:id>', methods=['PUT'])
 def update_usertype(id):
+    """Update a user-defined type by id. Returns 204 or 404."""
     usertype = UserType.query.get_or_404(id)
     data = request.get_json()
     error_response, error_code = validate_usertype_data(data)
@@ -252,6 +275,7 @@ def update_usertype(id):
 
 @configurations_bp.route('/usertypes/<int:id>', methods=['DELETE'])
 def delete_usertype(id):
+    """Delete a user-defined type by id. Returns 204 or 404."""
     usertype = UserType.query.get_or_404(id)
     db.session.delete(usertype)
     db.session.commit()

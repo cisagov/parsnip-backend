@@ -1,0 +1,32 @@
+site_name: Parsnip Backend Docs
+site_url: ""
+repo_url: ""
+
+docs_dir: docs
+
+theme:
+  name: material
+  features:
+    - navigation.expand
+    - toc.integrate
+
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths:
+            - api
+          options:
+            show_root_heading: true
+            show_source: false
+            inherited_members: false
+            docstring_section_style: list
+            line_length: 88
+
+nav:
+  - Home: index.md
+  - Reference:
+    - Models (auto): reference/models.md
+    - Blueprints (auto): reference/blueprints.md
+    - Validators (auto): reference/validators.md

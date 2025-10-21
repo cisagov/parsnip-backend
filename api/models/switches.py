@@ -2,6 +2,7 @@ from .base import db
 
 
 class Switch(db.Model):
+    """Conditional dispatch attached to an Object with dependencies and options."""
     __tablename__ = 'switches'
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String, nullable=False)
@@ -33,6 +34,7 @@ class Switch(db.Model):
 
 
 class SwitchDependency(db.Model):
+    """An input (name/type) the switch uses to determine branching."""
     __tablename__ = 'switch_dependencies'
     id = db.Column(db.Integer, primary_key=True)
     switch_id = db.Column(db.Integer, db.ForeignKey('switches.id'), nullable=False)
@@ -64,6 +66,7 @@ class SwitchDependency(db.Model):
 
 
 class SwitchOption(db.Model):
+    """A case option: value and the action to take (object/enum/etc.)."""
     __tablename__ = 'switch_options'
     id = db.Column(db.Integer, primary_key=True)
     switch_id = db.Column(db.Integer, db.ForeignKey('switches.id'), nullable=False)
@@ -110,6 +113,7 @@ class SwitchOption(db.Model):
 
 
 class SwitchDefaultAction(db.Model):
+    """Fallback action when no switch option matches."""
     __tablename__ = 'switch_default_actions'
     id = db.Column(db.Integer, primary_key=True)
     switch_id = db.Column(db.Integer, db.ForeignKey('switches.id'), nullable=False, unique=True)

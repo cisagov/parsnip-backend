@@ -1,0 +1,5 @@
+# Documentation tooling (MkDocs + mkdocstrings)
+# Install in a dev environment only; not required to run the API.
+mkdocs==1.6.1
+mkdocs-material==9.6.22
+mkdocstrings[python]==0.30.1

@@ -6,17 +6,14 @@ class Object(db.Model):
     """
     __tablename__ = 'objects'
     id = db.Column(db.Integer, primary_key=True)
-    configuration_id = db.Column(db.Integer, db.ForeignKey('configurations.id', ondelete='CASCADE'), nullable=True)
     name = db.Column(db.String, nullable=False)
     reference = db.Column(db.String)
+    configuration_id = db.Column(db.Integer, db.ForeignKey('configurations.id', ondelete='CASCADE'), nullable=True)
     note = db.Column(db.String)
     log_independently = db.Column(db.Boolean, default=False, nullable=False)
     log_with_parent = db.Column(db.Boolean, default=True, nullable=False)
     endianness = db.Column(db.String)
     scope = db.Column(db.String, default='general', nullable=False)
-    depends_on = db.relationship('ObjectDependency', backref='object', cascade="all, delete-orphan", lazy=True)
-    fields = db.relationship('ObjectField', backref='object', cascade="all, delete-orphan", lazy=True)
-    switches = db.relationship('Switch', backref='object', cascade="all, delete-orphan", lazy=True)
     
     __table_args__ = (
         db.UniqueConstraint('configuration_id', 'name', name='_config_object_name_uc'),
@@ -25,14 +22,14 @@ class Object(db.Model):
     def as_dict(self, custom_keys=False):
         if custom_keys:
             return {
-                "Name": self.name,
-                "Reference": self.reference,
-                "Notes": self.note,
-                "LogIndependently": self.log_independently,
-                "LogWithParent": self.log_with_parent,
-                "Endianness": self.endianness,
-                "Scope": self.scope,
-                "DependsOn": [dep.as_dict(custom_keys=True) for dep in self.depends_on],
+                "name": self.name,
+                "reference": self.reference,
+                "notes": self.note,
+                "log_independently": self.log_independently,
+                "log_with_parent": self.log_with_parent,
+                "endianness": self.endianness,
+                "scope": self.scope,
+                "depends_on": [dep.as_dict(custom_keys=True) for dep in self.depends_on],
                 "Fields": [field.as_dict(custom_keys=True) for field in self.fields]
             }
         else:
@@ -50,47 +47,6 @@ class Object(db.Model):
             }
 
 
-class ObjectDependency(db.Model):
-    """A named dependency input required to parse an Object."""
-    __tablename__ = 'object_dependencies'
-    id = db.Column(db.Integer, primary_key=True)
-    object_id = db.Column(db.Integer, db.ForeignKey('objects.id'), nullable=False)
-    name = db.Column(db.String, nullable=False)
-    type = db.Column(db.String, nullable=False)
-    description = db.Column(db.String)
-    notes = db.Column(db.String)
-    endianness = db.Column(db.String)
-    size = db.Column(db.Integer)
-    reference_type = db.Column(db.String)
-    reference_scope = db.Column(db.String)
-
-    def as_dict(self, custom_keys=False):
-        if custom_keys:
-            return {
-                "Name": self.name,
-                "Type": self.type,
-                "Description": self.description,
-                "Notes": self.notes,
-                "Endianness": self.endianness,
-                "Size": self.size,
-                "ReferenceType": self.reference_type,
-                "ReferenceScope": self.reference_scope
-            }
-        else:
-            return {
-                "id": self.id,
-                "object_id": self.object_id,
-                "name": self.name,
-                "type": self.type,
-                "description": self.description,
-                "notes": self.notes,
-                "endianness": self.endianness,
-                "size": self.size,
-                "reference_type": self.reference_type,
-                "reference_scope": self.reference_scope
-            }
-
-
 class ObjectField(db.Model):
     """Field within an Object (byte-offset based with optional references)."""
     __tablename__ = 'object_fields'
@@ -105,27 +61,24 @@ class ObjectField(db.Model):
     reference_type = db.Column(db.String)
     element_type = db.Column(db.String)
     reference_scope = db.Column(db.String)
-    inputs = db.Column(db.JSON)
-    additional_inputs = db.Column(db.JSON)
-    conditional_fields = db.Column(db.JSON)
-    until_condition = db.Column(db.JSON)
-
+    conditional_fields = db.relationship('ConditionalField', backref='object', cascade="all, delete-orphan", lazy=True)
+    until_condition = db.relationship('UntilConditional', backref='object', cascade="all, delete-orphan", lazy=True)
     def as_dict(self, custom_keys=False):
         if custom_keys:
             return {
-                "Offset": self.offset,
-                "Name": self.name,
-                "Description": self.description,
-                "Type": self.type,
-                "Size": self.size,
-                "Notes": self.notes,
-                "ReferenceType": self.reference_type,
-                "ElementType": self.element_type,
-                "ReferenceScope": self.reference_scope,
-                "Inputs": self.inputs,
-                "AdditionalInputs": self.additional_inputs,
-                "ConditionalFields": self.conditional_fields,
-                "UntilCondition": self.until_condition
+                "offset": self.offset,
+                "name": self.name,
+                "description": self.description,
+                "type": self.type,
+                "size": self.size,
+                "notes": self.notes,
+                "reference_type": self.reference_type,
+                "element_type": self.element_type,
+                "reference_scope": self.reference_scope,
+                "inputs": self.inputs,
+                "additional_inputs": self.additional_inputs,
+                "conditional_fields": self.conditional_fields,
+                "until_condition": self.until_condition
             }
         else:
             return {
@@ -144,4 +97,64 @@ class ObjectField(db.Model):
                 "additional_inputs": self.additional_inputs,
                 "conditional_fields": self.conditional_fields,
                 "until_condition": self.until_condition
+            }
+
+class ConditionalField:
+    "An optional calculation to determine if a field exists"
+    __tablename__ = 'conditional_field'
+    id = db.Column(db.Integer, primary_key=True)
+    conditional_type = db.Column(db.String)
+    def as_dict(self, custom_keys=False):
+        if custom_keys:
+            return {
+                "conditional_type": self.conditional_type
+            }
+        else:
+            return {
+                "id": self.id,
+                "conditional_type": self.conditional_type
+            }
+
+class ConditionalTuple:
+    "A calculation used in the conditional"
+    _tablename__ = 'conditional_tuple'
+    id = db.Column(db.Integer, primary_key=True)
+    indicator = db.Column(db.String)
+    operator = db.Column(db.String)
+    value = db.Column(db.Integer)
+    def as_dict(self, custom_keys=False):
+        if custom_keys:
+            return {
+                "indicator": self.indicator,
+                "operator": self.operator,
+                "value": self.value
+            }
+        else:
+            return {
+                "id": self.id,
+                "indicator": self.indicator,
+                "operator": self.operator,
+                "value": self.value
+            }
+
+class UntilField:
+    "Used to indicate the size of bytes or list objects"
+    __tablename__ = 'until_field'
+    id = db.Column(db.Integer, primary_key=True)
+    condition_type = db.Column(db.String)
+    indicator = db.Column(db.String)
+    minus = db.Column(db.Integer)
+    def as_dict(self, custom_keys=False):
+        if custom_keys:
+            return {
+                "condition_type": self.condition_type,
+                "indicator": self.indicator,
+                "minus": self.minus
+            }
+        else:
+            return {
+                "id": self.id,
+                "condition_type": self.condition_type,
+                "indicator": self.indicator,
+                "minus": self.minus
             }

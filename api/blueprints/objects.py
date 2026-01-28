@@ -4,7 +4,7 @@ import io
 import zipfile
 import logging
 
-from models import db, Object, ObjectField, ObjectDependency, Configuration
+from models import db, Object, ObjectField, Dependency, Configuration
 from validators import validate_object_field_data, validate_object_dependency_data
 
 objects_bp = Blueprint('objects', __name__)
@@ -353,7 +353,7 @@ def add_object_dependency(object_id):
     if error_response:
         return jsonify(error_response), error_code
 
-    dep = ObjectDependency(
+    dep = Dependency(
         object_id=object_id,
         name=data["name"],
         type=data["type"],

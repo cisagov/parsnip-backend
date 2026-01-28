@@ -4,7 +4,7 @@ import io
 import zipfile
 import logging
 
-from models import db, Object, Switch, SwitchDefaultAction, SwitchDependency, SwitchOption, Configuration
+from models import db, Object, Switch, SwitchDefaultAction, Dependency, SwitchOption, Configuration
 from validators import validate_switch_dependency_data
 
 switches_bp = Blueprint('switches', __name__)
@@ -175,7 +175,7 @@ def get_switch(switch_id):
 @switches_bp.route('/switches/<int:switch_id>/dependencies', methods=['GET'])
 def get_switch_dependencies(switch_id):
     """List dependencies for a switch. Returns 200."""
-    deps = SwitchDependency.query.filter_by(switch_id=switch_id).all()
+    deps = Dependency.query.filter_by(switch_id=switch_id).all()
     return jsonify([{
         "id": dep.id,
         "name": dep.name,
@@ -197,7 +197,7 @@ def add_switch_dependency(switch_id):
     if error_response:
         return jsonify(error_response), error_code
 
-    dep = SwitchDependency(
+    dep = Dependency(
         switch_id=switch_id,
         name=data["name"],
         type=data["type"],
@@ -212,7 +212,7 @@ def add_switch_dependency(switch_id):
 @switches_bp.route('/switch-dependencies/<int:dep_id>', methods=['DELETE'])
 def delete_switch_dependency(dep_id):
     """Delete a dependency by id. Returns 204 or 404."""
-    dep = SwitchDependency.query.get(dep_id)
+    dep = Dependency.query.get(dep_id)
     if not dep:
         return jsonify({"error": "Dependency not found"}), 404
     db.session.delete(dep)
@@ -350,7 +350,7 @@ def get_switch_dependencies_scoped(parser_name, object_id, switch_id):
     if not switch or switch.object_id != object_id:
         return jsonify({"error": "Switch not found or does not belong to this object"}), 403
     
-    deps = SwitchDependency.query.filter_by(switch_id=switch_id).all()
+    deps = Dependency.query.filter_by(switch_id=switch_id).all()
     return jsonify([{
         "id": dep.id,
         "name": dep.name,

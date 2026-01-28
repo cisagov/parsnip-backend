@@ -50,7 +50,6 @@ class BitfieldField(db.Model):
     field_type = db.Column(db.String, nullable=False)
     reference_type = db.Column(db.String, nullable=True)
     field_scope = db.Column(db.String, nullable=True)
-    bit_range = db.Column(db.String, nullable=False)
     starting_bit = db.Column(db.Integer, nullable=False)
     ending_bit = db.Column(db.Integer, nullable=True)
 
@@ -76,7 +75,6 @@ class BitfieldField(db.Model):
                 "field_note": self.field_note,
                 "field_type": self.field_type,
                 "reference_type": self.reference_type,
-                "bit_range": self.bit_range,
                 "starting_bit": self.starting_bit,
                 "ending_bit": self.ending_bit
             }

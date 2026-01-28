@@ -2,8 +2,9 @@ from .base import db, VALID_FIELD_TYPES, COMPLEX_TYPES, VALID_UINT_SIZES, VALID_
 from .configuration import Configuration, UserType, PortTuple
 from .enums import Enum, EnumValue
 from .bitfields import Bitfield, BitfieldField
-from .objects import Object, ObjectDependency, ObjectField
-from .switches import Switch, SwitchDependency, SwitchOption, SwitchDefaultAction
+from .objects import Object, ObjectField
+from .switches import Switch, SwitchOption, SwitchDefaultAction
+from .dependencies import Dependency, Input
 
 __all__ = [
     'db',
@@ -20,10 +21,10 @@ __all__ = [
     'Bitfield',
     'BitfieldField',
     'Object',
-    'ObjectDependency',
     'ObjectField',
     'Switch',
-    'SwitchDependency',
     'SwitchOption',
-    'SwitchDefaultAction'
+    'SwitchDefaultAction',
+    'Dependency',
+    'Input'
 ]

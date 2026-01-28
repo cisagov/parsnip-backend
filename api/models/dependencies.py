@@ -1,0 +1,60 @@
+from .base import db
+
+
+class Dependency(db.Model):
+    """
+    Can apply to both switches and objects.
+    For switches, this is the "switch-on" field.
+    For objects, these are any values that need to be passed to the object
+    """
+    __tablename__ = 'dependencies'
+    id = db.Column(db.Integer, primary_key=True)
+    switch_id = db.Column(db.Integer, db.ForeignKey('switches.id'), nullable=False)
+    name = db.Column(db.String, nullable=False)
+    type = db.Column(db.String, nullable=False)
+    size = db.Column(db.Integer)
+    reference_type = db.Column(db.String)
+    reference_scope = db.Column(db.String)
+    description = db.Column(db.String)
+    notes = db.Column(db.String)
+    endianness = db.Column(db.String)
+
+    def as_dict(self, custom_keys=False):
+        if custom_keys:
+            return {
+                "name": self.name,
+                "type": self.type,
+                "size": self.size,
+                "reference_type": self.reference_type,
+                "reference_scope": self.reference_scope,
+                "description": self.description,
+                "notes": self.notes,
+                "endianness": self.endianness
+            }
+        else:
+            return {
+                "id": self.id,
+                "switch_id": self.switch_id,
+                "name": self.name,
+                "type": self.type,
+                "size": self.size,
+                "reference_type": self.reference_type,
+                "reference_scope": self.reference_scope,
+                "description": self.description,
+                "notes": self.notes,
+                "endianness": self.endianness
+            }
+
+class Input(db.Model):
+    "The opposite of a dependency. This is the value that fills the dependency."
+    __tablename__  = "input"
+    id = db.Column(db.Integer, primary_key=True)
+    source = db.Column(db.String, nullable=False)
+    is_additional = db.Column(db.Boolean, nullable=False)
+
+    def as_dict(self, custom_keys=False):
+        return {
+            "id": self.id,
+            "source": self.source,
+            "is_additional": self.is_additional
+        }

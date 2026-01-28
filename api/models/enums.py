@@ -9,7 +9,7 @@ class Enum(db.Model):
     configuration_id = db.Column(db.Integer, db.ForeignKey('configurations.id', ondelete='CASCADE'), nullable=True)
     name = db.Column(db.String, nullable=False)
     reference = db.Column(db.String)
-    note = db.Column(db.String)
+    notes = db.Column(db.String)
     size = db.Column(db.Integer, nullable=False)
     values = db.relationship('EnumValue', backref='enum', cascade="all, delete-orphan", lazy=True)
     

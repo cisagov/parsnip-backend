@@ -6,11 +6,13 @@ See docs/index.md for more (served via MkDocs).
 
 ## Quick Start
 
-### Using Docker Compose (Recommended)
+### Docker Compose (Standalone)
+
+From `parsnip-backend/`:
 
 1. **Start the services:**
    ```
-   docker-compose up --build
+   docker compose up --build
    ```
 
    This starts:
@@ -24,8 +26,16 @@ See docs/index.md for more (served via MkDocs).
 
 3. **Stop services:**
    ```
-   docker-compose down
+   docker compose down
    ```
+
+### Docker Compose (Root-level)
+
+From the repository root, run the full stack (frontend + backend + database):
+
+```
+docker compose up --build
+```
 
 ### Local Development Setup
 
@@ -117,7 +127,7 @@ backend/
 
 ## Testing
 
-**Prerequisites**: Docker services must be running (`docker-compose up -d`)
+**Prerequisites**: Docker services must be running (`docker compose up -d`)
 
 ```
 # Run all tests

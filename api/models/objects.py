@@ -61,8 +61,8 @@ class ObjectField(db.Model):
     reference_type = db.Column(db.String)
     element_type = db.Column(db.String)
     reference_scope = db.Column(db.String)
-    conditional_fields = db.relationship('ConditionalField', backref='object', cascade="all, delete-orphan", lazy=True)
-    until_condition = db.relationship('UntilConditional', backref='object', cascade="all, delete-orphan", lazy=True)
+    conditional_fields = db.relationship('ConditionalField', back_populates='object_field', cascade="all, delete-orphan", lazy=True)
+    # until_condition = db.relationship('UntilConditional', back_populates='object_field', cascade="all, delete-orphan", lazy=True)  #Unsure what this is supposed to do, removing for testing
     def as_dict(self, custom_keys=False):
         if custom_keys:
             return {
@@ -78,7 +78,7 @@ class ObjectField(db.Model):
                 "inputs": self.inputs,
                 "additional_inputs": self.additional_inputs,
                 "conditional_fields": self.conditional_fields,
-                "until_condition": self.until_condition
+                # "until_condition": self.until_condition # removing for testing
             }
         else:
             return {
@@ -96,14 +96,16 @@ class ObjectField(db.Model):
                 "inputs": self.inputs,
                 "additional_inputs": self.additional_inputs,
                 "conditional_fields": self.conditional_fields,
-                "until_condition": self.until_condition
+                # "until_condition": self.until_condition # removing for testing
             }
 
-class ConditionalField:
+class ConditionalField(db.Model):
     "An optional calculation to determine if a field exists"
-    __tablename__ = 'conditional_field'
+    __tablename__ = 'conditional_fields'
     id = db.Column(db.Integer, primary_key=True)
     conditional_type = db.Column(db.String)
+    object_field_id = db.Column(db.Integer, db.ForeignKey('object_fields.id', ondelete='CASCADE'))
+    object_field = db.relationship('ObjectField', back_populates='conditional_fields')
     def as_dict(self, custom_keys=False):
         if custom_keys:
             return {

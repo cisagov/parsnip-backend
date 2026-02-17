@@ -19,10 +19,10 @@ class Configuration(db.Model):
     signature_file = db.Column(db.String, nullable=False)
     gitignore = db.Column(db.String, nullable=False)
     scope = db.Column(db.ARRAY(db.String), default=['general'])
-    user_types = db.relationship('user_types', backref='configuration', cascade="all, delete-orphan", lazy=True)
-    port_tuples = db.relationship('ports', backref='configuration', cascade="all, delete-orphan", lazy=True)
-    scopes = db.relationship('scope', backref='configuration', cascade="all, delete-orphan", lazy=True)
-    copyright = db.relationship('copyright', backref='configuration', cascade="all, delete-orphan", lazy=True)
+    user_types = db.relationship('UserType', back_populates='configurations', cascade="all, delete-orphan", lazy=True)
+    port_tuples = db.relationship('PortTuple', back_populates='configurations', cascade="all, delete-orphan", lazy=True)
+    scopes = db.relationship('Scope', back_populates='configurations', cascade="all, delete-orphan", lazy=True)
+    copyright = db.relationship('Copyright', back_populates='configurations', cascade="all, delete-orphan", lazy=True)
 
     def as_dict(self):
         return {
@@ -51,6 +51,8 @@ class UserType(db.Model):
     type_name = db.Column(db.String, nullable=False)
     func_name = db.Column(db.String)
     return_type = db.Column(db.String)
+    configuration_id = db.Column(db.Integer, db.ForeignKey('configurations.id'))
+    configurations = db.relationship('Configuration', back_populates='user_types')
 
     def as_dict(self):
         return {
@@ -65,6 +67,8 @@ class PortTuple(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     protocol = db.Column(db.String, nullable=False)
     port = db.Column(db.Integer, nullable=False)
+    configuration_id = db.Column(db.Integer, db.ForeignKey('configurations.id'))
+    configurations = db.relationship('Configuration', back_populates='port_tuples')
 
     def as_dict(self):
         return {
@@ -77,6 +81,8 @@ class Scope(db.Model):
     __tablename__ = 'scope'
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String, nullable=False)
+    configuration_id = db.Column(db.Integer, db.ForeignKey('configurations.id'))
+    configurations = db.relationship('Configuration', back_populates='scopes')
 
     def as_dict(self):
         return {
@@ -90,6 +96,8 @@ class Copyright(db.Model):
     copyright_holder_name = db.Column(db.String, nullable=False)
     copyright_contact_email = db.Column(db.String, nullable=False)
     license = db.Column(db.String, nullable=False)
+    configuration_id = db.Column(db.Integer, db.ForeignKey('configurations.id'))
+    configurations = db.relationship('Configuration', back_populates='copyright')
 
     def as_dict(self):
         return {

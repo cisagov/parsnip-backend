@@ -1,109 +1,61 @@
-# Parsnip Parser Backend API
+# Parsnip Backend API
 
-A Flask-based REST API for managing protocol parser configurations, including enums, bitfields, objects, and switches. Built with PostgreSQL for data persistence and providing comprehensive CRUD operations with both global and configuration-scoped endpoints.
+Parsnip is a Flask + PostgreSQL backend for building protocol parser configurations and related metadata. The API is mid-migration to a docx-aligned surface; parsers, configuration associations, enums, and enumvalues are now docx-aligned, while bitfields, objects, and switches still use legacy routes.
 
-## Quick Start
+**What you get**
+- Docker-first setup with automatic Alembic migrations at container start
+- A REST API for parsers, configurations, enums, enum values, bitfields, objects, and switches
+- A full pytest integration suite run via Docker Compose
 
-### Using Docker Compose (Recommended)
-
-- Start the services:
-```
-docker-compose up --build
-```
-
-- Services:
-       - API: Flask application at `http://localhost:5000`
-       - Database: PostgreSQL 16 at `localhost:5432`
-
-- Verify the API is running:
-```
-curl http://localhost:5000/configurations
+**Quick Start (Docker Compose)**
+```bash
+docker compose up --build
 ```
 
-- Stop services:
-```
-docker-compose down
+**Verify the API**
+```bash
+curl http://localhost:5000/health
 ```
 
-### Local Development Setup
-
-- Install dependencies:
+**Stop services**
+```bash
+docker compose down -v
 ```
-python3 -m venv venv
-source venv/bin/activate
+
+**Local Development (without Docker)**
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r api/requirements.txt
 ```
 
-- Start PostgreSQL and update DB URI in `api/api.py` if needed
-- Run the API:
-```
-cd api && python api.py
-```
-
-## Basic Usage
-
-### Create a Configuration
-
-```
-curl -X POST http://localhost:5000/configurations \
-  -H "Content-Type: application/json" \
-  -d '{
-    "parser_name": "http",
-    "entry_point": "parse_http",
-    "uses_tcp_ip": true,
-    "uses_udp": false,
-    "uses_layer_2": false,
-    "scope": ["web"],
-    "short_description": "HTTP protocol parser",
-    "long_description": "Parses HTTP request and response messages"
-  }'
+Set `DATABASE_URL` to point at a running Postgres instance, then:
+```bash
+cd api
+python api.py
 ```
 
-### Create an Enum
+**Configuration**
+- `DATABASE_URL` (default: `postgresql://user:password@db:5432/mydb`)
+- `CORS_ORIGINS` (default: `http://localhost:4200`)
 
-```
-curl -X POST http://localhost:5000/configurations/http/enums \
-  -H "Content-Type: application/json" \
-  -d '{
-    "name": "HttpMethod",
-    "reference": "RFC 7231",
-    "size": 8
-  }'
-```
-
-### Get All Configurations
-
-```
-curl http://localhost:5000/configurations
+**Migrations**
+Docker runs migrations automatically on boot via `api/entrypoint.sh`. To run manually:
+```bash
+cd api
+alembic -c alembic.ini upgrade head
 ```
 
-### Export All Data
+**API Access**
+- Base URL: `http://localhost:5000`
+- Index: `GET /`
+- Health: `GET /health`
 
-```
-curl http://localhost:5000/export_data -o data.zip
-```
+**API Reference**
+See `docs/reference/blueprints.md` for a full endpoint list and `docs/reference/models.md` for field definitions.
 
-## Architecture Overview
-
-Five blueprints by domain:
-
-1. configurations
-2. enums
-3. bitfields
-4. objects
-5. switches
-
-Global vs. configuration-scoped endpoints:
-
-- Global: `/resource`
-- Scoped: `/configurations/<parser_name>/resource`
-
-## Docs and Reference
-
-Docs quick start:
-
-```
-pip install -r requirements-docs.txt
+**Docs Site**
+```bash
+pip install -r docs/requirements-docs.txt
 PYTHONPATH=api mkdocs serve -f mkdocs.yml
 ```
-

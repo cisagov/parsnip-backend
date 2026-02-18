@@ -1,42 +1,47 @@
 # Testing
 
-## One-command run (recommended)
-
+**One-command run (recommended)**
 ```bash
 ./scripts/run-tests.sh
 ```
 
 This will:
-- build and start Docker containers
-- create a local test venv at `.venv-test` if needed
-- install test requirements
-- run the full pytest suite
-- shut down containers (set `KEEP_DOCKER=1` to keep them running)
+- Build and start Docker containers
+- Create a local test venv (`.venv-test` or `.venv-test-local`)
+- Install test requirements from `test/requirements.txt`
+- Run the full pytest suite
+- Shut down containers (unless `KEEP_DOCKER=1`)
 
-## Manual run
+**Keep containers for inspection**
+```bash
+KEEP_DOCKER=1 ./scripts/run-tests.sh
+```
 
-1. Start services:
+**Capture a proof run**
+```bash
+set -o pipefail
+KEEP_DOCKER=1 ./scripts/run-tests.sh | tee docs/test-results.md
+```
+
+**Manual run**
 ```bash
 docker compose up -d --build
-```
-
-2. Create and activate a test venv:
-```bash
 python3 -m venv .venv-test
 source .venv-test/bin/activate
-```
-
-3. Install test dependencies:
-```bash
 pip install -r test/requirements.txt
-```
-
-4. Run the tests:
-```bash
 pytest
 ```
 
-5. Optional cleanup:
+**Inspect Docker logs**
+```bash
+docker compose logs --tail=200 api
+docker compose logs --tail=200 db
+```
+
+**Cleanup**
 ```bash
 docker compose down -v
 ```
+
+**Proof output**
+The latest full-suite output is stored in `docs/test-results.md`.

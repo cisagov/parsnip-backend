@@ -9,6 +9,7 @@ from blueprints.enums import enums_bp
 from blueprints.bitfields import bitfields_bp
 from blueprints.objects import objects_bp
 from blueprints.switches import switches_bp
+from blueprints.parsers import parsers_bp
 
 
 def create_app(config_object=Config):
@@ -28,6 +29,7 @@ def create_app(config_object=Config):
     app.register_blueprint(bitfields_bp)
     app.register_blueprint(objects_bp)
     app.register_blueprint(switches_bp)
+    app.register_blueprint(parsers_bp)
 
     @app.route('/', methods=['GET'])
     def index():

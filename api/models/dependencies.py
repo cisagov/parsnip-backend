@@ -9,7 +9,8 @@ class Dependency(db.Model):
     """
     __tablename__ = 'dependencies'
     id = db.Column(db.Integer, primary_key=True)
-    switch_id = db.Column(db.Integer, db.ForeignKey('switches.id'), nullable=False)
+    switch_id = db.Column(db.Integer, db.ForeignKey('switches.id'), nullable=True)
+    object_id = db.Column(db.Integer, db.ForeignKey('objects.id', ondelete='CASCADE'), nullable=True)
     name = db.Column(db.String, nullable=False)
     type = db.Column(db.String, nullable=False)
     size = db.Column(db.Integer)
@@ -35,6 +36,7 @@ class Dependency(db.Model):
             return {
                 "id": self.id,
                 "switch_id": self.switch_id,
+                "object_id": self.object_id,
                 "name": self.name,
                 "type": self.type,
                 "size": self.size,
@@ -45,9 +47,10 @@ class Dependency(db.Model):
                 "endianness": self.endianness
             }
 
+
 class Input(db.Model):
-    "The opposite of a dependency. This is the value that fills the dependency."
-    __tablename__  = "input"
+    """The opposite of a dependency. This is the value that fills the dependency."""
+    __tablename__ = "input"
     id = db.Column(db.Integer, primary_key=True)
     source = db.Column(db.String, nullable=False)
     is_additional = db.Column(db.Boolean, nullable=False)

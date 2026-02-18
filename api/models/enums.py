@@ -2,17 +2,16 @@ from .base import db
 
 
 class Enum(db.Model):
-    """Enumeration type used by objects and bitfields.
-    """
+    """Enumeration type used by objects and bitfields."""
     __tablename__ = 'enums'
     id = db.Column(db.Integer, primary_key=True)
-    configuration_id = db.Column(db.Integer, db.ForeignKey('configurations.id', ondelete='CASCADE'), nullable=True)
+    configuration_id = db.Column(db.Integer, db.ForeignKey('configurations.configuration_id', ondelete='CASCADE'), nullable=True)
     name = db.Column(db.String, nullable=False)
     reference = db.Column(db.String)
-    notes = db.Column(db.String)
+    note = db.Column(db.String)
     size = db.Column(db.Integer, nullable=False)
     values = db.relationship('EnumValue', backref='enum', cascade="all, delete-orphan", lazy=True)
-    
+
     __table_args__ = (
         db.UniqueConstraint('configuration_id', 'name', name='_config_enum_name_uc'),
     )

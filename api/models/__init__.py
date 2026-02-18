@@ -1,5 +1,6 @@
 from .base import db, VALID_FIELD_TYPES, COMPLEX_TYPES, VALID_UINT_SIZES, VALID_ENDIANNESS, PARSNIP_VERSION
 from .configuration import Configuration, UserType, PortTuple
+from .parser import Parser
 from .enums import Enum, EnumValue
 from .bitfields import Bitfield, BitfieldField
 from .objects import Object, ObjectField
@@ -14,6 +15,7 @@ __all__ = [
     'VALID_ENDIANNESS',
     'PARSNIP_VERSION',
     'Configuration',
+    'Parser',
     'UserType',
     'PortTuple',
     'Enum',

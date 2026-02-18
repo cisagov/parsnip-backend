@@ -6,7 +6,7 @@ class Bitfield(db.Model):
     """
     __tablename__ = 'bitfields'
     id = db.Column(db.Integer, primary_key=True)
-    configuration_id = db.Column(db.Integer, db.ForeignKey('configurations.id', ondelete='CASCADE'), nullable=True)
+    configuration_id = db.Column(db.Integer, db.ForeignKey('configurations.configuration_id', ondelete='CASCADE'), nullable=True)
     bitfield_name = db.Column(db.String, nullable=False)
     bitfield_reference = db.Column(db.String, nullable=True)
     bitfield_note = db.Column(db.String, nullable=True)
@@ -50,6 +50,7 @@ class BitfieldField(db.Model):
     field_type = db.Column(db.String, nullable=False)
     reference_type = db.Column(db.String, nullable=True)
     field_scope = db.Column(db.String, nullable=True)
+    bit_range = db.Column(db.String, nullable=True)
     starting_bit = db.Column(db.Integer, nullable=False)
     ending_bit = db.Column(db.Integer, nullable=True)
 

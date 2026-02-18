@@ -1,10 +1,14 @@
 import os
+import sys
 from logging.config import fileConfig
 
 from alembic import context
 from sqlalchemy import engine_from_config, pool
 
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+
 from models import db  # noqa: F401
+import models  # noqa: F401
 
 config = context.config
 

@@ -6,7 +6,8 @@ class Switch(db.Model):
     __tablename__ = 'switches'
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String, nullable=False)
-    configuration_id = db.Column(db.Integer, db.ForeignKey('configurations.id', ondelete='CASCADE'), nullable=True)
+    object_id = db.Column(db.Integer, db.ForeignKey('objects.id', ondelete='CASCADE'), nullable=True)
+    configuration_id = db.Column(db.Integer, db.ForeignKey('configurations.configuration_id', ondelete='CASCADE'), nullable=True)
     default_action = db.relationship('SwitchDefaultAction', backref='switch', uselist=False, cascade="all, delete-orphan", lazy=True)
     until_condition = db.Column(db.JSON)
     dependencies = db.relationship('Dependency', backref='switch', cascade="all, delete-orphan", lazy=True)
@@ -25,6 +26,7 @@ class Switch(db.Model):
             return {
                 "id": self.id,
                 "name": self.name,
+                "object_id": self.object_id,
                 "configuration_id": self.configuration_id,
                 "default_action": self.default_action.as_dict() if self.default_action else None,
                 "until_condition": self.until_condition,

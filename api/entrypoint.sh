@@ -1,4 +1,7 @@
 #!/bin/bash
+set -e
+
+cd /api
 
 # Wait for PostgreSQL to be ready
 until pg_isready -h db -p 5432 -q; do

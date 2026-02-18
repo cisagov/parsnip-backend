@@ -2,19 +2,21 @@ from .base import db
 
 
 class Object(db.Model):
-    """Protocol object (message structure) with fields/dependencies/switches.
-    """
+    """Protocol object (message structure) with fields/dependencies/switches."""
     __tablename__ = 'objects'
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String, nullable=False)
     reference = db.Column(db.String)
-    configuration_id = db.Column(db.Integer, db.ForeignKey('configurations.id', ondelete='CASCADE'), nullable=True)
+    configuration_id = db.Column(db.Integer, db.ForeignKey('configurations.configuration_id', ondelete='CASCADE'), nullable=True)
     note = db.Column(db.String)
     log_independently = db.Column(db.Boolean, default=False, nullable=False)
     log_with_parent = db.Column(db.Boolean, default=True, nullable=False)
     endianness = db.Column(db.String)
     scope = db.Column(db.String, default='general', nullable=False)
-    
+    fields = db.relationship('ObjectField', backref='object', cascade="all, delete-orphan", lazy=True)
+    depends_on = db.relationship('Dependency', backref='object', cascade="all, delete-orphan", lazy=True)
+    switches = db.relationship('Switch', backref='object', cascade="all, delete-orphan", lazy=True)
+
     __table_args__ = (
         db.UniqueConstraint('configuration_id', 'name', name='_config_object_name_uc'),
     )
@@ -61,8 +63,11 @@ class ObjectField(db.Model):
     reference_type = db.Column(db.String)
     element_type = db.Column(db.String)
     reference_scope = db.Column(db.String)
+    inputs = db.Column(db.JSON)
+    additional_inputs = db.Column(db.JSON)
+    until_condition = db.Column(db.JSON)
     conditional_fields = db.relationship('ConditionalField', back_populates='object_field', cascade="all, delete-orphan", lazy=True)
-    # until_condition = db.relationship('UntilConditional', back_populates='object_field', cascade="all, delete-orphan", lazy=True)  #Unsure what this is supposed to do, removing for testing
+
     def as_dict(self, custom_keys=False):
         if custom_keys:
             return {
@@ -78,7 +83,7 @@ class ObjectField(db.Model):
                 "inputs": self.inputs,
                 "additional_inputs": self.additional_inputs,
                 "conditional_fields": self.conditional_fields,
-                # "until_condition": self.until_condition # removing for testing
+                "until_condition": self.until_condition
             }
         else:
             return {
@@ -96,16 +101,18 @@ class ObjectField(db.Model):
                 "inputs": self.inputs,
                 "additional_inputs": self.additional_inputs,
                 "conditional_fields": self.conditional_fields,
-                # "until_condition": self.until_condition # removing for testing
+                "until_condition": self.until_condition
             }
 
+
 class ConditionalField(db.Model):
-    "An optional calculation to determine if a field exists"
+    """An optional calculation to determine if a field exists."""
     __tablename__ = 'conditional_fields'
     id = db.Column(db.Integer, primary_key=True)
     conditional_type = db.Column(db.String)
     object_field_id = db.Column(db.Integer, db.ForeignKey('object_fields.id', ondelete='CASCADE'))
     object_field = db.relationship('ObjectField', back_populates='conditional_fields')
+
     def as_dict(self, custom_keys=False):
         if custom_keys:
             return {
@@ -117,13 +124,15 @@ class ConditionalField(db.Model):
                 "conditional_type": self.conditional_type
             }
 
+
 class ConditionalTuple:
-    "A calculation used in the conditional"
+    """A calculation used in the conditional."""
     _tablename__ = 'conditional_tuple'
     id = db.Column(db.Integer, primary_key=True)
     indicator = db.Column(db.String)
     operator = db.Column(db.String)
     value = db.Column(db.Integer)
+
     def as_dict(self, custom_keys=False):
         if custom_keys:
             return {
@@ -139,13 +148,15 @@ class ConditionalTuple:
                 "value": self.value
             }
 
+
 class UntilField:
-    "Used to indicate the size of bytes or list objects"
+    """Used to indicate the size of bytes or list objects."""
     __tablename__ = 'until_field'
     id = db.Column(db.Integer, primary_key=True)
     condition_type = db.Column(db.String)
     indicator = db.Column(db.String)
     minus = db.Column(db.Integer)
+
     def as_dict(self, custom_keys=False):
         if custom_keys:
             return {

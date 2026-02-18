@@ -1,0 +1,81 @@
+import os
+import psycopg2
+
+
+def _db_dsn():
+    host = os.getenv("DB_HOST", "localhost")
+    port = os.getenv("DB_PORT", "5432")
+    name = os.getenv("DB_NAME", "mydb")
+    user = os.getenv("DB_USER", "user")
+    password = os.getenv("DB_PASSWORD", "password")
+    return f"dbname={name} user={user} password={password} host={host} port={port}"
+
+
+def _get_columns(cursor, table_name):
+    cursor.execute(
+        """
+        SELECT column_name
+        FROM information_schema.columns
+        WHERE table_schema = 'public' AND table_name = %s
+        """,
+        (table_name,),
+    )
+    return {row[0] for row in cursor.fetchall()}
+
+
+def test_core_schema_tables_and_columns():
+    expected = {
+        "parsers": {
+            "parser_id",
+            "parser_name",
+            "configuration_id",
+        },
+        "configurations": {
+            "configuration_id",
+            "entry_point",
+            "uses_tcp",
+            "uses_udp",
+            "uses_layer_2",
+            "ethernet_protocol_number",
+            "version",
+            "short_description",
+            "long_description",
+            "conversion_file",
+            "signature_file",
+            "gitignore",
+        },
+        "port_tuples": {
+            "port_tuple_id",
+            "number",
+            "tcp_or_udp",
+            "configuration_id",
+        },
+        "scopes": {
+            "scope_id",
+            "name",
+            "configuration_id",
+        },
+        "user_types": {
+            "user_type_id",
+            "type_name",
+            "function_name",
+            "return_type",
+            "configuration_id",
+        },
+        "copyright": {
+            "copyright_id",
+            "copyright_holder_name",
+            "copyright_contact_email",
+            "license",
+            "configuration_id",
+        },
+    }
+
+    with psycopg2.connect(_db_dsn()) as conn:
+        with conn.cursor() as cursor:
+            for table_name, expected_columns in expected.items():
+                actual_columns = _get_columns(cursor, table_name)
+                missing = expected_columns - actual_columns
+                assert not missing, (
+                    f"Missing columns in {table_name}: {sorted(missing)}"
+                )

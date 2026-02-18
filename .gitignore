@@ -3,3 +3,10 @@ __pycache__/
 *.pyc
 # Internal planning docs
 docs/plan-internal.md
+# Local test venvs
+.venv-test/
+.venv-test-local/
+# Export artifacts
+api/exported_data.json
+# venv for testing
+.venv-test/

@@ -6,5 +6,12 @@ until pg_isready -h db -p 5432 -q; do
     sleep 1
 done
 
+# Run migrations if any exist
+if compgen -G "/api/migrations/versions/*.py" > /dev/null; then
+    alembic -c /api/alembic.ini upgrade head
+else
+    echo "No Alembic migrations found, skipping upgrade"
+fi
+
 # Start the API
-python api.py
+exec python /api/api.py

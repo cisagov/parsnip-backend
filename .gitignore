@@ -1,3 +1,5 @@
 # Python
 __pycache__/
 *.pyc
+# Internal planning docs
+docs/plan-internal.md

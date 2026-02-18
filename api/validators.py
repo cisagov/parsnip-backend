@@ -143,10 +143,10 @@ def validate_enum_data(data):
     if not isinstance(data.get('name'), str):
         return {"error": "'name' must be a string"}, 400
 
-    if not isinstance(data.get('reference', ''), str):
+    if data.get('reference') is not None and not isinstance(data.get('reference'), str):
         return {"error": "'reference' must be a string if provided"}, 400
 
-    if not isinstance(data.get('note', ''), str):
+    if data.get('note') is not None and not isinstance(data.get('note'), str):
         return {"error": "'note' must be a string if provided"}, 400
 
     if data.get('size') is None or not isinstance(data.get('size'), int) or data.get('size') < 0:
@@ -154,6 +154,10 @@ def validate_enum_data(data):
 
     if data.get('size') not in [8, 16, 32, 64]:
         return {"error": "'size' must be one of the following values: 8, 16, 32, 64"}, 400
+
+    if 'endianness' in data and data.get('endianness') is not None:
+        if data.get('endianness') not in VALID_ENDIANNESS:
+            return {"error": "'endianness' must be either 'big' or 'little'"}, 400
 
     return None, None
 
@@ -163,6 +167,9 @@ def validate_enum_value_data(data):
 
     if missing_fields:
         return {"error": f"Missing required fields: {', '.join(missing_fields)}"}, 400
+
+    if not isinstance(data.get('field_name'), str):
+        return {"error": "'field_name' must be a string"}, 400
 
     if not isinstance(data.get('field_value'), str):
         return {"error": "'field_value' must be a string"}, 400

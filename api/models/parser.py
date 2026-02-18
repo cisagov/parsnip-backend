@@ -8,6 +8,7 @@ class Parser(db.Model):
     parser_name = db.Column(db.String, unique=True, nullable=False)
     configuration_id = db.Column(db.Integer, db.ForeignKey('configurations.configuration_id'), nullable=True)
     configuration = db.relationship('Configuration', back_populates='parsers')
+    enums = db.relationship('Enum', back_populates='parser', cascade="all, delete-orphan", lazy=True)
 
     parser_id = db.synonym('id')
 

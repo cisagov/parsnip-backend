@@ -17,10 +17,21 @@ class TestData:
     def get_enum_data():
         """Generate test data for creating an enum"""
         return {
-            "name": generate_unique_name("TestEnum"),
-            "reference": "Test enum reference",
-            "note": "Test enum note",
-            "size": 8
+            "enum_name": generate_unique_name("TestEnum"),
+            "enum_reference": "Test enum reference",
+            "enum_notes": "Test enum note",
+            "enum_size": 8,
+            "enum_endianness": "little"
+        }
+
+    @staticmethod
+    def get_enum_value_data():
+        """Generate test data for creating an enum value"""
+        return {
+            "enum_field_name": generate_unique_name("EnumValue"),
+            "enum_field_value": "1",
+            "enum_log_value": "ENUM_ONE",
+            "enum_field_note": "Test enum value note",
         }
     
     @staticmethod

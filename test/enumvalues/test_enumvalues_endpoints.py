@@ -1,0 +1,70 @@
+import requests
+
+from ..utils import BASE_URL, TestData
+
+
+def _create_enum():
+    enum_data = TestData.get_enum_data()
+    response = requests.post(f"{BASE_URL}/enums", json=enum_data)
+    assert response.status_code == 201
+    return response.json()["id"], enum_data
+
+
+def test_enumvalues_nested_endpoints():
+    enum_id, _ = _create_enum()
+
+    value_data = TestData.get_enum_value_data()
+    create_value = requests.post(f"{BASE_URL}/enums/{enum_id}/enumvalues", json=value_data)
+    assert create_value.status_code == 201
+    value_id = create_value.json()["id"]
+
+    list_response = requests.get(f"{BASE_URL}/enums/{enum_id}/enumvalues")
+    assert list_response.status_code == 200
+    payload = list_response.json()
+    assert payload["number_of_enumvalues"] == 1
+    assert payload["enumvalues"][0]["enum_field_id"] == value_id
+
+    delete_value = requests.delete(f"{BASE_URL}/enumvalues/{value_id}")
+    assert delete_value.status_code == 204
+
+    delete_enum = requests.delete(f"{BASE_URL}/enums/{enum_id}")
+    assert delete_enum.status_code == 204
+
+
+def test_enumvalues_global_endpoints():
+    enum_id, _ = _create_enum()
+
+    value_data = TestData.get_enum_value_data()
+    value_data["enum_id"] = enum_id
+
+    create_value = requests.post(f"{BASE_URL}/enumvalues", json=value_data)
+    assert create_value.status_code == 201
+    value_id = create_value.json()["id"]
+
+    list_response = requests.get(f"{BASE_URL}/enumvalues")
+    assert list_response.status_code == 200
+    payload = list_response.json()
+    assert "enumvalues" in payload
+    assert any(ev["enum_field_id"] == value_id for ev in payload["enumvalues"])
+
+    get_response = requests.get(f"{BASE_URL}/enumvalues/{value_id}")
+    assert get_response.status_code == 200
+    retrieved = get_response.json()
+    assert retrieved["enum_field_name"] == value_data["enum_field_name"]
+    assert retrieved["enum_field_value"] == value_data["enum_field_value"]
+    assert retrieved["enum_log_value"] == value_data["enum_log_value"]
+
+    update_payload = {
+        "enum_field_name": value_data["enum_field_name"],
+        "enum_field_value": "2",
+        "enum_log_value": "ENUM_TWO",
+        "enum_field_note": "Updated",
+    }
+    update_response = requests.put(f"{BASE_URL}/enumvalues/{value_id}", json=update_payload)
+    assert update_response.status_code == 200
+
+    delete_value = requests.delete(f"{BASE_URL}/enumvalues/{value_id}")
+    assert delete_value.status_code == 204
+
+    delete_enum = requests.delete(f"{BASE_URL}/enums/{enum_id}")
+    assert delete_enum.status_code == 204

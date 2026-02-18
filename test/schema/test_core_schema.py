@@ -69,6 +69,23 @@ def test_core_schema_tables_and_columns():
             "license",
             "configuration_id",
         },
+        "enums": {
+            "id",
+            "parser_id",
+            "name",
+            "reference",
+            "note",
+            "size",
+            "endianness",
+        },
+        "enum_values": {
+            "id",
+            "enum_id",
+            "field_name",
+            "field_value",
+            "log_value",
+            "field_note",
+        },
     }
 
     with psycopg2.connect(_db_dsn()) as conn:

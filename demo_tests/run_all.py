@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import sys
+from datetime import datetime, timezone
 
 from .demo_runner import ENDPOINTS, run_endpoint
 from ._client import section, log
@@ -10,6 +11,10 @@ from ._client import section, log
 def main() -> int:
     base_url = os.getenv("BASE_URL", "http://localhost:5000")
     failures = []
+
+    log("API Demo Results")
+    log(f"Base URL: {base_url}")
+    log(f"Run at: {datetime.now(timezone.utc).isoformat()}")
 
     for name in sorted(ENDPOINTS.keys()):
         section(f"Demo: {name}")

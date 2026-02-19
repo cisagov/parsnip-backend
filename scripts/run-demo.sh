@@ -47,7 +47,10 @@ source "$VENV/bin/activate"
 pip install --upgrade pip
 pip install -r demo_tests/requirements.txt
 
-python3 -m demo_tests.run_all
+OUTPUT_FILE="${DEMO_OUTPUT_FILE:-docs/demo-results.md}"
+mkdir -p "$(dirname "$OUTPUT_FILE")"
+
+python3 -m demo_tests.run_all | tee "$OUTPUT_FILE"
 
 if [ "${KEEP_DOCKER:-0}" -ne 1 ]; then
   "${COMPOSE[@]}" -f docker-compose.yml down -v

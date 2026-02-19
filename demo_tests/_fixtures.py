@@ -103,7 +103,7 @@ def create_bitfield_payload() -> dict:
         "bitfield_reference": "Demo bitfield",
         "bitfield_note": "Demo note",
         "bitfield_size": 32,
-        "endianness": "little",
+        "bitfield_endianness": "little",
     }
 
 
@@ -112,36 +112,36 @@ def create_bitfield(client: DemoClient, configuration_id: int | None = None) -> 
     if configuration_id is not None:
         payload["configuration_id"] = configuration_id
     result = client.post_json("/bitfields", payload, expected=201)
-    return result["id"], payload
+    return result["bitfield_id"], payload
 
 
 def create_config_bitfield(client: DemoClient, parser_name: str) -> Tuple[int, dict]:
     payload = create_bitfield_payload()
-    result = client.post_json(f"/configurations/{parser_name}/bitfields", payload, expected=201)
-    return result["id"], payload
+    result = client.post_json(f"/parsers/{parser_name}/bitfields", payload, expected=201)
+    return result["bitfield_id"], payload
 
 
 def delete_bitfield(client: DemoClient, bitfield_id: int) -> None:
-    client.delete(f"/bitfields/{bitfield_id}", expected=204)
+    client.delete(f"/bitfields/{bitfield_id}", expected=200)
 
 
 def create_bitfield_field_payload() -> dict:
     return {
-        "field_name": unique_name("BitfieldField"),
-        "field_type": "uint",
-        "starting_bit": 0,
-        "ending_bit": 0,
+        "bitfield_field_name": unique_name("BitfieldField"),
+        "bitfield_field_type": "uint",
+        "bitfield_field_starting_bit": 0,
+        "bitfield_field_ending_bit": 0,
     }
 
 
 def create_bitfield_field(client: DemoClient, bitfield_id: int) -> Tuple[int, dict]:
     payload = create_bitfield_field_payload()
-    result = client.post_json(f"/bitfields/{bitfield_id}/fields", payload, expected=201)
-    return result["id"], payload
+    result = client.post_json(f"/bitfields/{bitfield_id}/bitfield_fields", payload, expected=201)
+    return result["bitfield_field_id"], payload
 
 
 def delete_bitfield_field(client: DemoClient, field_id: int) -> None:
-    client.delete(f"/bitfield-fields/{field_id}", expected=204)
+    client.delete(f"/bitfield_fields/{field_id}", expected=200)
 
 
 def create_object_payload() -> dict:

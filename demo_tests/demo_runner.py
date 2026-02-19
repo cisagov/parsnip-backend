@@ -740,9 +740,9 @@ def demo_bitfields_item(base_url: str) -> None:
         "bitfield_reference": "Updated",
         "bitfield_note": "Updated",
         "bitfield_size": 16,
-        "endianness": "big",
+        "bitfield_endianness": "big",
     }
-    updated = client.put_json(f"/bitfields/{bitfield_id}", update_payload, expected=200)
+    updated = client.put_json(f"/bitfields/{bitfield_id}", update_payload, expected=204)
     show("PUT", updated)
 
     retrieved_after = client.get_json(f"/bitfields/{bitfield_id}")
@@ -755,34 +755,35 @@ def demo_bitfields_item(base_url: str) -> None:
 
 def demo_config_bitfields_root(base_url: str) -> None:
     client = DemoClient(base_url)
-    section("GET/POST /configurations/<parser_name>/bitfields")
-    config_name, _ = create_configuration(client)
+    section("GET/POST /parsers/<parser_name>/bitfields")
+    parser_name, _, _ = create_parser_with_configuration(client)
 
-    before = client.get_json(f"/configurations/{config_name}/bitfields")
+    before = client.get_json(f"/parsers/{parser_name}/bitfields")
     show("Before", before)
 
-    bitfield_id, payload = create_config_bitfield(client, config_name)
+    bitfield_id, payload = create_config_bitfield(client, parser_name)
     show("POST payload", payload)
 
-    after = client.get_json(f"/configurations/{config_name}/bitfields")
+    after = client.get_json(f"/parsers/{parser_name}/bitfields")
     show("After", after)
 
     delete_bitfield(client, bitfield_id)
-    delete_configuration(client, config_name)
+    delete_parser(client, parser_name)
+    delete_configuration(client, parser_name)
 
 
 def demo_bitfield_fields_root(base_url: str) -> None:
     client = DemoClient(base_url)
-    section("GET/POST /bitfields/<bitfield_id>/fields")
+    section("GET/POST /bitfields/<bitfield_id>/bitfield_fields")
     bitfield_id, _ = create_bitfield(client)
 
-    before = client.get_json(f"/bitfields/{bitfield_id}/fields")
+    before = client.get_json(f"/bitfields/{bitfield_id}/bitfield_fields")
     show("Before", before)
 
     field_id, payload = create_bitfield_field(client, bitfield_id)
     show("POST payload", payload)
 
-    after = client.get_json(f"/bitfields/{bitfield_id}/fields")
+    after = client.get_json(f"/bitfields/{bitfield_id}/bitfield_fields")
     show("After", after)
 
     delete_bitfield_field(client, field_id)
@@ -791,83 +792,70 @@ def demo_bitfield_fields_root(base_url: str) -> None:
 
 def demo_bitfield_fields_item(base_url: str) -> None:
     client = DemoClient(base_url)
-    section("PUT/DELETE /bitfield-fields/<field_id>")
+    section("PUT/DELETE /bitfield_fields/<field_id>")
     bitfield_id, _ = create_bitfield(client)
     field_id, _ = create_bitfield_field(client, bitfield_id)
 
     update_payload = create_bitfield_field_payload()
-    update_payload["field_name"] = "UpdatedField"
-    updated = client.put_json(f"/bitfield-fields/{field_id}", update_payload, expected=200)
+    update_payload["bitfield_field_name"] = "UpdatedField"
+    updated = client.put_json(f"/bitfield_fields/{field_id}", update_payload, expected=204)
     show("PUT", updated)
 
-    after = client.get_json(f"/bitfields/{bitfield_id}/fields")
+    after = client.get_json(f"/bitfields/{bitfield_id}/bitfield_fields")
     show("Fields after update", after)
 
     delete_bitfield_field(client, field_id)
-    after_delete = client.get_json(f"/bitfields/{bitfield_id}/fields")
+    after_delete = client.get_json(f"/bitfields/{bitfield_id}/bitfield_fields")
     show("After delete", after_delete)
     delete_bitfield(client, bitfield_id)
 
 
 def demo_config_bitfield_fields_root(base_url: str) -> None:
     client = DemoClient(base_url)
-    section("GET/POST /configurations/<parser_name>/bitfields/<id>/fields")
-    config_name, _ = create_configuration(client)
-    bitfield_id, _ = create_config_bitfield(client, config_name)
+    section("GET/POST /bitfields/<id>/bitfield_fields (parser-owned)")
+    parser_name, _, _ = create_parser_with_configuration(client)
+    bitfield_id, _ = create_config_bitfield(client, parser_name)
 
-    before = client.get_json(f"/configurations/{config_name}/bitfields/{bitfield_id}/fields")
+    before = client.get_json(f"/bitfields/{bitfield_id}/bitfield_fields")
     show("Before", before)
 
     payload = create_bitfield_field_payload()
-    created = client.post_json(
-        f"/configurations/{config_name}/bitfields/{bitfield_id}/fields",
-        payload,
-        expected=201,
-    )
+    created = client.post_json(f"/bitfields/{bitfield_id}/bitfield_fields", payload, expected=201)
     show("POST", created)
 
-    after = client.get_json(f"/configurations/{config_name}/bitfields/{bitfield_id}/fields")
+    after = client.get_json(f"/bitfields/{bitfield_id}/bitfield_fields")
     show("After", after)
 
-    delete_bitfield_field(client, created["id"])
+    delete_bitfield_field(client, created["bitfield_field_id"])
     delete_bitfield(client, bitfield_id)
-    delete_configuration(client, config_name)
+    delete_parser(client, parser_name)
+    delete_configuration(client, parser_name)
 
 
 def demo_config_bitfield_fields_item(base_url: str) -> None:
     client = DemoClient(base_url)
-    section("GET/PUT/DELETE /configurations/<parser_name>/bitfields/<id>/fields/<field_id>")
-    config_name, _ = create_configuration(client)
-    bitfield_id, _ = create_config_bitfield(client, config_name)
+    section("GET/PUT/DELETE /bitfield_fields/<field_id> (parser-owned)")
+    parser_name, _, _ = create_parser_with_configuration(client)
+    bitfield_id, _ = create_config_bitfield(client, parser_name)
     field_id, _ = create_bitfield_field(client, bitfield_id)
 
-    retrieved = client.get_json(
-        f"/configurations/{config_name}/bitfields/{bitfield_id}/fields/{field_id}"
-    )
+    retrieved = client.get_json(f"/bitfield_fields/{field_id}")
     show("GET", retrieved)
 
     update_payload = create_bitfield_field_payload()
-    update_payload["field_name"] = "UpdatedField"
-    updated = client.put_json(
-        f"/configurations/{config_name}/bitfields/{bitfield_id}/fields/{field_id}",
-        update_payload,
-        expected=200,
-    )
+    update_payload["bitfield_field_name"] = "UpdatedField"
+    updated = client.put_json(f"/bitfield_fields/{field_id}", update_payload, expected=204)
     show("PUT", updated)
 
-    retrieved_after = client.get_json(
-        f"/configurations/{config_name}/bitfields/{bitfield_id}/fields/{field_id}"
-    )
+    retrieved_after = client.get_json(f"/bitfield_fields/{field_id}")
     show("GET after update", retrieved_after)
 
-    client.delete(
-        f"/configurations/{config_name}/bitfields/{bitfield_id}/fields/{field_id}",
-        expected=204,
-    )
-    after_delete = client.get_json(f"/configurations/{config_name}/bitfields/{bitfield_id}/fields")
+    delete_bitfield_field(client, field_id)
+    after_delete = client.get_json(f"/bitfields/{bitfield_id}/bitfield_fields")
     show("After delete", after_delete)
     delete_bitfield(client, bitfield_id)
-    delete_configuration(client, config_name)
+    delete_parser(client, parser_name)
+    delete_configuration(client, parser_name)
 
 
 def demo_bitfields_download(base_url: str) -> None:

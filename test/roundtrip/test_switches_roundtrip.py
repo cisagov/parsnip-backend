@@ -14,7 +14,7 @@ class TestSwitchesRoundtrip:
         object_response = requests.post(f"{BASE_URL}/objects", json=object_data)
         assert object_response.status_code == 201
         
-        object_id = object_response.json()["id"]
+        object_id = object_response.json()["object_id"]
         
         # create a switch for this object
         switch_data = TestData.get_switch_data()
@@ -45,5 +45,5 @@ class TestSwitchesRoundtrip:
         assert export_response.status_code == 200
         
         # cleanup - delete the object (which should cascade delete the switch)
-        delete_response = requests.delete(f"{BASE_URL}/objects/{object_data['name']}")
-        assert delete_response.status_code == 204
+        delete_response = requests.delete(f"{BASE_URL}/objects/{object_id}")
+        assert delete_response.status_code == 200

@@ -49,13 +49,11 @@ class TestData:
     def get_object_data():
         """Generate test data for creating an object"""
         return {
-            "name": generate_unique_name("TestObject"),
-            "reference": "Test object reference",
-            "note": "Test object note",
+            "object_name": generate_unique_name("TestObject"),
+            "object_reference": "Test object reference",
+            "object_note": "Test object note",
             "log_independently": True,
-            "log_with_parent": False,
-            "endianness": "big",
-            "scope": "general"
+            "log_with_parent": False
         }
     
     @staticmethod

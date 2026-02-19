@@ -192,3 +192,81 @@ def test_delete_impacted_bitfields_for_bitfield_fields():
     assert delete_field.json()["bitfields_impacted"] == [bitfield_id]
 
     requests.delete(f"{BASE_URL}/bitfields/{bitfield_id}")
+
+
+def test_delete_impacted_parsers_for_objects():
+    config_id, config_parser_name, parser_names = _create_configuration_and_parsers()
+
+    object_data = TestData.get_object_data()
+    create_object = requests.post(
+        f"{BASE_URL}/parsers/{parser_names[0]}/objects",
+        json=object_data,
+    )
+    assert create_object.status_code == 201
+    object_id = create_object.json()["object_id"]
+
+    delete_object = requests.delete(f"{BASE_URL}/objects/{object_id}")
+    assert delete_object.status_code == 200
+    assert set(delete_object.json()["impacted_parsers"]) == set(parser_names)
+
+    for parser_name in parser_names:
+        requests.delete(f"{BASE_URL}/parsers/{parser_name}")
+    requests.delete(f"{BASE_URL}/configurations/{config_parser_name}")
+
+
+def test_delete_impacted_objects_for_object_fields():
+    object_data = TestData.get_object_data()
+    create_object = requests.post(f"{BASE_URL}/objects", json=object_data)
+    assert create_object.status_code == 201
+    object_id = create_object.json()["object_id"]
+
+    create_field = requests.post(
+        f"{BASE_URL}/objects/{object_id}/fields",
+        json={
+            "object_field_offset": 0,
+            "object_field_name": generate_unique_name("ImpactField"),
+            "object_field_type": "uint",
+            "object_field_size": 8,
+        },
+    )
+    assert create_field.status_code == 201
+    field_id = create_field.json()["object_field_id"]
+
+    delete_field = requests.delete(f"{BASE_URL}/object_fields/{field_id}")
+    assert delete_field.status_code == 200
+    assert delete_field.json()["impacted_objects"] == [object_id]
+
+    requests.delete(f"{BASE_URL}/objects/{object_id}")
+
+
+def test_delete_impacted_object_fields_for_inputs():
+    object_data = TestData.get_object_data()
+    create_object = requests.post(f"{BASE_URL}/objects", json=object_data)
+    assert create_object.status_code == 201
+    object_id = create_object.json()["object_id"]
+
+    create_field = requests.post(
+        f"{BASE_URL}/objects/{object_id}/fields",
+        json={
+            "object_field_offset": 0,
+            "object_field_name": generate_unique_name("ImpactField"),
+            "object_field_type": "uint",
+            "object_field_size": 8,
+        },
+    )
+    assert create_field.status_code == 201
+    field_id = create_field.json()["object_field_id"]
+
+    create_input = requests.post(
+        f"{BASE_URL}/object_fields/{field_id}/inputs",
+        json={"source": "field", "is_additional": False},
+    )
+    assert create_input.status_code == 201
+    input_id = create_input.json()["input_id"]
+
+    delete_input = requests.delete(f"{BASE_URL}/inputs/{input_id}")
+    assert delete_input.status_code == 200
+    assert delete_input.json()["impacted_object_fields"] == [field_id]
+
+    requests.delete(f"{BASE_URL}/object_fields/{field_id}")
+    requests.delete(f"{BASE_URL}/objects/{object_id}")

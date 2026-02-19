@@ -25,7 +25,7 @@ class TestExportConsistency:
         object_data = TestData.get_object_data()
         object_response = requests.post(f"{BASE_URL}/objects", json=object_data)
         assert object_response.status_code == 201
-        created_items["object"] = {"id": object_response.json()["id"], "name": object_data["name"]}
+        created_items["object"] = {"id": object_response.json()["object_id"], "name": object_data["object_name"]}
         
         # get export data
         export_response = requests.get(f"{BASE_URL}/export_data")
@@ -47,4 +47,4 @@ class TestExportConsistency:
         # cleanup
         requests.delete(f"{BASE_URL}/enums/{created_items['enum']['id']}")
         requests.delete(f"{BASE_URL}/bitfields/{created_items['bitfield']['id']}")
-        requests.delete(f"{BASE_URL}/objects/{created_items['object']['name']}")
+        requests.delete(f"{BASE_URL}/objects/{created_items['object']['id']}")

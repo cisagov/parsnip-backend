@@ -12,4 +12,6 @@ class TestObjectsAvailability:
         assert response.status_code == 200
         assert response.headers.get("Content-Type") == "application/json"
         data = response.json()
-        assert isinstance(data, list)
+        assert "number_of_objects" in data
+        assert "objects" in data
+        assert isinstance(data["objects"], list)

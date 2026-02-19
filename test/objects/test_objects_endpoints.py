@@ -1,0 +1,147 @@
+import requests
+
+from ..utils import BASE_URL, TestData, generate_unique_name
+
+
+def _create_configuration_and_parser():
+    config_data = TestData.get_configuration_data()
+    create_config = requests.post(f"{BASE_URL}/configurations", json=config_data)
+    assert create_config.status_code == 201
+    config_id = create_config.json()["id"]
+
+    parser_name = generate_unique_name("ObjectParser")
+    create_parser = requests.post(
+        f"{BASE_URL}/parsers",
+        json={"parser_name": parser_name, "configuration_id": config_id},
+    )
+    assert create_parser.status_code == 201
+    return config_id, config_data["parser_name"], parser_name
+
+
+def test_parser_objects_association_roundtrip():
+    config_id, config_parser_name, parser_name = _create_configuration_and_parser()
+
+    list_before = requests.get(f"{BASE_URL}/parsers/{parser_name}/objects")
+    assert list_before.status_code == 200
+    assert list_before.json()["number_of_objects"] == 0
+
+    object_data = TestData.get_object_data()
+    create_scoped = requests.post(
+        f"{BASE_URL}/parsers/{parser_name}/objects",
+        json=object_data,
+    )
+    assert create_scoped.status_code == 201
+    scoped_id = create_scoped.json()["object_id"]
+
+    list_after = requests.get(f"{BASE_URL}/parsers/{parser_name}/objects")
+    assert list_after.status_code == 200
+    assert list_after.json()["number_of_objects"] == 1
+    assert list_after.json()["objects"][0]["object_id"] == scoped_id
+
+    global_create = requests.post(f"{BASE_URL}/objects", json=TestData.get_object_data())
+    assert global_create.status_code == 201
+    global_id = global_create.json()["object_id"]
+
+    associate = requests.put(
+        f"{BASE_URL}/parsers/{parser_name}/objects",
+        json={"object_id": global_id},
+    )
+    assert associate.status_code == 204
+
+    list_after_assoc = requests.get(f"{BASE_URL}/parsers/{parser_name}/objects")
+    assert list_after_assoc.status_code == 200
+    ids = {obj["object_id"] for obj in list_after_assoc.json()["objects"]}
+    assert scoped_id in ids
+    assert global_id in ids
+
+    disassociate = requests.delete(
+        f"{BASE_URL}/parsers/{parser_name}/objects",
+        json={"object_id": global_id},
+    )
+    assert disassociate.status_code == 204
+
+    list_after_disassoc = requests.get(f"{BASE_URL}/parsers/{parser_name}/objects")
+    assert list_after_disassoc.status_code == 200
+    ids_after = {obj["object_id"] for obj in list_after_disassoc.json()["objects"]}
+    assert scoped_id in ids_after
+    assert global_id not in ids_after
+
+    requests.delete(f"{BASE_URL}/objects/{scoped_id}")
+    requests.delete(f"{BASE_URL}/objects/{global_id}")
+    requests.delete(f"{BASE_URL}/parsers/{parser_name}")
+    requests.delete(f"{BASE_URL}/configurations/{config_parser_name}")
+
+
+def test_object_fields_and_inputs_endpoints():
+    object_data = TestData.get_object_data()
+    create_object = requests.post(f"{BASE_URL}/objects", json=object_data)
+    assert create_object.status_code == 201
+    object_id = create_object.json()["object_id"]
+
+    field_payload = {
+        "object_field_offset": 0,
+        "object_field_name": generate_unique_name("Field"),
+        "object_field_type": "uint",
+        "object_field_size": 8,
+    }
+    create_field = requests.post(f"{BASE_URL}/object_fields", json=field_payload)
+    assert create_field.status_code == 201
+    field_id = create_field.json()["object_field_id"]
+
+    associate = requests.put(
+        f"{BASE_URL}/objects/{object_id}/fields",
+        json={"object_field_id": field_id},
+    )
+    assert associate.status_code == 204
+
+    list_fields = requests.get(f"{BASE_URL}/objects/{object_id}/fields")
+    assert list_fields.status_code == 200
+    assert any(f["object_field_id"] == field_id for f in list_fields.json()["fields"])
+
+    disassociate = requests.delete(
+        f"{BASE_URL}/objects/{object_id}/fields",
+        json={"object_field_id": field_id},
+    )
+    assert disassociate.status_code == 204
+
+    list_after = requests.get(f"{BASE_URL}/objects/{object_id}/fields")
+    assert list_after.status_code == 200
+    assert all(f["object_field_id"] != field_id for f in list_after.json()["fields"])
+
+    create_attached = requests.post(
+        f"{BASE_URL}/objects/{object_id}/fields",
+        json={
+            "object_field_offset": 1,
+            "object_field_name": generate_unique_name("AttachedField"),
+            "object_field_type": "uint",
+            "object_field_size": 8,
+        },
+    )
+    assert create_attached.status_code == 201
+    attached_id = create_attached.json()["object_field_id"]
+
+    get_field = requests.get(f"{BASE_URL}/object_fields/{attached_id}")
+    assert get_field.status_code == 200
+    assert get_field.json()["object_field_name"]
+
+    create_input = requests.post(
+        f"{BASE_URL}/object_fields/{attached_id}/inputs",
+        json={"source": "field", "is_additional": False},
+    )
+    assert create_input.status_code == 201
+    input_id = create_input.json()["input_id"]
+
+    list_inputs = requests.get(f"{BASE_URL}/object_fields/{attached_id}/inputs")
+    assert list_inputs.status_code == 200
+    assert list_inputs.json()["number_of_inputs"] == 1
+
+    delete_input = requests.delete(f"{BASE_URL}/inputs/{input_id}")
+    assert delete_input.status_code == 200
+    assert delete_input.json()["impacted_object_fields"] == [attached_id]
+
+    delete_field = requests.delete(f"{BASE_URL}/object_fields/{attached_id}")
+    assert delete_field.status_code == 200
+    assert delete_field.json()["impacted_objects"] == [object_id]
+
+    requests.delete(f"{BASE_URL}/object_fields/{field_id}")
+    requests.delete(f"{BASE_URL}/objects/{object_id}")

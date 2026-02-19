@@ -4,7 +4,7 @@ from .parser import Parser
 from .enums import Enum, EnumValue
 from .bitfields import Bitfield, BitfieldField
 from .objects import Object, ObjectField, ConditionalField, ConditionalTuple, UntilConditional
-from .switches import Switch, SwitchOption, SwitchDefaultAction
+from .switches import Switch, SwitchOption, SwitchAction
 from .dependencies import Dependency, Input
 
 __all__ = [
@@ -31,7 +31,7 @@ __all__ = [
     'UntilConditional',
     'Switch',
     'SwitchOption',
-    'SwitchDefaultAction',
+    'SwitchAction',
     'Dependency',
     'Input'
 ]

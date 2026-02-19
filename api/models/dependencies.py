@@ -9,16 +9,17 @@ class Dependency(db.Model):
     """
     __tablename__ = 'dependencies'
     id = db.Column(db.Integer, primary_key=True)
-    switch_id = db.Column(db.Integer, db.ForeignKey('switches.id'), nullable=True)
+    switch_id = db.Column(db.Integer, db.ForeignKey('switches.id', ondelete='SET NULL'), nullable=True)
     object_id = db.Column(db.Integer, db.ForeignKey('objects.id', ondelete='CASCADE'), nullable=True)
-    name = db.Column(db.String, nullable=False)
-    type = db.Column(db.String, nullable=False)
+    name = db.Column(db.String, nullable=True)
+    type = db.Column(db.String, nullable=True)
     size = db.Column(db.Integer)
     reference_type = db.Column(db.String)
-    reference_scope = db.Column(db.String)
+    scope = db.Column(db.String)
     description = db.Column(db.String)
     notes = db.Column(db.String)
     endianness = db.Column(db.String)
+    reference_scope = db.synonym('scope')
 
     def as_dict(self, custom_keys=False):
         if custom_keys:
@@ -27,7 +28,7 @@ class Dependency(db.Model):
                 "type": self.type,
                 "size": self.size,
                 "reference_type": self.reference_type,
-                "reference_scope": self.reference_scope,
+                "scope": self.scope,
                 "description": self.description,
                 "notes": self.notes,
                 "endianness": self.endianness
@@ -41,7 +42,7 @@ class Dependency(db.Model):
                 "type": self.type,
                 "size": self.size,
                 "reference_type": self.reference_type,
-                "reference_scope": self.reference_scope,
+                "scope": self.scope,
                 "description": self.description,
                 "notes": self.notes,
                 "endianness": self.endianness

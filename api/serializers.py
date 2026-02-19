@@ -12,11 +12,14 @@ from models import (
     Object,
     Bitfield,
     Switch,
+    SwitchOption,
+    SwitchAction,
     ObjectField,
     Input,
     ConditionalField,
     ConditionalTuple,
     UntilConditional,
+    Dependency,
 )
 
 
@@ -24,13 +27,12 @@ def parser_docx_dict(parser: Parser) -> dict:
     configuration_id = parser.configuration_id
     object_ids = []
     bitfield_ids = []
-    switch_ids = []
     if configuration_id is not None:
         object_ids = [obj.id for obj in Object.query.filter_by(configuration_id=configuration_id).all()]
         bitfield_ids = [bf.id for bf in Bitfield.query.filter_by(configuration_id=configuration_id).all()]
-        switch_ids = [sw.id for sw in Switch.query.filter_by(configuration_id=configuration_id).all()]
 
     enum_ids = [enum.id for enum in Enum.query.filter_by(parser_id=parser.id).all()]
+    switch_ids = [sw.id for sw in Switch.query.filter_by(parser_id=parser.id).all()]
 
     return {
         "parser_name": parser.parser_name,
@@ -225,6 +227,54 @@ def conditional_tuple_docx_dict(entry: ConditionalTuple, include_id: bool = True
     }
     if include_id:
         data["tuple_id"] = entry.id
+    return data
+
+
+def switch_docx_dict(switch: Switch, include_id: bool = True) -> dict:
+    data = {
+        "name": switch.name,
+        "switch_options": [opt.id for opt in switch.options],
+    }
+    if include_id:
+        data["switch_id"] = switch.id
+    return data
+
+
+def switch_option_docx_dict(option: SwitchOption, include_id: bool = True) -> dict:
+    data = {
+        "value": option.value,
+        "action": option.action_id,
+    }
+    if include_id:
+        data["option_id"] = option.id
+    return data
+
+
+def switch_action_docx_dict(action: SwitchAction, include_id: bool = True) -> dict:
+    data = {
+        "action_name": action.action_name,
+        "action_type": action.action_type,
+        "reference_type": action.reference_type,
+        "scope": action.scope,
+    }
+    if include_id:
+        data["action_id"] = action.id
+    return data
+
+
+def dependency_docx_dict(entry: Dependency, include_id: bool = True) -> dict:
+    data = {
+        "name": entry.name,
+        "type": entry.type,
+        "size": entry.size,
+        "reference_type": entry.reference_type,
+        "scope": entry.scope,
+        "description": entry.description,
+        "notes": entry.notes,
+        "endianness": entry.endianness,
+    }
+    if include_id:
+        data["dependency_id"] = entry.id
     return data
 
 

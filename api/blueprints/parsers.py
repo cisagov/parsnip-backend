@@ -55,16 +55,14 @@ def _associate_parser_resources(parser, data):
         switch_ids = data.get("switch_ids") or []
         if not isinstance(switch_ids, list):
             return jsonify({"error": "switch_ids must be a list"}), 400
-        if config_id is None and switch_ids:
-            return jsonify({"error": "configuration_id is required to associate switches"}), 400
         switches = Switch.query.filter(Switch.id.in_(switch_ids)).all() if switch_ids else []
         if len(switches) != len(switch_ids):
             return jsonify({"error": "One or more switches not found"}), 404
-        Switch.query.filter(Switch.configuration_id == config_id, ~Switch.id.in_(switch_ids)).update(
-            {"configuration_id": None}, synchronize_session=False
+        Switch.query.filter(Switch.parser_id == parser.id, ~Switch.id.in_(switch_ids)).update(
+            {"parser_id": None}, synchronize_session=False
         )
         for switch in switches:
-            switch.configuration_id = config_id
+            switch.parser_id = parser.id
 
     return None
 

@@ -215,6 +215,9 @@ def validate_object_field_data(data, is_update=False):
     return None, None
 
 def validate_object_dependency_data(data):
+    if 'scope' in data and 'reference_scope' not in data:
+        data['reference_scope'] = data.get('scope')
+
     required_fields = ["name", "type"]
     missing_fields = [field for field in required_fields if field not in data]
 
@@ -355,5 +358,101 @@ def validate_switch_dependency_data(data):
     if data['type'] in ['uint', 'int'] and 'size' in data:
         if data['size'] not in VALID_UINT_SIZES:
             return {"error": f"'size' must be one of {VALID_UINT_SIZES}"}, 400
+
+    return None, None
+
+
+def validate_switch_data(data, require_fields=False):
+    if require_fields:
+        required_fields = ["name", "switch_options"]
+        missing = [field for field in required_fields if field not in data]
+        if missing:
+            return {"error": f"Missing required fields: {', '.join(missing)}"}, 400
+
+    if "name" in data and not isinstance(data.get("name"), str):
+        return {"error": "'name' must be a string"}, 400
+
+    if "switch_options" in data:
+        if not isinstance(data.get("switch_options"), list):
+            return {"error": "'switch_options' must be a list"}, 400
+        for opt_id in data.get("switch_options"):
+            if not isinstance(opt_id, int):
+                return {"error": "'switch_options' must be a list of integers"}, 400
+
+    return None, None
+
+
+def validate_switch_option_data(data, require_fields=False):
+    if "action_id" in data and "action" not in data:
+        data["action"] = data.get("action_id")
+
+    if require_fields:
+        required_fields = ["value", "action"]
+        missing = [field for field in required_fields if field not in data]
+        if missing:
+            return {"error": f"Missing required fields: {', '.join(missing)}"}, 400
+
+    if "value" in data and not isinstance(data.get("value"), str):
+        return {"error": "'value' must be a string"}, 400
+
+    if "action" in data and not isinstance(data.get("action"), int):
+        return {"error": "'action' must be an integer"}, 400
+
+    return None, None
+
+
+def validate_switch_action_data(data, require_fields=False):
+    if require_fields:
+        required_fields = ["action_name", "action_type", "reference_type", "scope"]
+        missing = [field for field in required_fields if field not in data]
+        if missing:
+            return {"error": f"Missing required fields: {', '.join(missing)}"}, 400
+
+    for field in ["action_name", "action_type", "reference_type", "scope"]:
+        if field in data and not isinstance(data.get(field), str):
+            return {"error": f"'{field}' must be a string"}, 400
+
+    return None, None
+
+
+def validate_dependency_data(data, require_fields=False):
+    if 'reference_scope' in data and 'scope' not in data:
+        data['scope'] = data.get('reference_scope')
+
+    if require_fields:
+        required_fields = ["name", "type"]
+        missing = [field for field in required_fields if field not in data]
+        if missing:
+            return {"error": f"Missing required fields: {', '.join(missing)}"}, 400
+
+    if "name" in data and not isinstance(data.get("name"), str):
+        return {"error": "'name' must be a string"}, 400
+    if "type" in data and not isinstance(data.get("type"), str):
+        return {"error": "'type' must be a string"}, 400
+
+    if "size" in data and data.get("size") is not None:
+        if not isinstance(data.get("size"), int):
+            return {"error": "'size' must be an integer"}, 400
+        if data.get("type") in ["uint", "int"] and data.get("size") not in VALID_UINT_SIZES:
+            return {"error": f"'size' must be one of {VALID_UINT_SIZES}"}, 400
+
+    if "reference_type" in data and data.get("reference_type") is not None:
+        if not isinstance(data.get("reference_type"), str):
+            return {"error": "'reference_type' must be a string"}, 400
+
+    if "scope" in data and data.get("scope") is not None:
+        if not isinstance(data.get("scope"), str):
+            return {"error": "'scope' must be a string"}, 400
+
+    complex_types = set(COMPLEX_TYPES) | {"switch"}
+    if data.get("type") in complex_types:
+        if not data.get("reference_type"):
+            return {"error": "'reference_type' is required when 'type' is enum/object/bitfield/switch"}, 400
+        if not data.get("scope"):
+            return {"error": "'scope' is required when 'type' is enum/object/bitfield/switch"}, 400
+
+    if "endianness" in data and data.get("endianness") is not None:
+        if data.get("endianness") not in VALID_ENDIANNESS:
+            return {"error": "'endianness' must be either 'big' or 'little'"}, 400
 
     return None, None

@@ -2,7 +2,7 @@ from .base import db
 
 
 class Object(db.Model):
-    """Protocol object (message structure) with fields/dependencies/switches."""
+    """Protocol object (message structure) with fields and dependencies."""
     __tablename__ = 'objects'
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String, nullable=False)
@@ -15,7 +15,6 @@ class Object(db.Model):
     scope = db.Column(db.String, default='general', nullable=False)
     fields = db.relationship('ObjectField', backref='object', cascade="all, delete-orphan", lazy=True)
     depends_on = db.relationship('Dependency', backref='object', cascade="all, delete-orphan", lazy=True)
-    switches = db.relationship('Switch', backref='object', cascade="all, delete-orphan", lazy=True)
 
     __table_args__ = (
         db.UniqueConstraint('configuration_id', 'name', name='_config_object_name_uc'),

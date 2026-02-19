@@ -72,11 +72,40 @@ class TestData:
     
     @staticmethod
     def get_switch_data():
-        """Generate test data for creating a switch (note: this typically requires an object_id)"""
+        """Generate test data for creating a switch"""
         return {
             "name": generate_unique_name("TestSwitch"),
-            "reference": "Test switch reference",
-            "note": "Test switch note",
-            "switch_type": "test_type",
-            "default_case": "default"
+            "switch_options": []
+        }
+
+    @staticmethod
+    def get_switch_action_data():
+        """Generate test data for creating a switch action"""
+        return {
+            "action_name": generate_unique_name("SwitchAction"),
+            "action_type": "uint",
+            "reference_type": "uint",
+            "scope": "general",
+        }
+
+    @staticmethod
+    def get_switch_option_data(action_id):
+        """Generate test data for creating a switch option"""
+        return {
+            "value": generate_unique_name("SwitchOption"),
+            "action": action_id,
+        }
+
+    @staticmethod
+    def get_dependency_data():
+        """Generate test data for creating a dependency"""
+        return {
+            "name": generate_unique_name("Dependency"),
+            "type": "uint",
+            "size": 8,
+            "reference_type": "uint",
+            "scope": "general",
+            "description": "Test dependency description",
+            "notes": "Test dependency notes",
+            "endianness": "little",
         }

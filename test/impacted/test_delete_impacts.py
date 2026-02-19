@@ -239,6 +239,74 @@ def test_delete_impacted_objects_for_object_fields():
     requests.delete(f"{BASE_URL}/objects/{object_id}")
 
 
+def test_delete_impacted_parsers_for_switches():
+    parser_name = generate_unique_name("ImpactSwitchParser")
+    create_parser = requests.post(f"{BASE_URL}/parsers", json={"parser_name": parser_name})
+    assert create_parser.status_code == 201
+
+    switch_data = TestData.get_switch_data()
+    create_switch = requests.post(
+        f"{BASE_URL}/parsers/{parser_name}/switches",
+        json=switch_data,
+    )
+    assert create_switch.status_code == 201
+    switch_id = create_switch.json()["switch_id"]
+
+    delete_switch = requests.delete(f"{BASE_URL}/switches/{switch_id}")
+    assert delete_switch.status_code == 200
+    assert delete_switch.json()["impacted_parsers"] == [parser_name]
+
+    requests.delete(f"{BASE_URL}/parsers/{parser_name}")
+
+
+def test_delete_impacted_switches_for_switch_options():
+    action_data = TestData.get_switch_action_data()
+    action_response = requests.post(f"{BASE_URL}/switch_actions", json=action_data)
+    assert action_response.status_code == 201
+    action_id = action_response.json()["action_id"]
+
+    option_data = TestData.get_switch_option_data(action_id)
+    option_response = requests.post(f"{BASE_URL}/switch_options", json=option_data)
+    assert option_response.status_code == 201
+    option_id = option_response.json()["option_id"]
+
+    switch_data = TestData.get_switch_data()
+    switch_response = requests.post(f"{BASE_URL}/switches", json=switch_data)
+    assert switch_response.status_code == 201
+    switch_id = switch_response.json()["switch_id"]
+
+    associate_option = requests.put(
+        f"{BASE_URL}/switches/{switch_id}/switch_options",
+        json={"option_id": option_id},
+    )
+    assert associate_option.status_code == 204
+
+    delete_option = requests.delete(f"{BASE_URL}/switch_options/{option_id}")
+    assert delete_option.status_code == 200
+    assert delete_option.json()["impacted_switches"] == [switch_id]
+
+    requests.delete(f"{BASE_URL}/switches/{switch_id}")
+    requests.delete(f"{BASE_URL}/switch_actions/{action_id}")
+
+
+def test_delete_impacted_options_for_switch_actions():
+    action_data = TestData.get_switch_action_data()
+    action_response = requests.post(f"{BASE_URL}/switch_actions", json=action_data)
+    assert action_response.status_code == 201
+    action_id = action_response.json()["action_id"]
+
+    option_data = TestData.get_switch_option_data(action_id)
+    option_response = requests.post(f"{BASE_URL}/switch_options", json=option_data)
+    assert option_response.status_code == 201
+    option_id = option_response.json()["option_id"]
+
+    delete_action = requests.delete(f"{BASE_URL}/switch_actions/{action_id}")
+    assert delete_action.status_code == 200
+    assert delete_action.json()["impacted_options"] == [option_id]
+
+    requests.delete(f"{BASE_URL}/switch_options/{option_id}")
+
+
 def test_delete_impacted_object_fields_for_inputs():
     object_data = TestData.get_object_data()
     create_object = requests.post(f"{BASE_URL}/objects", json=object_data)

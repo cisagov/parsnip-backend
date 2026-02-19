@@ -107,6 +107,37 @@ def test_core_schema_tables_and_columns():
             "minus",
             "object_field_id",
         },
+        "switches": {
+            "id",
+            "name",
+            "parser_id",
+        },
+        "switch_actions": {
+            "id",
+            "action_name",
+            "action_type",
+            "reference_type",
+            "scope",
+        },
+        "switch_options": {
+            "id",
+            "switch_id",
+            "value",
+            "action_id",
+        },
+        "dependencies": {
+            "id",
+            "switch_id",
+            "object_id",
+            "name",
+            "type",
+            "size",
+            "reference_type",
+            "scope",
+            "description",
+            "notes",
+            "endianness",
+        },
     }
 
     with psycopg2.connect(_db_dsn()) as conn:

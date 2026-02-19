@@ -1,49 +1,71 @@
 import requests
 import pytest
 
-from ..utils import BASE_URL, TestData
+from ..utils import BASE_URL, TestData, generate_unique_name
 
 
 class TestSwitchesRoundtrip:
-    """Roundtrip tests for switches: POST -> GET -> export_data verification"""
-    
+    """Roundtrip tests for switches: POST -> GET verification"""
+
     def test_switches_roundtrip(self):
-        """Test switches roundtrip by first creating an object, then adding a switch"""
-        # create an object first (required for switches)
-        object_data = TestData.get_object_data()
-        object_response = requests.post(f"{BASE_URL}/objects", json=object_data)
-        assert object_response.status_code == 201
-        
-        object_id = object_response.json()["object_id"]
-        
-        # create a switch for this object
+        """Test switches roundtrip with actions and options."""
+        # create parser
+        parser_name = generate_unique_name("SwitchParser")
+        parser_response = requests.post(f"{BASE_URL}/parsers", json={"parser_name": parser_name})
+        assert parser_response.status_code == 201
+
+        # create switch action
+        action_data = TestData.get_switch_action_data()
+        action_response = requests.post(f"{BASE_URL}/switch_actions", json=action_data)
+        assert action_response.status_code == 201
+        action_id = action_response.json()["action_id"]
+
+        # create switch option (unassociated)
+        option_data = TestData.get_switch_option_data(action_id)
+        option_response = requests.post(f"{BASE_URL}/switch_options", json=option_data)
+        assert option_response.status_code == 201
+        option_id = option_response.json()["option_id"]
+
+        # create switch associated with parser and option
         switch_data = TestData.get_switch_data()
-        switch_response = requests.post(f"{BASE_URL}/objects/{object_id}/switches", json=switch_data)
+        switch_data["switch_options"] = [option_id]
+        switch_response = requests.post(
+            f"{BASE_URL}/parsers/{parser_name}/switches",
+            json=switch_data,
+        )
         assert switch_response.status_code == 201
-        
-        # verify switch by getting switches for this object
-        get_switches_response = requests.get(f"{BASE_URL}/objects/{object_id}/switches")
+        switch_id = switch_response.json()["switch_id"]
+
+        # verify switch by getting switches for this parser
+        get_switches_response = requests.get(f"{BASE_URL}/parsers/{parser_name}/switches")
         assert get_switches_response.status_code == 200
-        
-        object_switches = get_switches_response.json()
-        assert isinstance(object_switches, list)
-        assert len(object_switches) > 0
-        
-        # verify switch data
-        created_switch = object_switches[0]
-        assert created_switch["name"] == switch_data["name"]
-        
-        # verify switches appear in switches list
-        switches_response = requests.get(f"{BASE_URL}/switches")
-        assert switches_response.status_code == 200
-        
-        switches_list = switches_response.json()
-        assert isinstance(switches_list, list)
-        
-        # verify export_data works
-        export_response = requests.get(f"{BASE_URL}/export_data")
-        assert export_response.status_code == 200
-        
-        # cleanup - delete the object (which should cascade delete the switch)
-        delete_response = requests.delete(f"{BASE_URL}/objects/{object_id}")
-        assert delete_response.status_code == 200
+        switches_payload = get_switches_response.json()
+        assert "switches" in switches_payload
+        assert any(sw["switch_id"] == switch_id for sw in switches_payload["switches"])
+
+        # verify switch details
+        get_switch_response = requests.get(f"{BASE_URL}/switches/{switch_id}")
+        assert get_switch_response.status_code == 200
+        switch_payload = get_switch_response.json()
+        assert switch_payload["name"] == switch_data["name"]
+        assert option_id in switch_payload["switch_options"]
+
+        # verify switch options for switch
+        get_options_response = requests.get(f"{BASE_URL}/switches/{switch_id}/switch_options")
+        assert get_options_response.status_code == 200
+        options_payload = get_options_response.json()
+        assert any(opt["option_id"] == option_id for opt in options_payload["options"])
+
+        # verify action association for option
+        get_action_response = requests.get(f"{BASE_URL}/switch_options/{option_id}/switch_action")
+        assert get_action_response.status_code == 200
+        action_payload = get_action_response.json()
+        assert action_payload["action_id"] == action_id
+        assert action_payload["action_name"] == action_data["action_name"]
+
+        # cleanup
+        delete_switch = requests.delete(f"{BASE_URL}/switches/{switch_id}")
+        assert delete_switch.status_code == 200
+        requests.delete(f"{BASE_URL}/switch_options/{option_id}")
+        requests.delete(f"{BASE_URL}/switch_actions/{action_id}")
+        requests.delete(f"{BASE_URL}/parsers/{parser_name}")

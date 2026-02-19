@@ -241,6 +241,58 @@ def validate_object_dependency_data(data):
 
     return None, None
 
+
+def validate_until_conditional_data(data, is_update=False):
+    if not is_update:
+        required_fields = ["condition_type", "indicator", "minus"]
+        missing_fields = [field for field in required_fields if field not in data]
+        if missing_fields:
+            return {"error": f"Missing required fields: {', '.join(missing_fields)}"}, 400
+
+    if "condition_type" in data and not isinstance(data.get("condition_type"), str):
+        return {"error": "'condition_type' must be a string"}, 400
+    if "indicator" in data and not isinstance(data.get("indicator"), str):
+        return {"error": "'indicator' must be a string"}, 400
+    if "minus" in data and not isinstance(data.get("minus"), int):
+        return {"error": "'minus' must be an integer"}, 400
+
+    return None, None
+
+
+def validate_conditional_field_data(data, is_update=False):
+    if not is_update:
+        required_fields = ["conditional_and", "conditional_or"]
+        missing_fields = [field for field in required_fields if field not in data]
+        if missing_fields:
+            return {"error": f"Missing required fields: {', '.join(missing_fields)}"}, 400
+
+    if "conditional_and" in data and not isinstance(data.get("conditional_and"), bool):
+        return {"error": "'conditional_and' must be a boolean"}, 400
+    if "conditional_or" in data and not isinstance(data.get("conditional_or"), bool):
+        return {"error": "'conditional_or' must be a boolean"}, 400
+
+    if "conditional_tuples" in data and not isinstance(data.get("conditional_tuples"), list):
+        return {"error": "'conditional_tuples' must be a list"}, 400
+
+    return None, None
+
+
+def validate_conditional_tuple_data(data, is_update=False):
+    if not is_update:
+        required_fields = ["indicator", "operator", "value"]
+        missing_fields = [field for field in required_fields if field not in data]
+        if missing_fields:
+            return {"error": f"Missing required fields: {', '.join(missing_fields)}"}, 400
+
+    if "indicator" in data and not isinstance(data.get("indicator"), str):
+        return {"error": "'indicator' must be a string"}, 400
+    if "operator" in data and not isinstance(data.get("operator"), str):
+        return {"error": "'operator' must be a string"}, 400
+    if "value" in data and not isinstance(data.get("value"), int):
+        return {"error": "'value' must be an integer"}, 400
+
+    return None, None
+
 def validate_usertype_data(data):
     required_fields = ["type_name"]
     missing_fields = [field for field in required_fields if field not in data]

@@ -14,6 +14,9 @@ from models import (
     Switch,
     ObjectField,
     Input,
+    ConditionalField,
+    ConditionalTuple,
+    UntilConditional,
 )
 
 
@@ -175,6 +178,9 @@ def object_field_docx_dict(field: ObjectField, include_id: bool = True) -> dict:
         "object_field_element_type": field.element_type,
         "object_field_reference_scope": field.reference_scope,
         "object_field_endianness": field.endianness,
+        "field_inputs": [inp.id for inp in getattr(field, "input_items", [])],
+        "conditional_field": [cond.id for cond in getattr(field, "conditional_fields", [])],
+        "field_until_conditional": [until.id for until in getattr(field, "until_conditionals", [])],
     }
     if include_id:
         data["object_field_id"] = field.id
@@ -187,6 +193,39 @@ def input_docx_dict(inp: Input) -> dict:
         "source": inp.source,
         "is_additional": inp.is_additional,
     }
+
+
+def until_conditional_docx_dict(entry: UntilConditional, include_id: bool = True) -> dict:
+    data = {
+        "condition_type": entry.condition_type,
+        "indicator": entry.indicator,
+        "minus": entry.minus,
+    }
+    if include_id:
+        data["until_conditional_id"] = entry.id
+    return data
+
+
+def conditional_field_docx_dict(field: ConditionalField, include_id: bool = True) -> dict:
+    data = {
+        "conditional_and": field.conditional_and,
+        "conditional_or": field.conditional_or,
+        "conditional_tuples": [t.id for t in field.conditional_tuples],
+    }
+    if include_id:
+        data["conditional_field_id"] = field.id
+    return data
+
+
+def conditional_tuple_docx_dict(entry: ConditionalTuple, include_id: bool = True) -> dict:
+    data = {
+        "indicator": entry.indicator,
+        "operator": entry.operator,
+        "value": entry.value,
+    }
+    if include_id:
+        data["tuple_id"] = entry.id
+    return data
 
 
 def impacted_parsers_for_configuration_id(configuration_id: Optional[int]) -> List[str]:

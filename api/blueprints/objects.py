@@ -4,14 +4,34 @@ import io
 import zipfile
 import logging
 
-from models import db, Object, ObjectField, Dependency, Configuration, Parser, Input
+from models import (
+    db,
+    Object,
+    ObjectField,
+    Dependency,
+    Configuration,
+    Parser,
+    Input,
+    ConditionalField,
+    ConditionalTuple,
+    UntilConditional,
+)
 from serializers import (
     object_docx_dict,
     object_field_docx_dict,
     input_docx_dict,
+    conditional_field_docx_dict,
+    conditional_tuple_docx_dict,
+    until_conditional_docx_dict,
     impacted_parsers_for_configuration_id,
 )
-from validators import validate_object_field_data, validate_object_dependency_data
+from validators import (
+    validate_object_field_data,
+    validate_object_dependency_data,
+    validate_until_conditional_data,
+    validate_conditional_field_data,
+    validate_conditional_tuple_data,
+)
 
 objects_bp = Blueprint('objects', __name__)
 
@@ -75,6 +95,129 @@ def _validate_input_payload(data: dict):
     if not isinstance(data.get("is_additional"), bool):
         return {"error": "is_additional must be a boolean"}, 400
     return None, None
+
+
+def _extract_list_field(data: dict, keys):
+    for key in keys:
+        if key in data:
+            return data.get(key)
+    return None
+
+
+def _apply_field_inputs(field: ObjectField, input_ids):
+    if input_ids is None:
+        return None
+    if not isinstance(input_ids, list):
+        return jsonify({"error": "inputs must be a list"}), 400
+
+    inputs = Input.query.filter(Input.id.in_(input_ids)).all() if input_ids else []
+    if len(inputs) != len(input_ids):
+        return jsonify({"error": "One or more inputs not found"}), 404
+
+    if input_ids:
+        Input.query.filter(
+            Input.object_field_id == field.id,
+            ~Input.id.in_(input_ids),
+        ).update({"object_field_id": None}, synchronize_session=False)
+    else:
+        Input.query.filter(Input.object_field_id == field.id).update(
+            {"object_field_id": None}, synchronize_session=False
+        )
+
+    for inp in inputs:
+        inp.object_field_id = field.id
+
+    return None
+
+
+def _apply_field_conditionals(field: ObjectField, conditional_ids):
+    if conditional_ids is None:
+        return None
+    if not isinstance(conditional_ids, list):
+        return jsonify({"error": "conditional_field must be a list"}), 400
+
+    conditionals = (
+        ConditionalField.query.filter(ConditionalField.id.in_(conditional_ids)).all()
+        if conditional_ids
+        else []
+    )
+    if len(conditionals) != len(conditional_ids):
+        return jsonify({"error": "One or more conditional_fields not found"}), 404
+
+    if conditional_ids:
+        ConditionalField.query.filter(
+            ConditionalField.object_field_id == field.id,
+            ~ConditionalField.id.in_(conditional_ids),
+        ).update({"object_field_id": None}, synchronize_session=False)
+    else:
+        ConditionalField.query.filter(ConditionalField.object_field_id == field.id).update(
+            {"object_field_id": None}, synchronize_session=False
+        )
+
+    for cond in conditionals:
+        cond.object_field_id = field.id
+
+    return None
+
+
+def _apply_field_until_conditionals(field: ObjectField, until_ids):
+    if until_ids is None:
+        return None
+    if not isinstance(until_ids, list):
+        return jsonify({"error": "until_conditional must be a list"}), 400
+
+    until_conditionals = (
+        UntilConditional.query.filter(UntilConditional.id.in_(until_ids)).all()
+        if until_ids
+        else []
+    )
+    if len(until_conditionals) != len(until_ids):
+        return jsonify({"error": "One or more until_conditionals not found"}), 404
+
+    if until_ids:
+        UntilConditional.query.filter(
+            UntilConditional.object_field_id == field.id,
+            ~UntilConditional.id.in_(until_ids),
+        ).update({"object_field_id": None}, synchronize_session=False)
+    else:
+        UntilConditional.query.filter(UntilConditional.object_field_id == field.id).update(
+            {"object_field_id": None}, synchronize_session=False
+        )
+
+    for entry in until_conditionals:
+        entry.object_field_id = field.id
+
+    return None
+
+
+def _apply_conditional_tuples(conditional_field: ConditionalField, tuple_ids):
+    if tuple_ids is None:
+        return None
+    if not isinstance(tuple_ids, list):
+        return jsonify({"error": "conditional_tuples must be a list"}), 400
+
+    tuples = (
+        ConditionalTuple.query.filter(ConditionalTuple.id.in_(tuple_ids)).all()
+        if tuple_ids
+        else []
+    )
+    if len(tuples) != len(tuple_ids):
+        return jsonify({"error": "One or more conditional_tuples not found"}), 404
+
+    if tuple_ids:
+        ConditionalTuple.query.filter(
+            ConditionalTuple.conditional_field_id == conditional_field.id,
+            ~ConditionalTuple.id.in_(tuple_ids),
+        ).update({"conditional_field_id": None}, synchronize_session=False)
+    else:
+        ConditionalTuple.query.filter(
+            ConditionalTuple.conditional_field_id == conditional_field.id
+        ).update({"conditional_field_id": None}, synchronize_session=False)
+
+    for entry in tuples:
+        entry.conditional_field_id = conditional_field.id
+
+    return None
 
 
 def _apply_object_fields(obj: Object, field_ids):
@@ -411,7 +554,9 @@ def add_object_field(object_id):
     if error_response:
         return jsonify(error_response), error_code
 
-    conditional_fields = data.get('conditional_fields') or []
+    input_ids = _extract_list_field(data, ["inputs", "field_inputs"])
+    conditional_ids = _extract_list_field(data, ["conditional_field", "conditional_fields"])
+    until_ids = _extract_list_field(data, ["until_conditional", "field_until_conditional"])
 
     new_field = ObjectField(
         object_id=object_id,
@@ -425,12 +570,23 @@ def add_object_field(object_id):
         element_type=data.get('element_type'),
         reference_scope=data.get('reference_scope'),
         endianness=data.get('endianness'),
-        inputs=data.get('inputs'),
-        additional_inputs=data.get('additional_inputs'),
-        conditional_fields=conditional_fields,
-        until_condition=data.get('until_condition')
     )
     db.session.add(new_field)
+    db.session.flush()
+
+    apply_error = _apply_field_inputs(new_field, input_ids)
+    if apply_error:
+        db.session.rollback()
+        return apply_error
+    apply_error = _apply_field_conditionals(new_field, conditional_ids)
+    if apply_error:
+        db.session.rollback()
+        return apply_error
+    apply_error = _apply_field_until_conditionals(new_field, until_ids)
+    if apply_error:
+        db.session.rollback()
+        return apply_error
+
     db.session.commit()
     return jsonify({"object_field_id": new_field.id}), 201
 
@@ -534,7 +690,6 @@ def bulk_add_object_fields(object_id):
     try:
         new_fields = []
         for field_data in normalized_fields:
-            conditional_fields = field_data.get('conditional_fields') or []
             new_field = ObjectField(
                 object_id=object_id,
                 offset=field_data['offset'],
@@ -547,10 +702,6 @@ def bulk_add_object_fields(object_id):
                 element_type=field_data.get('element_type'),
                 reference_scope=field_data.get('reference_scope'),
                 endianness=field_data.get('endianness'),
-                inputs=field_data.get('inputs'),
-                additional_inputs=field_data.get('additional_inputs'),
-                conditional_fields=conditional_fields,
-                until_condition=field_data.get('until_condition')
             )
             db.session.add(new_field)
             new_fields.append(new_field)
@@ -584,7 +735,10 @@ def create_object_field_global():
     if error_response:
         return jsonify(error_response), error_code
 
-    conditional_fields = data.get('conditional_fields') or []
+    input_ids = _extract_list_field(data, ["inputs", "field_inputs"])
+    conditional_ids = _extract_list_field(data, ["conditional_field", "conditional_fields"])
+    until_ids = _extract_list_field(data, ["until_conditional", "field_until_conditional"])
+
     field = ObjectField(
         object_id=data.get('object_id'),
         offset=data['offset'],
@@ -597,12 +751,23 @@ def create_object_field_global():
         element_type=data.get('element_type'),
         reference_scope=data.get('reference_scope'),
         endianness=data.get('endianness'),
-        inputs=data.get('inputs'),
-        additional_inputs=data.get('additional_inputs'),
-        conditional_fields=conditional_fields,
-        until_condition=data.get('until_condition')
     )
     db.session.add(field)
+    db.session.flush()
+
+    apply_error = _apply_field_inputs(field, input_ids)
+    if apply_error:
+        db.session.rollback()
+        return apply_error
+    apply_error = _apply_field_conditionals(field, conditional_ids)
+    if apply_error:
+        db.session.rollback()
+        return apply_error
+    apply_error = _apply_field_until_conditionals(field, until_ids)
+    if apply_error:
+        db.session.rollback()
+        return apply_error
+
     db.session.commit()
     return jsonify({"object_field_id": field.id}), 201
 
@@ -628,6 +793,10 @@ def update_object_field(field_id):
     if error_response:
         return jsonify(error_response), error_code
 
+    input_ids = _extract_list_field(data, ["inputs", "field_inputs"])
+    conditional_ids = _extract_list_field(data, ["conditional_field", "conditional_fields"])
+    until_ids = _extract_list_field(data, ["until_conditional", "field_until_conditional"])
+
     if 'offset' in data:
         field.offset = data['offset']
     if 'name' in data:
@@ -648,14 +817,19 @@ def update_object_field(field_id):
         field.reference_scope = data['reference_scope']
     if 'endianness' in data:
         field.endianness = data['endianness']
-    if 'inputs' in data:
-        field.inputs = data['inputs']
-    if 'additional_inputs' in data:
-        field.additional_inputs = data['additional_inputs']
-    if 'conditional_fields' in data:
-        field.conditional_fields = data['conditional_fields']
-    if 'until_condition' in data:
-        field.until_condition = data['until_condition']
+
+    apply_error = _apply_field_inputs(field, input_ids)
+    if apply_error:
+        db.session.rollback()
+        return apply_error
+    apply_error = _apply_field_conditionals(field, conditional_ids)
+    if apply_error:
+        db.session.rollback()
+        return apply_error
+    apply_error = _apply_field_until_conditionals(field, until_ids)
+    if apply_error:
+        db.session.rollback()
+        return apply_error
 
     db.session.commit()
     return '', 204
@@ -822,6 +996,481 @@ def delete_input(input_id):
     db.session.commit()
     return jsonify({"impacted_object_fields": impacted}), 200
 
+
+@objects_bp.route('/object_fields/<int:field_id>/until_conditionals', methods=['GET'])
+def list_until_conditionals_for_field(field_id):
+    field = ObjectField.query.get(field_id)
+    if not field:
+        return jsonify({"error": "Object field not found"}), 404
+
+    entries = UntilConditional.query.filter_by(object_field_id=field_id).all()
+    return jsonify({
+        "number_of_until_conditionals": len(entries),
+        "until_conditionals": [until_conditional_docx_dict(entry) for entry in entries],
+    }), 200
+
+
+@objects_bp.route('/object_fields/<int:field_id>/until_conditionals', methods=['POST'])
+def add_until_conditional_for_field(field_id):
+    field = ObjectField.query.get(field_id)
+    if not field:
+        return jsonify({"error": "Object field not found"}), 404
+
+    data = request.get_json() or {}
+    error_response, error_code = validate_until_conditional_data(data)
+    if error_response:
+        return jsonify(error_response), error_code
+
+    entry = UntilConditional(
+        condition_type=data.get("condition_type"),
+        indicator=data.get("indicator"),
+        minus=data.get("minus"),
+        object_field_id=field_id,
+    )
+    db.session.add(entry)
+    db.session.commit()
+    return jsonify({"until_conditional_id": entry.id}), 201
+
+
+@objects_bp.route('/object_fields/<int:field_id>/until_conditionals', methods=['PUT'])
+def associate_until_conditional_to_field(field_id):
+    field = ObjectField.query.get(field_id)
+    if not field:
+        return jsonify({"error": "Object field not found"}), 404
+
+    data = request.get_json() or {}
+    until_id = data.get("until_conditional_id")
+    if until_id is None:
+        return jsonify({"error": "until_conditional_id is required"}), 400
+
+    entry = UntilConditional.query.get(until_id)
+    if not entry:
+        return jsonify({"error": "Until conditional not found"}), 404
+
+    entry.object_field_id = field_id
+    db.session.commit()
+    return '', 204
+
+
+@objects_bp.route('/object_fields/<int:field_id>/until_conditionals', methods=['DELETE'])
+def disassociate_until_conditional_from_field(field_id):
+    field = ObjectField.query.get(field_id)
+    if not field:
+        return jsonify({"error": "Object field not found"}), 404
+
+    data = request.get_json() or {}
+    until_id = data.get("until_conditional_id")
+    if until_id is None:
+        return jsonify({"error": "until_conditional_id is required"}), 400
+
+    entry = UntilConditional.query.get(until_id)
+    if not entry or entry.object_field_id != field_id:
+        return jsonify({"error": "Until conditional not associated with object field"}), 404
+
+    entry.object_field_id = None
+    db.session.commit()
+    return '', 204
+
+
+@objects_bp.route('/until_conditionals', methods=['GET'])
+def list_until_conditionals():
+    entries = UntilConditional.query.all()
+    return jsonify({
+        "number_of_until_conditionals": len(entries),
+        "until_conditionals": [until_conditional_docx_dict(entry) for entry in entries],
+    }), 200
+
+
+@objects_bp.route('/until_conditionals', methods=['POST'])
+def create_until_conditional():
+    data = request.get_json() or {}
+    error_response, error_code = validate_until_conditional_data(data)
+    if error_response:
+        return jsonify(error_response), error_code
+
+    object_field_id = data.get("object_field_id")
+    if object_field_id is not None:
+        field = ObjectField.query.get(object_field_id)
+        if not field:
+            return jsonify({"error": "Object field not found"}), 404
+
+    entry = UntilConditional(
+        condition_type=data.get("condition_type"),
+        indicator=data.get("indicator"),
+        minus=data.get("minus"),
+        object_field_id=object_field_id,
+    )
+    db.session.add(entry)
+    db.session.commit()
+    return jsonify({"until_conditional_id": entry.id}), 201
+
+
+@objects_bp.route('/until_conditionals/<int:until_id>', methods=['GET'])
+def get_until_conditional(until_id):
+    entry = UntilConditional.query.get(until_id)
+    if not entry:
+        return jsonify({"error": "Until conditional not found"}), 404
+    return jsonify(until_conditional_docx_dict(entry)), 200
+
+
+@objects_bp.route('/until_conditionals/<int:until_id>', methods=['PUT'])
+def update_until_conditional(until_id):
+    entry = UntilConditional.query.get(until_id)
+    if not entry:
+        return jsonify({"error": "Until conditional not found"}), 404
+
+    data = request.get_json() or {}
+    error_response, error_code = validate_until_conditional_data(data, is_update=True)
+    if error_response:
+        return jsonify(error_response), error_code
+
+    if "condition_type" in data:
+        entry.condition_type = data.get("condition_type")
+    if "indicator" in data:
+        entry.indicator = data.get("indicator")
+    if "minus" in data:
+        entry.minus = data.get("minus")
+    db.session.commit()
+    return '', 204
+
+
+@objects_bp.route('/until_conditionals/<int:until_id>', methods=['DELETE'])
+def delete_until_conditional(until_id):
+    entry = UntilConditional.query.get(until_id)
+    if not entry:
+        return jsonify({"error": "Until conditional not found"}), 404
+
+    impacted = []
+    if entry.object_field_id is not None:
+        impacted = [entry.object_field_id]
+
+    db.session.delete(entry)
+    db.session.commit()
+    return jsonify({"impacted_object_fields": impacted}), 200
+
+
+@objects_bp.route('/object_fields/<int:field_id>/conditional_fields', methods=['GET'])
+def list_conditional_fields_for_field(field_id):
+    field = ObjectField.query.get(field_id)
+    if not field:
+        return jsonify({"error": "Object field not found"}), 404
+
+    entries = ConditionalField.query.filter_by(object_field_id=field_id).all()
+    return jsonify({
+        "number_of_conditional_fields": len(entries),
+        "conditional_fields": [conditional_field_docx_dict(entry) for entry in entries],
+    }), 200
+
+
+@objects_bp.route('/object_fields/<int:field_id>/conditional_fields', methods=['POST'])
+def add_conditional_field_for_field(field_id):
+    field = ObjectField.query.get(field_id)
+    if not field:
+        return jsonify({"error": "Object field not found"}), 404
+
+    data = request.get_json() or {}
+    error_response, error_code = validate_conditional_field_data(data)
+    if error_response:
+        return jsonify(error_response), error_code
+
+    tuple_ids = _extract_list_field(data, ["conditional_tuples"])
+    entry = ConditionalField(
+        conditional_and=data.get("conditional_and"),
+        conditional_or=data.get("conditional_or"),
+        object_field_id=field_id,
+    )
+    db.session.add(entry)
+    db.session.flush()
+
+    apply_error = _apply_conditional_tuples(entry, tuple_ids)
+    if apply_error:
+        db.session.rollback()
+        return apply_error
+
+    db.session.commit()
+    return jsonify({"conditional_field_id": entry.id}), 201
+
+
+@objects_bp.route('/object_fields/<int:field_id>/conditional_fields', methods=['PUT'])
+def associate_conditional_field_to_field(field_id):
+    field = ObjectField.query.get(field_id)
+    if not field:
+        return jsonify({"error": "Object field not found"}), 404
+
+    data = request.get_json() or {}
+    conditional_id = data.get("conditional_field_id")
+    if conditional_id is None:
+        return jsonify({"error": "conditional_field_id is required"}), 400
+
+    entry = ConditionalField.query.get(conditional_id)
+    if not entry:
+        return jsonify({"error": "Conditional field not found"}), 404
+
+    entry.object_field_id = field_id
+    db.session.commit()
+    return '', 204
+
+
+@objects_bp.route('/object_fields/<int:field_id>/conditional_fields', methods=['DELETE'])
+def disassociate_conditional_field_from_field(field_id):
+    field = ObjectField.query.get(field_id)
+    if not field:
+        return jsonify({"error": "Object field not found"}), 404
+
+    data = request.get_json() or {}
+    conditional_id = data.get("conditional_field_id")
+    if conditional_id is None:
+        return jsonify({"error": "conditional_field_id is required"}), 400
+
+    entry = ConditionalField.query.get(conditional_id)
+    if not entry or entry.object_field_id != field_id:
+        return jsonify({"error": "Conditional field not associated with object field"}), 404
+
+    entry.object_field_id = None
+    db.session.commit()
+    return '', 204
+
+
+@objects_bp.route('/conditional_fields', methods=['GET'])
+def list_conditional_fields():
+    entries = ConditionalField.query.all()
+    return jsonify({
+        "number_of_conditional_fields": len(entries),
+        "conditional_fields": [conditional_field_docx_dict(entry) for entry in entries],
+    }), 200
+
+
+@objects_bp.route('/conditional_fields', methods=['POST'])
+def create_conditional_field():
+    data = request.get_json() or {}
+    error_response, error_code = validate_conditional_field_data(data)
+    if error_response:
+        return jsonify(error_response), error_code
+
+    object_field_id = data.get("object_field_id")
+    if object_field_id is not None:
+        field = ObjectField.query.get(object_field_id)
+        if not field:
+            return jsonify({"error": "Object field not found"}), 404
+
+    tuple_ids = _extract_list_field(data, ["conditional_tuples"])
+    entry = ConditionalField(
+        conditional_and=data.get("conditional_and"),
+        conditional_or=data.get("conditional_or"),
+        object_field_id=object_field_id,
+    )
+    db.session.add(entry)
+    db.session.flush()
+
+    apply_error = _apply_conditional_tuples(entry, tuple_ids)
+    if apply_error:
+        db.session.rollback()
+        return apply_error
+
+    db.session.commit()
+    return jsonify({"conditional_field_id": entry.id}), 201
+
+
+@objects_bp.route('/conditional_fields/<int:conditional_id>', methods=['GET'])
+def get_conditional_field(conditional_id):
+    entry = ConditionalField.query.get(conditional_id)
+    if not entry:
+        return jsonify({"error": "Conditional field not found"}), 404
+    return jsonify(conditional_field_docx_dict(entry)), 200
+
+
+@objects_bp.route('/conditional_fields/<int:conditional_id>', methods=['PUT'])
+def update_conditional_field(conditional_id):
+    entry = ConditionalField.query.get(conditional_id)
+    if not entry:
+        return jsonify({"error": "Conditional field not found"}), 404
+
+    data = request.get_json() or {}
+    error_response, error_code = validate_conditional_field_data(data, is_update=True)
+    if error_response:
+        return jsonify(error_response), error_code
+
+    tuple_ids = _extract_list_field(data, ["conditional_tuples"])
+    if "conditional_and" in data:
+        entry.conditional_and = data.get("conditional_and")
+    if "conditional_or" in data:
+        entry.conditional_or = data.get("conditional_or")
+
+    apply_error = _apply_conditional_tuples(entry, tuple_ids)
+    if apply_error:
+        db.session.rollback()
+        return apply_error
+
+    db.session.commit()
+    return '', 204
+
+
+@objects_bp.route('/conditional_fields/<int:conditional_id>', methods=['DELETE'])
+def delete_conditional_field(conditional_id):
+    entry = ConditionalField.query.get(conditional_id)
+    if not entry:
+        return jsonify({"error": "Conditional field not found"}), 404
+
+    impacted = []
+    if entry.object_field_id is not None:
+        impacted = [entry.object_field_id]
+
+    db.session.delete(entry)
+    db.session.commit()
+    return jsonify({"impacted_object_fields": impacted}), 200
+
+
+@objects_bp.route('/conditional_fields/<int:conditional_id>/conditional_tuples', methods=['GET'])
+def list_conditional_tuples_for_field(conditional_id):
+    entry = ConditionalField.query.get(conditional_id)
+    if not entry:
+        return jsonify({"error": "Conditional field not found"}), 404
+
+    tuples = ConditionalTuple.query.filter_by(conditional_field_id=conditional_id).all()
+    return jsonify({
+        "number_of_conditional_tuples": len(tuples),
+        "conditional_tuples": [conditional_tuple_docx_dict(item) for item in tuples],
+    }), 200
+
+
+@objects_bp.route('/conditional_fields/<int:conditional_id>/conditional_tuples', methods=['POST'])
+def add_conditional_tuple_for_field(conditional_id):
+    entry = ConditionalField.query.get(conditional_id)
+    if not entry:
+        return jsonify({"error": "Conditional field not found"}), 404
+
+    data = request.get_json() or {}
+    error_response, error_code = validate_conditional_tuple_data(data)
+    if error_response:
+        return jsonify(error_response), error_code
+
+    tup = ConditionalTuple(
+        indicator=data.get("indicator"),
+        operator=data.get("operator"),
+        value=data.get("value"),
+        conditional_field_id=conditional_id,
+    )
+    db.session.add(tup)
+    db.session.commit()
+    return jsonify({"tuple_id": tup.id}), 201
+
+
+@objects_bp.route('/conditional_fields/<int:conditional_id>/conditional_tuples', methods=['PUT'])
+def associate_conditional_tuple_to_field(conditional_id):
+    entry = ConditionalField.query.get(conditional_id)
+    if not entry:
+        return jsonify({"error": "Conditional field not found"}), 404
+
+    data = request.get_json() or {}
+    tuple_id = data.get("tuple_id")
+    if tuple_id is None:
+        return jsonify({"error": "tuple_id is required"}), 400
+
+    tup = ConditionalTuple.query.get(tuple_id)
+    if not tup:
+        return jsonify({"error": "Conditional tuple not found"}), 404
+
+    tup.conditional_field_id = conditional_id
+    db.session.commit()
+    return '', 204
+
+
+@objects_bp.route('/conditional_fields/<int:conditional_id>/conditional_tuples', methods=['DELETE'])
+def disassociate_conditional_tuple_from_field(conditional_id):
+    entry = ConditionalField.query.get(conditional_id)
+    if not entry:
+        return jsonify({"error": "Conditional field not found"}), 404
+
+    data = request.get_json() or {}
+    tuple_id = data.get("tuple_id")
+    if tuple_id is None:
+        return jsonify({"error": "tuple_id is required"}), 400
+
+    tup = ConditionalTuple.query.get(tuple_id)
+    if not tup or tup.conditional_field_id != conditional_id:
+        return jsonify({"error": "Conditional tuple not associated with conditional field"}), 404
+
+    tup.conditional_field_id = None
+    db.session.commit()
+    return '', 204
+
+
+@objects_bp.route('/conditional_tuples', methods=['GET'])
+def list_conditional_tuples():
+    tuples = ConditionalTuple.query.all()
+    return jsonify({
+        "number_of_conditional_tuples": len(tuples),
+        "conditional_tuples": [conditional_tuple_docx_dict(item) for item in tuples],
+    }), 200
+
+
+@objects_bp.route('/conditional_tuples', methods=['POST'])
+def create_conditional_tuple():
+    data = request.get_json() or {}
+    error_response, error_code = validate_conditional_tuple_data(data)
+    if error_response:
+        return jsonify(error_response), error_code
+
+    conditional_field_id = data.get("conditional_field_id")
+    if conditional_field_id is not None:
+        field = ConditionalField.query.get(conditional_field_id)
+        if not field:
+            return jsonify({"error": "Conditional field not found"}), 404
+
+    tup = ConditionalTuple(
+        indicator=data.get("indicator"),
+        operator=data.get("operator"),
+        value=data.get("value"),
+        conditional_field_id=conditional_field_id,
+    )
+    db.session.add(tup)
+    db.session.commit()
+    return jsonify({"tuple_id": tup.id}), 201
+
+
+@objects_bp.route('/conditional_tuples/<int:tuple_id>', methods=['GET'])
+def get_conditional_tuple(tuple_id):
+    tup = ConditionalTuple.query.get(tuple_id)
+    if not tup:
+        return jsonify({"error": "Conditional tuple not found"}), 404
+    return jsonify(conditional_tuple_docx_dict(tup)), 200
+
+
+@objects_bp.route('/conditional_tuples/<int:tuple_id>', methods=['PUT'])
+def update_conditional_tuple(tuple_id):
+    tup = ConditionalTuple.query.get(tuple_id)
+    if not tup:
+        return jsonify({"error": "Conditional tuple not found"}), 404
+
+    data = request.get_json() or {}
+    error_response, error_code = validate_conditional_tuple_data(data, is_update=True)
+    if error_response:
+        return jsonify(error_response), error_code
+
+    if "indicator" in data:
+        tup.indicator = data.get("indicator")
+    if "operator" in data:
+        tup.operator = data.get("operator")
+    if "value" in data:
+        tup.value = data.get("value")
+    db.session.commit()
+    return '', 204
+
+
+@objects_bp.route('/conditional_tuples/<int:tuple_id>', methods=['DELETE'])
+def delete_conditional_tuple(tuple_id):
+    tup = ConditionalTuple.query.get(tuple_id)
+    if not tup:
+        return jsonify({"error": "Conditional tuple not found"}), 404
+
+    impacted = []
+    if tup.conditional_field_id is not None:
+        impacted = [tup.conditional_field_id]
+
+    db.session.delete(tup)
+    db.session.commit()
+    return jsonify({"impacted_conditionals": impacted}), 200
+
 @objects_bp.route('/objects/<int:object_id>/dependencies', methods=['POST'])
 def add_object_dependency(object_id):
     obj = Object.query.get(object_id)
@@ -880,7 +1529,9 @@ def add_object_field_scoped(parser_name, object_id):
     if error_response:
         return jsonify(error_response), error_code
 
-    conditional_fields = data.get('conditional_fields') or []
+    input_ids = _extract_list_field(data, ["inputs", "field_inputs"])
+    conditional_ids = _extract_list_field(data, ["conditional_field", "conditional_fields"])
+    until_ids = _extract_list_field(data, ["until_conditional", "field_until_conditional"])
 
     new_field = ObjectField(
         object_id=object_id,
@@ -894,12 +1545,23 @@ def add_object_field_scoped(parser_name, object_id):
         element_type=data.get('element_type'),
         reference_scope=data.get('reference_scope'),
         endianness=data.get('endianness'),
-        inputs=data.get('inputs'),
-        additional_inputs=data.get('additional_inputs'),
-        conditional_fields=conditional_fields,
-        until_condition=data.get('until_condition')
     )
     db.session.add(new_field)
+    db.session.flush()
+
+    apply_error = _apply_field_inputs(new_field, input_ids)
+    if apply_error:
+        db.session.rollback()
+        return apply_error
+    apply_error = _apply_field_conditionals(new_field, conditional_ids)
+    if apply_error:
+        db.session.rollback()
+        return apply_error
+    apply_error = _apply_field_until_conditionals(new_field, until_ids)
+    if apply_error:
+        db.session.rollback()
+        return apply_error
+
     db.session.commit()
     return jsonify({"message": "Object field added successfully.", "id": new_field.id}), 201
 
@@ -962,7 +1624,6 @@ def bulk_add_object_fields_scoped(parser_name, object_id):
     try:
         new_fields = []
         for field_data in normalized_fields:
-            conditional_fields = field_data.get('conditional_fields') or []
             new_field = ObjectField(
                 object_id=object_id,
                 offset=field_data['offset'],
@@ -975,10 +1636,6 @@ def bulk_add_object_fields_scoped(parser_name, object_id):
                 element_type=field_data.get('element_type'),
                 reference_scope=field_data.get('reference_scope'),
                 endianness=field_data.get('endianness'),
-                inputs=field_data.get('inputs'),
-                additional_inputs=field_data.get('additional_inputs'),
-                conditional_fields=conditional_fields,
-                until_condition=field_data.get('until_condition')
             )
             db.session.add(new_field)
             new_fields.append(new_field)
@@ -1045,6 +1702,10 @@ def update_object_field_scoped(parser_name, object_id, field_id):
     if error_response:
         return jsonify(error_response), error_code
 
+    input_ids = _extract_list_field(data, ["inputs", "field_inputs"])
+    conditional_ids = _extract_list_field(data, ["conditional_field", "conditional_fields"])
+    until_ids = _extract_list_field(data, ["until_conditional", "field_until_conditional"])
+
     # Update fields
     if 'offset' in data:
         field.offset = data['offset']
@@ -1066,14 +1727,19 @@ def update_object_field_scoped(parser_name, object_id, field_id):
         field.reference_scope = data['reference_scope']
     if 'endianness' in data:
         field.endianness = data['endianness']
-    if 'inputs' in data:
-        field.inputs = data['inputs']
-    if 'additional_inputs' in data:
-        field.additional_inputs = data['additional_inputs']
-    if 'conditional_fields' in data:
-        field.conditional_fields = data['conditional_fields']
-    if 'until_condition' in data:
-        field.until_condition = data['until_condition']
+
+    apply_error = _apply_field_inputs(field, input_ids)
+    if apply_error:
+        db.session.rollback()
+        return apply_error
+    apply_error = _apply_field_conditionals(field, conditional_ids)
+    if apply_error:
+        db.session.rollback()
+        return apply_error
+    apply_error = _apply_field_until_conditionals(field, until_ids)
+    if apply_error:
+        db.session.rollback()
+        return apply_error
 
     db.session.commit()
     return jsonify({"message": "Object field updated successfully."}), 200

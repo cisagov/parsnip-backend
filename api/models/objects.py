@@ -67,7 +67,8 @@ class ObjectField(db.Model):
     inputs = db.Column(db.JSON)
     additional_inputs = db.Column(db.JSON)
     until_condition = db.Column(db.JSON)
-    conditional_fields = db.relationship('ConditionalField', back_populates='object_field', cascade="all, delete-orphan", lazy=True)
+    conditional_fields = db.relationship('ConditionalField', back_populates='object_field', lazy=True)
+    until_conditionals = db.relationship('UntilConditional', back_populates='object_field', lazy=True)
 
     def as_dict(self, custom_keys=False):
         if custom_keys:
@@ -113,64 +114,85 @@ class ConditionalField(db.Model):
     __tablename__ = 'conditional_fields'
     id = db.Column(db.Integer, primary_key=True)
     conditional_type = db.Column(db.String)
+    conditional_and = db.Column(db.Boolean)
+    conditional_or = db.Column(db.Boolean)
     object_field_id = db.Column(db.Integer, db.ForeignKey('object_fields.id', ondelete='CASCADE'))
     object_field = db.relationship('ObjectField', back_populates='conditional_fields')
+    conditional_tuples = db.relationship('ConditionalTuple', back_populates='conditional_field', lazy=True)
 
     def as_dict(self, custom_keys=False):
         if custom_keys:
             return {
-                "conditional_type": self.conditional_type
+                "conditional_and": self.conditional_and,
+                "conditional_or": self.conditional_or,
+                "conditional_tuples": [t.id for t in self.conditional_tuples],
             }
         else:
             return {
                 "id": self.id,
-                "conditional_type": self.conditional_type
+                "conditional_and": self.conditional_and,
+                "conditional_or": self.conditional_or,
+                "conditional_tuples": [t.id for t in self.conditional_tuples],
             }
 
 
-class ConditionalTuple:
+class ConditionalTuple(db.Model):
     """A calculation used in the conditional."""
-    _tablename__ = 'conditional_tuple'
+    __tablename__ = 'conditional_tuples'
     id = db.Column(db.Integer, primary_key=True)
     indicator = db.Column(db.String)
     operator = db.Column(db.String)
     value = db.Column(db.Integer)
+    conditional_field_id = db.Column(
+        db.Integer,
+        db.ForeignKey('conditional_fields.id', ondelete='CASCADE'),
+        nullable=True,
+    )
+    conditional_field = db.relationship('ConditionalField', back_populates='conditional_tuples')
 
     def as_dict(self, custom_keys=False):
         if custom_keys:
             return {
                 "indicator": self.indicator,
                 "operator": self.operator,
-                "value": self.value
+                "value": self.value,
             }
         else:
             return {
                 "id": self.id,
                 "indicator": self.indicator,
                 "operator": self.operator,
-                "value": self.value
+                "value": self.value,
+                "conditional_field_id": self.conditional_field_id,
             }
 
 
-class UntilField:
+class UntilConditional(db.Model):
     """Used to indicate the size of bytes or list objects."""
-    __tablename__ = 'until_field'
+    __tablename__ = 'until_conditionals'
     id = db.Column(db.Integer, primary_key=True)
     condition_type = db.Column(db.String)
     indicator = db.Column(db.String)
     minus = db.Column(db.Integer)
+    object_field_id = db.Column(
+        db.Integer,
+        db.ForeignKey('object_fields.id', ondelete='CASCADE'),
+        nullable=True,
+    )
+    object_field = db.relationship('ObjectField', back_populates='until_conditionals')
 
     def as_dict(self, custom_keys=False):
         if custom_keys:
             return {
                 "condition_type": self.condition_type,
                 "indicator": self.indicator,
-                "minus": self.minus
+                "minus": self.minus,
             }
         else:
             return {
                 "id": self.id,
                 "condition_type": self.condition_type,
                 "indicator": self.indicator,
-                "minus": self.minus
+                "minus": self.minus,
+                "object_field_id": self.object_field_id,
             }

@@ -42,6 +42,17 @@ API demo run (exercise every endpoint):
 ```bash
 ./scripts/run-demo.sh
 ```
+This prints every request/response, verifies changes with follow-up GETs, and
+captures output to `docs/demo-results.md` by default. Override the output path:
+```bash
+DEMO_OUTPUT_FILE=docs/demo-results.txt ./scripts/run-demo.sh
+```
+
+Run a single endpoint demo (examples):
+```bash
+python3 -m demo_tests.endpoint_parsers_root
+BASE_URL=http://localhost:5000 python3 -m demo_tests.endpoint_enums_root
+```
 
 ## Documentation
 - Setup and usage: `docs/index.md`

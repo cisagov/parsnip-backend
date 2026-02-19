@@ -40,13 +40,13 @@ pytest
 This script:
 - Starts Docker Compose
 - Runs a full API interaction demo across every endpoint
-- Prints before/after responses for each call
+- Prints request/response pairs plus verification GETs for each call
+- Captures output to `docs/demo-results.md` by default
 - Cleans up by removing containers and volumes (unless `KEEP_DOCKER=1`)
 
-Capture demo output:
+Override the demo output location:
 ```bash
-set -o pipefail
-KEEP_DOCKER=1 ./scripts/run-demo.sh | tee docs/demo-results.md
+DEMO_OUTPUT_FILE=docs/demo-results.txt ./scripts/run-demo.sh
 ```
 
 Run a single endpoint demo (examples):

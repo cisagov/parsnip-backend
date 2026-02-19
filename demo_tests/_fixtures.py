@@ -146,13 +146,11 @@ def delete_bitfield_field(client: DemoClient, field_id: int) -> None:
 
 def create_object_payload() -> dict:
     return {
-        "name": unique_name("Object"),
-        "reference": "Demo object",
-        "note": "Demo note",
+        "object_name": unique_name("Object"),
+        "object_reference": "Demo object",
+        "object_note": "Demo note",
         "log_independently": True,
         "log_with_parent": False,
-        "endianness": "big",
-        "scope": "general",
     }
 
 
@@ -161,36 +159,36 @@ def create_object(client: DemoClient, configuration_id: int | None = None) -> Tu
     if configuration_id is not None:
         payload["configuration_id"] = configuration_id
     result = client.post_json("/objects", payload, expected=201)
-    return payload["name"], result["id"], payload
+    return payload["object_name"], result["object_id"], payload
 
 
 def create_config_object(client: DemoClient, parser_name: str) -> Tuple[str, int, dict]:
     payload = create_object_payload()
-    result = client.post_json(f"/configurations/{parser_name}/objects", payload, expected=201)
-    return payload["name"], result["id"], payload
+    result = client.post_json(f"/parsers/{parser_name}/objects", payload, expected=201)
+    return payload["object_name"], result["object_id"], payload
 
 
-def delete_object(client: DemoClient, name: str) -> None:
-    client.delete(f"/objects/{name}", expected=204)
+def delete_object(client: DemoClient, object_id: int) -> None:
+    client.delete(f"/objects/{object_id}", expected=200)
 
 
 def create_object_field_payload() -> dict:
     return {
-        "offset": 0,
-        "name": unique_name("Field"),
-        "type": "uint",
-        "size": 8,
+        "object_field_offset": 0,
+        "object_field_name": unique_name("Field"),
+        "object_field_type": "uint",
+        "object_field_size": 8,
     }
 
 
 def create_object_field(client: DemoClient, object_id: int) -> Tuple[int, dict]:
     payload = create_object_field_payload()
     result = client.post_json(f"/objects/{object_id}/fields", payload, expected=201)
-    return result["id"], payload
+    return result["object_field_id"], payload
 
 
 def delete_object_field(client: DemoClient, field_id: int) -> None:
-    client.delete(f"/object-fields/{field_id}", expected=204)
+    client.delete(f"/object_fields/{field_id}", expected=200)
 
 
 def create_object_dependency_payload() -> dict:

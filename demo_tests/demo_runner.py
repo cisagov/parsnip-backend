@@ -876,239 +876,261 @@ def demo_objects_root(base_url: str) -> None:
     before = client.get_json("/objects")
     show("Before", before)
 
-    name, _, payload = create_object(client)
+    _, object_id, payload = create_object(client)
     show("POST payload", payload)
 
     after = client.get_json("/objects")
     show("After", after)
 
-    delete_object(client, name)
+    delete_object(client, object_id)
 
 
 def demo_objects_item(base_url: str) -> None:
     client = DemoClient(base_url)
-    section("GET/PUT/DELETE /objects/<name>")
-    name, _, payload = create_object(client)
+    section("GET/PUT/DELETE /objects/<id>")
+    _, object_id, payload = create_object(client)
 
-    retrieved = client.get_json(f"/objects/{name}")
+    retrieved = client.get_json(f"/objects/{object_id}")
     show("GET", retrieved)
 
     update_payload = {
-        "name": name,
-        "reference": "Updated",
-        "note": "Updated",
+        "object_name": payload["object_name"],
+        "object_reference": "Updated",
+        "object_note": "Updated",
         "log_independently": False,
         "log_with_parent": True,
-        "endianness": "little",
-        "scope": "general",
     }
-    updated = client.put_json(f"/objects/{name}", update_payload, expected=200)
+    updated = client.put_json(f"/objects/{object_id}", update_payload, expected=204)
     show("PUT", updated)
 
-    retrieved_after = client.get_json(f"/objects/{name}")
+    retrieved_after = client.get_json(f"/objects/{object_id}")
     show("GET after update", retrieved_after)
 
-    delete_object(client, name)
-    missing = client.request("GET", f"/objects/{name}", expected=404)
+    delete_object(client, object_id)
+    missing = client.request("GET", f"/objects/{object_id}", expected=404)
     show("After delete", missing.json())
 
 
 def demo_config_objects_root(base_url: str) -> None:
     client = DemoClient(base_url)
-    section("GET/POST /configurations/<parser_name>/objects")
-    config_name, _ = create_configuration(client)
+    section("GET/POST /parsers/<parser_name>/objects")
+    parser_name, _, _ = create_parser_with_configuration(client)
 
-    before = client.get_json(f"/configurations/{config_name}/objects")
+    before = client.get_json(f"/parsers/{parser_name}/objects")
     show("Before", before)
 
-    name, _, payload = create_config_object(client, config_name)
+    name, object_id, payload = create_config_object(client, parser_name)
     show("POST payload", payload)
 
-    after = client.get_json(f"/configurations/{config_name}/objects")
+    after = client.get_json(f"/parsers/{parser_name}/objects")
     show("After", after)
 
-    delete_object(client, name)
-    delete_configuration(client, config_name)
+    delete_object(client, object_id)
+    delete_parser(client, parser_name)
+    delete_configuration(client, parser_name)
 
 
 def demo_objects_download(base_url: str) -> None:
     client = DemoClient(base_url)
     section("GET /objects/download")
-    name, _, _ = create_object(client)
+    _, object_id, _ = create_object(client)
 
     response = client.request("GET", "/objects/download", expected=200)
     log(f"Status: {response.status_code}")
     log(f"Bytes: {len(response.content)}")
 
-    delete_object(client, name)
+    delete_object(client, object_id)
 
 
 def demo_config_objects_download(base_url: str) -> None:
     client = DemoClient(base_url)
     section("GET /configurations/<parser_name>/objects/download")
-    config_name, _ = create_configuration(client)
-    name, _, _ = create_config_object(client, config_name)
+    parser_name, _, _ = create_parser_with_configuration(client)
+    name, object_id, _ = create_config_object(client, parser_name)
 
-    response = client.request("GET", f"/configurations/{config_name}/objects/download", expected=200)
+    response = client.request("GET", f"/configurations/{parser_name}/objects/download", expected=200)
     log(f"Status: {response.status_code}")
     log(f"Bytes: {len(response.content)}")
 
-    delete_object(client, name)
-    delete_configuration(client, config_name)
+    delete_object(client, object_id)
+    delete_parser(client, parser_name)
+    delete_configuration(client, parser_name)
 
 
 def demo_object_fields_root(base_url: str) -> None:
     client = DemoClient(base_url)
-    section("POST /objects/<object_id>/fields")
-    name, object_id, _ = create_object(client)
+    section("GET/POST /objects/<object_id>/fields")
+    _, object_id, _ = create_object(client)
 
-    before = client.get_json(f"/objects/{name}")
+    before = client.get_json(f"/objects/{object_id}")
     show("Before", before)
 
     field_id, payload = create_object_field(client, object_id)
     show("POST payload", payload)
 
-    after = client.get_json(f"/objects/{name}")
+    after = client.get_json(f"/objects/{object_id}")
     show("After", after)
 
     delete_object_field(client, field_id)
-    after_delete = client.get_json(f"/objects/{name}")
+    after_delete = client.get_json(f"/objects/{object_id}")
     show("After delete", after_delete)
-    delete_object(client, name)
+    delete_object(client, object_id)
 
 
 def demo_object_fields_bulk(base_url: str) -> None:
     client = DemoClient(base_url)
     section("POST /objects/<object_id>/fields/bulk")
-    name, object_id, _ = create_object(client)
+    _, object_id, _ = create_object(client)
 
     fields = [create_object_field_payload(), create_object_field_payload()]
     created = client.post_json(f"/objects/{object_id}/fields/bulk", {"fields": fields}, expected=201)
     show("POST", created)
 
-    after = client.get_json(f"/objects/{name}")
+    after = client.get_json(f"/objects/{object_id}")
     show("After", after)
 
     for field_id in created["ids"]:
         delete_object_field(client, field_id)
-    delete_object(client, name)
+    delete_object(client, object_id)
 
 
 def demo_object_fields_item(base_url: str) -> None:
     client = DemoClient(base_url)
-    section("PUT/DELETE /object-fields/<field_id>")
-    name, object_id, _ = create_object(client)
+    section("PUT/DELETE /object_fields/<field_id>")
+    _, object_id, _ = create_object(client)
     field_id, _ = create_object_field(client, object_id)
 
     update_payload = create_object_field_payload()
-    update_payload["name"] = "UpdatedField"
-    updated = client.put_json(f"/object-fields/{field_id}", update_payload, expected=200)
+    update_payload["object_field_name"] = "UpdatedField"
+    updated = client.put_json(f"/object_fields/{field_id}", update_payload, expected=204)
     show("PUT", updated)
 
-    after = client.get_json(f"/objects/{name}")
+    after = client.get_json(f"/objects/{object_id}")
     show("After", after)
 
     delete_object_field(client, field_id)
-    delete_object(client, name)
+    delete_object(client, object_id)
 
 
 def demo_object_dependencies_root(base_url: str) -> None:
     client = DemoClient(base_url)
     section("POST /objects/<object_id>/dependencies")
-    name, object_id, _ = create_object(client)
+    _, object_id, _ = create_object(client)
 
-    before = client.get_json(f"/objects/{name}")
+    before = client.get_json(f"/objects/{object_id}")
     show("Before", before)
 
     dep_id, payload = create_object_dependency(client, object_id)
     show("POST payload", payload)
 
-    after = client.get_json(f"/objects/{name}")
+    after = client.get_json(f"/objects/{object_id}")
     show("After", after)
 
-    delete_object(client, name)
+    delete_object(client, object_id)
 
 
 def demo_config_object_fields_root(base_url: str) -> None:
     client = DemoClient(base_url)
-    section("GET/POST /configurations/<parser_name>/objects/<object_id>/fields")
-    config_name, _ = create_configuration(client)
-    name, object_id, _ = create_config_object(client, config_name)
+    section("GET/POST /object_fields")
 
-    before = client.get_json(f"/configurations/{config_name}/objects/{object_id}/fields")
+    before = client.get_json("/object_fields")
     show("Before", before)
 
     payload = create_object_field_payload()
-    created = client.post_json(
-        f"/configurations/{config_name}/objects/{object_id}/fields", payload, expected=201
-    )
+    created = client.post_json("/object_fields", payload, expected=201)
     show("POST", created)
 
-    after = client.get_json(f"/configurations/{config_name}/objects/{object_id}/fields")
+    after = client.get_json("/object_fields")
     show("After", after)
 
-    delete_object_field(client, created["id"])
-    delete_object(client, name)
-    delete_configuration(client, config_name)
+    delete_object_field(client, created["object_field_id"])
 
 
 def demo_config_object_fields_bulk(base_url: str) -> None:
     client = DemoClient(base_url)
-    section("POST /configurations/<parser_name>/objects/<object_id>/fields/bulk")
-    config_name, _ = create_configuration(client)
-    name, object_id, _ = create_config_object(client, config_name)
+    section("PUT/DELETE /objects/<object_id>/fields (associate/disassociate)")
+    _, object_id, _ = create_object(client)
 
-    fields = [create_object_field_payload(), create_object_field_payload()]
-    created = client.post_json(
-        f"/configurations/{config_name}/objects/{object_id}/fields/bulk",
-        {"fields": fields},
-        expected=201,
+    field_payload = create_object_field_payload()
+    created = client.post_json("/object_fields", field_payload, expected=201)
+    field_id = created["object_field_id"]
+    show("POST field", created)
+
+    associate = client.put_json(
+        f"/objects/{object_id}/fields",
+        {"object_field_id": field_id},
+        expected=204,
     )
-    show("POST", created)
+    show("PUT associate", associate)
 
-    after = client.get_json(f"/configurations/{config_name}/objects/{object_id}/fields")
-    show("After", after)
+    after = client.get_json(f"/objects/{object_id}/fields")
+    show("After association", after)
 
-    for field_id in created["ids"]:
-        delete_object_field(client, field_id)
-    delete_object(client, name)
-    delete_configuration(client, config_name)
+    disassociate = client.request(
+        "DELETE",
+        f"/objects/{object_id}/fields",
+        json_body={"object_field_id": field_id},
+        expected=204,
+    )
+    show("DELETE disassociate", disassociate.text)
+
+    after_delete = client.get_json(f"/objects/{object_id}/fields")
+    show("After disassociate", after_delete)
+
+    delete_object_field(client, field_id)
+    delete_object(client, object_id)
 
 
 def demo_config_object_fields_item(base_url: str) -> None:
     client = DemoClient(base_url)
-    section("GET/PUT/DELETE /configurations/<parser_name>/objects/<object_id>/fields/<field_id>")
-    config_name, _ = create_configuration(client)
-    name, object_id, _ = create_config_object(client, config_name)
+    section("GET/POST/PUT/DELETE /object_fields/<field_id>/inputs")
+    _, object_id, _ = create_object(client)
     field_id, _ = create_object_field(client, object_id)
 
-    retrieved = client.get_json(
-        f"/configurations/{config_name}/objects/{object_id}/fields/{field_id}"
-    )
-    show("GET", retrieved)
+    before = client.get_json(f"/object_fields/{field_id}/inputs")
+    show("Before", before)
 
-    update_payload = create_object_field_payload()
-    update_payload["name"] = "UpdatedField"
-    updated = client.put_json(
-        f"/configurations/{config_name}/objects/{object_id}/fields/{field_id}",
-        update_payload,
-        expected=200,
+    created_input = client.post_json(
+        f"/object_fields/{field_id}/inputs",
+        {"source": "field", "is_additional": False},
+        expected=201,
     )
-    show("PUT", updated)
+    show("POST", created_input)
 
-    retrieved_after = client.get_json(
-        f"/configurations/{config_name}/objects/{object_id}/fields/{field_id}"
+    after = client.get_json(f"/object_fields/{field_id}/inputs")
+    show("After", after)
+
+    global_input = client.post_json(
+        "/inputs",
+        {"source": "global", "is_additional": True},
+        expected=201,
     )
-    show("GET after update", retrieved_after)
+    show("POST /inputs", global_input)
 
-    client.delete(
-        f"/configurations/{config_name}/objects/{object_id}/fields/{field_id}",
+    associate = client.put_json(
+        f"/object_fields/{field_id}/inputs",
+        {"input_id": global_input["input_id"]},
         expected=204,
     )
-    after_delete = client.get_json(f"/configurations/{config_name}/objects/{object_id}/fields")
-    show("After delete", after_delete)
-    delete_object(client, name)
-    delete_configuration(client, config_name)
+    show("PUT associate", associate)
+
+    after_assoc = client.get_json(f"/object_fields/{field_id}/inputs")
+    show("After associate", after_assoc)
+
+    client.request(
+        "DELETE",
+        f"/object_fields/{field_id}/inputs",
+        json_body={"input_id": global_input["input_id"]},
+        expected=204,
+    )
+    after_disassoc = client.get_json(f"/object_fields/{field_id}/inputs")
+    show("After disassociate", after_disassoc)
+
+    delete_input = client.request("DELETE", f"/inputs/{global_input['input_id']}", expected=200)
+    show("DELETE /inputs", delete_input.json())
+
+    delete_object_field(client, field_id)
+    delete_object(client, object_id)
 
 
 def demo_switches_root(base_url: str) -> None:
@@ -1124,7 +1146,7 @@ def demo_switches_root(base_url: str) -> None:
     show("After", after)
 
     delete_switch(client, switch_id)
-    delete_object(client, name)
+    delete_object(client, object_id)
 
 
 def demo_switches_download(base_url: str) -> None:
@@ -1138,7 +1160,7 @@ def demo_switches_download(base_url: str) -> None:
     log(f"Bytes: {len(response.content)}")
 
     delete_switch(client, switch_id)
-    delete_object(client, name)
+    delete_object(client, object_id)
 
 
 def demo_object_switches_root(base_url: str) -> None:
@@ -1156,7 +1178,7 @@ def demo_object_switches_root(base_url: str) -> None:
     show("After", after)
 
     delete_switch(client, switch_id)
-    delete_object(client, name)
+    delete_object(client, object_id)
 
 
 def demo_switches_item(base_url: str) -> None:
@@ -1176,7 +1198,7 @@ def demo_switches_item(base_url: str) -> None:
     show("GET after update", retrieved_after)
 
     delete_switch(client, switch_id)
-    delete_object(client, name)
+    delete_object(client, object_id)
 
     missing = client.request("GET", f"/switches/{switch_id}", expected=404)
     show("After delete", missing.json())
@@ -1199,7 +1221,7 @@ def demo_switch_dependencies_root(base_url: str) -> None:
 
     delete_switch_dependency(client, dep_id)
     delete_switch(client, switch_id)
-    delete_object(client, name)
+    delete_object(client, object_id)
 
 
 def demo_switch_dependencies_item(base_url: str) -> None:
@@ -1214,7 +1236,7 @@ def demo_switch_dependencies_item(base_url: str) -> None:
     show("After delete", after)
 
     delete_switch(client, switch_id)
-    delete_object(client, name)
+    delete_object(client, object_id)
 
 
 def demo_switch_options_root(base_url: str) -> None:
@@ -1234,7 +1256,7 @@ def demo_switch_options_root(base_url: str) -> None:
 
     delete_switch_option(client, option_id)
     delete_switch(client, switch_id)
-    delete_object(client, name)
+    delete_object(client, object_id)
 
 
 def demo_switch_options_item(base_url: str) -> None:
@@ -1249,89 +1271,92 @@ def demo_switch_options_item(base_url: str) -> None:
     show("After delete", after)
 
     delete_switch(client, switch_id)
-    delete_object(client, name)
+    delete_object(client, object_id)
 
 
 def demo_config_object_switches_root(base_url: str) -> None:
     client = DemoClient(base_url)
     section("GET/POST /configurations/<parser_name>/objects/<object_id>/switches")
-    config_name, _ = create_configuration(client)
-    name, object_id, _ = create_config_object(client, config_name)
+    parser_name, _, _ = create_parser_with_configuration(client)
+    name, object_id, _ = create_config_object(client, parser_name)
 
-    before = client.get_json(f"/configurations/{config_name}/objects/{object_id}/switches")
+    before = client.get_json(f"/configurations/{parser_name}/objects/{object_id}/switches")
     show("Before", before)
 
-    switch_id, payload = create_scoped_switch(client, config_name, object_id)
+    switch_id, payload = create_scoped_switch(client, parser_name, object_id)
     show("POST payload", payload)
 
-    after = client.get_json(f"/configurations/{config_name}/objects/{object_id}/switches")
+    after = client.get_json(f"/configurations/{parser_name}/objects/{object_id}/switches")
     show("After", after)
 
     delete_switch(client, switch_id)
-    delete_object(client, name)
-    delete_configuration(client, config_name)
+    delete_object(client, object_id)
+    delete_parser(client, parser_name)
+    delete_configuration(client, parser_name)
 
 
 def demo_config_switch_dependencies_root(base_url: str) -> None:
     client = DemoClient(base_url)
     section("GET/POST /configurations/<parser_name>/objects/<object_id>/switches/<switch_id>/dependencies")
-    config_name, _ = create_configuration(client)
-    name, object_id, _ = create_config_object(client, config_name)
-    switch_id, _ = create_scoped_switch(client, config_name, object_id)
+    parser_name, _, _ = create_parser_with_configuration(client)
+    name, object_id, _ = create_config_object(client, parser_name)
+    switch_id, _ = create_scoped_switch(client, parser_name, object_id)
 
     before = client.get_json(
-        f"/configurations/{config_name}/objects/{object_id}/switches/{switch_id}/dependencies"
+        f"/configurations/{parser_name}/objects/{object_id}/switches/{switch_id}/dependencies"
     )
     show("Before", before)
 
     payload = create_switch_dependency_payload()
     created = client.post_json(
-        f"/configurations/{config_name}/objects/{object_id}/switches/{switch_id}/dependencies",
+        f"/configurations/{parser_name}/objects/{object_id}/switches/{switch_id}/dependencies",
         payload,
         expected=201,
     )
     show("POST", created)
 
     after = client.get_json(
-        f"/configurations/{config_name}/objects/{object_id}/switches/{switch_id}/dependencies"
+        f"/configurations/{parser_name}/objects/{object_id}/switches/{switch_id}/dependencies"
     )
     show("After", after)
 
     delete_switch_dependency(client, created["id"])
     delete_switch(client, switch_id)
-    delete_object(client, name)
-    delete_configuration(client, config_name)
+    delete_object(client, object_id)
+    delete_parser(client, parser_name)
+    delete_configuration(client, parser_name)
 
 
 def demo_config_switch_options_root(base_url: str) -> None:
     client = DemoClient(base_url)
     section("GET/POST /configurations/<parser_name>/objects/<object_id>/switches/<switch_id>/options")
-    config_name, _ = create_configuration(client)
-    name, object_id, _ = create_config_object(client, config_name)
-    switch_id, _ = create_scoped_switch(client, config_name, object_id)
+    parser_name, _, _ = create_parser_with_configuration(client)
+    name, object_id, _ = create_config_object(client, parser_name)
+    switch_id, _ = create_scoped_switch(client, parser_name, object_id)
 
     before = client.get_json(
-        f"/configurations/{config_name}/objects/{object_id}/switches/{switch_id}/options"
+        f"/configurations/{parser_name}/objects/{object_id}/switches/{switch_id}/options"
     )
     show("Before", before)
 
     payload = create_switch_option_payload()
     created = client.post_json(
-        f"/configurations/{config_name}/objects/{object_id}/switches/{switch_id}/options",
+        f"/configurations/{parser_name}/objects/{object_id}/switches/{switch_id}/options",
         payload,
         expected=201,
     )
     show("POST", created)
 
     after = client.get_json(
-        f"/configurations/{config_name}/objects/{object_id}/switches/{switch_id}/options"
+        f"/configurations/{parser_name}/objects/{object_id}/switches/{switch_id}/options"
     )
     show("After", after)
 
     delete_switch_option(client, created["id"])
     delete_switch(client, switch_id)
-    delete_object(client, name)
-    delete_configuration(client, config_name)
+    delete_object(client, object_id)
+    delete_parser(client, parser_name)
+    delete_configuration(client, parser_name)
 
 
 ENDPOINTS: Dict[str, EndpointFn] = {

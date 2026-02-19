@@ -1,0 +1,151 @@
+import requests
+
+from ..utils import BASE_URL, TestData, generate_unique_name
+
+
+def _create_configuration_and_parsers():
+    config_data = TestData.get_configuration_data()
+    create_config = requests.post(f"{BASE_URL}/configurations", json=config_data)
+    assert create_config.status_code == 201
+    config_id = create_config.json()["id"]
+
+    parser_name = generate_unique_name("ImpactParser")
+    second_parser_name = generate_unique_name("ImpactParser")
+    create_parser = requests.post(
+        f"{BASE_URL}/parsers",
+        json={"parser_name": parser_name, "configuration_id": config_id},
+    )
+    assert create_parser.status_code == 201
+    create_parser_two = requests.post(
+        f"{BASE_URL}/parsers",
+        json={"parser_name": second_parser_name, "configuration_id": config_id},
+    )
+    assert create_parser_two.status_code == 201
+    return config_id, config_data["parser_name"], [parser_name, second_parser_name]
+
+
+def test_delete_impacted_parsers_for_configuration_resources():
+    config_id, config_parser_name, parser_names = _create_configuration_and_parsers()
+
+    # Port tuple
+    create_pt = requests.post(
+        f"{BASE_URL}/port_tuple",
+        json={"number": 443, "tcp_or_udp": "tcp"},
+    )
+    assert create_pt.status_code == 201
+    port_tuple_id = create_pt.json()["port_tuple_id"]
+
+    associate_pt = requests.put(
+        f"{BASE_URL}/configuration/{config_id}/port_tuple",
+        json={"port_tuple_id": port_tuple_id},
+    )
+    assert associate_pt.status_code == 204
+
+    delete_pt = requests.delete(f"{BASE_URL}/port_tuple/{port_tuple_id}")
+    assert delete_pt.status_code == 200
+    assert set(delete_pt.json()["impacted_parsers"]) == set(parser_names)
+
+    # Scope
+    create_scope = requests.post(
+        f"{BASE_URL}/scopes",
+        json={"name": generate_unique_name("ImpactScope")},
+    )
+    assert create_scope.status_code == 201
+    scope_id = create_scope.json()["scope_id"]
+
+    associate_scope = requests.put(
+        f"{BASE_URL}/configuration/{config_id}/scope",
+        json={"scope_id": scope_id},
+    )
+    assert associate_scope.status_code == 204
+
+    delete_scope = requests.delete(f"{BASE_URL}/scopes/{scope_id}")
+    assert delete_scope.status_code == 200
+    assert set(delete_scope.json()["impacted_parsers"]) == set(parser_names)
+
+    # User type
+    create_ut = requests.post(
+        f"{BASE_URL}/user_types",
+        json={
+            "type_name": generate_unique_name("ImpactType"),
+            "function_name": "parse_impact",
+            "return_type": "uint",
+        },
+    )
+    assert create_ut.status_code == 201
+    user_type_id = create_ut.json()["user_type_id"]
+
+    associate_ut = requests.put(
+        f"{BASE_URL}/configuration/{config_id}/user_types",
+        json={"user_type_id": user_type_id},
+    )
+    assert associate_ut.status_code == 204
+
+    delete_ut = requests.delete(f"{BASE_URL}/user_types/{user_type_id}")
+    assert delete_ut.status_code == 200
+    assert set(delete_ut.json()["impacted_parsers"]) == set(parser_names)
+
+    # Copyright
+    create_cp = requests.post(
+        f"{BASE_URL}/copyright",
+        json={
+            "copyright_holder_name": "Impact Org",
+            "copyright_contact_email": "impact@example.com",
+            "license": "MIT",
+        },
+    )
+    assert create_cp.status_code == 201
+    copyright_id = create_cp.json()["copyright_id"]
+
+    associate_cp = requests.put(
+        f"{BASE_URL}/configuration/{config_id}/copyright",
+        json={"copyright_id": copyright_id},
+    )
+    assert associate_cp.status_code == 204
+
+    delete_cp = requests.delete(f"{BASE_URL}/copyright/{copyright_id}")
+    assert delete_cp.status_code == 200
+    assert set(delete_cp.json()["impacted_parsers"]) == set(parser_names)
+
+    # cleanup
+    for parser_name in parser_names:
+        delete_parser = requests.delete(f"{BASE_URL}/parsers/{parser_name}")
+        assert delete_parser.status_code == 204
+    delete_config = requests.delete(f"{BASE_URL}/configurations/{config_parser_name}")
+    assert delete_config.status_code == 204
+
+
+def test_delete_impacted_parsers_for_enums():
+    parser_name = generate_unique_name("ImpactParser")
+    create_parser = requests.post(f"{BASE_URL}/parsers", json={"parser_name": parser_name})
+    assert create_parser.status_code == 201
+
+    enum_data = TestData.get_enum_data()
+    create_enum = requests.post(f"{BASE_URL}/parsers/{parser_name}/enums", json=enum_data)
+    assert create_enum.status_code == 201
+    enum_id = create_enum.json()["enum_id"]
+
+    delete_enum = requests.delete(f"{BASE_URL}/enums/{enum_id}")
+    assert delete_enum.status_code == 200
+    assert delete_enum.json()["impacted_parsers"] == [parser_name]
+
+    delete_parser = requests.delete(f"{BASE_URL}/parsers/{parser_name}")
+    assert delete_parser.status_code == 204
+
+
+def test_delete_impacted_enums_for_enumvalues():
+    enum_data = TestData.get_enum_data()
+    create_enum = requests.post(f"{BASE_URL}/enums", json=enum_data)
+    assert create_enum.status_code == 201
+    enum_id = create_enum.json()["enum_id"]
+
+    value_data = TestData.get_enum_value_data()
+    create_value = requests.post(f"{BASE_URL}/enums/{enum_id}/enumvalues", json=value_data)
+    assert create_value.status_code == 201
+    value_id = create_value.json()["enum_field_id"]
+
+    delete_value = requests.delete(f"{BASE_URL}/enumvalues/{value_id}")
+    assert delete_value.status_code == 200
+    assert delete_value.json()["enums_impacted"] == [enum_id]
+
+    requests.delete(f"{BASE_URL}/enums/{enum_id}")

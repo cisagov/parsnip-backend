@@ -45,6 +45,11 @@ class TestConfigurationAssociations:
             json={"port_tuple_id": port_tuple_id},
         )
         assert disassoc_pt.status_code == 204
+        get_pt_after = requests.get(f"{BASE_URL}/configuration/{configuration_id}/port_tuple")
+        assert get_pt_after.status_code == 200
+        assert all(
+            pt["port_tuple_id"] != port_tuple_id for pt in get_pt_after.json()["port_tuples"]
+        )
 
         # scope association
         add_scope = requests.post(
@@ -71,6 +76,11 @@ class TestConfigurationAssociations:
             json={"scope_id": scope_id},
         )
         assert disassoc_scope.status_code == 204
+        get_scopes_after = requests.get(f"{BASE_URL}/configuration/{configuration_id}/scope")
+        assert get_scopes_after.status_code == 200
+        assert all(
+            scope["scope_id"] != scope_id for scope in get_scopes_after.json()["scopes"]
+        )
 
         # user type association
         add_ut = requests.post(
@@ -101,6 +111,11 @@ class TestConfigurationAssociations:
             json={"user_type_id": user_type_id},
         )
         assert disassoc_ut.status_code == 204
+        get_ut_after = requests.get(f"{BASE_URL}/configuration/{configuration_id}/user_types")
+        assert get_ut_after.status_code == 200
+        assert all(
+            ut["user_type_id"] != user_type_id for ut in get_ut_after.json()["user_types"]
+        )
 
         # copyright association
         add_cp = requests.post(
@@ -130,6 +145,8 @@ class TestConfigurationAssociations:
             json={"copyright_id": copyright_id},
         )
         assert disassoc_cp.status_code == 204
+        get_cp_after = requests.get(f"{BASE_URL}/configuration/{configuration_id}/copyright")
+        assert get_cp_after.status_code == 404
 
         # core resource endpoints (POST + GET)
         core_pt_list = requests.get(f"{BASE_URL}/port_tuple")

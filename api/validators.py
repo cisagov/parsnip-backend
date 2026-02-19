@@ -244,6 +244,9 @@ def validate_usertype_data(data):
     if missing_fields:
         return {"error": f"Missing required fields: {', '.join(missing_fields)}"}, 400
 
+    if 'function_name' in data and 'func_name' not in data:
+        data['func_name'] = data.get('function_name')
+
     if not isinstance(data.get('type_name'), str):
         return {"error": "'type_name' must be a string"}, 400
 
@@ -256,6 +259,11 @@ def validate_usertype_data(data):
     return None, None
 
 def validate_porttuple_data(data):
+    if 'tcp_or_udp' in data and 'protocol' not in data:
+        data['protocol'] = data.get('tcp_or_udp')
+    if 'number' in data and 'port' not in data:
+        data['port'] = data.get('number')
+
     required_fields = ["protocol", "port"]
     missing_fields = [field for field in required_fields if field not in data]
 

@@ -96,7 +96,10 @@ def test_object_fields_and_inputs_endpoints():
 
     list_fields = requests.get(f"{BASE_URL}/objects/{object_id}/fields")
     assert list_fields.status_code == 200
-    assert any(f["object_field_id"] == field_id for f in list_fields.json()["fields"])
+    field_entry = next(f for f in list_fields.json()["fields"] if f["object_field_id"] == field_id)
+    assert "field_inputs" in field_entry
+    assert "conditional_field" in field_entry
+    assert "field_until_conditional" in field_entry
 
     disassociate = requests.delete(
         f"{BASE_URL}/objects/{object_id}/fields",

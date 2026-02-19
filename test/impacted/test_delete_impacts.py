@@ -270,3 +270,110 @@ def test_delete_impacted_object_fields_for_inputs():
 
     requests.delete(f"{BASE_URL}/object_fields/{field_id}")
     requests.delete(f"{BASE_URL}/objects/{object_id}")
+
+
+def test_delete_impacted_object_fields_for_until_conditionals():
+    object_data = TestData.get_object_data()
+    create_object = requests.post(f"{BASE_URL}/objects", json=object_data)
+    assert create_object.status_code == 201
+    object_id = create_object.json()["object_id"]
+
+    create_field = requests.post(
+        f"{BASE_URL}/objects/{object_id}/fields",
+        json={
+            "object_field_offset": 0,
+            "object_field_name": generate_unique_name("ImpactField"),
+            "object_field_type": "uint",
+            "object_field_size": 8,
+        },
+    )
+    assert create_field.status_code == 201
+    field_id = create_field.json()["object_field_id"]
+
+    create_until = requests.post(
+        f"{BASE_URL}/object_fields/{field_id}/until_conditionals",
+        json={"condition_type": "size", "indicator": "len", "minus": 1},
+    )
+    assert create_until.status_code == 201
+    until_id = create_until.json()["until_conditional_id"]
+
+    delete_until = requests.delete(f"{BASE_URL}/until_conditionals/{until_id}")
+    assert delete_until.status_code == 200
+    assert delete_until.json()["impacted_object_fields"] == [field_id]
+
+    requests.delete(f"{BASE_URL}/object_fields/{field_id}")
+    requests.delete(f"{BASE_URL}/objects/{object_id}")
+
+
+def test_delete_impacted_object_fields_for_conditional_fields():
+    object_data = TestData.get_object_data()
+    create_object = requests.post(f"{BASE_URL}/objects", json=object_data)
+    assert create_object.status_code == 201
+    object_id = create_object.json()["object_id"]
+
+    create_field = requests.post(
+        f"{BASE_URL}/objects/{object_id}/fields",
+        json={
+            "object_field_offset": 0,
+            "object_field_name": generate_unique_name("ImpactField"),
+            "object_field_type": "uint",
+            "object_field_size": 8,
+        },
+    )
+    assert create_field.status_code == 201
+    field_id = create_field.json()["object_field_id"]
+
+    create_conditional = requests.post(
+        f"{BASE_URL}/object_fields/{field_id}/conditional_fields",
+        json={"conditional_and": True, "conditional_or": False},
+    )
+    assert create_conditional.status_code == 201
+    conditional_id = create_conditional.json()["conditional_field_id"]
+
+    delete_conditional = requests.delete(f"{BASE_URL}/conditional_fields/{conditional_id}")
+    assert delete_conditional.status_code == 200
+    assert delete_conditional.json()["impacted_object_fields"] == [field_id]
+
+    requests.delete(f"{BASE_URL}/object_fields/{field_id}")
+    requests.delete(f"{BASE_URL}/objects/{object_id}")
+
+
+def test_delete_impacted_conditionals_for_conditional_tuples():
+    object_data = TestData.get_object_data()
+    create_object = requests.post(f"{BASE_URL}/objects", json=object_data)
+    assert create_object.status_code == 201
+    object_id = create_object.json()["object_id"]
+
+    create_field = requests.post(
+        f"{BASE_URL}/objects/{object_id}/fields",
+        json={
+            "object_field_offset": 0,
+            "object_field_name": generate_unique_name("ImpactField"),
+            "object_field_type": "uint",
+            "object_field_size": 8,
+        },
+    )
+    assert create_field.status_code == 201
+    field_id = create_field.json()["object_field_id"]
+
+    create_conditional = requests.post(
+        f"{BASE_URL}/object_fields/{field_id}/conditional_fields",
+        json={"conditional_and": True, "conditional_or": False},
+    )
+    assert create_conditional.status_code == 201
+    conditional_id = create_conditional.json()["conditional_field_id"]
+
+    create_tuple = requests.post(
+        f"{BASE_URL}/conditional_fields/{conditional_id}/conditional_tuples",
+        json={"indicator": "flag", "operator": "==", "value": 1},
+    )
+    assert create_tuple.status_code == 201
+    tuple_id = create_tuple.json()["tuple_id"]
+
+    delete_tuple = requests.delete(f"{BASE_URL}/conditional_tuples/{tuple_id}")
+    assert delete_tuple.status_code == 200
+    assert delete_tuple.json()["impacted_conditionals"] == [conditional_id]
+
+    requests.delete(f"{BASE_URL}/conditional_fields/{conditional_id}")
+    requests.delete(f"{BASE_URL}/object_fields/{field_id}")
+    requests.delete(f"{BASE_URL}/objects/{object_id}")

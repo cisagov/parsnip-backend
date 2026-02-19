@@ -86,6 +86,27 @@ def test_core_schema_tables_and_columns():
             "log_value",
             "field_note",
         },
+        "conditional_fields": {
+            "id",
+            "conditional_type",
+            "conditional_and",
+            "conditional_or",
+            "object_field_id",
+        },
+        "conditional_tuples": {
+            "id",
+            "indicator",
+            "operator",
+            "value",
+            "conditional_field_id",
+        },
+        "until_conditionals": {
+            "id",
+            "condition_type",
+            "indicator",
+            "minus",
+            "object_field_id",
+        },
     }
 
     with psycopg2.connect(_db_dsn()) as conn:

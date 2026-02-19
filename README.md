@@ -38,6 +38,11 @@ Recommended one-command run:
 
 Details and manual steps live in `docs/testing.md`.
 
+API demo run (exercise every endpoint):
+```bash
+./scripts/run-demo.sh
+```
+
 ## Documentation
 - Setup and usage: `docs/index.md`
 - API endpoints: `docs/reference/blueprints.md`

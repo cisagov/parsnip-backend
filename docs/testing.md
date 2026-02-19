@@ -32,6 +32,23 @@ pip install -r test/requirements.txt
 pytest
 ```
 
+**API demo run (exercise every endpoint)**
+```bash
+./scripts/run-demo.sh
+```
+
+This script:
+- Starts Docker Compose
+- Runs a full API interaction demo across every endpoint
+- Prints before/after responses for each call
+- Cleans up by removing containers and volumes (unless `KEEP_DOCKER=1`)
+
+Capture demo output:
+```bash
+set -o pipefail
+KEEP_DOCKER=1 ./scripts/run-demo.sh | tee docs/demo-results.md
+```
+
 **Inspect Docker logs**
 ```bash
 docker compose logs --tail=200 api

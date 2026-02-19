@@ -8,7 +8,7 @@ def create_parser(client: DemoClient, parser_name: str | None = None) -> Tuple[s
     name = parser_name or unique_name("Parser")
     payload = {"parser_name": name}
     result = client.post_json("/parsers", payload, expected=201)
-    return name, result["id"]
+    return name, result["parser_id"]
 
 
 def delete_parser(client: DemoClient, parser_name: str) -> None:
@@ -43,7 +43,7 @@ def create_parser_with_configuration(client: DemoClient) -> Tuple[str, int, int]
         "scope": ["general"],
     }
     result = client.post_json(f"/parsers/{parser_name}/configuration", payload, expected=201)
-    return parser_name, parser_id, result["id"]
+    return parser_name, parser_id, result["configuration_id"]
 
 
 def create_enum_payload() -> dict:
@@ -59,23 +59,23 @@ def create_enum_payload() -> dict:
 def create_enum(client: DemoClient) -> Tuple[int, dict]:
     payload = create_enum_payload()
     result = client.post_json("/enums", payload, expected=201)
-    return result["id"], payload
+    return result["enum_id"], payload
 
 
 def create_parser_enum(client: DemoClient, parser_name: str) -> Tuple[int, dict]:
     payload = create_enum_payload()
     result = client.post_json(f"/parsers/{parser_name}/enums", payload, expected=201)
-    return result["id"], payload
+    return result["enum_id"], payload
 
 
 def create_config_enum(client: DemoClient, parser_name: str) -> Tuple[int, dict]:
     payload = create_enum_payload()
     result = client.post_json(f"/configurations/{parser_name}/enums", payload, expected=201)
-    return result["id"], payload
+    return result["enum_id"], payload
 
 
 def delete_enum(client: DemoClient, enum_id: int) -> None:
-    client.delete(f"/enums/{enum_id}", expected=204)
+    client.delete(f"/enums/{enum_id}", expected=200)
 
 
 def create_enum_value_payload() -> dict:
@@ -90,11 +90,11 @@ def create_enum_value_payload() -> dict:
 def create_enum_value(client: DemoClient, enum_id: int) -> Tuple[int, dict]:
     payload = create_enum_value_payload()
     result = client.post_json(f"/enums/{enum_id}/enumvalues", payload, expected=201)
-    return result["id"], payload
+    return result["enum_field_id"], payload
 
 
 def delete_enum_value(client: DemoClient, value_id: int) -> None:
-    client.delete(f"/enumvalues/{value_id}", expected=204)
+    client.delete(f"/enumvalues/{value_id}", expected=200)
 
 
 def create_bitfield_payload() -> dict:
@@ -273,11 +273,11 @@ def delete_switch_option(client: DemoClient, option_id: int) -> None:
 
 
 def create_port_tuple(client: DemoClient, configuration_id: int | None = None) -> Tuple[int, dict]:
-    payload = {"protocol": "tcp", "port": 443}
+    payload = {"tcp_or_udp": "tcp", "number": 443}
     if configuration_id is not None:
         payload["configuration_id"] = configuration_id
     result = client.post_json("/port_tuple", payload, expected=201)
-    return result["id"], payload
+    return result["port_tuple_id"], payload
 
 
 def create_scope(client: DemoClient, configuration_id: int | None = None) -> Tuple[int, dict]:
@@ -285,15 +285,15 @@ def create_scope(client: DemoClient, configuration_id: int | None = None) -> Tup
     if configuration_id is not None:
         payload["configuration_id"] = configuration_id
     result = client.post_json("/scopes", payload, expected=201)
-    return result["id"], payload
+    return result["scope_id"], payload
 
 
 def create_user_type(client: DemoClient, configuration_id: int | None = None) -> Tuple[int, dict]:
-    payload = {"type_name": unique_name("UserType"), "func_name": "fn", "return_type": "uint"}
+    payload = {"type_name": unique_name("UserType"), "function_name": "fn", "return_type": "uint"}
     if configuration_id is not None:
         payload["configuration_id"] = configuration_id
     result = client.post_json("/user_types", payload, expected=201)
-    return result["id"], payload
+    return result["user_type_id"], payload
 
 
 def create_copyright(client: DemoClient, configuration_id: int | None = None) -> Tuple[int, dict]:
@@ -305,7 +305,7 @@ def create_copyright(client: DemoClient, configuration_id: int | None = None) ->
     if configuration_id is not None:
         payload["configuration_id"] = configuration_id
     result = client.post_json("/copyright", payload, expected=201)
-    return result["id"], payload
+    return result["copyright_id"], payload
 
 
 def create_porttuple_legacy(client: DemoClient, configuration_id: int | None = None) -> Tuple[int, dict]:

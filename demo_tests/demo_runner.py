@@ -129,7 +129,7 @@ def demo_parsers_configuration(base_url: str) -> None:
         f"/parsers/{parser_name}/configuration",
         {
             "entry_point": "parse_demo",
-            "uses_tcp_ip": True,
+            "uses_tcp": True,
             "uses_layer_2": False,
             "uses_udp": False,
             "scope": ["general"],
@@ -241,7 +241,11 @@ def demo_config_port_tuple(base_url: str) -> None:
     before = client.get_json(f"/configuration/{config_id}/port_tuple")
     show("Before", before)
 
-    created = client.post_json(f"/configuration/{config_id}/port_tuple", {"protocol": "tcp", "port": 8080}, expected=201)
+    created = client.post_json(
+        f"/configuration/{config_id}/port_tuple",
+        {"number": 8080, "tcp_or_udp": "tcp"},
+        expected=201,
+    )
     show("POST", created)
 
     after = client.get_json(f"/configuration/{config_id}/port_tuple")
@@ -275,7 +279,7 @@ def demo_config_user_types(base_url: str) -> None:
     before = client.get_json(f"/configuration/{config_id}/user_types")
     show("Before", before)
 
-    payload = {"type_name": "DemoType", "func_name": "demo_fn", "return_type": "uint"}
+    payload = {"type_name": "DemoType", "function_name": "demo_fn", "return_type": "uint"}
     created = client.post_json(f"/configuration/{config_id}/user_types", payload, expected=201)
     show("POST", created)
 
@@ -290,8 +294,8 @@ def demo_config_copyright(base_url: str) -> None:
     section("GET/POST /configuration/<id>/copyright")
     config_name, config_id = create_configuration(client)
 
-    before = client.get_json(f"/configuration/{config_id}/copyright")
-    show("Before", before)
+    missing = client.request("GET", f"/configuration/{config_id}/copyright", expected=404)
+    show("Before", DemoClient._safe_json(missing))
 
     payload = {
         "copyright_holder_name": "Demo Holder",
@@ -463,7 +467,7 @@ def demo_enums_item(base_url: str) -> None:
         "enum_size": 16,
         "enum_endianness": "big",
     }
-    updated = client.put_json(f"/enums/{enum_id}", update_payload, expected=200)
+    updated = client.put_json(f"/enums/{enum_id}", update_payload, expected=204)
     show("PUT", updated)
 
     retrieved_after = client.get_json(f"/enums/{enum_id}")
@@ -508,7 +512,7 @@ def demo_enumvalues_root(base_url: str) -> None:
     after = client.get_json("/enumvalues")
     show("After", after)
 
-    delete_enum_value(client, created["id"])
+    delete_enum_value(client, created["enum_field_id"])
     delete_enum(client, enum_id)
 
 
@@ -527,7 +531,7 @@ def demo_enumvalues_item(base_url: str) -> None:
         "enum_log_value": "ENUM_TWO",
         "enum_field_note": "Updated",
     }
-    updated = client.put_json(f"/enumvalues/{value_id}", update_payload, expected=200)
+    updated = client.put_json(f"/enumvalues/{value_id}", update_payload, expected=204)
     show("PUT", updated)
 
     retrieved_after = client.get_json(f"/enumvalues/{value_id}")
@@ -554,7 +558,7 @@ def demo_enums_values_alias(base_url: str) -> None:
     after = client.get_json(f"/enums/{enum_id}/values")
     show("After", after)
 
-    delete_enum_value(client, created["id"])
+    delete_enum_value(client, created["enum_field_id"])
     delete_enum(client, enum_id)
 
 
@@ -570,7 +574,7 @@ def demo_enums_values_bulk(base_url: str) -> None:
     after = client.get_json(f"/enums/{enum_id}/values")
     show("After", after)
 
-    for val in after["enumvalues"]:
+    for val in after["enums"]:
         delete_enum_value(client, val["enum_field_id"])
     delete_enum(client, enum_id)
 
@@ -611,7 +615,7 @@ def demo_config_enums_values(base_url: str) -> None:
     after = client.get_json(f"/configurations/{config_name}/enums/{enum_id}/values")
     show("After", after)
 
-    client.delete(f"/configurations/{config_name}/enums/{enum_id}/values/{created['id']}", expected=204)
+    client.delete(f"/configurations/{config_name}/enums/{enum_id}/values/{created['enum_field_id']}", expected=204)
     delete_enum(client, enum_id)
     delete_parser(client, config_name)
     delete_configuration(client, config_name)
@@ -635,7 +639,7 @@ def demo_config_enums_values_bulk(base_url: str) -> None:
     after = client.get_json(f"/configurations/{config_name}/enums/{enum_id}/values")
     show("After", after)
 
-    for val in after["enumvalues"]:
+    for val in after["enums"]:
         client.delete(f"/configurations/{config_name}/enums/{enum_id}/values/{val['enum_field_id']}", expected=204)
     delete_enum(client, enum_id)
     delete_parser(client, config_name)

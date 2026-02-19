@@ -670,6 +670,12 @@ def demo_config_enums_values_item(base_url: str) -> None:
     show("GET after update", retrieved_after)
 
     client.delete(f"/configurations/{config_name}/enums/{enum_id}/values/{value_id}", expected=204)
+    missing = client.request(
+        "GET",
+        f"/configurations/{config_name}/enums/{enum_id}/values/{value_id}",
+        expected=404,
+    )
+    show("After delete", DemoClient._safe_json(missing))
     delete_enum(client, enum_id)
     delete_parser(client, config_name)
     delete_configuration(client, config_name)
@@ -794,6 +800,8 @@ def demo_bitfield_fields_item(base_url: str) -> None:
     show("Fields after update", after)
 
     delete_bitfield_field(client, field_id)
+    after_delete = client.get_json(f"/bitfields/{bitfield_id}/fields")
+    show("After delete", after_delete)
     delete_bitfield(client, bitfield_id)
 
 
@@ -852,6 +860,8 @@ def demo_config_bitfield_fields_item(base_url: str) -> None:
         f"/configurations/{config_name}/bitfields/{bitfield_id}/fields/{field_id}",
         expected=204,
     )
+    after_delete = client.get_json(f"/configurations/{config_name}/bitfields/{bitfield_id}/fields")
+    show("After delete", after_delete)
     delete_bitfield(client, bitfield_id)
     delete_configuration(client, config_name)
 
@@ -970,6 +980,8 @@ def demo_object_fields_root(base_url: str) -> None:
     show("After", after)
 
     delete_object_field(client, field_id)
+    after_delete = client.get_json(f"/objects/{name}")
+    show("After delete", after_delete)
     delete_object(client, name)
 
 
@@ -1101,6 +1113,8 @@ def demo_config_object_fields_item(base_url: str) -> None:
         f"/configurations/{config_name}/objects/{object_id}/fields/{field_id}",
         expected=204,
     )
+    after_delete = client.get_json(f"/configurations/{config_name}/objects/{object_id}/fields")
+    show("After delete", after_delete)
     delete_object(client, name)
     delete_configuration(client, config_name)
 

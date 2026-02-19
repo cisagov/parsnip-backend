@@ -5,18 +5,22 @@ from typing import Any, Optional
 import requests
 
 TEXT_PREVIEW_LIMIT = 2000
+BOX_MIN_WIDTH = 88
 
 
 class DemoClient:
     def __init__(self, base_url: str):
         self.base_url = base_url.rstrip('/')
         self.session = requests.Session()
+        self._request_counter = 0
 
     def request(self, method: str, path: str, json_body: Optional[dict] = None, expected: Optional[int] = None):
-        log_request(method, path, json_body)
+        self._request_counter += 1
+        request_id = self._request_counter
+        log_request(request_id, method, path, json_body)
         url = f"{self.base_url}{path}"
         response = self.session.request(method, url, json=json_body)
-        log_response(response)
+        log_response(request_id, method, path, response)
         if expected is not None and response.status_code != expected:
             raise RuntimeError(
                 f"{method} {path} expected {expected}, got {response.status_code}: {response.text}"
@@ -53,10 +57,13 @@ def section(title: str) -> None:
 
 
 def show(label: str, data: Any) -> None:
+    if label.strip().lower() in {"get", "post", "put", "delete", "post payload"}:
+        return
     display_label = label
-    if label.lower().startswith("after"):
+    if "after" in label.lower():
         display_label = f"{label} (verification)"
-    print(f"{display_label}:")
+    print()
+    _box(f"SNAPSHOT {display_label}")
     if isinstance(data, (dict, list)):
         print(json.dumps(data, indent=2))
     else:
@@ -72,17 +79,26 @@ def exit_with_error(message: str) -> None:
     raise SystemExit(1)
 
 
-def log_request(method: str, path: str, payload: Optional[dict]) -> None:
-    print("\n--- REQUEST")
-    print(f"{method} {path}")
+def _box(title: str) -> None:
+    width = max(BOX_MIN_WIDTH, len(title) + 4)
+    line = "+" + "-" * (width - 2) + "+"
+    print(line)
+    padding = width - 3 - len(title)
+    print(f"| {title}{' ' * padding}|")
+    print(line)
+
+
+def log_request(request_id: int, method: str, path: str, payload: Optional[dict]) -> None:
+    print()
+    _box(f"[{request_id:03d}] REQUEST {method} {path}")
     if payload is not None:
         print("Payload:")
         print(json.dumps(payload, indent=2))
 
 
-def log_response(response: requests.Response) -> None:
-    print("--- RESPONSE")
-    print(f"Status: {response.status_code}")
+def log_response(request_id: int, method: str, path: str, response: requests.Response) -> None:
+    print()
+    _box(f"[{request_id:03d}] RESPONSE {response.status_code} {method} {path}")
     content_type = response.headers.get("Content-Type", "")
     if content_type:
         print(f"Content-Type: {content_type}")

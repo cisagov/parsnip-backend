@@ -5,6 +5,7 @@ import zipfile
 import logging
 
 from models import db, Enum, EnumValue, Parser, Configuration
+from serializers import enum_docx_dict, enum_value_docx_dict, impacted_parsers_for_parser_id
 from validators import validate_enum_data, validate_enum_value_data
 
 enums_bp = Blueprint('enums', __name__)
@@ -16,7 +17,7 @@ def _normalize_enum_payload(data):
     return {
         "name": data.get("enum_name") if "enum_name" in data else data.get("name"),
         "reference": data.get("enum_reference") if "enum_reference" in data else data.get("reference"),
-        "note": data.get("enum_notes") if "enum_notes" in data else data.get("note"),
+        "note": data.get("enum_notes") if "enum_notes" in data else data.get("enun_notes") if "enun_notes" in data else data.get("note"),
         "size": data.get("enum_size") if "enum_size" in data else data.get("size"),
         "endianness": data.get("enum_endianness") if "enum_endianness" in data else data.get("endianness"),
         "parser_id": data.get("parser_id"),
@@ -128,16 +129,17 @@ def _build_enum_update(enum, payload):
     return enum, None
 
 
-def _build_enum_value_payload(payload, enum_id=None):
+def _build_enum_value_payload(payload, enum_id=None, require_enum_id=False):
     if enum_id is not None:
         payload["enum_id"] = enum_id
 
-    if payload.get("enum_id") is None:
+    if require_enum_id and payload.get("enum_id") is None:
         return None, (jsonify({"error": "enum_id is required"}), 400)
 
-    enum = Enum.query.get(payload.get("enum_id"))
-    if not enum:
-        return None, (jsonify({"error": "Enum not found"}), 404)
+    if payload.get("enum_id") is not None:
+        enum = Enum.query.get(payload.get("enum_id"))
+        if not enum:
+            return None, (jsonify({"error": "Enum not found"}), 404)
 
     error_response, error_code = validate_enum_value_data(payload)
     if error_response:
@@ -146,12 +148,34 @@ def _build_enum_value_payload(payload, enum_id=None):
     return payload, None
 
 
+def _apply_enum_fields(enum, enum_field_ids):
+    if not isinstance(enum_field_ids, list):
+        return jsonify({"error": "enum_fields must be a list"}), 400
+
+    if not enum_field_ids:
+        EnumValue.query.filter(EnumValue.enum_id == enum.id).update(
+            {"enum_id": None}, synchronize_session=False
+        )
+        return None
+
+    values = EnumValue.query.filter(EnumValue.id.in_(enum_field_ids)).all() if enum_field_ids else []
+    if len(values) != len(enum_field_ids):
+        return jsonify({"error": "One or more enum values not found"}), 404
+
+    EnumValue.query.filter(EnumValue.enum_id == enum.id, ~EnumValue.id.in_(enum_field_ids)).update(
+        {"enum_id": None}, synchronize_session=False
+    )
+    for value in values:
+        value.enum_id = enum.id
+    return None
+
+
 @enums_bp.route('/enums', methods=['GET'])
 def get_enums():
     enums = Enum.query.all()
     return jsonify({
         "number_of_enums": len(enums),
-        "enums": [enum.as_dict() for enum in enums],
+        "enums": [enum_docx_dict(enum) for enum in enums],
     }), 200
 
 
@@ -163,8 +187,14 @@ def add_enum():
     enum, error = _create_enum_from_payload(payload)
     if error:
         return error
+    if "enum_fields" in data:
+        error = _apply_enum_fields(enum, data.get("enum_fields") or [])
+        if error:
+            db.session.rollback()
+            return error
 
-    return jsonify({"message": "Enum created", "id": enum.id}), 201
+    db.session.commit()
+    return jsonify({"enum_id": enum.id}), 201
 
 
 @enums_bp.route('/enums/<int:enum_id>', methods=['GET'])
@@ -172,7 +202,7 @@ def get_enum(enum_id):
     enum, error = _get_enum(enum_id)
     if error:
         return error
-    return jsonify(enum.as_dict()), 200
+    return jsonify(enum_docx_dict(enum)), 200
 
 
 @enums_bp.route('/enums/<int:enum_id>', methods=['PUT'])
@@ -186,8 +216,14 @@ def update_enum(enum_id):
     enum, error = _build_enum_update(enum, payload)
     if error:
         return error
+    if "enum_fields" in data:
+        error = _apply_enum_fields(enum, data.get("enum_fields") or [])
+        if error:
+            db.session.rollback()
+            return error
 
-    return jsonify({"message": "Enum updated"}), 200
+    db.session.commit()
+    return '', 204
 
 
 @enums_bp.route('/enums/<int:enum_id>', methods=['DELETE'])
@@ -195,9 +231,10 @@ def delete_enum(enum_id):
     enum, error = _get_enum(enum_id)
     if error:
         return error
+    impacted = impacted_parsers_for_parser_id(enum.parser_id)
     db.session.delete(enum)
     db.session.commit()
-    return '', 204
+    return jsonify({"impacted_parsers": impacted}), 200
 
 
 @enums_bp.route('/parsers/<string:parser_name>/enums', methods=['GET'])
@@ -209,7 +246,7 @@ def get_enums_for_parser(parser_name):
     enums = Enum.query.filter_by(parser_id=parser.id).all()
     return jsonify({
         "number_of_enums": len(enums),
-        "enums": [enum.as_dict() for enum in enums],
+        "enums": [enum_docx_dict(enum) for enum in enums],
     }), 200
 
 
@@ -225,8 +262,57 @@ def add_enum_to_parser(parser_name):
     enum, error = _create_enum_from_payload(payload, parser_id=parser.id)
     if error:
         return error
+    if "enum_fields" in data:
+        error = _apply_enum_fields(enum, data.get("enum_fields") or [])
+        if error:
+            db.session.rollback()
+            return error
 
-    return jsonify({"message": "Enum created", "id": enum.id}), 201
+    db.session.commit()
+    return jsonify({"enum_id": enum.id}), 201
+
+
+@enums_bp.route('/parsers/<string:parser_name>/enums', methods=['PUT'])
+def associate_enum_with_parser(parser_name):
+    parser, error = _get_parser(parser_name)
+    if error:
+        return error
+
+    data = request.get_json() or {}
+    enum_id = data.get("enum_id")
+    if enum_id is None:
+        return jsonify({"error": "enum_id is required"}), 400
+
+    enum, error = _get_enum(enum_id)
+    if error:
+        return error
+
+    enum.parser_id = parser.id
+    db.session.commit()
+    return '', 204
+
+
+@enums_bp.route('/parsers/<string:parser_name>/enums', methods=['DELETE'])
+def disassociate_enum_from_parser(parser_name):
+    parser, error = _get_parser(parser_name)
+    if error:
+        return error
+
+    data = request.get_json() or {}
+    enum_id = data.get("enum_id")
+    if enum_id is None:
+        return jsonify({"error": "enum_id is required"}), 400
+
+    enum, error = _get_enum(enum_id)
+    if error:
+        return error
+
+    if enum.parser_id != parser.id:
+        return jsonify({"error": "Enum does not belong to this parser"}), 404
+
+    enum.parser_id = None
+    db.session.commit()
+    return '', 204
 
 
 @enums_bp.route('/enums/<int:enum_id>/enumvalues', methods=['GET'])
@@ -237,8 +323,8 @@ def get_enum_values(enum_id):
 
     values = EnumValue.query.filter_by(enum_id=enum.id).all()
     return jsonify({
-        "number_of_enumvalues": len(values),
-        "enumvalues": [val.as_dict() for val in values],
+        "number_of_values": len(values),
+        "enums": [enum_value_docx_dict(val) for val in values],
     }), 200
 
 
@@ -250,7 +336,7 @@ def add_enum_value(enum_id):
 
     data = request.get_json() or {}
     payload = _normalize_enum_value_payload(data)
-    payload, error = _build_enum_value_payload(payload, enum_id=enum.id)
+    payload, error = _build_enum_value_payload(payload, enum_id=enum.id, require_enum_id=True)
     if error:
         return error
 
@@ -263,15 +349,58 @@ def add_enum_value(enum_id):
     )
     db.session.add(new_value)
     db.session.commit()
-    return jsonify({"message": "Enum value created", "id": new_value.id}), 201
+    return jsonify({"enum_field_id": new_value.id}), 201
+
+
+@enums_bp.route('/enums/<int:enum_id>/enumvalues', methods=['PUT'])
+def associate_enum_value(enum_id):
+    enum, error = _get_enum(enum_id)
+    if error:
+        return error
+
+    data = request.get_json() or {}
+    value_id = data.get("enum_field_id")
+    if value_id is None:
+        return jsonify({"error": "enum_field_id is required"}), 400
+
+    val, error = _get_enum_value(value_id)
+    if error:
+        return error
+
+    val.enum_id = enum.id
+    db.session.commit()
+    return '', 204
+
+
+@enums_bp.route('/enums/<int:enum_id>/enumvalues', methods=['DELETE'])
+def disassociate_enum_value(enum_id):
+    enum, error = _get_enum(enum_id)
+    if error:
+        return error
+
+    data = request.get_json() or {}
+    value_id = data.get("enum_field_id")
+    if value_id is None:
+        return jsonify({"error": "enum_field_id is required"}), 400
+
+    val, error = _get_enum_value(value_id)
+    if error:
+        return error
+
+    if val.enum_id != enum.id:
+        return jsonify({"error": "Enum value not associated with this enum"}), 404
+
+    val.enum_id = None
+    db.session.commit()
+    return '', 204
 
 
 @enums_bp.route('/enumvalues', methods=['GET'])
 def list_enum_values():
     values = EnumValue.query.all()
     return jsonify({
-        "number_of_enumvalues": len(values),
-        "enumvalues": [val.as_dict() for val in values],
+        "number_of_values": len(values),
+        "enums": [enum_value_docx_dict(val) for val in values],
     }), 200
 
 
@@ -292,7 +421,7 @@ def create_enum_value():
     )
     db.session.add(new_value)
     db.session.commit()
-    return jsonify({"message": "Enum value created", "id": new_value.id}), 201
+    return jsonify({"enum_field_id": new_value.id}), 201
 
 
 @enums_bp.route('/enumvalues/<int:value_id>', methods=['GET'])
@@ -300,7 +429,7 @@ def get_enum_value(value_id):
     val, error = _get_enum_value(value_id)
     if error:
         return error
-    return jsonify(val.as_dict()), 200
+    return jsonify(enum_value_docx_dict(val)), 200
 
 
 @enums_bp.route('/enumvalues/<int:value_id>', methods=['PUT'])
@@ -327,7 +456,7 @@ def update_enum_value(value_id):
     val.log_value = merged.get("log_value")
     val.field_note = merged.get("field_note")
     db.session.commit()
-    return jsonify({"message": "Enum value updated"}), 200
+    return '', 204
 
 
 @enums_bp.route('/enumvalues/<int:value_id>', methods=['DELETE'])
@@ -335,9 +464,10 @@ def delete_enum_value(value_id):
     val, error = _get_enum_value(value_id)
     if error:
         return error
+    impacted = [val.enum_id] if val.enum_id is not None else []
     db.session.delete(val)
     db.session.commit()
-    return '', 204
+    return jsonify({"enums_impacted": impacted}), 200
 
 
 # Legacy compatibility routes (configuration-scoped + /values)
@@ -350,7 +480,7 @@ def get_enums_for_configuration(parser_name):
     enums = Enum.query.filter_by(parser_id=parser.id).all()
     return jsonify({
         "number_of_enums": len(enums),
-        "enums": [enum.as_dict() for enum in enums],
+        "enums": [enum_docx_dict(enum) for enum in enums],
     }), 200
 
 
@@ -366,8 +496,14 @@ def add_enum_to_configuration(parser_name):
     enum, error = _create_enum_from_payload(payload, parser_id=parser.id)
     if error:
         return error
+    if "enum_fields" in data:
+        error = _apply_enum_fields(enum, data.get("enum_fields") or [])
+        if error:
+            db.session.rollback()
+            return error
 
-    return jsonify({"message": "Enum created", "id": enum.id}), 201
+    db.session.commit()
+    return jsonify({"enum_id": enum.id}), 201
 
 
 @enums_bp.route('/enums/<int:enum_id>/values', methods=['GET'])
@@ -467,8 +603,8 @@ def get_enum_values_scoped(parser_name, enum_id):
 
     values = EnumValue.query.filter_by(enum_id=enum.id).all()
     return jsonify({
-        "number_of_enumvalues": len(values),
-        "enumvalues": [val.as_dict() for val in values],
+        "number_of_values": len(values),
+        "enums": [enum_value_docx_dict(val) for val in values],
     }), 200
 
 
@@ -488,7 +624,7 @@ def add_enum_value_scoped(parser_name, enum_id):
 
     data = request.get_json() or {}
     payload = _normalize_enum_value_payload(data)
-    payload, error = _build_enum_value_payload(payload, enum_id=enum.id)
+    payload, error = _build_enum_value_payload(payload, enum_id=enum.id, require_enum_id=True)
     if error:
         return error
 
@@ -502,7 +638,7 @@ def add_enum_value_scoped(parser_name, enum_id):
     db.session.add(new_value)
     db.session.commit()
     logging.info("[%s] Added enum value '%s' to enum %s", parser_name, payload["field_name"], enum.id)
-    return jsonify({"message": "Enum value created", "id": new_value.id}), 201
+    return jsonify({"enum_field_id": new_value.id}), 201
 
 
 @enums_bp.route('/configurations/<string:parser_name>/enums/<int:enum_id>/values/bulk', methods=['POST'])

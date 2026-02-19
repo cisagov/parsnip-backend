@@ -15,7 +15,7 @@ class TestExportConsistency:
         enum_data = TestData.get_enum_data()
         enum_response = requests.post(f"{BASE_URL}/enums", json=enum_data)
         assert enum_response.status_code == 201
-        created_items["enum"] = {"id": enum_response.json()["id"], "name": enum_data["enum_name"]}
+        created_items["enum"] = {"id": enum_response.json()["enum_id"], "name": enum_data["enum_name"]}
         
         bitfield_data = TestData.get_bitfield_data()
         bitfield_response = requests.post(f"{BASE_URL}/bitfields", json=bitfield_data)

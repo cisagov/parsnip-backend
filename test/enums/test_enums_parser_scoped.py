@@ -12,17 +12,17 @@ def test_parser_scoped_enums_roundtrip():
     enum_data = TestData.get_enum_data()
     create_enum = requests.post(f"{BASE_URL}/parsers/{parser_name}/enums", json=enum_data)
     assert create_enum.status_code == 201
-    enum_id = create_enum.json()["id"]
+    enum_id = create_enum.json()["enum_id"]
 
     list_response = requests.get(f"{BASE_URL}/parsers/{parser_name}/enums")
     assert list_response.status_code == 200
     payload = list_response.json()
     assert payload["number_of_enums"] == 1
     assert payload["enums"][0]["enum_id"] == enum_id
-    assert payload["enums"][0]["parser_id"] == parser_id
 
     delete_enum = requests.delete(f"{BASE_URL}/enums/{enum_id}")
-    assert delete_enum.status_code == 204
+    assert delete_enum.status_code == 200
+    assert parser_name in delete_enum.json()["impacted_parsers"]
 
     delete_parser = requests.delete(f"{BASE_URL}/parsers/{parser_name}")
     assert delete_parser.status_code == 204

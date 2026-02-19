@@ -43,7 +43,7 @@ class EnumValue(db.Model):
     """Single value within an Enum (name/value/log/notes)."""
     __tablename__ = 'enum_values'
     id = db.Column(db.Integer, primary_key=True)
-    enum_id = db.Column(db.Integer, db.ForeignKey('enums.id'), nullable=False)
+    enum_id = db.Column(db.Integer, db.ForeignKey('enums.id'), nullable=True)
     field_name = db.Column(db.String, nullable=False)
     field_value = db.Column(db.String)
     log_value = db.Column(db.String)

@@ -15,8 +15,8 @@ class TestEnumsRoundtrip:
         assert create_response.status_code == 201
         
         created_enum = create_response.json()
-        assert "id" in created_enum
-        enum_id = created_enum["id"]
+        assert "enum_id" in created_enum
+        enum_id = created_enum["enum_id"]
         
         # verify creation by getting the enum back
         get_response = requests.get(f"{BASE_URL}/enums/{enum_id}")
@@ -26,7 +26,7 @@ class TestEnumsRoundtrip:
         assert retrieved_enum["enum_name"] == enum_data["enum_name"]
         assert retrieved_enum["enum_size"] == enum_data["enum_size"]
         assert retrieved_enum["enum_reference"] == enum_data["enum_reference"]
-        assert retrieved_enum["enum_notes"] == enum_data["enum_notes"]
+        assert retrieved_enum["enun_notes"] == enum_data["enum_notes"]
         assert retrieved_enum["enum_endianness"] == enum_data["enum_endianness"]
         
         # verify enum appears in export_data
@@ -41,7 +41,7 @@ class TestEnumsRoundtrip:
         
         # cleanup - delete the enum
         delete_response = requests.delete(f"{BASE_URL}/enums/{enum_id}")
-        assert delete_response.status_code == 204
+        assert delete_response.status_code == 200
         
         # verify deletion
         get_deleted_response = requests.get(f"{BASE_URL}/enums/{enum_id}")

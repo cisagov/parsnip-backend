@@ -49,6 +49,12 @@ set -o pipefail
 KEEP_DOCKER=1 ./scripts/run-demo.sh | tee docs/demo-results.md
 ```
 
+Run a single endpoint demo (examples):
+```bash
+python3 -m demo_tests.endpoint_parsers_root
+BASE_URL=http://localhost:5000 python3 -m demo_tests.endpoint_enums_root
+```
+
 **Inspect Docker logs**
 ```bash
 docker compose logs --tail=200 api

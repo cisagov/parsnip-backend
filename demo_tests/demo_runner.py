@@ -1,0 +1,1405 @@
+from __future__ import annotations
+
+import os
+from typing import Callable, Dict
+
+from ._client import DemoClient, section, show, log
+from ._fixtures import (
+    create_parser,
+    delete_parser,
+    create_configuration,
+    delete_configuration,
+    create_parser_with_configuration,
+    create_enum,
+    create_parser_enum,
+    create_config_enum,
+    delete_enum,
+    create_enum_value,
+    delete_enum_value,
+    create_bitfield,
+    create_config_bitfield,
+    delete_bitfield,
+    create_bitfield_field,
+    delete_bitfield_field,
+    create_object,
+    create_config_object,
+    delete_object,
+    create_object_field,
+    delete_object_field,
+    create_object_dependency,
+    create_switch,
+    create_scoped_switch,
+    delete_switch,
+    create_switch_dependency,
+    delete_switch_dependency,
+    create_switch_option,
+    delete_switch_option,
+    create_port_tuple,
+    create_scope,
+    create_user_type,
+    create_copyright,
+    create_porttuple_legacy,
+    create_usertype_legacy,
+    delete_porttuple_legacy,
+    delete_usertype_legacy,
+    create_enum_payload,
+    create_enum_value_payload,
+    create_bitfield_field_payload,
+    create_object_field_payload,
+    create_object_dependency_payload,
+    create_switch_dependency_payload,
+    create_switch_option_payload,
+)
+
+
+EndpointFn = Callable[[str], None]
+
+
+def demo_root_index(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET /")
+    data = client.get_json("/")
+    show("Response", data)
+
+
+def demo_root_health(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET /health")
+    data = client.get_json("/health")
+    show("Response", data)
+
+
+def demo_root_export_data(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET /export_data")
+    response = client.request("GET", "/export_data", expected=200)
+    log(f"Status: {response.status_code}")
+    log(f"Content-Type: {response.headers.get('Content-Type')}")
+    log(f"Bytes: {len(response.content)}")
+
+
+def demo_parsers_root(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET/POST /parsers")
+    before = client.get_json("/parsers")
+    show("Before", before)
+
+    parser_name, _ = create_parser(client)
+    created = client.get_json(f"/parsers/{parser_name}")
+    show("Created", created)
+
+    after = client.get_json("/parsers")
+    show("After", after)
+
+    delete_parser(client, parser_name)
+    cleanup = client.get_json("/parsers")
+    show("After cleanup", cleanup)
+
+
+def demo_parsers_item(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET/PUT/DELETE /parsers/<parser_name>")
+    parser_name, _ = create_parser(client)
+
+    retrieved = client.get_json(f"/parsers/{parser_name}")
+    show("GET", retrieved)
+
+    config_name, config_id = create_configuration(client)
+    updated = client.put_json(f"/parsers/{parser_name}", {"configuration_id": config_id}, expected=200)
+    show("PUT", updated)
+
+    retrieved_after = client.get_json(f"/parsers/{parser_name}")
+    show("GET after update", retrieved_after)
+
+    delete_parser(client, parser_name)
+    delete_configuration(client, config_name)
+    missing = client.request("GET", f"/parsers/{parser_name}", expected=404)
+    show("After delete", missing.json())
+
+
+def demo_parsers_configuration(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET/POST /parsers/<parser_name>/configuration")
+    parser_name, _ = create_parser(client)
+
+    missing = client.request("GET", f"/parsers/{parser_name}/configuration", expected=404)
+    show("Before", missing.json())
+
+    created = client.post_json(
+        f"/parsers/{parser_name}/configuration",
+        {
+            "entry_point": "parse_demo",
+            "uses_tcp_ip": True,
+            "uses_layer_2": False,
+            "uses_udp": False,
+            "scope": ["general"],
+        },
+        expected=201,
+    )
+    show("POST", created)
+
+    retrieved = client.get_json(f"/parsers/{parser_name}/configuration")
+    show("After", retrieved)
+
+    delete_parser(client, parser_name)
+    delete_configuration(client, parser_name)
+    missing_after = client.request("GET", f"/parsers/{parser_name}/configuration", expected=404)
+    show("After cleanup", missing_after.json())
+
+
+def demo_parsers_enums(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET/POST /parsers/<parser_name>/enums")
+    parser_name, _ = create_parser(client)
+
+    before = client.get_json(f"/parsers/{parser_name}/enums")
+    show("Before", before)
+
+    enum_id, payload = create_parser_enum(client, parser_name)
+    show("POST payload", payload)
+
+    after = client.get_json(f"/parsers/{parser_name}/enums")
+    show("After", after)
+
+    delete_enum(client, enum_id)
+    delete_parser(client, parser_name)
+
+
+def demo_port_tuple_root(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET/POST /port_tuple")
+    config_name, config_id = create_configuration(client)
+
+    before = client.get_json("/port_tuple")
+    show("Before", before)
+
+    created_id, payload = create_port_tuple(client, configuration_id=config_id)
+    show("POST payload", payload)
+
+    after = client.get_json("/port_tuple")
+    show("After", after)
+
+    delete_configuration(client, config_name)
+
+
+def demo_scopes_root(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET/POST /scopes")
+    config_name, config_id = create_configuration(client)
+
+    before = client.get_json("/scopes")
+    show("Before", before)
+
+    created_id, payload = create_scope(client, configuration_id=config_id)
+    show("POST payload", payload)
+
+    after = client.get_json("/scopes")
+    show("After", after)
+
+    delete_configuration(client, config_name)
+
+
+def demo_user_types_root(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET/POST /user_types")
+    config_name, config_id = create_configuration(client)
+
+    before = client.get_json("/user_types")
+    show("Before", before)
+
+    created_id, payload = create_user_type(client, configuration_id=config_id)
+    show("POST payload", payload)
+
+    after = client.get_json("/user_types")
+    show("After", after)
+
+    delete_configuration(client, config_name)
+
+
+def demo_copyright_root(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET/POST /copyright")
+    config_name, config_id = create_configuration(client)
+
+    before = client.get_json("/copyright")
+    show("Before", before)
+
+    created_id, payload = create_copyright(client, configuration_id=config_id)
+    show("POST payload", payload)
+
+    after = client.get_json("/copyright")
+    show("After", after)
+
+    delete_configuration(client, config_name)
+
+
+def demo_config_port_tuple(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET/POST /configuration/<id>/port_tuple")
+    config_name, config_id = create_configuration(client)
+
+    before = client.get_json(f"/configuration/{config_id}/port_tuple")
+    show("Before", before)
+
+    created = client.post_json(f"/configuration/{config_id}/port_tuple", {"protocol": "tcp", "port": 8080}, expected=201)
+    show("POST", created)
+
+    after = client.get_json(f"/configuration/{config_id}/port_tuple")
+    show("After", after)
+
+    delete_configuration(client, config_name)
+
+
+def demo_config_scope(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET/POST /configuration/<id>/scope")
+    config_name, config_id = create_configuration(client)
+
+    before = client.get_json(f"/configuration/{config_id}/scope")
+    show("Before", before)
+
+    created = client.post_json(f"/configuration/{config_id}/scope", {"name": "demo"}, expected=201)
+    show("POST", created)
+
+    after = client.get_json(f"/configuration/{config_id}/scope")
+    show("After", after)
+
+    delete_configuration(client, config_name)
+
+
+def demo_config_user_types(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET/POST /configuration/<id>/user_types")
+    config_name, config_id = create_configuration(client)
+
+    before = client.get_json(f"/configuration/{config_id}/user_types")
+    show("Before", before)
+
+    payload = {"type_name": "DemoType", "func_name": "demo_fn", "return_type": "uint"}
+    created = client.post_json(f"/configuration/{config_id}/user_types", payload, expected=201)
+    show("POST", created)
+
+    after = client.get_json(f"/configuration/{config_id}/user_types")
+    show("After", after)
+
+    delete_configuration(client, config_name)
+
+
+def demo_config_copyright(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET/POST /configuration/<id>/copyright")
+    config_name, config_id = create_configuration(client)
+
+    before = client.get_json(f"/configuration/{config_id}/copyright")
+    show("Before", before)
+
+    payload = {
+        "copyright_holder_name": "Demo Holder",
+        "copyright_contact_email": "demo@example.com",
+        "license": "MIT",
+    }
+    created = client.post_json(f"/configuration/{config_id}/copyright", payload, expected=201)
+    show("POST", created)
+
+    after = client.get_json(f"/configuration/{config_id}/copyright")
+    show("After", after)
+
+    delete_configuration(client, config_name)
+
+
+def demo_configurations_root(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET/POST /configurations")
+    before = client.get_json("/configurations")
+    show("Before", before)
+
+    config_name, _ = create_configuration(client)
+    after = client.get_json("/configurations")
+    show("After", after)
+
+    delete_configuration(client, config_name)
+    cleanup = client.get_json("/configurations")
+    show("After cleanup", cleanup)
+
+
+def demo_configurations_item(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET/PUT/DELETE /configurations/<parser_name>")
+    config_name, _ = create_configuration(client)
+
+    retrieved = client.get_json(f"/configurations/{config_name}")
+    show("GET", retrieved)
+
+    update_payload = {
+        "entry_point": "parse_updated",
+        "uses_tcp_ip": True,
+        "uses_layer_2": False,
+        "uses_udp": False,
+        "scope": ["general", "demo"],
+    }
+    updated = client.put_json(f"/configurations/{config_name}", update_payload, expected=200)
+    show("PUT", updated)
+
+    retrieved_after = client.get_json(f"/configurations/{config_name}")
+    show("GET after update", retrieved_after)
+
+    delete_configuration(client, config_name)
+    missing = client.request("GET", f"/configurations/{config_name}", expected=404)
+    show("After delete", missing.json())
+
+
+def demo_configurations_download(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET /configurations/<parser_name>/download")
+    config_name, _ = create_configuration(client)
+
+    response = client.request("GET", f"/configurations/{config_name}/download", expected=200)
+    log(f"Status: {response.status_code}")
+    log(f"Bytes: {len(response.content)}")
+
+    delete_configuration(client, config_name)
+
+
+def demo_porttuples_root(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET/POST /porttuples")
+    before = client.get_json("/porttuples")
+    show("Before", before)
+
+    porttuple_id, payload = create_porttuple_legacy(client)
+    show("POST payload", payload)
+
+    after = client.get_json("/porttuples")
+    show("After", after)
+
+    delete_porttuple_legacy(client, porttuple_id)
+
+
+def demo_porttuples_item(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET/PUT/DELETE /porttuples/<id>")
+    porttuple_id, _ = create_porttuple_legacy(client)
+
+    retrieved = client.get_json(f"/porttuples/{porttuple_id}")
+    show("GET", retrieved)
+
+    client.request("PUT", f"/porttuples/{porttuple_id}", json_body={"protocol": "tcp", "port": 8443}, expected=204)
+    show("PUT", "No content (204)")
+
+    retrieved_after = client.get_json(f"/porttuples/{porttuple_id}")
+    show("GET after update", retrieved_after)
+
+    delete_porttuple_legacy(client, porttuple_id)
+    missing = client.request("GET", f"/porttuples/{porttuple_id}", expected=404)
+    show("After delete", DemoClient._safe_json(missing))
+
+
+def demo_usertypes_root(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET/POST /usertypes")
+    before = client.get_json("/usertypes")
+    show("Before", before)
+
+    usertype_id, payload = create_usertype_legacy(client)
+    show("POST payload", payload)
+
+    after = client.get_json("/usertypes")
+    show("After", after)
+
+    delete_usertype_legacy(client, usertype_id)
+
+
+def demo_usertypes_item(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET/PUT/DELETE /usertypes/<id>")
+    usertype_id, _ = create_usertype_legacy(client)
+
+    retrieved = client.get_json(f"/usertypes/{usertype_id}")
+    show("GET", retrieved)
+
+    client.request(
+        "PUT",
+        f"/usertypes/{usertype_id}",
+        json_body={"type_name": "UpdatedType", "func_name": "updated_fn", "return_type": "uint"},
+        expected=204,
+    )
+    show("PUT", "No content (204)")
+
+    retrieved_after = client.get_json(f"/usertypes/{usertype_id}")
+    show("GET after update", retrieved_after)
+
+    delete_usertype_legacy(client, usertype_id)
+    missing = client.request("GET", f"/usertypes/{usertype_id}", expected=404)
+    show("After delete", DemoClient._safe_json(missing))
+
+
+def demo_enums_root(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET/POST /enums")
+    before = client.get_json("/enums")
+    show("Before", before)
+
+    enum_id, payload = create_enum(client)
+    show("POST payload", payload)
+
+    after = client.get_json("/enums")
+    show("After", after)
+
+    delete_enum(client, enum_id)
+
+
+def demo_enums_item(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET/PUT/DELETE /enums/<id>")
+    enum_id, payload = create_enum(client)
+
+    retrieved = client.get_json(f"/enums/{enum_id}")
+    show("GET", retrieved)
+
+    update_payload = {
+        "enum_name": payload["enum_name"],
+        "enum_reference": "Updated",
+        "enum_notes": "Updated notes",
+        "enum_size": 16,
+        "enum_endianness": "big",
+    }
+    updated = client.put_json(f"/enums/{enum_id}", update_payload, expected=200)
+    show("PUT", updated)
+
+    retrieved_after = client.get_json(f"/enums/{enum_id}")
+    show("GET after update", retrieved_after)
+
+    delete_enum(client, enum_id)
+    missing = client.request("GET", f"/enums/{enum_id}", expected=404)
+    show("After delete", missing.json())
+
+
+def demo_enums_enumvalues(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET/POST /enums/<id>/enumvalues")
+    enum_id, _ = create_enum(client)
+
+    before = client.get_json(f"/enums/{enum_id}/enumvalues")
+    show("Before", before)
+
+    value_id, payload = create_enum_value(client, enum_id)
+    show("POST payload", payload)
+
+    after = client.get_json(f"/enums/{enum_id}/enumvalues")
+    show("After", after)
+
+    delete_enum_value(client, value_id)
+    delete_enum(client, enum_id)
+
+
+def demo_enumvalues_root(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET/POST /enumvalues")
+    enum_id, _ = create_enum(client)
+
+    before = client.get_json("/enumvalues")
+    show("Before", before)
+
+    payload = create_enum_value_payload()
+    payload["enum_id"] = enum_id
+    created = client.post_json("/enumvalues", payload, expected=201)
+    show("POST", created)
+
+    after = client.get_json("/enumvalues")
+    show("After", after)
+
+    delete_enum_value(client, created["id"])
+    delete_enum(client, enum_id)
+
+
+def demo_enumvalues_item(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET/PUT/DELETE /enumvalues/<id>")
+    enum_id, _ = create_enum(client)
+    value_id, payload = create_enum_value(client, enum_id)
+
+    retrieved = client.get_json(f"/enumvalues/{value_id}")
+    show("GET", retrieved)
+
+    update_payload = {
+        "enum_field_name": payload["enum_field_name"],
+        "enum_field_value": "2",
+        "enum_log_value": "ENUM_TWO",
+        "enum_field_note": "Updated",
+    }
+    updated = client.put_json(f"/enumvalues/{value_id}", update_payload, expected=200)
+    show("PUT", updated)
+
+    retrieved_after = client.get_json(f"/enumvalues/{value_id}")
+    show("GET after update", retrieved_after)
+
+    delete_enum_value(client, value_id)
+    delete_enum(client, enum_id)
+    missing = client.request("GET", f"/enumvalues/{value_id}", expected=404)
+    show("After delete", missing.json())
+
+
+def demo_enums_values_alias(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET/POST /enums/<id>/values (alias)")
+    enum_id, _ = create_enum(client)
+
+    before = client.get_json(f"/enums/{enum_id}/values")
+    show("Before", before)
+
+    payload = create_enum_value_payload()
+    created = client.post_json(f"/enums/{enum_id}/values", payload, expected=201)
+    show("POST", created)
+
+    after = client.get_json(f"/enums/{enum_id}/values")
+    show("After", after)
+
+    delete_enum_value(client, created["id"])
+    delete_enum(client, enum_id)
+
+
+def demo_enums_values_bulk(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("POST /enums/<id>/values/bulk")
+    enum_id, _ = create_enum(client)
+
+    values = [create_enum_value_payload(), create_enum_value_payload()]
+    created = client.post_json(f"/enums/{enum_id}/values/bulk", {"values": values}, expected=201)
+    show("POST", created)
+
+    after = client.get_json(f"/enums/{enum_id}/values")
+    show("After", after)
+
+    for val in after["enumvalues"]:
+        delete_enum_value(client, val["enum_field_id"])
+    delete_enum(client, enum_id)
+
+
+def demo_config_enums_root(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET/POST /configurations/<parser_name>/enums")
+    config_name, _ = create_configuration(client)
+
+    before = client.get_json(f"/configurations/{config_name}/enums")
+    show("Before", before)
+
+    enum_id, payload = create_config_enum(client, config_name)
+    show("POST payload", payload)
+
+    after = client.get_json(f"/configurations/{config_name}/enums")
+    show("After", after)
+
+    delete_enum(client, enum_id)
+    delete_parser(client, config_name)
+    delete_configuration(client, config_name)
+
+
+def demo_config_enums_values(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET/POST /configurations/<parser_name>/enums/<id>/values")
+    config_name, _ = create_configuration(client)
+
+    enum_id, _ = create_config_enum(client, config_name)
+
+    before = client.get_json(f"/configurations/{config_name}/enums/{enum_id}/values")
+    show("Before", before)
+
+    payload = create_enum_value_payload()
+    created = client.post_json(f"/configurations/{config_name}/enums/{enum_id}/values", payload, expected=201)
+    show("POST", created)
+
+    after = client.get_json(f"/configurations/{config_name}/enums/{enum_id}/values")
+    show("After", after)
+
+    client.delete(f"/configurations/{config_name}/enums/{enum_id}/values/{created['id']}", expected=204)
+    delete_enum(client, enum_id)
+    delete_parser(client, config_name)
+    delete_configuration(client, config_name)
+
+
+def demo_config_enums_values_bulk(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("POST /configurations/<parser_name>/enums/<id>/values/bulk")
+    config_name, _ = create_configuration(client)
+
+    enum_id, _ = create_config_enum(client, config_name)
+
+    values = [create_enum_value_payload(), create_enum_value_payload()]
+    created = client.post_json(
+        f"/configurations/{config_name}/enums/{enum_id}/values/bulk",
+        {"values": values},
+        expected=201,
+    )
+    show("POST", created)
+
+    after = client.get_json(f"/configurations/{config_name}/enums/{enum_id}/values")
+    show("After", after)
+
+    for val in after["enumvalues"]:
+        client.delete(f"/configurations/{config_name}/enums/{enum_id}/values/{val['enum_field_id']}", expected=204)
+    delete_enum(client, enum_id)
+    delete_parser(client, config_name)
+    delete_configuration(client, config_name)
+
+
+def demo_config_enums_values_item(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET/PUT/DELETE /configurations/<parser_name>/enums/<id>/values/<value_id>")
+    config_name, _ = create_configuration(client)
+
+    enum_id, _ = create_config_enum(client, config_name)
+    value_id, payload = create_enum_value(client, enum_id)
+
+    retrieved = client.get_json(f"/configurations/{config_name}/enums/{enum_id}/values/{value_id}")
+    show("GET", retrieved)
+
+    update_payload = {
+        "enum_field_name": payload["enum_field_name"],
+        "enum_field_value": "9",
+        "enum_log_value": "ENUM_NINE",
+        "enum_field_note": "Updated",
+    }
+    updated = client.put_json(
+        f"/configurations/{config_name}/enums/{enum_id}/values/{value_id}",
+        update_payload,
+        expected=200,
+    )
+    show("PUT", updated)
+
+    retrieved_after = client.get_json(f"/configurations/{config_name}/enums/{enum_id}/values/{value_id}")
+    show("GET after update", retrieved_after)
+
+    client.delete(f"/configurations/{config_name}/enums/{enum_id}/values/{value_id}", expected=204)
+    delete_enum(client, enum_id)
+    delete_parser(client, config_name)
+    delete_configuration(client, config_name)
+
+
+def demo_enums_download(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET /enums/download")
+    enum_id, _ = create_enum(client)
+
+    response = client.request("GET", "/enums/download", expected=200)
+    log(f"Status: {response.status_code}")
+    log(f"Bytes: {len(response.content)}")
+
+    delete_enum(client, enum_id)
+
+
+def demo_config_enums_download(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET /configurations/<parser_name>/enums/download")
+    config_name, _ = create_configuration(client)
+    enum_id, _ = create_config_enum(client, config_name)
+
+    response = client.request("GET", f"/configurations/{config_name}/enums/download", expected=200)
+    log(f"Status: {response.status_code}")
+    log(f"Bytes: {len(response.content)}")
+
+    delete_enum(client, enum_id)
+    delete_parser(client, config_name)
+    delete_configuration(client, config_name)
+
+
+def demo_bitfields_root(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET/POST /bitfields")
+    before = client.get_json("/bitfields")
+    show("Before", before)
+
+    bitfield_id, payload = create_bitfield(client)
+    show("POST payload", payload)
+
+    after = client.get_json("/bitfields")
+    show("After", after)
+
+    delete_bitfield(client, bitfield_id)
+
+
+def demo_bitfields_item(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET/PUT/DELETE /bitfields/<id>")
+    bitfield_id, payload = create_bitfield(client)
+
+    retrieved = client.get_json(f"/bitfields/{bitfield_id}")
+    show("GET", retrieved)
+
+    update_payload = {
+        "bitfield_name": payload["bitfield_name"],
+        "bitfield_reference": "Updated",
+        "bitfield_note": "Updated",
+        "bitfield_size": 16,
+        "endianness": "big",
+    }
+    updated = client.put_json(f"/bitfields/{bitfield_id}", update_payload, expected=200)
+    show("PUT", updated)
+
+    retrieved_after = client.get_json(f"/bitfields/{bitfield_id}")
+    show("GET after update", retrieved_after)
+
+    delete_bitfield(client, bitfield_id)
+    missing = client.request("GET", f"/bitfields/{bitfield_id}", expected=404)
+    show("After delete", missing.json())
+
+
+def demo_config_bitfields_root(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET/POST /configurations/<parser_name>/bitfields")
+    config_name, _ = create_configuration(client)
+
+    before = client.get_json(f"/configurations/{config_name}/bitfields")
+    show("Before", before)
+
+    bitfield_id, payload = create_config_bitfield(client, config_name)
+    show("POST payload", payload)
+
+    after = client.get_json(f"/configurations/{config_name}/bitfields")
+    show("After", after)
+
+    delete_bitfield(client, bitfield_id)
+    delete_configuration(client, config_name)
+
+
+def demo_bitfield_fields_root(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET/POST /bitfields/<bitfield_id>/fields")
+    bitfield_id, _ = create_bitfield(client)
+
+    before = client.get_json(f"/bitfields/{bitfield_id}/fields")
+    show("Before", before)
+
+    field_id, payload = create_bitfield_field(client, bitfield_id)
+    show("POST payload", payload)
+
+    after = client.get_json(f"/bitfields/{bitfield_id}/fields")
+    show("After", after)
+
+    delete_bitfield_field(client, field_id)
+    delete_bitfield(client, bitfield_id)
+
+
+def demo_bitfield_fields_item(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("PUT/DELETE /bitfield-fields/<field_id>")
+    bitfield_id, _ = create_bitfield(client)
+    field_id, _ = create_bitfield_field(client, bitfield_id)
+
+    update_payload = create_bitfield_field_payload()
+    update_payload["field_name"] = "UpdatedField"
+    updated = client.put_json(f"/bitfield-fields/{field_id}", update_payload, expected=200)
+    show("PUT", updated)
+
+    after = client.get_json(f"/bitfields/{bitfield_id}/fields")
+    show("Fields after update", after)
+
+    delete_bitfield_field(client, field_id)
+    delete_bitfield(client, bitfield_id)
+
+
+def demo_config_bitfield_fields_root(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET/POST /configurations/<parser_name>/bitfields/<id>/fields")
+    config_name, _ = create_configuration(client)
+    bitfield_id, _ = create_config_bitfield(client, config_name)
+
+    before = client.get_json(f"/configurations/{config_name}/bitfields/{bitfield_id}/fields")
+    show("Before", before)
+
+    payload = create_bitfield_field_payload()
+    created = client.post_json(
+        f"/configurations/{config_name}/bitfields/{bitfield_id}/fields",
+        payload,
+        expected=201,
+    )
+    show("POST", created)
+
+    after = client.get_json(f"/configurations/{config_name}/bitfields/{bitfield_id}/fields")
+    show("After", after)
+
+    delete_bitfield_field(client, created["id"])
+    delete_bitfield(client, bitfield_id)
+    delete_configuration(client, config_name)
+
+
+def demo_config_bitfield_fields_item(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET/PUT/DELETE /configurations/<parser_name>/bitfields/<id>/fields/<field_id>")
+    config_name, _ = create_configuration(client)
+    bitfield_id, _ = create_config_bitfield(client, config_name)
+    field_id, _ = create_bitfield_field(client, bitfield_id)
+
+    retrieved = client.get_json(
+        f"/configurations/{config_name}/bitfields/{bitfield_id}/fields/{field_id}"
+    )
+    show("GET", retrieved)
+
+    update_payload = create_bitfield_field_payload()
+    update_payload["field_name"] = "UpdatedField"
+    updated = client.put_json(
+        f"/configurations/{config_name}/bitfields/{bitfield_id}/fields/{field_id}",
+        update_payload,
+        expected=200,
+    )
+    show("PUT", updated)
+
+    retrieved_after = client.get_json(
+        f"/configurations/{config_name}/bitfields/{bitfield_id}/fields/{field_id}"
+    )
+    show("GET after update", retrieved_after)
+
+    client.delete(
+        f"/configurations/{config_name}/bitfields/{bitfield_id}/fields/{field_id}",
+        expected=204,
+    )
+    delete_bitfield(client, bitfield_id)
+    delete_configuration(client, config_name)
+
+
+def demo_bitfields_download(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET /bitfields/download")
+    bitfield_id, _ = create_bitfield(client)
+
+    response = client.request("GET", "/bitfields/download", expected=200)
+    log(f"Status: {response.status_code}")
+    log(f"Bytes: {len(response.content)}")
+
+    delete_bitfield(client, bitfield_id)
+
+
+def demo_objects_root(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET/POST /objects")
+    before = client.get_json("/objects")
+    show("Before", before)
+
+    name, _, payload = create_object(client)
+    show("POST payload", payload)
+
+    after = client.get_json("/objects")
+    show("After", after)
+
+    delete_object(client, name)
+
+
+def demo_objects_item(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET/PUT/DELETE /objects/<name>")
+    name, _, payload = create_object(client)
+
+    retrieved = client.get_json(f"/objects/{name}")
+    show("GET", retrieved)
+
+    update_payload = {
+        "name": name,
+        "reference": "Updated",
+        "note": "Updated",
+        "log_independently": False,
+        "log_with_parent": True,
+        "endianness": "little",
+        "scope": "general",
+    }
+    updated = client.put_json(f"/objects/{name}", update_payload, expected=200)
+    show("PUT", updated)
+
+    retrieved_after = client.get_json(f"/objects/{name}")
+    show("GET after update", retrieved_after)
+
+    delete_object(client, name)
+    missing = client.request("GET", f"/objects/{name}", expected=404)
+    show("After delete", missing.json())
+
+
+def demo_config_objects_root(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET/POST /configurations/<parser_name>/objects")
+    config_name, _ = create_configuration(client)
+
+    before = client.get_json(f"/configurations/{config_name}/objects")
+    show("Before", before)
+
+    name, _, payload = create_config_object(client, config_name)
+    show("POST payload", payload)
+
+    after = client.get_json(f"/configurations/{config_name}/objects")
+    show("After", after)
+
+    delete_object(client, name)
+    delete_configuration(client, config_name)
+
+
+def demo_objects_download(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET /objects/download")
+    name, _, _ = create_object(client)
+
+    response = client.request("GET", "/objects/download", expected=200)
+    log(f"Status: {response.status_code}")
+    log(f"Bytes: {len(response.content)}")
+
+    delete_object(client, name)
+
+
+def demo_config_objects_download(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET /configurations/<parser_name>/objects/download")
+    config_name, _ = create_configuration(client)
+    name, _, _ = create_config_object(client, config_name)
+
+    response = client.request("GET", f"/configurations/{config_name}/objects/download", expected=200)
+    log(f"Status: {response.status_code}")
+    log(f"Bytes: {len(response.content)}")
+
+    delete_object(client, name)
+    delete_configuration(client, config_name)
+
+
+def demo_object_fields_root(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("POST /objects/<object_id>/fields")
+    name, object_id, _ = create_object(client)
+
+    before = client.get_json(f"/objects/{name}")
+    show("Before", before)
+
+    field_id, payload = create_object_field(client, object_id)
+    show("POST payload", payload)
+
+    after = client.get_json(f"/objects/{name}")
+    show("After", after)
+
+    delete_object_field(client, field_id)
+    delete_object(client, name)
+
+
+def demo_object_fields_bulk(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("POST /objects/<object_id>/fields/bulk")
+    name, object_id, _ = create_object(client)
+
+    fields = [create_object_field_payload(), create_object_field_payload()]
+    created = client.post_json(f"/objects/{object_id}/fields/bulk", {"fields": fields}, expected=201)
+    show("POST", created)
+
+    after = client.get_json(f"/objects/{name}")
+    show("After", after)
+
+    for field_id in created["ids"]:
+        delete_object_field(client, field_id)
+    delete_object(client, name)
+
+
+def demo_object_fields_item(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("PUT/DELETE /object-fields/<field_id>")
+    name, object_id, _ = create_object(client)
+    field_id, _ = create_object_field(client, object_id)
+
+    update_payload = create_object_field_payload()
+    update_payload["name"] = "UpdatedField"
+    updated = client.put_json(f"/object-fields/{field_id}", update_payload, expected=200)
+    show("PUT", updated)
+
+    after = client.get_json(f"/objects/{name}")
+    show("After", after)
+
+    delete_object_field(client, field_id)
+    delete_object(client, name)
+
+
+def demo_object_dependencies_root(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("POST /objects/<object_id>/dependencies")
+    name, object_id, _ = create_object(client)
+
+    before = client.get_json(f"/objects/{name}")
+    show("Before", before)
+
+    dep_id, payload = create_object_dependency(client, object_id)
+    show("POST payload", payload)
+
+    after = client.get_json(f"/objects/{name}")
+    show("After", after)
+
+    delete_object(client, name)
+
+
+def demo_config_object_fields_root(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET/POST /configurations/<parser_name>/objects/<object_id>/fields")
+    config_name, _ = create_configuration(client)
+    name, object_id, _ = create_config_object(client, config_name)
+
+    before = client.get_json(f"/configurations/{config_name}/objects/{object_id}/fields")
+    show("Before", before)
+
+    payload = create_object_field_payload()
+    created = client.post_json(
+        f"/configurations/{config_name}/objects/{object_id}/fields", payload, expected=201
+    )
+    show("POST", created)
+
+    after = client.get_json(f"/configurations/{config_name}/objects/{object_id}/fields")
+    show("After", after)
+
+    delete_object_field(client, created["id"])
+    delete_object(client, name)
+    delete_configuration(client, config_name)
+
+
+def demo_config_object_fields_bulk(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("POST /configurations/<parser_name>/objects/<object_id>/fields/bulk")
+    config_name, _ = create_configuration(client)
+    name, object_id, _ = create_config_object(client, config_name)
+
+    fields = [create_object_field_payload(), create_object_field_payload()]
+    created = client.post_json(
+        f"/configurations/{config_name}/objects/{object_id}/fields/bulk",
+        {"fields": fields},
+        expected=201,
+    )
+    show("POST", created)
+
+    after = client.get_json(f"/configurations/{config_name}/objects/{object_id}/fields")
+    show("After", after)
+
+    for field_id in created["ids"]:
+        delete_object_field(client, field_id)
+    delete_object(client, name)
+    delete_configuration(client, config_name)
+
+
+def demo_config_object_fields_item(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET/PUT/DELETE /configurations/<parser_name>/objects/<object_id>/fields/<field_id>")
+    config_name, _ = create_configuration(client)
+    name, object_id, _ = create_config_object(client, config_name)
+    field_id, _ = create_object_field(client, object_id)
+
+    retrieved = client.get_json(
+        f"/configurations/{config_name}/objects/{object_id}/fields/{field_id}"
+    )
+    show("GET", retrieved)
+
+    update_payload = create_object_field_payload()
+    update_payload["name"] = "UpdatedField"
+    updated = client.put_json(
+        f"/configurations/{config_name}/objects/{object_id}/fields/{field_id}",
+        update_payload,
+        expected=200,
+    )
+    show("PUT", updated)
+
+    retrieved_after = client.get_json(
+        f"/configurations/{config_name}/objects/{object_id}/fields/{field_id}"
+    )
+    show("GET after update", retrieved_after)
+
+    client.delete(
+        f"/configurations/{config_name}/objects/{object_id}/fields/{field_id}",
+        expected=204,
+    )
+    delete_object(client, name)
+    delete_configuration(client, config_name)
+
+
+def demo_switches_root(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET /switches")
+    before = client.get_json("/switches")
+    show("Before", before)
+
+    name, object_id, _ = create_object(client)
+    switch_id, _ = create_switch(client, object_id)
+
+    after = client.get_json("/switches")
+    show("After", after)
+
+    delete_switch(client, switch_id)
+    delete_object(client, name)
+
+
+def demo_switches_download(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET /switches/download")
+    name, object_id, _ = create_object(client)
+    switch_id, _ = create_switch(client, object_id)
+
+    response = client.request("GET", "/switches/download", expected=200)
+    log(f"Status: {response.status_code}")
+    log(f"Bytes: {len(response.content)}")
+
+    delete_switch(client, switch_id)
+    delete_object(client, name)
+
+
+def demo_object_switches_root(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET/POST /objects/<object_id>/switches")
+    name, object_id, _ = create_object(client)
+
+    before = client.get_json(f"/objects/{object_id}/switches")
+    show("Before", before)
+
+    switch_id, payload = create_switch(client, object_id)
+    show("POST payload", payload)
+
+    after = client.get_json(f"/objects/{object_id}/switches")
+    show("After", after)
+
+    delete_switch(client, switch_id)
+    delete_object(client, name)
+
+
+def demo_switches_item(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET/PUT/DELETE /switches/<switch_id>")
+    name, object_id, _ = create_object(client)
+    switch_id, _ = create_switch(client, object_id)
+
+    retrieved = client.get_json(f"/switches/{switch_id}")
+    show("GET", retrieved)
+
+    update_payload = {"name": "UpdatedSwitch"}
+    updated = client.put_json(f"/switches/{switch_id}", update_payload, expected=200)
+    show("PUT", updated)
+
+    retrieved_after = client.get_json(f"/switches/{switch_id}")
+    show("GET after update", retrieved_after)
+
+    delete_switch(client, switch_id)
+    delete_object(client, name)
+
+    missing = client.request("GET", f"/switches/{switch_id}", expected=404)
+    show("After delete", missing.json())
+
+
+def demo_switch_dependencies_root(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET/POST /switches/<switch_id>/dependencies")
+    name, object_id, _ = create_object(client)
+    switch_id, _ = create_switch(client, object_id)
+
+    before = client.get_json(f"/switches/{switch_id}/dependencies")
+    show("Before", before)
+
+    dep_id, payload = create_switch_dependency(client, switch_id)
+    show("POST payload", payload)
+
+    after = client.get_json(f"/switches/{switch_id}/dependencies")
+    show("After", after)
+
+    delete_switch_dependency(client, dep_id)
+    delete_switch(client, switch_id)
+    delete_object(client, name)
+
+
+def demo_switch_dependencies_item(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("DELETE /switch-dependencies/<dep_id>")
+    name, object_id, _ = create_object(client)
+    switch_id, _ = create_switch(client, object_id)
+    dep_id, _ = create_switch_dependency(client, switch_id)
+
+    delete_switch_dependency(client, dep_id)
+    after = client.get_json(f"/switches/{switch_id}/dependencies")
+    show("After delete", after)
+
+    delete_switch(client, switch_id)
+    delete_object(client, name)
+
+
+def demo_switch_options_root(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET/POST /switches/<switch_id>/options")
+    name, object_id, _ = create_object(client)
+    switch_id, _ = create_switch(client, object_id)
+
+    before = client.get_json(f"/switches/{switch_id}/options")
+    show("Before", before)
+
+    option_id, payload = create_switch_option(client, switch_id)
+    show("POST payload", payload)
+
+    after = client.get_json(f"/switches/{switch_id}/options")
+    show("After", after)
+
+    delete_switch_option(client, option_id)
+    delete_switch(client, switch_id)
+    delete_object(client, name)
+
+
+def demo_switch_options_item(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("DELETE /switch-options/<option_id>")
+    name, object_id, _ = create_object(client)
+    switch_id, _ = create_switch(client, object_id)
+    option_id, _ = create_switch_option(client, switch_id)
+
+    delete_switch_option(client, option_id)
+    after = client.get_json(f"/switches/{switch_id}/options")
+    show("After delete", after)
+
+    delete_switch(client, switch_id)
+    delete_object(client, name)
+
+
+def demo_config_object_switches_root(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET/POST /configurations/<parser_name>/objects/<object_id>/switches")
+    config_name, _ = create_configuration(client)
+    name, object_id, _ = create_config_object(client, config_name)
+
+    before = client.get_json(f"/configurations/{config_name}/objects/{object_id}/switches")
+    show("Before", before)
+
+    switch_id, payload = create_scoped_switch(client, config_name, object_id)
+    show("POST payload", payload)
+
+    after = client.get_json(f"/configurations/{config_name}/objects/{object_id}/switches")
+    show("After", after)
+
+    delete_switch(client, switch_id)
+    delete_object(client, name)
+    delete_configuration(client, config_name)
+
+
+def demo_config_switch_dependencies_root(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET/POST /configurations/<parser_name>/objects/<object_id>/switches/<switch_id>/dependencies")
+    config_name, _ = create_configuration(client)
+    name, object_id, _ = create_config_object(client, config_name)
+    switch_id, _ = create_scoped_switch(client, config_name, object_id)
+
+    before = client.get_json(
+        f"/configurations/{config_name}/objects/{object_id}/switches/{switch_id}/dependencies"
+    )
+    show("Before", before)
+
+    payload = create_switch_dependency_payload()
+    created = client.post_json(
+        f"/configurations/{config_name}/objects/{object_id}/switches/{switch_id}/dependencies",
+        payload,
+        expected=201,
+    )
+    show("POST", created)
+
+    after = client.get_json(
+        f"/configurations/{config_name}/objects/{object_id}/switches/{switch_id}/dependencies"
+    )
+    show("After", after)
+
+    delete_switch_dependency(client, created["id"])
+    delete_switch(client, switch_id)
+    delete_object(client, name)
+    delete_configuration(client, config_name)
+
+
+def demo_config_switch_options_root(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET/POST /configurations/<parser_name>/objects/<object_id>/switches/<switch_id>/options")
+    config_name, _ = create_configuration(client)
+    name, object_id, _ = create_config_object(client, config_name)
+    switch_id, _ = create_scoped_switch(client, config_name, object_id)
+
+    before = client.get_json(
+        f"/configurations/{config_name}/objects/{object_id}/switches/{switch_id}/options"
+    )
+    show("Before", before)
+
+    payload = create_switch_option_payload()
+    created = client.post_json(
+        f"/configurations/{config_name}/objects/{object_id}/switches/{switch_id}/options",
+        payload,
+        expected=201,
+    )
+    show("POST", created)
+
+    after = client.get_json(
+        f"/configurations/{config_name}/objects/{object_id}/switches/{switch_id}/options"
+    )
+    show("After", after)
+
+    delete_switch_option(client, created["id"])
+    delete_switch(client, switch_id)
+    delete_object(client, name)
+    delete_configuration(client, config_name)
+
+
+ENDPOINTS: Dict[str, EndpointFn] = {
+    "root_index": demo_root_index,
+    "root_health": demo_root_health,
+    "root_export_data": demo_root_export_data,
+    "parsers_root": demo_parsers_root,
+    "parsers_item": demo_parsers_item,
+    "parsers_configuration": demo_parsers_configuration,
+    "parsers_enums": demo_parsers_enums,
+    "port_tuple_root": demo_port_tuple_root,
+    "scopes_root": demo_scopes_root,
+    "user_types_root": demo_user_types_root,
+    "copyright_root": demo_copyright_root,
+    "config_port_tuple": demo_config_port_tuple,
+    "config_scope": demo_config_scope,
+    "config_user_types": demo_config_user_types,
+    "config_copyright": demo_config_copyright,
+    "configurations_root": demo_configurations_root,
+    "configurations_item": demo_configurations_item,
+    "configurations_download": demo_configurations_download,
+    "porttuples_root": demo_porttuples_root,
+    "porttuples_item": demo_porttuples_item,
+    "usertypes_root": demo_usertypes_root,
+    "usertypes_item": demo_usertypes_item,
+    "enums_root": demo_enums_root,
+    "enums_item": demo_enums_item,
+    "enums_enumvalues": demo_enums_enumvalues,
+    "enumvalues_root": demo_enumvalues_root,
+    "enumvalues_item": demo_enumvalues_item,
+    "enums_values_alias": demo_enums_values_alias,
+    "enums_values_bulk": demo_enums_values_bulk,
+    "config_enums_root": demo_config_enums_root,
+    "config_enums_values": demo_config_enums_values,
+    "config_enums_values_bulk": demo_config_enums_values_bulk,
+    "config_enums_values_item": demo_config_enums_values_item,
+    "enums_download": demo_enums_download,
+    "config_enums_download": demo_config_enums_download,
+    "bitfields_root": demo_bitfields_root,
+    "bitfields_item": demo_bitfields_item,
+    "config_bitfields_root": demo_config_bitfields_root,
+    "bitfield_fields_root": demo_bitfield_fields_root,
+    "bitfield_fields_item": demo_bitfield_fields_item,
+    "config_bitfield_fields_root": demo_config_bitfield_fields_root,
+    "config_bitfield_fields_item": demo_config_bitfield_fields_item,
+    "bitfields_download": demo_bitfields_download,
+    "objects_root": demo_objects_root,
+    "objects_item": demo_objects_item,
+    "config_objects_root": demo_config_objects_root,
+    "objects_download": demo_objects_download,
+    "config_objects_download": demo_config_objects_download,
+    "object_fields_root": demo_object_fields_root,
+    "object_fields_bulk": demo_object_fields_bulk,
+    "object_fields_item": demo_object_fields_item,
+    "object_dependencies_root": demo_object_dependencies_root,
+    "config_object_fields_root": demo_config_object_fields_root,
+    "config_object_fields_bulk": demo_config_object_fields_bulk,
+    "config_object_fields_item": demo_config_object_fields_item,
+    "switches_root": demo_switches_root,
+    "switches_download": demo_switches_download,
+    "object_switches_root": demo_object_switches_root,
+    "switches_item": demo_switches_item,
+    "switch_dependencies_root": demo_switch_dependencies_root,
+    "switch_dependencies_item": demo_switch_dependencies_item,
+    "switch_options_root": demo_switch_options_root,
+    "switch_options_item": demo_switch_options_item,
+    "config_object_switches_root": demo_config_object_switches_root,
+    "config_switch_dependencies_root": demo_config_switch_dependencies_root,
+    "config_switch_options_root": demo_config_switch_options_root,
+}
+
+
+def run_endpoint(name: str, base_url: str | None = None) -> None:
+    base_url = base_url or os.getenv("BASE_URL", "http://localhost:5000")
+    if name not in ENDPOINTS:
+        raise SystemExit(f"Unknown endpoint demo '{name}'")
+    ENDPOINTS[name](base_url)

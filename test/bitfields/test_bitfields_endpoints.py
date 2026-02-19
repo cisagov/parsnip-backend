@@ -1,0 +1,133 @@
+import requests
+
+from ..utils import BASE_URL, TestData, generate_unique_name
+
+
+def _create_configuration_and_parser():
+    config_data = TestData.get_configuration_data()
+    create_config = requests.post(f"{BASE_URL}/configurations", json=config_data)
+    assert create_config.status_code == 201
+    config_id = create_config.json()["id"]
+
+    parser_name = generate_unique_name("BitfieldParser")
+    create_parser = requests.post(
+        f"{BASE_URL}/parsers",
+        json={"parser_name": parser_name, "configuration_id": config_id},
+    )
+    assert create_parser.status_code == 201
+
+    return config_id, config_data["parser_name"], parser_name
+
+
+def test_parser_bitfield_association_roundtrip():
+    config_id, config_parser_name, parser_name = _create_configuration_and_parser()
+
+    list_before = requests.get(f"{BASE_URL}/parsers/{parser_name}/bitfields")
+    assert list_before.status_code == 200
+    assert list_before.json()["num_bitfields"] == 0
+
+    bitfield_data = TestData.get_bitfield_data()
+    create_scoped = requests.post(
+        f"{BASE_URL}/parsers/{parser_name}/bitfields",
+        json=bitfield_data,
+    )
+    assert create_scoped.status_code == 201
+    scoped_id = create_scoped.json()["bitfield_id"]
+
+    list_after = requests.get(f"{BASE_URL}/parsers/{parser_name}/bitfields")
+    assert list_after.status_code == 200
+    assert list_after.json()["num_bitfields"] == 1
+    assert list_after.json()["bitfields"][0]["bitfield_id"] == scoped_id
+
+    global_create = requests.post(f"{BASE_URL}/bitfields", json=TestData.get_bitfield_data())
+    assert global_create.status_code == 201
+    global_id = global_create.json()["bitfield_id"]
+
+    associate = requests.put(
+        f"{BASE_URL}/parsers/{parser_name}/bitfields",
+        json={"bitfield_id": global_id},
+    )
+    assert associate.status_code == 204
+
+    list_after_assoc = requests.get(f"{BASE_URL}/parsers/{parser_name}/bitfields")
+    assert list_after_assoc.status_code == 200
+    assert list_after_assoc.json()["num_bitfields"] == 2
+    ids = {bf["bitfield_id"] for bf in list_after_assoc.json()["bitfields"]}
+    assert scoped_id in ids
+    assert global_id in ids
+
+    disassociate = requests.delete(
+        f"{BASE_URL}/parsers/{parser_name}/bitfields",
+        json={"bitfield_id": global_id},
+    )
+    assert disassociate.status_code == 204
+
+    list_after_disassoc = requests.get(f"{BASE_URL}/parsers/{parser_name}/bitfields")
+    assert list_after_disassoc.status_code == 200
+    ids_after = {bf["bitfield_id"] for bf in list_after_disassoc.json()["bitfields"]}
+    assert scoped_id in ids_after
+    assert global_id not in ids_after
+
+    requests.delete(f"{BASE_URL}/bitfields/{scoped_id}")
+    requests.delete(f"{BASE_URL}/bitfields/{global_id}")
+    requests.delete(f"{BASE_URL}/parsers/{parser_name}")
+    requests.delete(f"{BASE_URL}/configurations/{config_parser_name}")
+
+
+def test_bitfield_fields_endpoints():
+    create_bitfield = requests.post(f"{BASE_URL}/bitfields", json=TestData.get_bitfield_data())
+    assert create_bitfield.status_code == 201
+    bitfield_id = create_bitfield.json()["bitfield_id"]
+
+    field_payload = {
+        "bitfield_field_name": generate_unique_name("BitfieldField"),
+        "bitfield_field_type": "uint",
+        "bitfield_field_starting_bit": 0,
+        "bitfield_field_ending_bit": 0,
+    }
+    create_field = requests.post(f"{BASE_URL}/bitfield_fields", json=field_payload)
+    assert create_field.status_code == 201
+    field_id = create_field.json()["bitfield_field_id"]
+
+    associate = requests.put(
+        f"{BASE_URL}/bitfields/{bitfield_id}/bitfield_fields",
+        json={"bitfield_field_id": field_id},
+    )
+    assert associate.status_code == 204
+
+    list_fields = requests.get(f"{BASE_URL}/bitfields/{bitfield_id}/bitfield_fields")
+    assert list_fields.status_code == 200
+    assert any(f["bitfield_field_id"] == field_id for f in list_fields.json())
+
+    disassociate = requests.delete(
+        f"{BASE_URL}/bitfields/{bitfield_id}/bitfield_fields",
+        json={"bitfield_field_id": field_id},
+    )
+    assert disassociate.status_code == 204
+
+    list_after = requests.get(f"{BASE_URL}/bitfields/{bitfield_id}/bitfield_fields")
+    assert list_after.status_code == 200
+    assert all(f["bitfield_field_id"] != field_id for f in list_after.json())
+
+    create_attached = requests.post(
+        f"{BASE_URL}/bitfields/{bitfield_id}/bitfield_fields",
+        json={
+            "bitfield_field_name": generate_unique_name("AttachedField"),
+            "bitfield_field_type": "uint",
+            "bitfield_field_starting_bit": 1,
+            "bitfield_field_ending_bit": 1,
+        },
+    )
+    assert create_attached.status_code == 201
+    attached_id = create_attached.json()["bitfield_field_id"]
+
+    get_field = requests.get(f"{BASE_URL}/bitfield_fields/{attached_id}")
+    assert get_field.status_code == 200
+    assert get_field.json()["bitfield_field_name"]
+
+    delete_field = requests.delete(f"{BASE_URL}/bitfield_fields/{attached_id}")
+    assert delete_field.status_code == 200
+    assert delete_field.json()["bitfields_impacted"] == [bitfield_id]
+
+    requests.delete(f"{BASE_URL}/bitfield_fields/{field_id}")
+    requests.delete(f"{BASE_URL}/bitfields/{bitfield_id}")

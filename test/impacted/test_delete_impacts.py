@@ -149,3 +149,46 @@ def test_delete_impacted_enums_for_enumvalues():
     assert delete_value.json()["enums_impacted"] == [enum_id]
 
     requests.delete(f"{BASE_URL}/enums/{enum_id}")
+
+
+def test_delete_impacted_parsers_for_bitfields():
+    config_id, config_parser_name, parser_names = _create_configuration_and_parsers()
+
+    create_bitfield = requests.post(
+        f"{BASE_URL}/parsers/{parser_names[0]}/bitfields",
+        json=TestData.get_bitfield_data(),
+    )
+    assert create_bitfield.status_code == 201
+    bitfield_id = create_bitfield.json()["bitfield_id"]
+
+    delete_bitfield = requests.delete(f"{BASE_URL}/bitfields/{bitfield_id}")
+    assert delete_bitfield.status_code == 200
+    assert set(delete_bitfield.json()["impacted_parsers"]) == set(parser_names)
+
+    for parser_name in parser_names:
+        requests.delete(f"{BASE_URL}/parsers/{parser_name}")
+    requests.delete(f"{BASE_URL}/configurations/{config_parser_name}")
+
+
+def test_delete_impacted_bitfields_for_bitfield_fields():
+    create_bitfield = requests.post(f"{BASE_URL}/bitfields", json=TestData.get_bitfield_data())
+    assert create_bitfield.status_code == 201
+    bitfield_id = create_bitfield.json()["bitfield_id"]
+
+    create_field = requests.post(
+        f"{BASE_URL}/bitfields/{bitfield_id}/bitfield_fields",
+        json={
+            "bitfield_field_name": generate_unique_name("ImpactField"),
+            "bitfield_field_type": "uint",
+            "bitfield_field_starting_bit": 0,
+            "bitfield_field_ending_bit": 0,
+        },
+    )
+    assert create_field.status_code == 201
+    field_id = create_field.json()["bitfield_field_id"]
+
+    delete_field = requests.delete(f"{BASE_URL}/bitfield_fields/{field_id}")
+    assert delete_field.status_code == 200
+    assert delete_field.json()["bitfields_impacted"] == [bitfield_id]
+
+    requests.delete(f"{BASE_URL}/bitfields/{bitfield_id}")

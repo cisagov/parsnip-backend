@@ -118,6 +118,35 @@ def enum_value_docx_dict(value: EnumValue) -> dict:
     }
 
 
+def bitfield_docx_dict(bitfield: Bitfield, include_id: bool = True) -> dict:
+    data = {
+        "bitfield_name": bitfield.bitfield_name,
+        "bitfield_reference": bitfield.bitfield_reference,
+        "bitfield_note": bitfield.bitfield_note,
+        "bitfield_size": bitfield.bitfield_size,
+        "bitfield_endianness": bitfield.endianness,
+        "bitfield_fields": [field.id for field in bitfield.fields],
+    }
+    if include_id:
+        data["bitfield_id"] = bitfield.id
+    return data
+
+
+def bitfield_field_docx_dict(field, include_id: bool = True) -> dict:
+    data = {
+        "bitfield_field_name": field.field_name,
+        "bitfield_field_description": field.field_description,
+        "bitfield_field_note": field.field_note,
+        "bitfield_field_type": field.field_type,
+        "bitfield_field_reference_type": field.reference_type,
+        "bitfield_field_starting_bit": field.starting_bit,
+        "bitfield_field_ending_bit": field.ending_bit,
+    }
+    if include_id:
+        data["bitfield_field_id"] = field.id
+    return data
+
+
 def impacted_parsers_for_configuration_id(configuration_id: Optional[int]) -> List[str]:
     if configuration_id is None:
         return []

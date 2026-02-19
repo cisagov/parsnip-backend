@@ -12,4 +12,6 @@ class TestBitfieldsAvailability:
         assert response.status_code == 200
         assert response.headers.get("Content-Type") == "application/json"
         data = response.json()
-        assert isinstance(data, list)
+        assert "num_bitfields" in data
+        assert "bitfields" in data
+        assert isinstance(data["bitfields"], list)

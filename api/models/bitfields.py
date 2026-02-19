@@ -43,7 +43,7 @@ class BitfieldField(db.Model):
     """
     __tablename__ = 'bitfield_fields'
     id = db.Column(db.Integer, primary_key=True)
-    bitfield_id = db.Column(db.Integer, db.ForeignKey('bitfields.id'), nullable=False)
+    bitfield_id = db.Column(db.Integer, db.ForeignKey('bitfields.id'), nullable=True)
     field_name = db.Column(db.String, nullable=False)
     field_description = db.Column(db.String, nullable=True)
     field_note = db.Column(db.String, nullable=True)

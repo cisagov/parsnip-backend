@@ -20,7 +20,7 @@ class TestExportConsistency:
         bitfield_data = TestData.get_bitfield_data()
         bitfield_response = requests.post(f"{BASE_URL}/bitfields", json=bitfield_data)
         assert bitfield_response.status_code == 201
-        created_items["bitfield"] = {"id": bitfield_response.json()["id"], "name": bitfield_data["bitfield_name"]}
+        created_items["bitfield"] = {"id": bitfield_response.json()["bitfield_id"], "name": bitfield_data["bitfield_name"]}
         
         object_data = TestData.get_object_data()
         object_response = requests.post(f"{BASE_URL}/objects", json=object_data)

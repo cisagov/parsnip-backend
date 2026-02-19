@@ -42,7 +42,7 @@ class TestData:
             "bitfield_reference": "Test bitfield reference",
             "bitfield_note": "Test bitfield note", 
             "bitfield_size": 32,
-            "endianness": "little"
+            "bitfield_endianness": "little"
         }
     
     @staticmethod

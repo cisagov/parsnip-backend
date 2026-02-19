@@ -14,14 +14,16 @@ class TestBitfieldsRoundtrip:
         assert create_response.status_code == 201
         
         created_bitfield = create_response.json()
-        assert "id" in created_bitfield
-        bitfield_id = created_bitfield["id"]
+        assert "bitfield_id" in created_bitfield
+        bitfield_id = created_bitfield["bitfield_id"]
         
         # verify creation by getting the bitfield back
         get_response = requests.get(f"{BASE_URL}/bitfields/{bitfield_id}")
         assert get_response.status_code == 200
         
-        retrieved_bitfield = get_response.json()
+        payload = get_response.json()
+        assert payload["num_bitfields"] == 1
+        retrieved_bitfield = payload["bitfields"][0]
         assert retrieved_bitfield["bitfield_name"] == bitfield_data["bitfield_name"]
         assert retrieved_bitfield["bitfield_size"] == bitfield_data["bitfield_size"]
         
@@ -35,7 +37,8 @@ class TestBitfieldsRoundtrip:
         
         # cleanup - delete the bitfield
         delete_response = requests.delete(f"{BASE_URL}/bitfields/{bitfield_id}")
-        assert delete_response.status_code == 204
+        assert delete_response.status_code == 200
+        assert delete_response.json()["impacted_parsers"] == []
         
         # verify deletion
         get_deleted_response = requests.get(f"{BASE_URL}/bitfields/{bitfield_id}")

@@ -68,3 +68,36 @@ def test_enumvalues_global_endpoints():
 
     delete_enum = requests.delete(f"{BASE_URL}/enums/{enum_id}")
     assert delete_enum.status_code == 200
+
+
+def test_enumvalues_association_endpoints():
+    enum_id, _ = _create_enum()
+
+    value_data = TestData.get_enum_value_data()
+    create_value = requests.post(f"{BASE_URL}/enumvalues", json=value_data)
+    assert create_value.status_code == 201
+    value_id = create_value.json()["enum_field_id"]
+
+    associate = requests.put(
+        f"{BASE_URL}/enums/{enum_id}/enumvalues",
+        json={"enum_field_id": value_id},
+    )
+    assert associate.status_code == 204
+
+    list_response = requests.get(f"{BASE_URL}/enums/{enum_id}/enumvalues")
+    assert list_response.status_code == 200
+    payload = list_response.json()
+    assert payload["number_of_values"] == 1
+
+    disassociate = requests.delete(
+        f"{BASE_URL}/enums/{enum_id}/enumvalues",
+        json={"enum_field_id": value_id},
+    )
+    assert disassociate.status_code == 204
+
+    list_after = requests.get(f"{BASE_URL}/enums/{enum_id}/enumvalues")
+    assert list_after.status_code == 200
+    assert list_after.json()["number_of_values"] == 0
+
+    requests.delete(f"{BASE_URL}/enumvalues/{value_id}")
+    requests.delete(f"{BASE_URL}/enums/{enum_id}")

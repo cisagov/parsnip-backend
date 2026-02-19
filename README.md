@@ -50,6 +50,7 @@ DEMO_OUTPUT_FILE=docs/demo-results.txt ./scripts/run-demo.sh
 
 Run a single endpoint demo (examples):
 ```bash
+ls demo_tests/endpoint_*.py
 python3 -m demo_tests.endpoint_parsers_root
 BASE_URL=http://localhost:5000 python3 -m demo_tests.endpoint_enums_root
 ```

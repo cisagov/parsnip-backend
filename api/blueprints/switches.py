@@ -49,7 +49,7 @@ def get_switches_for_object(object_id):
     return jsonify([{
         "id": sw.id,
         "name": sw.name,
-        "default_action": sw.default_action,
+        "default_action": sw.default_action.as_dict() if sw.default_action else None,
         "until_condition": sw.until_condition
     } for sw in switches]), 200
 
@@ -287,7 +287,7 @@ def get_switches_for_object_scoped(parser_name, object_id):
     return jsonify([{
         "id": sw.id,
         "name": sw.name,
-        "default_action": sw.default_action,
+        "default_action": sw.default_action.as_dict() if sw.default_action else None,
         "until_condition": sw.until_condition
     } for sw in switches]), 200
 
@@ -380,7 +380,7 @@ def add_switch_dependency_scoped(parser_name, object_id, switch_id):
     if error_response:
         return jsonify(error_response), error_code
 
-    dep = SwitchDependency(
+    dep = Dependency(
         switch_id=switch_id,
         name=data["name"],
         type=data["type"],

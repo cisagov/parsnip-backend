@@ -183,6 +183,8 @@ def add_object_field(object_id):
     if error_response:
         return jsonify(error_response), error_code
 
+    conditional_fields = data.get('conditional_fields') or []
+
     new_field = ObjectField(
         object_id=object_id,
         offset=data['offset'],
@@ -196,7 +198,7 @@ def add_object_field(object_id):
         reference_scope=data.get('reference_scope'),
         inputs=data.get('inputs'),
         additional_inputs=data.get('additional_inputs'),
-        conditional_fields=data.get('conditional_fields'),
+        conditional_fields=conditional_fields,
         until_condition=data.get('until_condition')
     )
     db.session.add(new_field)
@@ -258,6 +260,7 @@ def bulk_add_object_fields(object_id):
     try:
         new_fields = []
         for field_data in fields_to_add:
+            conditional_fields = field_data.get('conditional_fields') or []
             new_field = ObjectField(
                 object_id=object_id,
                 offset=field_data['offset'],
@@ -271,7 +274,7 @@ def bulk_add_object_fields(object_id):
                 reference_scope=field_data.get('reference_scope'),
                 inputs=field_data.get('inputs'),
                 additional_inputs=field_data.get('additional_inputs'),
-                conditional_fields=field_data.get('conditional_fields'),
+                conditional_fields=conditional_fields,
                 until_condition=field_data.get('until_condition')
             )
             db.session.add(new_field)
@@ -400,6 +403,8 @@ def add_object_field_scoped(parser_name, object_id):
     if error_response:
         return jsonify(error_response), error_code
 
+    conditional_fields = data.get('conditional_fields') or []
+
     new_field = ObjectField(
         object_id=object_id,
         offset=data['offset'],
@@ -413,7 +418,7 @@ def add_object_field_scoped(parser_name, object_id):
         reference_scope=data.get('reference_scope'),
         inputs=data.get('inputs'),
         additional_inputs=data.get('additional_inputs'),
-        conditional_fields=data.get('conditional_fields'),
+        conditional_fields=conditional_fields,
         until_condition=data.get('until_condition')
     )
     db.session.add(new_field)
@@ -476,6 +481,7 @@ def bulk_add_object_fields_scoped(parser_name, object_id):
     try:
         new_fields = []
         for field_data in fields_to_add:
+            conditional_fields = field_data.get('conditional_fields') or []
             new_field = ObjectField(
                 object_id=object_id,
                 offset=field_data['offset'],
@@ -489,7 +495,7 @@ def bulk_add_object_fields_scoped(parser_name, object_id):
                 reference_scope=field_data.get('reference_scope'),
                 inputs=field_data.get('inputs'),
                 additional_inputs=field_data.get('additional_inputs'),
-                conditional_fields=field_data.get('conditional_fields'),
+                conditional_fields=conditional_fields,
                 until_condition=field_data.get('until_condition')
             )
             db.session.add(new_field)

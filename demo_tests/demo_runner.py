@@ -26,6 +26,12 @@ from ._fixtures import (
     delete_object,
     create_object_field,
     delete_object_field,
+    create_until_conditional,
+    create_until_conditional_payload,
+    create_conditional_field,
+    create_conditional_field_payload,
+    create_conditional_tuple,
+    create_conditional_tuple_payload,
     create_object_dependency,
     create_switch,
     create_scoped_switch,
@@ -1133,6 +1139,211 @@ def demo_config_object_fields_item(base_url: str) -> None:
     delete_object(client, object_id)
 
 
+def demo_until_conditionals_item(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET/POST/PUT/DELETE /object_fields/<field_id>/until_conditionals")
+    _, object_id, _ = create_object(client)
+    field_id, _ = create_object_field(client, object_id)
+
+    before = client.get_json(f"/object_fields/{field_id}/until_conditionals")
+    show("Before", before)
+
+    until_id, payload = create_until_conditional(client, field_id)
+    show("POST payload", payload)
+
+    after = client.get_json(f"/object_fields/{field_id}/until_conditionals")
+    show("After", after)
+
+    global_payload = create_until_conditional_payload()
+    global_created = client.post_json("/until_conditionals", global_payload, expected=201)
+    show("POST /until_conditionals", global_created)
+
+    global_get = client.get_json(f"/until_conditionals/{global_created['until_conditional_id']}")
+    show("GET /until_conditionals/<id>", global_get)
+
+    client.put_json(
+        f"/until_conditionals/{global_created['until_conditional_id']}",
+        {"minus": global_payload["minus"] + 1},
+        expected=204,
+    )
+    global_after = client.get_json(f"/until_conditionals/{global_created['until_conditional_id']}")
+    show("After update", global_after)
+
+    client.put_json(
+        f"/object_fields/{field_id}/until_conditionals",
+        {"until_conditional_id": global_created["until_conditional_id"]},
+        expected=204,
+    )
+    after_assoc = client.get_json(f"/object_fields/{field_id}/until_conditionals")
+    show("After associate", after_assoc)
+
+    client.request(
+        "DELETE",
+        f"/object_fields/{field_id}/until_conditionals",
+        json_body={"until_conditional_id": global_created["until_conditional_id"]},
+        expected=204,
+    )
+    after_disassoc = client.get_json(f"/object_fields/{field_id}/until_conditionals")
+    show("After disassociate", after_disassoc)
+
+    delete_global = client.request(
+        "DELETE",
+        f"/until_conditionals/{global_created['until_conditional_id']}",
+        expected=200,
+    )
+    show("DELETE /until_conditionals", delete_global.json())
+
+    delete_created = client.request("DELETE", f"/until_conditionals/{until_id}", expected=200)
+    show("DELETE created", delete_created.json())
+
+    delete_object_field(client, field_id)
+    delete_object(client, object_id)
+
+
+def demo_conditional_fields_item(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET/POST/PUT/DELETE /object_fields/<field_id>/conditional_fields")
+    _, object_id, _ = create_object(client)
+    field_id, _ = create_object_field(client, object_id)
+
+    before = client.get_json(f"/object_fields/{field_id}/conditional_fields")
+    show("Before", before)
+
+    tuple_created = client.post_json(
+        "/conditional_tuples",
+        create_conditional_tuple_payload(),
+        expected=201,
+    )
+    tuple_id = tuple_created["tuple_id"]
+    show("POST /conditional_tuples", tuple_created)
+
+    conditional_id, payload = create_conditional_field(client, field_id, [tuple_id])
+    show("POST payload", payload)
+
+    after = client.get_json(f"/object_fields/{field_id}/conditional_fields")
+    show("After", after)
+
+    conditional_get = client.get_json(f"/conditional_fields/{conditional_id}")
+    show("GET /conditional_fields/<id>", conditional_get)
+
+    client.put_json(
+        f"/conditional_fields/{conditional_id}",
+        {"conditional_and": False, "conditional_or": True},
+        expected=204,
+    )
+    updated = client.get_json(f"/conditional_fields/{conditional_id}")
+    show("After update", updated)
+
+    global_created = client.post_json(
+        "/conditional_fields",
+        create_conditional_field_payload(),
+        expected=201,
+    )
+    show("POST /conditional_fields", global_created)
+
+    client.put_json(
+        f"/object_fields/{field_id}/conditional_fields",
+        {"conditional_field_id": global_created["conditional_field_id"]},
+        expected=204,
+    )
+    after_assoc = client.get_json(f"/object_fields/{field_id}/conditional_fields")
+    show("After associate", after_assoc)
+
+    client.request(
+        "DELETE",
+        f"/object_fields/{field_id}/conditional_fields",
+        json_body={"conditional_field_id": global_created["conditional_field_id"]},
+        expected=204,
+    )
+    after_disassoc = client.get_json(f"/object_fields/{field_id}/conditional_fields")
+    show("After disassociate", after_disassoc)
+
+    delete_global = client.request(
+        "DELETE",
+        f"/conditional_fields/{global_created['conditional_field_id']}",
+        expected=200,
+    )
+    show("DELETE /conditional_fields", delete_global.json())
+
+    delete_conditional = client.request(
+        "DELETE",
+        f"/conditional_fields/{conditional_id}",
+        expected=200,
+    )
+    show("DELETE created", delete_conditional.json())
+
+    delete_object_field(client, field_id)
+    delete_object(client, object_id)
+
+
+def demo_conditional_tuples_item(base_url: str) -> None:
+    client = DemoClient(base_url)
+    section("GET/POST/PUT/DELETE /conditional_fields/<id>/conditional_tuples")
+    _, object_id, _ = create_object(client)
+    field_id, _ = create_object_field(client, object_id)
+    conditional_id, _ = create_conditional_field(client, field_id)
+
+    before = client.get_json(f"/conditional_fields/{conditional_id}/conditional_tuples")
+    show("Before", before)
+
+    tuple_id, payload = create_conditional_tuple(client, conditional_id)
+    show("POST payload", payload)
+
+    after = client.get_json(f"/conditional_fields/{conditional_id}/conditional_tuples")
+    show("After", after)
+
+    global_tuple = client.post_json(
+        "/conditional_tuples",
+        {"indicator": "other", "operator": "!=", "value": 2},
+        expected=201,
+    )
+    show("POST /conditional_tuples", global_tuple)
+
+    client.put_json(
+        f"/conditional_fields/{conditional_id}/conditional_tuples",
+        {"tuple_id": global_tuple["tuple_id"]},
+        expected=204,
+    )
+    after_assoc = client.get_json(f"/conditional_fields/{conditional_id}/conditional_tuples")
+    show("After associate", after_assoc)
+
+    client.request(
+        "DELETE",
+        f"/conditional_fields/{conditional_id}/conditional_tuples",
+        json_body={"tuple_id": global_tuple["tuple_id"]},
+        expected=204,
+    )
+    after_disassoc = client.get_json(f"/conditional_fields/{conditional_id}/conditional_tuples")
+    show("After disassociate", after_disassoc)
+
+    tuple_get = client.get_json(f"/conditional_tuples/{global_tuple['tuple_id']}")
+    show("GET /conditional_tuples/<id>", tuple_get)
+
+    client.put_json(
+        f"/conditional_tuples/{global_tuple['tuple_id']}",
+        {"indicator": "updated", "operator": "==", "value": 3},
+        expected=204,
+    )
+    tuple_after = client.get_json(f"/conditional_tuples/{global_tuple['tuple_id']}")
+    show("After update", tuple_after)
+
+    delete_global = client.request(
+        "DELETE",
+        f"/conditional_tuples/{global_tuple['tuple_id']}",
+        expected=200,
+    )
+    show("DELETE /conditional_tuples", delete_global.json())
+
+    delete_created = client.request("DELETE", f"/conditional_tuples/{tuple_id}", expected=200)
+    show("DELETE created", delete_created.json())
+
+    delete_conditional = client.request("DELETE", f"/conditional_fields/{conditional_id}", expected=200)
+    show("DELETE conditional field", delete_conditional.json())
+
+    delete_object_field(client, field_id)
+    delete_object(client, object_id)
+
+
 def demo_switches_root(base_url: str) -> None:
     client = DemoClient(base_url)
     section("GET /switches")
@@ -1415,6 +1626,9 @@ ENDPOINTS: Dict[str, EndpointFn] = {
     "config_object_fields_root": demo_config_object_fields_root,
     "config_object_fields_bulk": demo_config_object_fields_bulk,
     "config_object_fields_item": demo_config_object_fields_item,
+    "until_conditionals_item": demo_until_conditionals_item,
+    "conditional_fields_item": demo_conditional_fields_item,
+    "conditional_tuples_item": demo_conditional_tuples_item,
     "switches_root": demo_switches_root,
     "switches_download": demo_switches_download,
     "object_switches_root": demo_object_switches_root,

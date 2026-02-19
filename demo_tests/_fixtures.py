@@ -191,6 +191,54 @@ def delete_object_field(client: DemoClient, field_id: int) -> None:
     client.delete(f"/object_fields/{field_id}", expected=200)
 
 
+def create_until_conditional_payload() -> dict:
+    return {
+        "condition_type": "size",
+        "indicator": "length",
+        "minus": 1,
+    }
+
+
+def create_until_conditional(client: DemoClient, field_id: int) -> Tuple[int, dict]:
+    payload = create_until_conditional_payload()
+    result = client.post_json(f"/object_fields/{field_id}/until_conditionals", payload, expected=201)
+    return result["until_conditional_id"], payload
+
+
+def create_conditional_tuple_payload() -> dict:
+    return {
+        "indicator": "flag",
+        "operator": "==",
+        "value": 1,
+    }
+
+
+def create_conditional_tuple(client: DemoClient, conditional_field_id: int) -> Tuple[int, dict]:
+    payload = create_conditional_tuple_payload()
+    result = client.post_json(
+        f"/conditional_fields/{conditional_field_id}/conditional_tuples",
+        payload,
+        expected=201,
+    )
+    return result["tuple_id"], payload
+
+
+def create_conditional_field_payload(tuple_ids: list[int] | None = None) -> dict:
+    payload = {
+        "conditional_and": True,
+        "conditional_or": False,
+    }
+    if tuple_ids is not None:
+        payload["conditional_tuples"] = tuple_ids
+    return payload
+
+
+def create_conditional_field(client: DemoClient, field_id: int, tuple_ids: list[int] | None = None) -> Tuple[int, dict]:
+    payload = create_conditional_field_payload(tuple_ids)
+    result = client.post_json(f"/object_fields/{field_id}/conditional_fields", payload, expected=201)
+    return result["conditional_field_id"], payload
+
+
 def create_object_dependency_payload() -> dict:
     return {
         "name": unique_name("Dependency"),

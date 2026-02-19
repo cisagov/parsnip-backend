@@ -53,7 +53,7 @@ class ObjectField(db.Model):
     """Field within an Object (byte-offset based with optional references)."""
     __tablename__ = 'object_fields'
     id = db.Column(db.Integer, primary_key=True)
-    object_id = db.Column(db.Integer, db.ForeignKey('objects.id', ondelete='CASCADE'), nullable=False)
+    object_id = db.Column(db.Integer, db.ForeignKey('objects.id', ondelete='CASCADE'), nullable=True)
     offset = db.Column(db.Integer, nullable=False)
     name = db.Column(db.String, nullable=False)
     description = db.Column(db.String)
@@ -63,6 +63,7 @@ class ObjectField(db.Model):
     reference_type = db.Column(db.String)
     element_type = db.Column(db.String)
     reference_scope = db.Column(db.String)
+    endianness = db.Column(db.String)
     inputs = db.Column(db.JSON)
     additional_inputs = db.Column(db.JSON)
     until_condition = db.Column(db.JSON)
@@ -80,6 +81,7 @@ class ObjectField(db.Model):
                 "reference_type": self.reference_type,
                 "element_type": self.element_type,
                 "reference_scope": self.reference_scope,
+                "endianness": self.endianness,
                 "inputs": self.inputs,
                 "additional_inputs": self.additional_inputs,
                 "conditional_fields": self.conditional_fields,
@@ -98,6 +100,7 @@ class ObjectField(db.Model):
                 "reference_type": self.reference_type,
                 "element_type": self.element_type,
                 "reference_scope": self.reference_scope,
+                "endianness": self.endianness,
                 "inputs": self.inputs,
                 "additional_inputs": self.additional_inputs,
                 "conditional_fields": self.conditional_fields,

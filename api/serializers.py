@@ -12,6 +12,8 @@ from models import (
     Object,
     Bitfield,
     Switch,
+    ObjectField,
+    Input,
 )
 
 
@@ -145,6 +147,46 @@ def bitfield_field_docx_dict(field, include_id: bool = True) -> dict:
     if include_id:
         data["bitfield_field_id"] = field.id
     return data
+
+
+def object_docx_dict(obj: Object, include_id: bool = True) -> dict:
+    data = {
+        "object_name": obj.name,
+        "object_reference": obj.reference,
+        "object_note": obj.note,
+        "log_independently": obj.log_independently,
+        "log_with_parent": obj.log_with_parent,
+        "object_fields": [field.id for field in obj.fields],
+    }
+    if include_id:
+        data["object_id"] = obj.id
+    return data
+
+
+def object_field_docx_dict(field: ObjectField, include_id: bool = True) -> dict:
+    data = {
+        "object_field_offset": field.offset,
+        "object_field_name": field.name,
+        "object_field_description": field.description,
+        "object_field_type": field.type,
+        "object_field_size": field.size,
+        "object_field_notes": field.notes,
+        "object_field_reference_type": field.reference_type,
+        "object_field_element_type": field.element_type,
+        "object_field_reference_scope": field.reference_scope,
+        "object_field_endianness": field.endianness,
+    }
+    if include_id:
+        data["object_field_id"] = field.id
+    return data
+
+
+def input_docx_dict(inp: Input) -> dict:
+    return {
+        "input_id": inp.id,
+        "source": inp.source,
+        "is_additional": inp.is_additional,
+    }
 
 
 def impacted_parsers_for_configuration_id(configuration_id: Optional[int]) -> List[str]:

@@ -208,6 +208,10 @@ def validate_object_field_data(data, is_update=False):
         if not data.get('reference_type'):
             return {"error": "'reference_type' is required when 'type' is one of ['enum', 'object', 'bitfield', 'switch']"}, 400
 
+    if 'endianness' in data and data.get('endianness') is not None:
+        if data.get('endianness') not in VALID_ENDIANNESS:
+            return {"error": "'endianness' must be either 'big' or 'little'"}, 400
+
     return None, None
 
 def validate_object_dependency_data(data):

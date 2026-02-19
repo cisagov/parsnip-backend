@@ -7,7 +7,7 @@ def test_parser_scoped_enums_roundtrip():
     parser_name = generate_unique_name("Parser")
     create_parser = requests.post(f"{BASE_URL}/parsers", json={"parser_name": parser_name})
     assert create_parser.status_code == 201
-    parser_id = create_parser.json()["id"]
+    parser_id = create_parser.json()["parser_id"]
 
     enum_data = TestData.get_enum_data()
     create_enum = requests.post(f"{BASE_URL}/parsers/{parser_name}/enums", json=enum_data)

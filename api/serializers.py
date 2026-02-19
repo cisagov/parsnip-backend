@@ -1,0 +1,132 @@
+from typing import List, Optional
+
+from models import (
+    Parser,
+    Configuration,
+    Enum,
+    EnumValue,
+    PortTuple,
+    Scope,
+    UserType,
+    Copyright,
+    Object,
+    Bitfield,
+    Switch,
+)
+
+
+def parser_docx_dict(parser: Parser) -> dict:
+    configuration_id = parser.configuration_id
+    object_ids = []
+    bitfield_ids = []
+    switch_ids = []
+    if configuration_id is not None:
+        object_ids = [obj.id for obj in Object.query.filter_by(configuration_id=configuration_id).all()]
+        bitfield_ids = [bf.id for bf in Bitfield.query.filter_by(configuration_id=configuration_id).all()]
+        switch_ids = [sw.id for sw in Switch.query.filter_by(configuration_id=configuration_id).all()]
+
+    enum_ids = [enum.id for enum in Enum.query.filter_by(parser_id=parser.id).all()]
+
+    return {
+        "parser_name": parser.parser_name,
+        "parser_id": parser.id,
+        "configuration_id": parser.configuration_id,
+        "object_ids": object_ids,
+        "enum_ids": enum_ids,
+        "switch_ids": switch_ids,
+        "bitfield_ids": bitfield_ids,
+    }
+
+
+def configuration_docx_dict(config: Configuration) -> dict:
+    copyright_id = None
+    if config.copyright:
+        copyright_id = config.copyright[0].id
+
+    return {
+        "entry_point": config.entry_point,
+        "uses_tcp": config.uses_tcp_ip,
+        "uses_udp": config.uses_udp,
+        "uses_layer_2": config.uses_layer_2,
+        "ethernet_protocol_number": config.ethernet_protocol_number,
+        "version": config.version,
+        "short_description": config.short_description,
+        "long_description": config.long_description,
+        "conversion_file": config.conversion_file,
+        "signature_file": config.signature_file,
+        "gitignore": config.gitignore,
+        "copyright_id": copyright_id,
+        "user_types": [ut.id for ut in config.user_types],
+        "port_tuples": [pt.id for pt in config.port_tuples],
+    }
+
+
+def copyright_docx_dict(entry: Copyright) -> dict:
+    return {
+        "copyright_id": entry.id,
+        "copyright_holder_name": entry.copyright_holder_name,
+        "copyright_contact_email": entry.copyright_contact_email,
+        "license": entry.license,
+    }
+
+
+def port_tuple_docx_dict(pt: PortTuple) -> dict:
+    return {
+        "port_tuple_id": pt.id,
+        "number": pt.port,
+        "tcp_or_udp": pt.protocol,
+    }
+
+
+def scope_docx_dict(scope: Scope, include_id: bool = True) -> dict:
+    data = {"name": scope.name}
+    if include_id:
+        data["scope_id"] = scope.id
+    return data
+
+
+def user_type_docx_dict(user_type: UserType, include_id: bool = True) -> dict:
+    data = {
+        "type_name": user_type.type_name,
+        "function_name": user_type.func_name,
+        "return_type": user_type.return_type,
+    }
+    if include_id:
+        data["user_type_id"] = user_type.id
+    return data
+
+
+def enum_docx_dict(enum: Enum) -> dict:
+    return {
+        "enum_id": enum.id,
+        "enum_name": enum.name,
+        "enum_reference": enum.reference,
+        "enun_notes": enum.note,
+        "enum_size": enum.size,
+        "enum_endianness": enum.endianness,
+        "enum_fields": [val.id for val in enum.values],
+    }
+
+
+def enum_value_docx_dict(value: EnumValue) -> dict:
+    return {
+        "enum_field_id": value.id,
+        "enum_field_name": value.field_name,
+        "enum_field_value": value.field_value,
+        "enum_log_value": value.log_value,
+        "enum_field_note": value.field_note,
+    }
+
+
+def impacted_parsers_for_configuration_id(configuration_id: Optional[int]) -> List[str]:
+    if configuration_id is None:
+        return []
+    parsers = Parser.query.filter_by(configuration_id=configuration_id).all()
+    return [parser.parser_name for parser in parsers]
+
+
+def impacted_parsers_for_parser_id(parser_id: Optional[int]) -> List[str]:
+    if parser_id is None:
+        return []
+    parser = Parser.query.get(parser_id)
+    return [parser.parser_name] if parser else []

@@ -1,6 +1,9 @@
 from models import VALID_FIELD_TYPES, VALID_UINT_SIZES, VALID_ENDIANNESS, COMPLEX_TYPES
 
 def validate_configuration_data(data):
+    if 'uses_tcp' in data and 'uses_tcp_ip' not in data:
+        data['uses_tcp_ip'] = data.get('uses_tcp')
+
     required_fields = ['parser_name', 'entry_point', 'uses_tcp_ip', 'uses_layer_2']
     missing_fields = [field for field in required_fields if field not in data]
 
@@ -27,7 +30,7 @@ def validate_configuration_data(data):
     if data.get('ethernet_protocol_number') and not isinstance(data.get('ethernet_protocol_number'), int):
         return {"error": "'ethernet_protocol_number' must be an integer"}, 400
     if data.get('port_tuples') and not isinstance(data.get('port_tuples'), list):
-        return {"error": "'port_tuples' must be a list of strings"}, 400
+        return {"error": "'port_tuples' must be a list"}, 400
     if data.get('scope') and not isinstance(data.get('scope'), list):
         return {"error": "'scope' must be a list of strings"}, 400
     if data.get('short_description') and not isinstance(data.get('short_description'), str):
@@ -46,20 +49,22 @@ def validate_configuration_data(data):
     if not isinstance(user_types, list):
         return {"error": "'user_types' must be a list"}, 400
 
-    valid_types = {"uint", "int", "float", "bytes", "void", "bool"}
-    for ut in user_types:
-        if not all(k in ut for k in ("type_name", "interpretation_function_name", "function_return_type")):
-            return {"error": "Each user_type must include 'type_name', 'interpretation_function_name', and 'function_return_type'"}, 400
-        if ut["function_return_type"] not in valid_types:
-            return {"error": f"Invalid function return type: {ut['function_return_type']}"}, 400
+    if user_types and isinstance(user_types[0], dict):
+        valid_types = {"uint", "int", "float", "bytes", "void", "bool"}
+        for ut in user_types:
+            if not all(k in ut for k in ("type_name", "interpretation_function_name", "function_return_type")):
+                return {"error": "Each user_type must include 'type_name', 'interpretation_function_name', and 'function_return_type'"}, 400
+            if ut["function_return_type"] not in valid_types:
+                return {"error": f"Invalid function return type: {ut['function_return_type']}"}, 400
 
     port_tuples = data.get('port_tuples', [])
     if not isinstance(port_tuples, list):
         return {"error": "'port_tuples' must be a list"}, 400
 
-    for ut in port_tuples:
-        if not all(k in ut for k in ("protocol", "port")):
-            return {"error": "Each port_tuple must include 'protocol' and 'port'"}, 400
+    if port_tuples and isinstance(port_tuples[0], dict):
+        for ut in port_tuples:
+            if not all(k in ut for k in ("protocol", "port")):
+                return {"error": "Each port_tuple must include 'protocol' and 'port'"}, 400
 
     return None, None
 

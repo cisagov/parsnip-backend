@@ -7,7 +7,7 @@
 #2 DONE 0.0s
 
 #3 [internal] load metadata for docker.io/library/python:3.9-slim
-#3 DONE 0.7s
+#3 DONE 0.3s
 
 #4 [internal] load .dockerignore
 #4 transferring context: 2B done
@@ -17,19 +17,19 @@
 #5 DONE 0.0s
 
 #6 [internal] load build context
-#6 transferring context: 4.01kB done
+#6 transferring context: 8.23kB done
 #6 DONE 0.0s
 
-#7 [3/7] WORKDIR /api
+#7 [5/7] ADD --chmod=755 api/entrypoint.sh /usr/local/bin/
 #7 CACHED
 
-#8 [4/7] COPY api/requirements.txt /tmp/requirements.txt
+#8 [3/7] WORKDIR /api
 #8 CACHED
 
 #9 [2/7] RUN apt-get update && apt-get install -y     gcc     libpq-dev     python3-dev     build-essential     postgresql-client     && rm -rf /var/lib/apt/lists/*
 #9 CACHED
 
-#10 [5/7] ADD --chmod=755 api/entrypoint.sh /usr/local/bin/
+#10 [4/7] COPY api/requirements.txt /tmp/requirements.txt
 #10 CACHED
 
 #11 [6/7] RUN pip install --no-cache-dir -r /tmp/requirements.txt
@@ -40,7 +40,7 @@
 
 #13 exporting to image
 #13 exporting layers 0.0s done
-#13 writing image sha256:869d842f1090253e1bd3256198bbb8ddc48375c09c2049b3530b612834548f7e done
+#13 writing image sha256:eb0aee1ddc45b5f1b3f50f40f14ac2d83651042764985a07e9b9fcc18a9ecad8 done
 #13 naming to docker.io/library/parsnip-backend-api done
 #13 DONE 0.0s
 
@@ -61,26 +61,27 @@ Requirement already satisfied: certifi>=2017.4.17 in ./.venv-test-local/lib/pyth
 ============================= test session starts ==============================
 platform linux -- Python 3.12.3, pytest-8.2.1, pluggy-1.6.0
 rootdir: /home/christian/Projects/parsnip-backend
-collected 28 items
+collected 32 items
 
 test/availability/test_bitfields_availability.py .                       [  3%]
-test/availability/test_configurations_availability.py ..                 [ 10%]
-test/availability/test_enums_availability.py .                           [ 14%]
-test/availability/test_export_availability.py .                          [ 17%]
-test/availability/test_objects_availability.py .                         [ 21%]
-test/availability/test_switches_availability.py .                        [ 25%]
-test/configuration_associations/test_configuration_associations.py .     [ 28%]
-test/enums/test_enums_parser_scoped.py ...                               [ 39%]
+test/availability/test_configurations_availability.py ..                 [  9%]
+test/availability/test_enums_availability.py .                           [ 12%]
+test/availability/test_export_availability.py .                          [ 15%]
+test/availability/test_objects_availability.py .                         [ 18%]
+test/availability/test_switches_availability.py .                        [ 21%]
+test/bitfields/test_bitfields_endpoints.py ..                            [ 28%]
+test/configuration_associations/test_configuration_associations.py .     [ 31%]
+test/enums/test_enums_parser_scoped.py ...                               [ 40%]
 test/enumvalues/test_enumvalues_endpoints.py ...                         [ 50%]
-test/impacted/test_delete_impacts.py ...                                 [ 60%]
-test/parsers/test_parsers_endpoints.py ..                                [ 67%]
-test/roundtrip/test_bitfields_roundtrip.py .                             [ 71%]
-test/roundtrip/test_configurations_roundtrip.py .                        [ 75%]
-test/roundtrip/test_enums_roundtrip.py .                                 [ 78%]
-test/roundtrip/test_export_consistency.py .                              [ 82%]
-test/roundtrip/test_objects_roundtrip.py .                               [ 85%]
-test/roundtrip/test_switches_roundtrip.py .                              [ 89%]
-test/schema/test_core_schema.py .                                        [ 92%]
+test/impacted/test_delete_impacts.py .....                               [ 65%]
+test/parsers/test_parsers_endpoints.py ..                                [ 71%]
+test/roundtrip/test_bitfields_roundtrip.py .                             [ 75%]
+test/roundtrip/test_configurations_roundtrip.py .                        [ 78%]
+test/roundtrip/test_enums_roundtrip.py .                                 [ 81%]
+test/roundtrip/test_export_consistency.py .                              [ 84%]
+test/roundtrip/test_objects_roundtrip.py .                               [ 87%]
+test/roundtrip/test_switches_roundtrip.py .                              [ 90%]
+test/schema/test_core_schema.py .                                        [ 93%]
 test/test_docker_setup.py ..                                             [100%]
 
-============================== 28 passed in 3.16s ==============================
+============================== 32 passed in 3.51s ==============================

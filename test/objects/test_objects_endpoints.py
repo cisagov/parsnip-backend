@@ -4,22 +4,23 @@ from ..utils import BASE_URL, TestData, generate_unique_name
 
 
 def _create_configuration_and_parser():
-    config_data = TestData.get_configuration_data()
-    create_config = requests.post(f"{BASE_URL}/configurations", json=config_data)
-    assert create_config.status_code == 201
-    config_id = create_config.json()["id"]
-
     parser_name = generate_unique_name("ObjectParser")
-    create_parser = requests.post(
-        f"{BASE_URL}/parsers",
-        json={"parser_name": parser_name, "configuration_id": config_id},
-    )
+    create_parser = requests.post(f"{BASE_URL}/parsers", json={"parser_name": parser_name})
     assert create_parser.status_code == 201
-    return config_id, config_data["parser_name"], parser_name
+
+    config_data = TestData.get_configuration_data()
+    create_config = requests.post(
+        f"{BASE_URL}/parsers/{parser_name}/configuration",
+        json=config_data,
+    )
+    assert create_config.status_code == 201
+    config_id = create_config.json()["configuration_id"]
+
+    return config_id, parser_name
 
 
 def test_parser_objects_association_roundtrip():
-    config_id, config_parser_name, parser_name = _create_configuration_and_parser()
+    config_id, parser_name = _create_configuration_and_parser()
 
     list_before = requests.get(f"{BASE_URL}/parsers/{parser_name}/objects")
     assert list_before.status_code == 200
@@ -68,8 +69,8 @@ def test_parser_objects_association_roundtrip():
 
     requests.delete(f"{BASE_URL}/objects/{scoped_id}")
     requests.delete(f"{BASE_URL}/objects/{global_id}")
+    requests.delete(f"{BASE_URL}/parsers/{parser_name}/configuration")
     requests.delete(f"{BASE_URL}/parsers/{parser_name}")
-    requests.delete(f"{BASE_URL}/configurations/{config_parser_name}")
 
 
 def test_object_fields_and_inputs_endpoints():

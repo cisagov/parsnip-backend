@@ -28,13 +28,16 @@ class TestParsersEndpoints:
         assert parser_data["configuration_id"] is None
         assert parser_data["parser_id"] == parser_id
 
-        # create configuration independently
+        # create configuration via parser endpoint
         config_data = TestData.get_configuration_data()
-        config_resp = requests.post(f"{BASE_URL}/configurations", json=config_data)
+        config_resp = requests.post(
+            f"{BASE_URL}/parsers/{parser_name}/configuration",
+            json=config_data,
+        )
         assert config_resp.status_code == 201
-        config_id = config_resp.json()["id"]
+        config_id = config_resp.json()["configuration_id"]
 
-        # update parser to point at configuration
+        # update parser with configuration (no-op but should succeed)
         update_resp = requests.put(
             f"{BASE_URL}/parsers/{parser_name}",
             json={"configuration_id": config_id},
@@ -50,10 +53,10 @@ class TestParsersEndpoints:
         assert cfg_payload["uses_tcp"] == config_data["uses_tcp_ip"]
 
         # cleanup
+        delete_config = requests.delete(f"{BASE_URL}/parsers/{parser_name}/configuration")
+        assert delete_config.status_code == 204
         delete_parser = requests.delete(f"{BASE_URL}/parsers/{parser_name}")
         assert delete_parser.status_code == 204
-        delete_config = requests.delete(f"{BASE_URL}/configurations/{config_data['parser_name']}")
-        assert delete_config.status_code == 204
 
     def test_create_configuration_via_parser(self):
         parser_name = generate_unique_name("ParserConfig")
@@ -75,7 +78,7 @@ class TestParsersEndpoints:
             json=config_payload,
         )
         assert create_cfg.status_code == 201
-        config_id = create_cfg.json()["configuration_id"]
+        assert "configuration_id" in create_cfg.json()
 
         get_cfg = requests.get(f"{BASE_URL}/parsers/{parser_name}/configuration")
         assert get_cfg.status_code == 200
@@ -85,7 +88,7 @@ class TestParsersEndpoints:
         assert cfg_payload["uses_udp"] == config_payload["uses_udp"]
 
         # cleanup
+        delete_config = requests.delete(f"{BASE_URL}/parsers/{parser_name}/configuration")
+        assert delete_config.status_code == 204
         delete_parser = requests.delete(f"{BASE_URL}/parsers/{parser_name}")
         assert delete_parser.status_code == 204
-        delete_config = requests.delete(f"{BASE_URL}/configurations/{parser_name}")
-        assert delete_config.status_code == 204

@@ -1,7 +1,4 @@
-from flask import Blueprint, jsonify, request, send_file
-import json
-import io
-import zipfile
+from flask import Blueprint, jsonify, request
 
 from models import db, Bitfield, BitfieldField, Parser
 from serializers import bitfield_docx_dict, bitfield_field_docx_dict, impacted_parsers_for_configuration_id
@@ -418,24 +415,3 @@ def delete_bitfield_field(field_id):
     db.session.commit()
     return jsonify({"bitfields_impacted": impacted}), 200
 
-
-@bitfields_bp.route('/bitfields/download', methods=['GET'])
-def download_bitfields_il():
-    try:
-        bitfields = Bitfield.query.all()
-        bitfields_dict = [b.as_dict(custom_keys=True) for b in bitfields]
-        il_content = json.dumps(bitfields_dict, indent=2)
-
-        memory_file = io.BytesIO()
-        with zipfile.ZipFile(memory_file, 'w', zipfile.ZIP_DEFLATED) as zipf:
-            zipf.writestr("bitfields.json", il_content)
-        memory_file.seek(0)
-
-        return send_file(
-            memory_file,
-            mimetype='application/zip',
-            as_attachment=True,
-            download_name="bitfields.zip",
-        )
-    except Exception as e:
-        return {"error": str(e)}, 500

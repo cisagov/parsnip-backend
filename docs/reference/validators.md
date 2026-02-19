@@ -1,6 +1,6 @@
 # Validation Rules
 
-This section summarizes the rules enforced in `api/validators.py`.
+This section summarizes the rules enforced in `api/validators.py` for docx endpoints.
 
 ## Configuration
 Required fields: `parser_name`, `entry_point`, `uses_tcp_ip`, `uses_layer_2`, `uses_udp`.
@@ -41,9 +41,10 @@ Required fields: `field_name`, `field_type`, plus one of `bit_range` or `startin
 
 Rules:
 - `field_type` must be in `VALID_FIELD_TYPES`.
-- `bit_range` must be a valid integer or `x..y` range string.
-- `starting_bit` must be an integer and cannot exceed `ending_bit`.
+- `bit_range` must be a string in `x` or `x..y` form when provided.
+- `starting_bit` must be an integer and cannot exceed `ending_bit` when provided.
 - `reference_type` is required when `field_type` is `enum`.
+- `endianness` must be `big` or `little` when provided.
 
 ## ObjectField
 Required fields for create: `offset`, `name`, `type`.
@@ -53,22 +54,65 @@ Rules:
 - `name` must be a string.
 - `type` must be in `VALID_FIELD_TYPES`.
 - `reference_type` is required when `type` is `enum`, `object`, `bitfield`, or `switch`.
+- `endianness` must be `big` or `little` when provided.
+
+## UntilConditional
+Required fields for create: `condition_type`, `indicator`, `minus`.
+
+Rules:
+- `condition_type` and `indicator` must be strings.
+- `minus` must be an integer.
+
+## ConditionalField
+Required fields for create: `conditional_and`, `conditional_or`.
+
+Rules:
+- `conditional_and` and `conditional_or` must be booleans.
+- `conditional_tuples` must be a list when provided.
+
+## ConditionalTuple
+Required fields for create: `indicator`, `operator`, `value`.
+
+Rules:
+- `indicator` and `operator` must be strings.
+- `value` must be an integer.
+
+## Switch
+Required fields for create: `name`, `switch_options`.
+
+Rules:
+- `name` must be a string.
+- `switch_options` must be a list of integers when provided.
+
+## SwitchOption
+Required fields for create: `value`, `action`.
+
+Rules:
+- `value` must be a string.
+- `action` must be an integer (switch action id).
+
+## SwitchAction
+Required fields for create: `action_name`, `action_type`, `reference_type`, `scope`.
+
+Rules:
+- All action fields must be strings when provided.
 
 ## Dependency
-Required fields: `name`, `type`.
+Required fields for create: `name`, `type`.
 
 Rules:
 - `name` and `type` must be strings.
-- `size` must be an integer when provided.
-- `reference_type` and `reference_scope` must be strings when provided.
-- For complex types, `reference_type` and `reference_scope` are required.
+- `size` must be an integer when provided; for `uint`/`int` types, `size` must be in `VALID_UINT_SIZES`.
+- `reference_type` and `scope` must be strings when provided.
+- For complex types (`enum`, `object`, `bitfield`, `switch`), `reference_type` and `scope` are required.
+- `endianness` must be `big` or `little` when provided.
 
 ## UserType
 Required fields: `type_name`.
 
 Rules:
 - `type_name` must be a string.
-- `func_name` and `return_type` must be strings when provided.
+- `function_name` and `return_type` must be strings when provided.
 
 ## PortTuple
 Required fields: `protocol`, `port`.
@@ -76,10 +120,3 @@ Required fields: `protocol`, `port`.
 Rules:
 - `protocol` must be a string.
 - `port` must be an integer.
-
-## SwitchDependency
-Required fields: `name`, `type`.
-
-Rules:
-- `type` must be in `VALID_FIELD_TYPES` or `COMPLEX_TYPES`.
-- For `uint` and `int`, `size` must be in `VALID_UINT_SIZES` when provided.

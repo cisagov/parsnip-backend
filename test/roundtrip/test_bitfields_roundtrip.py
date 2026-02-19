@@ -1,13 +1,12 @@
 import requests
-import pytest
 
 from ..utils import BASE_URL, TestData
 
 class TestBitfieldsRoundtrip:
-    """Roundtrip tests for bitfields: POST -> GET -> export_data verification"""
+    """Roundtrip tests for bitfields: POST -> GET -> verify"""
     
     def test_bitfield_roundtrip(self):
-        """Test complete roundtrip for bitfield: POST -> GET -> export_data verification"""
+        """Test complete roundtrip for bitfield: POST -> GET -> verify"""
         # create bitfield
         bitfield_data = TestData.get_bitfield_data()
         create_response = requests.post(f"{BASE_URL}/bitfields", json=bitfield_data)
@@ -26,14 +25,6 @@ class TestBitfieldsRoundtrip:
         retrieved_bitfield = payload["bitfields"][0]
         assert retrieved_bitfield["bitfield_name"] == bitfield_data["bitfield_name"]
         assert retrieved_bitfield["bitfield_size"] == bitfield_data["bitfield_size"]
-        
-        # verify bitfield appears in export_data
-        export_response = requests.get(f"{BASE_URL}/export_data")
-        assert export_response.status_code == 200
-        
-        exported_data = export_response.json()
-        assert "bitfields" in exported_data
-        assert bitfield_data["bitfield_name"] in exported_data["bitfields"]
         
         # cleanup - delete the bitfield
         delete_response = requests.delete(f"{BASE_URL}/bitfields/{bitfield_id}")

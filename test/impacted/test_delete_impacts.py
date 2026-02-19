@@ -3,29 +3,23 @@ import requests
 from ..utils import BASE_URL, TestData, generate_unique_name
 
 
-def _create_configuration_and_parsers():
-    config_data = TestData.get_configuration_data()
-    create_config = requests.post(f"{BASE_URL}/configurations", json=config_data)
-    assert create_config.status_code == 201
-    config_id = create_config.json()["id"]
-
+def _create_configuration_and_parser():
     parser_name = generate_unique_name("ImpactParser")
-    second_parser_name = generate_unique_name("ImpactParser")
-    create_parser = requests.post(
-        f"{BASE_URL}/parsers",
-        json={"parser_name": parser_name, "configuration_id": config_id},
-    )
+    create_parser = requests.post(f"{BASE_URL}/parsers", json={"parser_name": parser_name})
     assert create_parser.status_code == 201
-    create_parser_two = requests.post(
-        f"{BASE_URL}/parsers",
-        json={"parser_name": second_parser_name, "configuration_id": config_id},
+
+    config_data = TestData.get_configuration_data()
+    create_config = requests.post(
+        f"{BASE_URL}/parsers/{parser_name}/configuration",
+        json=config_data,
     )
-    assert create_parser_two.status_code == 201
-    return config_id, config_data["parser_name"], [parser_name, second_parser_name]
+    assert create_config.status_code == 201
+    config_id = create_config.json()["configuration_id"]
+    return config_id, parser_name
 
 
 def test_delete_impacted_parsers_for_configuration_resources():
-    config_id, config_parser_name, parser_names = _create_configuration_and_parsers()
+    config_id, parser_name = _create_configuration_and_parser()
 
     # Port tuple
     create_pt = requests.post(
@@ -43,7 +37,7 @@ def test_delete_impacted_parsers_for_configuration_resources():
 
     delete_pt = requests.delete(f"{BASE_URL}/port_tuple/{port_tuple_id}")
     assert delete_pt.status_code == 200
-    assert set(delete_pt.json()["impacted_parsers"]) == set(parser_names)
+    assert delete_pt.json()["impacted_parsers"] == [parser_name]
 
     # Scope
     create_scope = requests.post(
@@ -61,7 +55,7 @@ def test_delete_impacted_parsers_for_configuration_resources():
 
     delete_scope = requests.delete(f"{BASE_URL}/scopes/{scope_id}")
     assert delete_scope.status_code == 200
-    assert set(delete_scope.json()["impacted_parsers"]) == set(parser_names)
+    assert delete_scope.json()["impacted_parsers"] == [parser_name]
 
     # User type
     create_ut = requests.post(
@@ -83,7 +77,7 @@ def test_delete_impacted_parsers_for_configuration_resources():
 
     delete_ut = requests.delete(f"{BASE_URL}/user_types/{user_type_id}")
     assert delete_ut.status_code == 200
-    assert set(delete_ut.json()["impacted_parsers"]) == set(parser_names)
+    assert delete_ut.json()["impacted_parsers"] == [parser_name]
 
     # Copyright
     create_cp = requests.post(
@@ -105,14 +99,13 @@ def test_delete_impacted_parsers_for_configuration_resources():
 
     delete_cp = requests.delete(f"{BASE_URL}/copyright/{copyright_id}")
     assert delete_cp.status_code == 200
-    assert set(delete_cp.json()["impacted_parsers"]) == set(parser_names)
+    assert delete_cp.json()["impacted_parsers"] == [parser_name]
 
     # cleanup
-    for parser_name in parser_names:
-        delete_parser = requests.delete(f"{BASE_URL}/parsers/{parser_name}")
-        assert delete_parser.status_code == 204
-    delete_config = requests.delete(f"{BASE_URL}/configurations/{config_parser_name}")
+    delete_config = requests.delete(f"{BASE_URL}/parsers/{parser_name}/configuration")
     assert delete_config.status_code == 204
+    delete_parser = requests.delete(f"{BASE_URL}/parsers/{parser_name}")
+    assert delete_parser.status_code == 204
 
 
 def test_delete_impacted_parsers_for_enums():
@@ -152,10 +145,10 @@ def test_delete_impacted_enums_for_enumvalues():
 
 
 def test_delete_impacted_parsers_for_bitfields():
-    config_id, config_parser_name, parser_names = _create_configuration_and_parsers()
+    config_id, parser_name = _create_configuration_and_parser()
 
     create_bitfield = requests.post(
-        f"{BASE_URL}/parsers/{parser_names[0]}/bitfields",
+        f"{BASE_URL}/parsers/{parser_name}/bitfields",
         json=TestData.get_bitfield_data(),
     )
     assert create_bitfield.status_code == 201
@@ -163,11 +156,10 @@ def test_delete_impacted_parsers_for_bitfields():
 
     delete_bitfield = requests.delete(f"{BASE_URL}/bitfields/{bitfield_id}")
     assert delete_bitfield.status_code == 200
-    assert set(delete_bitfield.json()["impacted_parsers"]) == set(parser_names)
+    assert delete_bitfield.json()["impacted_parsers"] == [parser_name]
 
-    for parser_name in parser_names:
-        requests.delete(f"{BASE_URL}/parsers/{parser_name}")
-    requests.delete(f"{BASE_URL}/configurations/{config_parser_name}")
+    requests.delete(f"{BASE_URL}/parsers/{parser_name}/configuration")
+    requests.delete(f"{BASE_URL}/parsers/{parser_name}")
 
 
 def test_delete_impacted_bitfields_for_bitfield_fields():
@@ -195,11 +187,11 @@ def test_delete_impacted_bitfields_for_bitfield_fields():
 
 
 def test_delete_impacted_parsers_for_objects():
-    config_id, config_parser_name, parser_names = _create_configuration_and_parsers()
+    config_id, parser_name = _create_configuration_and_parser()
 
     object_data = TestData.get_object_data()
     create_object = requests.post(
-        f"{BASE_URL}/parsers/{parser_names[0]}/objects",
+        f"{BASE_URL}/parsers/{parser_name}/objects",
         json=object_data,
     )
     assert create_object.status_code == 201
@@ -207,11 +199,10 @@ def test_delete_impacted_parsers_for_objects():
 
     delete_object = requests.delete(f"{BASE_URL}/objects/{object_id}")
     assert delete_object.status_code == 200
-    assert set(delete_object.json()["impacted_parsers"]) == set(parser_names)
+    assert delete_object.json()["impacted_parsers"] == [parser_name]
 
-    for parser_name in parser_names:
-        requests.delete(f"{BASE_URL}/parsers/{parser_name}")
-    requests.delete(f"{BASE_URL}/configurations/{config_parser_name}")
+    requests.delete(f"{BASE_URL}/parsers/{parser_name}/configuration")
+    requests.delete(f"{BASE_URL}/parsers/{parser_name}")
 
 
 def test_delete_impacted_objects_for_object_fields():

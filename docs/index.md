@@ -1,10 +1,10 @@
 # Parsnip Backend API
 
-Parsnip is a Flask + PostgreSQL backend for building protocol parser configurations and related metadata. The API is mid-migration to a docx-aligned surface; parsers, configuration associations, enums, and enumvalues are now docx-aligned, while bitfields, objects, and switches still use legacy routes.
+Parsnip is a Flask + PostgreSQL backend for building protocol parser configurations and related metadata. The API is docx-aligned across parsers, configuration associations, enums, bitfields, objects, switches, and dependencies.
 
 **What you get**
 - Docker-first setup with automatic Alembic migrations at container start
-- A REST API for parsers, configurations, enums, enum values, bitfields, objects, and switches
+- A REST API for parsers, configurations, enums/values, bitfields/fields, objects/fields, inputs, conditionals, switches, and dependencies
 - A full pytest integration suite run via Docker Compose
 
 **Quick Start (Docker Compose)**

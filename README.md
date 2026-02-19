@@ -1,6 +1,6 @@
 # Parsnip Backend API
 
-Flask + PostgreSQL backend for protocol parser configurations. The API is mid-migration to a docx-aligned surface: parsers, configuration associations, enums, and enumvalues are docx-aligned; bitfields, objects, and switches still use legacy routes.
+Flask + PostgreSQL backend for protocol parser configurations. The API is docx-aligned across parsers, configuration associations, enums, bitfields, objects, switches, and dependencies.
 
 ## Quick Start (Docker Compose)
 ```bash
@@ -38,22 +38,7 @@ Recommended one-command run:
 
 Details and manual steps live in `docs/testing.md`.
 
-API demo run (exercise every endpoint):
-```bash
-./scripts/run-demo.sh
-```
-This prints every request/response, verifies changes with follow-up GETs, and
-captures output to `docs/demo-results.md` by default. Override the output path:
-```bash
-DEMO_OUTPUT_FILE=docs/demo-results.txt ./scripts/run-demo.sh
-```
-
-Run a single endpoint demo (examples):
-```bash
-ls demo_tests/endpoint_*.py
-python3 -m demo_tests.endpoint_parsers_root
-BASE_URL=http://localhost:5000 python3 -m demo_tests.endpoint_enums_root
-```
+Demo scripts in `demo_tests/` target legacy endpoints and are not maintained for the docx surface.
 
 ## Documentation
 - Setup and usage: `docs/index.md`

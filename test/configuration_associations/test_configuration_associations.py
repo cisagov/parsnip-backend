@@ -1,15 +1,22 @@
 import requests
 
-from ..utils import BASE_URL, TestData
+from ..utils import BASE_URL, TestData, generate_unique_name
 
 
 class TestConfigurationAssociations:
     def test_configuration_association_endpoints(self):
-        # create configuration
+        # create parser + configuration
+        parser_name = generate_unique_name("ConfigAssocParser")
+        create_parser = requests.post(f"{BASE_URL}/parsers", json={"parser_name": parser_name})
+        assert create_parser.status_code == 201
+
         config_data = TestData.get_configuration_data()
-        create_resp = requests.post(f"{BASE_URL}/configurations", json=config_data)
+        create_resp = requests.post(
+            f"{BASE_URL}/parsers/{parser_name}/configuration",
+            json=config_data,
+        )
         assert create_resp.status_code == 201
-        configuration_id = create_resp.json()["id"]
+        configuration_id = create_resp.json()["configuration_id"]
 
         # port tuple association
         port_tuple_payload = {"number": 80, "tcp_or_udp": "tcp"}
@@ -230,5 +237,7 @@ class TestConfigurationAssociations:
         assert delete_cp.status_code == 200
 
         # cleanup
-        delete_config = requests.delete(f"{BASE_URL}/configurations/{config_data['parser_name']}")
+        delete_config = requests.delete(f"{BASE_URL}/parsers/{parser_name}/configuration")
         assert delete_config.status_code == 204
+        delete_parser = requests.delete(f"{BASE_URL}/parsers/{parser_name}")
+        assert delete_parser.status_code == 204

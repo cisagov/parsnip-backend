@@ -75,10 +75,10 @@ All IDs are integer primary keys unless noted. Nullable fields are optional unle
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | enum_field_id | int | yes | Primary key (`id` column) |
-| enum_id | int | yes | Links to `Enum` |
+| enum_id | int | no | Links to `Enum` |
 | enum_field_name | string | yes |  |
-| enum_field_value | string | yes |  |
-| enum_log_value | string | yes |  |
+| enum_field_value | string | no |  |
+| enum_log_value | string | no |  |
 | enum_field_note | string | no |  |
 
 ## Bitfield
@@ -96,7 +96,7 @@ All IDs are integer primary keys unless noted. Nullable fields are optional unle
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | id | int | yes | Primary key |
-| bitfield_id | int | yes | Links to `Bitfield` |
+| bitfield_id | int | no | Links to `Bitfield` |
 | field_name | string | yes |  |
 | field_description | string | no |  |
 | field_note | string | no |  |
@@ -124,7 +124,7 @@ All IDs are integer primary keys unless noted. Nullable fields are optional unle
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | id | int | yes | Primary key |
-| object_id | int | yes | Links to `Object` |
+| object_id | int | no | Links to `Object` |
 | offset | int | yes |  |
 | name | string | yes |  |
 | description | string | no |  |
@@ -134,9 +134,45 @@ All IDs are integer primary keys unless noted. Nullable fields are optional unle
 | reference_type | string | no | Required for enum/object/bitfield/switch types |
 | element_type | string | no |  |
 | reference_scope | string | no |  |
+| endianness | string | no |  |
 | inputs | json | no |  |
 | additional_inputs | json | no |  |
 | until_condition | json | no |  |
+
+## ConditionalField
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| id | int | yes | Primary key |
+| conditional_type | string | no |  |
+| conditional_and | bool | no |  |
+| conditional_or | bool | no |  |
+| object_field_id | int | no | Links to `ObjectField` |
+
+## ConditionalTuple
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| id | int | yes | Primary key |
+| indicator | string | no |  |
+| operator | string | no |  |
+| value | int | no |  |
+| conditional_field_id | int | no | Links to `ConditionalField` |
+
+## UntilConditional
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| id | int | yes | Primary key |
+| condition_type | string | no |  |
+| indicator | string | no |  |
+| minus | int | no |  |
+| object_field_id | int | no | Links to `ObjectField` |
+
+## Input
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| id | int | yes | Primary key |
+| source | string | yes |  |
+| is_additional | bool | yes |  |
+| object_field_id | int | no | Links to `ObjectField` |
 
 ## Dependency
 | Field | Type | Required | Notes |
@@ -144,11 +180,11 @@ All IDs are integer primary keys unless noted. Nullable fields are optional unle
 | id | int | yes | Primary key |
 | switch_id | int | no | Links to `Switch` |
 | object_id | int | no | Links to `Object` |
-| name | string | yes |  |
-| type | string | yes |  |
+| name | string | no |  |
+| type | string | no |  |
 | size | int | no |  |
 | reference_type | string | no |  |
-| reference_scope | string | no |  |
+| scope | string | no |  |
 | description | string | no |  |
 | notes | string | no |  |
 | endianness | string | no |  |
@@ -158,44 +194,21 @@ All IDs are integer primary keys unless noted. Nullable fields are optional unle
 | --- | --- | --- | --- |
 | id | int | yes | Primary key |
 | name | string | yes |  |
-| object_id | int | no | Links to `Object` |
-| configuration_id | int | no | Links to `Configuration` |
-| until_condition | json | no |  |
+| parser_id | int | no | Links to `Parser` |
 
 ## SwitchOption
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | id | int | yes | Primary key |
-| switch_id | int | yes | Links to `Switch` |
+| switch_id | int | no | Links to `Switch` |
 | value | string | yes |  |
+| action_id | int | no | Links to `SwitchAction` |
+
+## SwitchAction
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| id | int | yes | Primary key |
 | action_name | string | yes |  |
-| action_description | string | no |  |
 | action_type | string | yes |  |
-| action_size | int | no |  |
-| action_notes | string | no |  |
-| reference_type | string | no |  |
-| element_type | string | no |  |
-| reference_scope | string | no |  |
-| until_condition | json | no |  |
-
-## SwitchDefaultAction
-| Field | Type | Required | Notes |
-| --- | --- | --- | --- |
-| id | int | yes | Primary key |
-| switch_id | int | yes | Unique link to `Switch` |
-| type | string | no |  |
-| name | string | no |  |
-| description | string | no |  |
-| size | int | no |  |
-| notes | string | no |  |
-| reference_type | string | no |  |
-| element_type | string | no |  |
-| reference_scope | string | no |  |
-| until_condition | json | no |  |
-
-## Input
-| Field | Type | Required | Notes |
-| --- | --- | --- | --- |
-| id | int | yes | Primary key |
-| source | string | yes |  |
-| is_additional | bool | yes |  |
+| reference_type | string | yes |  |
+| scope | string | yes |  |

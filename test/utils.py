@@ -60,7 +60,6 @@ class TestData:
     def get_configuration_data():
         """Generate test data for creating a configuration"""
         return {
-            "parser_name": generate_unique_name("TestConfig"),
             "entry_point": "test_entry",
             "uses_tcp_ip": True,
             "uses_layer_2": False,

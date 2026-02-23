@@ -50,7 +50,7 @@ class TestParsersEndpoints:
         assert cfg_resp.status_code == 200
         cfg_payload = cfg_resp.json()
         assert cfg_payload["entry_point"] == config_data["entry_point"]
-        assert cfg_payload["uses_tcp"] == config_data["uses_tcp_ip"]
+        assert cfg_payload["uses_tcp"] == config_data["uses_tcp"]
 
         # cleanup
         delete_config = requests.delete(f"{BASE_URL}/parsers/{parser_name}/configuration")
@@ -66,7 +66,7 @@ class TestParsersEndpoints:
 
         config_payload = {
             "entry_point": "test_entry",
-            "uses_tcp_ip": True,
+            "uses_tcp": True,
             "uses_layer_2": False,
             "uses_udp": False,
             "short_description": "Parser config",
@@ -84,7 +84,7 @@ class TestParsersEndpoints:
         assert get_cfg.status_code == 200
         cfg_payload = get_cfg.json()
         assert cfg_payload["entry_point"] == config_payload["entry_point"]
-        assert cfg_payload["uses_tcp"] == config_payload["uses_tcp_ip"]
+        assert cfg_payload["uses_tcp"] == config_payload["uses_tcp"]
         assert cfg_payload["uses_udp"] == config_payload["uses_udp"]
 
         # cleanup

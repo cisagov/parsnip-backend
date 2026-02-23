@@ -9,10 +9,12 @@ from models import (
     ConditionalField,
     ConditionalTuple,
     UntilConditional,
+    Dependency,
 )
 from serializers import (
     object_docx_dict,
     object_field_docx_dict,
+    object_field_detail_docx_dict,
     input_docx_dict,
     conditional_field_docx_dict,
     conditional_tuple_docx_dict,
@@ -41,7 +43,6 @@ def _normalize_object_payload(data: dict) -> dict:
         "object_name": "name",
         "object_reference": "reference",
         "object_note": "note",
-        "object_endianness": "endianness",
     }
     for src, dest in mapping.items():
         if src in data and dest not in data:
@@ -239,6 +240,34 @@ def _apply_object_fields(obj: Object, field_ids):
     return None
 
 
+def _apply_object_dependencies(obj: Object, dependency_ids):
+    if dependency_ids is None:
+        return None
+    if obj.id is None:
+        return jsonify({"error": "Object is required to associate dependencies"}), 400
+    if not isinstance(dependency_ids, list):
+        return jsonify({"error": "dependency must be a list"}), 400
+
+    deps = Dependency.query.filter(Dependency.id.in_(dependency_ids)).all() if dependency_ids else []
+    if len(deps) != len(dependency_ids):
+        return jsonify({"error": "One or more dependencies not found"}), 404
+
+    if dependency_ids:
+        Dependency.query.filter(
+            Dependency.object_id == obj.id,
+            ~Dependency.id.in_(dependency_ids),
+        ).update({"object_id": None}, synchronize_session=False)
+    else:
+        Dependency.query.filter(Dependency.object_id == obj.id).update(
+            {"object_id": None}, synchronize_session=False
+        )
+
+    for dep in deps:
+        dep.object_id = obj.id
+
+    return None
+
+
 @objects_bp.route('/parsers/<string:parser_name>/objects', methods=['GET'])
 def list_objects_for_parser_docx(parser_name):
     """List objects associated with a parser."""
@@ -347,20 +376,12 @@ def add_object():
     if not name or not isinstance(name, str):
         return jsonify({"error": "object_name is required"}), 400
 
-    if data.get("parser_id") is not None:
-        parser = Parser.query.get(data.get("parser_id"))
-        if not parser:
-            return jsonify({"error": "Parser not found"}), 404
-
     new_object = Object(
         name=name,
         reference=data.get('reference'),
         note=data.get('note'),
         log_independently=data.get('log_independently', False),
         log_with_parent=data.get('log_with_parent', True),
-        endianness=data.get('endianness'),
-        scope=data.get('scope', 'general'),
-        parser_id=data.get('parser_id'),
     )
     db.session.add(new_object)
     db.session.flush()
@@ -369,6 +390,13 @@ def add_object():
     if apply_error:
         db.session.rollback()
         return apply_error
+
+    dependency_ids = data.get("dependency")
+    if dependency_ids is not None:
+        apply_error = _apply_object_dependencies(new_object, dependency_ids)
+        if apply_error:
+            db.session.rollback()
+            return apply_error
 
     db.session.commit()
     return jsonify({"object_id": new_object.id}), 201
@@ -401,20 +429,18 @@ def update_object(object_id):
         obj.log_independently = data.get('log_independently')
     if 'log_with_parent' in data:
         obj.log_with_parent = data.get('log_with_parent')
-    if 'endianness' in data:
-        obj.endianness = data.get('endianness')
-    if 'scope' in data:
-        obj.scope = data.get('scope')
-    if data.get("parser_id") is not None:
-        parser = Parser.query.get(data.get("parser_id"))
-        if not parser:
-            return jsonify({"error": "Parser not found"}), 404
-        obj.parser_id = data.get("parser_id")
 
     apply_error = _apply_object_fields(obj, data.get("object_fields"))
     if apply_error:
         db.session.rollback()
         return apply_error
+
+    dependency_ids = data.get("dependency")
+    if dependency_ids is not None:
+        apply_error = _apply_object_dependencies(obj, dependency_ids)
+        if apply_error:
+            db.session.rollback()
+            return apply_error
 
     db.session.commit()
     return '', 204
@@ -461,6 +487,7 @@ def add_object_field(object_id):
     input_ids = _extract_list_field(data, ["inputs", "field_inputs"])
     conditional_ids = _extract_list_field(data, ["conditional_field", "conditional_fields"])
     until_ids = _extract_list_field(data, ["until_conditional", "field_until_conditional"])
+    dependency_ids = data.get("dependency")
 
     new_field = ObjectField(
         object_id=object_id,
@@ -490,6 +517,12 @@ def add_object_field(object_id):
     if apply_error:
         db.session.rollback()
         return apply_error
+
+    if dependency_ids is not None:
+        apply_error = _apply_object_dependencies(obj, dependency_ids)
+        if apply_error:
+            db.session.rollback()
+            return apply_error
 
     db.session.commit()
     return jsonify({"object_field_id": new_field.id}), 201
@@ -557,9 +590,10 @@ def create_object_field_global():
     input_ids = _extract_list_field(data, ["inputs", "field_inputs"])
     conditional_ids = _extract_list_field(data, ["conditional_field", "conditional_fields"])
     until_ids = _extract_list_field(data, ["until_conditional", "field_until_conditional"])
+    dependency_ids = data.get("dependency")
 
     field = ObjectField(
-        object_id=data.get('object_id'),
+        object_id=None,
         offset=data['offset'],
         name=data['name'],
         description=data.get('description'),
@@ -587,6 +621,12 @@ def create_object_field_global():
         db.session.rollback()
         return apply_error
 
+    if dependency_ids is not None and field.object_id is not None:
+        apply_error = _apply_object_dependencies(field.object, dependency_ids)
+        if apply_error:
+            db.session.rollback()
+            return apply_error
+
     db.session.commit()
     return jsonify({"object_field_id": field.id}), 201
 
@@ -597,7 +637,7 @@ def get_object_field(field_id):
     field = ObjectField.query.get(field_id)
     if not field:
         return jsonify({"error": "Object field not found"}), 404
-    return jsonify(object_field_docx_dict(field, include_id=False)), 200
+    return jsonify(object_field_detail_docx_dict(field)), 200
 
 
 @objects_bp.route('/object_fields/<int:field_id>', methods=['PUT'])
@@ -649,6 +689,12 @@ def update_object_field(field_id):
     if apply_error:
         db.session.rollback()
         return apply_error
+
+    if dependency_ids is not None and field.object_id is not None:
+        apply_error = _apply_object_dependencies(field.object, dependency_ids)
+        if apply_error:
+            db.session.rollback()
+            return apply_error
 
     db.session.commit()
     return '', 204

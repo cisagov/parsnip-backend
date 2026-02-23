@@ -40,7 +40,7 @@ def list_dependencies():
 @dependencies_bp.route('/dependencies', methods=['POST'])
 def add_dependency():
     data = request.get_json() or {}
-    error_response, error_code = validate_dependency_data(data, require_fields=False)
+    error_response, error_code = validate_dependency_data(data, require_fields=True)
     if error_response:
         return jsonify(error_response), error_code
 

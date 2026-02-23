@@ -184,6 +184,31 @@ def object_field_docx_dict(field: ObjectField, include_id: bool = True) -> dict:
     return data
 
 
+def object_field_detail_docx_dict(field: ObjectField) -> dict:
+    data = {
+        "object_offset": field.offset,
+        "object_name": field.name,
+        "object_description": field.description,
+        "object_type": field.type,
+        "object_size": field.size,
+        "object_notes": field.notes,
+        "object_reference_type": field.reference_type,
+        "object_element_type": field.element_type,
+        "object_reference_scope": field.reference_scope,
+        "object_endianness": field.endianness,
+        "inputs": [inp.id for inp in getattr(field, "input_items", [])],
+        "conditional_field": [cond.id for cond in getattr(field, "conditional_fields", [])],
+        "until_conditional": [until.id for until in getattr(field, "until_conditionals", [])],
+        "dependency": [],
+    }
+
+    if field.object_id is not None:
+        deps = Dependency.query.filter_by(object_id=field.object_id).all()
+        data["dependency"] = [dep.id for dep in deps]
+
+    return data
+
+
 def input_docx_dict(inp: Input) -> dict:
     return {
         "input_id": inp.id,

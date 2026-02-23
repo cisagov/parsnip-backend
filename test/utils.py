@@ -19,7 +19,7 @@ class TestData:
         return {
             "enum_name": generate_unique_name("TestEnum"),
             "enum_reference": "Test enum reference",
-            "enum_notes": "Test enum note",
+            "enun_notes": "Test enum note",
             "enum_size": 8,
             "enum_endianness": "little"
         }
@@ -61,10 +61,9 @@ class TestData:
         """Generate test data for creating a configuration"""
         return {
             "entry_point": "test_entry",
-            "uses_tcp_ip": True,
+            "uses_tcp": True,
             "uses_layer_2": False,
             "uses_udp": False,
-            "scope": ["general", "test"],
             "short_description": "Test configuration",
             "long_description": "Test configuration for API testing"
         }

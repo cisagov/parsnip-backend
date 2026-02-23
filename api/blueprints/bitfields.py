@@ -172,18 +172,12 @@ def add_bitfield():
     if error_response:
         return jsonify(error_response), status
 
-    if data.get("parser_id") is not None:
-        parser = Parser.query.get(data.get("parser_id"))
-        if not parser:
-            return jsonify({"error": "Parser not found"}), 404
-
     bitfield = Bitfield(
         bitfield_name=data['bitfield_name'],
         bitfield_reference=data.get('bitfield_reference'),
         bitfield_note=data.get('bitfield_note'),
         bitfield_size=data['bitfield_size'],
         endianness=data.get('endianness'),
-        parser_id=data.get('parser_id'),
     )
     db.session.add(bitfield)
     db.session.flush()
@@ -218,12 +212,6 @@ def update_bitfield(bitfield_id):
     error_response, status = validate_bitfield_data(data)
     if error_response:
         return jsonify(error_response), status
-
-    if data.get("parser_id") is not None:
-        parser = Parser.query.get(data.get("parser_id"))
-        if not parser:
-            return jsonify({"error": "Parser not found"}), 404
-        bitfield.parser_id = data.get("parser_id")
 
     bitfield.bitfield_name = data['bitfield_name']
     bitfield.bitfield_reference = data.get('bitfield_reference')

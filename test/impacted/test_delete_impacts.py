@@ -219,10 +219,10 @@ def test_delete_impacted_objects_for_object_fields():
     create_field = requests.post(
         f"{BASE_URL}/objects/{object_id}/fields",
         json={
-            "object_field_offset": 0,
-            "object_field_name": generate_unique_name("ImpactField"),
-            "object_field_type": "uint",
-            "object_field_size": 8,
+            "object_offset": 0,
+            "object_name": generate_unique_name("ImpactField"),
+            "object_type": "uint",
+            "object_size": 8,
         },
     )
     assert create_field.status_code == 201
@@ -312,10 +312,10 @@ def test_delete_impacted_object_fields_for_inputs():
     create_field = requests.post(
         f"{BASE_URL}/objects/{object_id}/fields",
         json={
-            "object_field_offset": 0,
-            "object_field_name": generate_unique_name("ImpactField"),
-            "object_field_type": "uint",
-            "object_field_size": 8,
+            "object_offset": 0,
+            "object_name": generate_unique_name("ImpactField"),
+            "object_type": "uint",
+            "object_size": 8,
         },
     )
     assert create_field.status_code == 201
@@ -345,10 +345,10 @@ def test_delete_impacted_object_fields_for_until_conditionals():
     create_field = requests.post(
         f"{BASE_URL}/objects/{object_id}/fields",
         json={
-            "object_field_offset": 0,
-            "object_field_name": generate_unique_name("ImpactField"),
-            "object_field_type": "uint",
-            "object_field_size": 8,
+            "object_offset": 0,
+            "object_name": generate_unique_name("ImpactField"),
+            "object_type": "uint",
+            "object_size": 8,
         },
     )
     assert create_field.status_code == 201
@@ -378,10 +378,10 @@ def test_delete_impacted_object_fields_for_conditional_fields():
     create_field = requests.post(
         f"{BASE_URL}/objects/{object_id}/fields",
         json={
-            "object_field_offset": 0,
-            "object_field_name": generate_unique_name("ImpactField"),
-            "object_field_type": "uint",
-            "object_field_size": 8,
+            "object_offset": 0,
+            "object_name": generate_unique_name("ImpactField"),
+            "object_type": "uint",
+            "object_size": 8,
         },
     )
     assert create_field.status_code == 201
@@ -411,10 +411,10 @@ def test_delete_impacted_conditionals_for_conditional_tuples():
     create_field = requests.post(
         f"{BASE_URL}/objects/{object_id}/fields",
         json={
-            "object_field_offset": 0,
-            "object_field_name": generate_unique_name("ImpactField"),
-            "object_field_type": "uint",
-            "object_field_size": 8,
+            "object_offset": 0,
+            "object_name": generate_unique_name("ImpactField"),
+            "object_type": "uint",
+            "object_size": 8,
         },
     )
     assert create_field.status_code == 201

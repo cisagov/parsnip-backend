@@ -93,9 +93,7 @@ def validate_bitfield_data(data):
     return None, None
 
 def validate_bitfield_field_data(data):
-    required_fields = ['field_name', 'field_type']
-    if 'bit_range' not in data and 'starting_bit' not in data:
-        return {"error": "Either 'bit_range' or 'starting_bit' is required"}, 400
+    required_fields = ['field_name', 'field_type', 'starting_bit']
 
     missing_fields = [field for field in required_fields if field not in data]
     if missing_fields:
@@ -118,26 +116,13 @@ def validate_bitfield_field_data(data):
         if optional in data and data[optional] is not None and not isinstance(data[optional], str):
             return {"error": f"'{optional}' must be a string"}, 400
 
-    if 'bit_range' in data:
-        if not isinstance(data['bit_range'], str):
-            return {"error": "'bit_range' must be a string in the format 'x' or 'x..y'"}, 400
-        try:
-            if '..' in data['bit_range']:
-                start, end = map(int, data['bit_range'].split('..'))
-                if start > end:
-                    return {"error": "'bit_range' start cannot be greater than end"}, 400
-            else:
-                int(data['bit_range'])
-        except ValueError:
-            return {"error": "'bit_range' must contain valid integers"}, 400
-    else:
-        if not isinstance(data['starting_bit'], int):
-            return {"error": "'starting_bit' must be an integer"}, 400
-        if 'ending_bit' in data:
-            if data['ending_bit'] is not None and not isinstance(data['ending_bit'], int):
-                return {"error": "'ending_bit' must be an integer"}, 400
-            if data.get('ending_bit') is not None and data['starting_bit'] > data['ending_bit']:
-                return {"error": "'starting_bit' cannot be greater than 'ending_bit'"}, 400
+    if not isinstance(data['starting_bit'], int):
+        return {"error": "'starting_bit' must be an integer"}, 400
+    if 'ending_bit' in data:
+        if data['ending_bit'] is not None and not isinstance(data['ending_bit'], int):
+            return {"error": "'ending_bit' must be an integer"}, 400
+        if data.get('ending_bit') is not None and data['starting_bit'] > data['ending_bit']:
+            return {"error": "'starting_bit' cannot be greater than 'ending_bit'"}, 400
 
     if 'endianness' in data and data['endianness'] not in ['big', 'little', None]:
         return {"error": "'endianness' must be either 'big' or 'little'"}, 400

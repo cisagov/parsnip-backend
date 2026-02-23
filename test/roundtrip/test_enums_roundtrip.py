@@ -25,7 +25,7 @@ class TestEnumsRoundtrip:
         assert retrieved_enum["enum_name"] == enum_data["enum_name"]
         assert retrieved_enum["enum_size"] == enum_data["enum_size"]
         assert retrieved_enum["enum_reference"] == enum_data["enum_reference"]
-        assert retrieved_enum["enun_notes"] == enum_data["enum_notes"]
+        assert retrieved_enum["enun_notes"] == enum_data["enun_notes"]
         assert retrieved_enum["enum_endianness"] == enum_data["enum_endianness"]
         
         # cleanup - delete the enum

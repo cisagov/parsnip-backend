@@ -7,7 +7,7 @@
 #2 DONE 0.0s
 
 #3 [internal] load metadata for docker.io/library/python:3.9-slim
-#3 DONE 0.8s
+#3 DONE 0.4s
 
 #4 [internal] load .dockerignore
 #4 transferring context: 2B done
@@ -17,48 +17,35 @@
 #5 DONE 0.0s
 
 #6 [internal] load build context
-#6 transferring context: 100.69kB done
+#6 transferring context: 4.76kB done
 #6 DONE 0.0s
 
-#7 [2/7] RUN apt-get update && apt-get install -y     gcc     libpq-dev     python3-dev     build-essential     postgresql-client     && rm -rf /var/lib/apt/lists/*
+#7 [5/7] ADD --chmod=755 api/entrypoint.sh /usr/local/bin/
 #7 CACHED
 
-#8 [3/7] WORKDIR /api
+#8 [4/7] COPY api/requirements.txt /tmp/requirements.txt
 #8 CACHED
 
-#9 [5/7] ADD --chmod=755 api/entrypoint.sh /usr/local/bin/
+#9 [6/7] RUN pip install --no-cache-dir -r /tmp/requirements.txt
 #9 CACHED
 
-#10 [4/7] COPY api/requirements.txt /tmp/requirements.txt
+#10 [2/7] RUN apt-get update && apt-get install -y     gcc     libpq-dev     python3-dev     build-essential     postgresql-client     && rm -rf /var/lib/apt/lists/*
 #10 CACHED
 
-#11 [6/7] RUN pip install --no-cache-dir -r /tmp/requirements.txt
+#11 [3/7] WORKDIR /api
 #11 CACHED
 
 #12 [7/7] COPY api/ .
-#12 DONE 0.1s
+#12 CACHED
 
 #13 exporting to image
-#13 exporting layers 0.0s done
-#13 writing image sha256:96fcdc8ba2901f6a071301279367ff4065603171bd8aa8d5b15407455e254ad2 done
+#13 exporting layers done
+#13 writing image sha256:a548e800f9cbca1bbc9e222e728379193510f5c0f6dcd79d55070c44a6470efe done
 #13 naming to docker.io/library/parsnip-backend-api done
-#13 DONE 0.1s
+#13 DONE 0.0s
 
 #14 resolving provenance for metadata file
 #14 DONE 0.0s
- parsnip-backend-api  Built
- Network parsnip-backend_default  Creating
- Network parsnip-backend_default  Created
- Volume "parsnip-backend_postgres_data"  Creating
- Volume "parsnip-backend_postgres_data"  Created
- Container parsnip-backend-db-1  Creating
- Container parsnip-backend-db-1  Created
- Container parsnip-backend-api-1  Creating
- Container parsnip-backend-api-1  Created
- Container parsnip-backend-db-1  Starting
- Container parsnip-backend-db-1  Started
- Container parsnip-backend-api-1  Starting
- Container parsnip-backend-api-1  Started
 Venv /home/christian/Projects/parsnip-backend/.venv-test is not writable; using /home/christian/Projects/parsnip-backend/.venv-test-local instead
 Requirement already satisfied: pip in ./.venv-test-local/lib/python3.12/site-packages (26.0.1)
 Requirement already satisfied: pytest==8.2.1 in ./.venv-test-local/lib/python3.12/site-packages (from -r test/requirements.txt (line 1)) (8.2.1)
@@ -98,5 +85,4 @@ test/roundtrip/test_switches_roundtrip.py .                              [ 93%]
 test/schema/test_core_schema.py .                                        [ 95%]
 test/test_docker_setup.py ..                                             [100%]
 
-============================== 46 passed in 4.57s ==============================
- Container parsnip-backend-api-1  Stopping
+============================== 46 passed in 4.50s ==============================

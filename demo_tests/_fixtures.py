@@ -23,7 +23,6 @@ def create_parser_configuration(client: DemoClient, parser_name: str) -> int:
         "uses_udp": False,
         "short_description": "Demo config",
         "long_description": "Demo configuration",
-        "scope": ["general"],
     }
     result = client.post_json(f"/parsers/{parser_name}/configuration", payload, expected=201)
     return result["configuration_id"]
@@ -43,7 +42,7 @@ def create_enum_payload() -> dict:
     return {
         "enum_name": unique_name("Enum"),
         "enum_reference": "Demo reference",
-        "enum_notes": "Demo notes",
+        "enun_notes": "Demo notes",
         "enum_size": 8,
         "enum_endianness": "little",
     }
@@ -163,10 +162,10 @@ def delete_object(client: DemoClient, object_id: int) -> None:
 
 def create_object_field_payload() -> dict:
     return {
-        "object_field_offset": 0,
-        "object_field_name": unique_name("Field"),
-        "object_field_type": "uint",
-        "object_field_size": 8,
+        "object_offset": 0,
+        "object_name": unique_name("Field"),
+        "object_type": "uint",
+        "object_size": 8,
     }
 
 

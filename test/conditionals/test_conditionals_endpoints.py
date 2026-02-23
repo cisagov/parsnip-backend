@@ -12,10 +12,10 @@ def _create_object_with_field():
     create_field = requests.post(
         f"{BASE_URL}/objects/{object_id}/fields",
         json={
-            "object_field_offset": 0,
-            "object_field_name": generate_unique_name("Field"),
-            "object_field_type": "uint",
-            "object_field_size": 8,
+            "object_offset": 0,
+            "object_name": generate_unique_name("Field"),
+            "object_type": "uint",
+            "object_size": 8,
         },
     )
     assert create_field.status_code == 201

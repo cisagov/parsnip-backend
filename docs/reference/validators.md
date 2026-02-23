@@ -1,32 +1,37 @@
 # Validation Rules
 
-This section summarizes the rules enforced in `api/validators.py` for docx endpoints.
+This section summarizes the rules enforced in `api/validators.py` for docx endpoints. When the API accepts aliases, the docx name is listed first.
 
 ## Configuration
-Required fields: `parser_name`, `entry_point`, `uses_tcp_ip`, `uses_layer_2`, `uses_udp`.
+Required fields: `parser_name` (injected by parser routes), `entry_point`, `uses_tcp`, `uses_layer_2`, `uses_udp`.
+
+Aliases:
+- `uses_tcp` -> `uses_tcp_ip` (internal storage)
+- `port_tuple` -> `port_tuples`
 
 Rules:
 - `parser_name` and `entry_point` must be strings.
-- `uses_tcp_ip`, `uses_layer_2`, and `uses_udp` must be booleans.
-- `uses_tcp_ip` and `uses_layer_2` cannot both be true.
+- `uses_tcp`, `uses_layer_2`, and `uses_udp` must be booleans.
+- `uses_tcp` and `uses_layer_2` cannot both be true.
 - `ethernet_protocol_number` is required when `uses_layer_2` is true.
 - `port_tuples` must be unique when provided.
 
 ## Enum
-Required fields: `name`, `size`.
+Required fields: `enum_name`, `enum_size`.
 
 Rules:
-- `name` must be a string.
-- `size` must be one of `8`, `16`, `32`, or `64`.
-- `reference` and `note` are optional strings.
-- `endianness` is optional and must be `big` or `little` when provided.
+- `enum_name` must be a string.
+- `enum_size` must be one of `8`, `16`, `32`, or `64`.
+- `enum_reference` is an optional string.
+- `enun_notes` is an optional string (docx spelling).
+- `enum_endianness` is optional and must be `big` or `little` when provided.
 
 ## EnumValue
-Required fields: `field_name`, `field_value`, `log_value`.
+Required fields: `enum_field_name`, `enum_field_value`, `enum_log_value`.
 
 Rules:
 - All required fields must be strings.
-- `field_note` is optional and must be a string when provided.
+- `enum_field_note` is optional and must be a string when provided.
 
 ## Bitfield
 Required fields: `bitfield_name`, `bitfield_size`.
@@ -34,27 +39,30 @@ Required fields: `bitfield_name`, `bitfield_size`.
 Rules:
 - `bitfield_name` must be a string.
 - `bitfield_size` must be one of `8`, `16`, `32`, or `64`.
-- `endianness` is optional and must be `big` or `little` when provided.
+- `bitfield_endianness` is optional and must be `big` or `little` when provided.
 
 ## BitfieldField
-Required fields: `field_name`, `field_type`, plus one of `bit_range` or `starting_bit`.
+Required fields: `bitfield_field_name`, `bitfield_field_type`, `bitfield_field_starting_bit`.
 
 Rules:
-- `field_type` must be in `VALID_FIELD_TYPES`.
-- `bit_range` must be a string in `x` or `x..y` form when provided.
-- `starting_bit` must be an integer and cannot exceed `ending_bit` when provided.
-- `reference_type` is required when `field_type` is `enum`.
+- `bitfield_field_type` must be in `VALID_FIELD_TYPES`.
+- `bitfield_field_starting_bit` must be an integer.
+- `bitfield_field_ending_bit` is optional; when provided it must be an integer and not less than `bitfield_field_starting_bit`.
+- `bitfield_field_reference_type` is required when `bitfield_field_type` is `enum`.
 - `endianness` must be `big` or `little` when provided.
 
 ## ObjectField
-Required fields for create: `offset`, `name`, `type`.
+Required fields for create: `object_offset`, `object_name`, `object_type`.
+
+Notes:
+- The API normalizes both `object_*` (docx request/detail shape) and `object_field_*` (list shape) field names.
 
 Rules:
-- `offset` must be an integer.
-- `name` must be a string.
-- `type` must be in `VALID_FIELD_TYPES`.
-- `reference_type` is required when `type` is `enum`, `object`, `bitfield`, or `switch`.
-- `endianness` must be `big` or `little` when provided.
+- `object_offset` must be an integer.
+- `object_name` must be a string.
+- `object_type` must be in `VALID_FIELD_TYPES`.
+- `object_reference_type` is required when `object_type` is `enum`, `object`, `bitfield`, or `switch`.
+- `object_endianness` must be `big` or `little` when provided.
 
 ## UntilConditional
 Required fields for create: `condition_type`, `indicator`, `minus`.
@@ -78,7 +86,7 @@ Rules:
 - `value` must be an integer.
 
 ## Switch
-Required fields for create: `name`, `switch_options`.
+Required fields for create: `name`.
 
 Rules:
 - `name` must be a string.
@@ -90,6 +98,7 @@ Required fields for create: `value`, `action`.
 Rules:
 - `value` must be a string.
 - `action` must be an integer (switch action id).
+- Updates accept `value` only; use `/switch_options/<id>/switch_action` to change the action.
 
 ## SwitchAction
 Required fields for create: `action_name`, `action_type`, `reference_type`, `scope`.
@@ -115,8 +124,8 @@ Rules:
 - `function_name` and `return_type` must be strings when provided.
 
 ## PortTuple
-Required fields: `protocol`, `port`.
+Required fields: `number`, `tcp_or_udp`.
 
 Rules:
-- `protocol` must be a string.
-- `port` must be an integer.
+- `tcp_or_udp` must be a string.
+- `number` must be an integer.

@@ -13,10 +13,9 @@ def _normalize_enum_payload(data):
     return {
         "name": data.get("enum_name") if "enum_name" in data else data.get("name"),
         "reference": data.get("enum_reference") if "enum_reference" in data else data.get("reference"),
-        "note": data.get("enum_notes") if "enum_notes" in data else data.get("enun_notes") if "enun_notes" in data else data.get("note"),
+        "note": data.get("enun_notes") if "enun_notes" in data else data.get("enum_notes") if "enum_notes" in data else data.get("note"),
         "size": data.get("enum_size") if "enum_size" in data else data.get("size"),
         "endianness": data.get("enum_endianness") if "enum_endianness" in data else data.get("endianness"),
-        "parser_id": data.get("parser_id"),
     }
 
 
@@ -60,17 +59,15 @@ def _ensure_enum_parser(enum, parser):
 
 
 def _create_enum_from_payload(payload, parser_id=None):
-    if parser_id is not None:
-        payload["parser_id"] = parser_id
-
     error_response, error_code = validate_enum_data(payload)
     if error_response:
         return None, (jsonify(error_response), error_code)
 
-    if payload.get("parser_id") is not None:
-        parser = Parser.query.get(payload.get("parser_id"))
+    if parser_id is not None:
+        parser = Parser.query.get(parser_id)
         if not parser:
             return None, (jsonify({"error": "Parser not found"}), 404)
+        payload["parser_id"] = parser_id
 
     enum = Enum(
         name=payload["name"],
@@ -93,19 +90,10 @@ def _build_enum_update(enum, payload):
         "size": payload.get("size", enum.size),
         "endianness": payload.get("endianness", enum.endianness),
     }
-    if "parser_id" in payload:
-        merged["parser_id"] = payload.get("parser_id")
 
     error_response, error_code = validate_enum_data(merged)
     if error_response:
         return None, (jsonify(error_response), error_code)
-
-    if "parser_id" in merged:
-        if merged.get("parser_id") is not None:
-            parser = Parser.query.get(merged.get("parser_id"))
-            if not parser:
-                return None, (jsonify({"error": "Parser not found"}), 404)
-        enum.parser_id = merged.get("parser_id")
 
     enum.name = merged["name"]
     enum.reference = merged.get("reference")
@@ -455,4 +443,3 @@ def delete_enum_value(value_id):
     db.session.delete(val)
     db.session.commit()
     return jsonify({"enums_impacted": impacted}), 200
-

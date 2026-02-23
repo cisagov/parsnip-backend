@@ -366,14 +366,12 @@ def update_switch_option(option_id: int):
         return jsonify(error_response), error_code
 
     if "action" in data or "action_id" in data:
-        action_id = data.get("action") if "action" in data else data.get("action_id")
-        action, error = _get_action(action_id)
-        if error:
-            return error
-        option.action_id = action.id
+        return jsonify({"error": "action cannot be updated here; use /switch_options/<id>/switch_action"}), 400
 
-    if "value" in data:
-        option.value = data.get("value")
+    if "value" not in data:
+        return jsonify({"error": "value is required"}), 400
+
+    option.value = data.get("value")
     db.session.commit()
     return '', 204
 

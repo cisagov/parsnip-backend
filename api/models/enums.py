@@ -32,7 +32,7 @@ class Enum(db.Model):
                 "enum_id": self.id,
                 "enum_name": self.name,
                 "enum_reference": self.reference,
-                "enum_notes": self.note,
+                "enun_notes": self.note,
                 "enum_size": self.size,
                 "enum_endianness": self.endianness,
                 "parser_id": self.parser_id,

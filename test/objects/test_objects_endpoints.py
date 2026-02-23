@@ -71,10 +71,10 @@ def test_object_fields_and_inputs_endpoints():
     object_id = create_object.json()["object_id"]
 
     field_payload = {
-        "object_field_offset": 0,
-        "object_field_name": generate_unique_name("Field"),
-        "object_field_type": "uint",
-        "object_field_size": 8,
+        "object_offset": 0,
+        "object_name": generate_unique_name("Field"),
+        "object_type": "uint",
+        "object_size": 8,
     }
     create_field = requests.post(f"{BASE_URL}/object_fields", json=field_payload)
     assert create_field.status_code == 201
@@ -106,10 +106,10 @@ def test_object_fields_and_inputs_endpoints():
     create_attached = requests.post(
         f"{BASE_URL}/objects/{object_id}/fields",
         json={
-            "object_field_offset": 1,
-            "object_field_name": generate_unique_name("AttachedField"),
-            "object_field_type": "uint",
-            "object_field_size": 8,
+            "object_offset": 1,
+            "object_name": generate_unique_name("AttachedField"),
+            "object_type": "uint",
+            "object_size": 8,
         },
     )
     assert create_attached.status_code == 201
@@ -117,7 +117,7 @@ def test_object_fields_and_inputs_endpoints():
 
     get_field = requests.get(f"{BASE_URL}/object_fields/{attached_id}")
     assert get_field.status_code == 200
-    assert get_field.json()["object_field_name"]
+    assert get_field.json()["object_name"]
 
     create_input = requests.post(
         f"{BASE_URL}/object_fields/{attached_id}/inputs",

@@ -2,11 +2,11 @@ from .base import db
 
 
 class Bitfield(db.Model):
-    """Bitfield model (bit-level structure).
-    """
+    """Bitfield model (bit-level structure) scoped to a parser."""
     __tablename__ = 'bitfields'
     id = db.Column(db.Integer, primary_key=True)
-    configuration_id = db.Column(db.Integer, db.ForeignKey('configurations.configuration_id', ondelete='CASCADE'), nullable=True)
+    parser_id = db.Column(db.Integer, db.ForeignKey('parsers.parser_id', ondelete='CASCADE'), nullable=True)
+    parser = db.relationship('Parser', back_populates='bitfields')
     bitfield_name = db.Column(db.String, nullable=False)
     bitfield_reference = db.Column(db.String, nullable=True)
     bitfield_note = db.Column(db.String, nullable=True)

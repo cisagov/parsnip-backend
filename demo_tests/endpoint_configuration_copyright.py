@@ -8,4 +8,4 @@ from demo_tests.demo_runner import run_endpoint
 
 
 if __name__ == '__main__':
-    run_endpoint('config_object_fields_root')
+    run_endpoint('configuration_copyright')

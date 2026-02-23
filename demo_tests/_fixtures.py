@@ -15,35 +15,28 @@ def delete_parser(client: DemoClient, parser_name: str) -> None:
     client.delete(f"/parsers/{parser_name}", expected=204)
 
 
-def create_configuration(client: DemoClient, parser_name: str | None = None) -> Tuple[str, int]:
-    name = parser_name or unique_name("Config")
+def create_parser_configuration(client: DemoClient, parser_name: str) -> int:
     payload = {
-        "parser_name": name,
         "entry_point": "parse_demo",
-        "uses_tcp_ip": True,
+        "uses_tcp": True,
         "uses_layer_2": False,
         "uses_udp": False,
+        "short_description": "Demo config",
+        "long_description": "Demo configuration",
         "scope": ["general"],
     }
-    result = client.post_json("/configurations", payload, expected=201)
-    return name, result["id"]
+    result = client.post_json(f"/parsers/{parser_name}/configuration", payload, expected=201)
+    return result["configuration_id"]
 
 
-def delete_configuration(client: DemoClient, parser_name: str) -> None:
-    client.delete(f"/configurations/{parser_name}", expected=204)
+def delete_parser_configuration(client: DemoClient, parser_name: str) -> None:
+    client.delete(f"/parsers/{parser_name}/configuration", expected=204)
 
 
 def create_parser_with_configuration(client: DemoClient) -> Tuple[str, int, int]:
     parser_name, parser_id = create_parser(client)
-    payload = {
-        "entry_point": "parse_demo",
-        "uses_tcp_ip": True,
-        "uses_layer_2": False,
-        "uses_udp": False,
-        "scope": ["general"],
-    }
-    result = client.post_json(f"/parsers/{parser_name}/configuration", payload, expected=201)
-    return parser_name, parser_id, result["configuration_id"]
+    configuration_id = create_parser_configuration(client, parser_name)
+    return parser_name, parser_id, configuration_id
 
 
 def create_enum_payload() -> dict:
@@ -68,12 +61,6 @@ def create_parser_enum(client: DemoClient, parser_name: str) -> Tuple[int, dict]
     return result["enum_id"], payload
 
 
-def create_config_enum(client: DemoClient, parser_name: str) -> Tuple[int, dict]:
-    payload = create_enum_payload()
-    result = client.post_json(f"/configurations/{parser_name}/enums", payload, expected=201)
-    return result["enum_id"], payload
-
-
 def delete_enum(client: DemoClient, enum_id: int) -> None:
     client.delete(f"/enums/{enum_id}", expected=200)
 
@@ -87,9 +74,12 @@ def create_enum_value_payload() -> dict:
     }
 
 
-def create_enum_value(client: DemoClient, enum_id: int) -> Tuple[int, dict]:
+def create_enum_value(client: DemoClient, enum_id: int | None = None) -> Tuple[int, dict]:
     payload = create_enum_value_payload()
-    result = client.post_json(f"/enums/{enum_id}/enumvalues", payload, expected=201)
+    if enum_id is not None:
+        result = client.post_json(f"/enums/{enum_id}/enumvalues", payload, expected=201)
+    else:
+        result = client.post_json("/enumvalues", payload, expected=201)
     return result["enum_field_id"], payload
 
 
@@ -107,15 +97,13 @@ def create_bitfield_payload() -> dict:
     }
 
 
-def create_bitfield(client: DemoClient, configuration_id: int | None = None) -> Tuple[int, dict]:
+def create_bitfield(client: DemoClient) -> Tuple[int, dict]:
     payload = create_bitfield_payload()
-    if configuration_id is not None:
-        payload["configuration_id"] = configuration_id
     result = client.post_json("/bitfields", payload, expected=201)
     return result["bitfield_id"], payload
 
 
-def create_config_bitfield(client: DemoClient, parser_name: str) -> Tuple[int, dict]:
+def create_parser_bitfield(client: DemoClient, parser_name: str) -> Tuple[int, dict]:
     payload = create_bitfield_payload()
     result = client.post_json(f"/parsers/{parser_name}/bitfields", payload, expected=201)
     return result["bitfield_id"], payload
@@ -134,9 +122,12 @@ def create_bitfield_field_payload() -> dict:
     }
 
 
-def create_bitfield_field(client: DemoClient, bitfield_id: int) -> Tuple[int, dict]:
+def create_bitfield_field(client: DemoClient, bitfield_id: int | None = None) -> Tuple[int, dict]:
     payload = create_bitfield_field_payload()
-    result = client.post_json(f"/bitfields/{bitfield_id}/bitfield_fields", payload, expected=201)
+    if bitfield_id is not None:
+        result = client.post_json(f"/bitfields/{bitfield_id}/bitfield_fields", payload, expected=201)
+    else:
+        result = client.post_json("/bitfield_fields", payload, expected=201)
     return result["bitfield_field_id"], payload
 
 
@@ -154,18 +145,16 @@ def create_object_payload() -> dict:
     }
 
 
-def create_object(client: DemoClient, configuration_id: int | None = None) -> Tuple[str, int, dict]:
+def create_object(client: DemoClient) -> Tuple[int, dict]:
     payload = create_object_payload()
-    if configuration_id is not None:
-        payload["configuration_id"] = configuration_id
     result = client.post_json("/objects", payload, expected=201)
-    return payload["object_name"], result["object_id"], payload
+    return result["object_id"], payload
 
 
-def create_config_object(client: DemoClient, parser_name: str) -> Tuple[str, int, dict]:
+def create_parser_object(client: DemoClient, parser_name: str) -> Tuple[int, dict]:
     payload = create_object_payload()
     result = client.post_json(f"/parsers/{parser_name}/objects", payload, expected=201)
-    return payload["object_name"], result["object_id"], payload
+    return result["object_id"], payload
 
 
 def delete_object(client: DemoClient, object_id: int) -> None:
@@ -181,14 +170,37 @@ def create_object_field_payload() -> dict:
     }
 
 
-def create_object_field(client: DemoClient, object_id: int) -> Tuple[int, dict]:
+def create_object_field(client: DemoClient, object_id: int | None = None) -> Tuple[int, dict]:
     payload = create_object_field_payload()
-    result = client.post_json(f"/objects/{object_id}/fields", payload, expected=201)
+    if object_id is not None:
+        result = client.post_json(f"/objects/{object_id}/fields", payload, expected=201)
+    else:
+        result = client.post_json("/object_fields", payload, expected=201)
     return result["object_field_id"], payload
 
 
 def delete_object_field(client: DemoClient, field_id: int) -> None:
     client.delete(f"/object_fields/{field_id}", expected=200)
+
+
+def create_input_payload() -> dict:
+    return {
+        "source": "field",
+        "is_additional": False,
+    }
+
+
+def create_input(client: DemoClient, field_id: int | None = None) -> Tuple[int, dict]:
+    payload = create_input_payload()
+    if field_id is not None:
+        result = client.post_json(f"/object_fields/{field_id}/inputs", payload, expected=201)
+    else:
+        result = client.post_json("/inputs", payload, expected=201)
+    return result["input_id"], payload
+
+
+def delete_input(client: DemoClient, input_id: int) -> None:
+    client.delete(f"/inputs/{input_id}", expected=200)
 
 
 def create_until_conditional_payload() -> dict:
@@ -199,10 +211,17 @@ def create_until_conditional_payload() -> dict:
     }
 
 
-def create_until_conditional(client: DemoClient, field_id: int) -> Tuple[int, dict]:
+def create_until_conditional(client: DemoClient, field_id: int | None = None) -> Tuple[int, dict]:
     payload = create_until_conditional_payload()
-    result = client.post_json(f"/object_fields/{field_id}/until_conditionals", payload, expected=201)
+    if field_id is not None:
+        result = client.post_json(f"/object_fields/{field_id}/until_conditionals", payload, expected=201)
+    else:
+        result = client.post_json("/until_conditionals", payload, expected=201)
     return result["until_conditional_id"], payload
+
+
+def delete_until_conditional(client: DemoClient, until_id: int) -> None:
+    client.delete(f"/until_conditionals/{until_id}", expected=200)
 
 
 def create_conditional_tuple_payload() -> dict:
@@ -213,14 +232,21 @@ def create_conditional_tuple_payload() -> dict:
     }
 
 
-def create_conditional_tuple(client: DemoClient, conditional_field_id: int) -> Tuple[int, dict]:
+def create_conditional_tuple(client: DemoClient, conditional_field_id: int | None = None) -> Tuple[int, dict]:
     payload = create_conditional_tuple_payload()
-    result = client.post_json(
-        f"/conditional_fields/{conditional_field_id}/conditional_tuples",
-        payload,
-        expected=201,
-    )
+    if conditional_field_id is not None:
+        result = client.post_json(
+            f"/conditional_fields/{conditional_field_id}/conditional_tuples",
+            payload,
+            expected=201,
+        )
+    else:
+        result = client.post_json("/conditional_tuples", payload, expected=201)
     return result["tuple_id"], payload
+
+
+def delete_conditional_tuple(client: DemoClient, tuple_id: int) -> None:
+    client.delete(f"/conditional_tuples/{tuple_id}", expected=200)
 
 
 def create_conditional_field_payload(tuple_ids: list[int] | None = None) -> dict:
@@ -233,146 +259,168 @@ def create_conditional_field_payload(tuple_ids: list[int] | None = None) -> dict
     return payload
 
 
-def create_conditional_field(client: DemoClient, field_id: int, tuple_ids: list[int] | None = None) -> Tuple[int, dict]:
+def create_conditional_field(client: DemoClient, field_id: int | None = None, tuple_ids: list[int] | None = None) -> Tuple[int, dict]:
     payload = create_conditional_field_payload(tuple_ids)
-    result = client.post_json(f"/object_fields/{field_id}/conditional_fields", payload, expected=201)
+    if field_id is not None:
+        result = client.post_json(f"/object_fields/{field_id}/conditional_fields", payload, expected=201)
+    else:
+        result = client.post_json("/conditional_fields", payload, expected=201)
     return result["conditional_field_id"], payload
 
 
-def create_object_dependency_payload() -> dict:
+def delete_conditional_field(client: DemoClient, conditional_field_id: int) -> None:
+    client.delete(f"/conditional_fields/{conditional_field_id}", expected=200)
+
+
+def create_switch_payload(option_ids: list[int] | None = None) -> dict:
+    return {
+        "name": unique_name("Switch"),
+        "switch_options": option_ids or [],
+    }
+
+
+def create_switch(client: DemoClient, option_ids: list[int] | None = None) -> Tuple[int, dict]:
+    payload = create_switch_payload(option_ids)
+    result = client.post_json("/switches", payload, expected=201)
+    return result["switch_id"], payload
+
+
+def create_parser_switch(client: DemoClient, parser_name: str, option_ids: list[int] | None = None) -> Tuple[int, dict]:
+    payload = create_switch_payload(option_ids)
+    result = client.post_json(f"/parsers/{parser_name}/switches", payload, expected=201)
+    return result["switch_id"], payload
+
+
+def delete_switch(client: DemoClient, switch_id: int) -> None:
+    client.delete(f"/switches/{switch_id}", expected=200)
+
+
+def create_switch_action_payload() -> dict:
+    return {
+        "action_name": unique_name("SwitchAction"),
+        "action_type": "uint",
+        "reference_type": "uint",
+        "scope": "general",
+    }
+
+
+def create_switch_action(client: DemoClient) -> Tuple[int, dict]:
+    payload = create_switch_action_payload()
+    result = client.post_json("/switch_actions", payload, expected=201)
+    return result["action_id"], payload
+
+
+def delete_switch_action(client: DemoClient, action_id: int) -> None:
+    client.delete(f"/switch_actions/{action_id}", expected=200)
+
+
+def create_switch_option_payload(action_id: int) -> dict:
+    return {
+        "value": "1",
+        "action": action_id,
+    }
+
+
+def create_switch_option(client: DemoClient, action_id: int) -> Tuple[int, dict]:
+    payload = create_switch_option_payload(action_id)
+    result = client.post_json("/switch_options", payload, expected=201)
+    return result["option_id"], payload
+
+
+def delete_switch_option(client: DemoClient, option_id: int) -> None:
+    client.delete(f"/switch_options/{option_id}", expected=200)
+
+
+def create_dependency_payload() -> dict:
     return {
         "name": unique_name("Dependency"),
         "type": "uint",
         "size": 8,
+        "reference_type": "uint",
+        "scope": "general",
+        "description": "Demo dependency",
+        "notes": "Demo notes",
+        "endianness": "little",
     }
 
 
-def create_object_dependency(client: DemoClient, object_id: int) -> Tuple[int, dict]:
-    payload = create_object_dependency_payload()
-    result = client.post_json(f"/objects/{object_id}/dependencies", payload, expected=201)
-    return result["id"], payload
+def create_dependency(client: DemoClient) -> Tuple[int, dict]:
+    payload = create_dependency_payload()
+    result = client.post_json("/dependencies", payload, expected=201)
+    return result["dependency_id"], payload
 
 
-def create_switch_payload() -> dict:
-    return {
-        "name": unique_name("Switch"),
-        "until_condition": None,
-        "default_action": {
-            "type": "uint",
-            "name": "DefaultAction",
-            "size": 8,
-        },
-    }
+def delete_dependency(client: DemoClient, dependency_id: int) -> None:
+    client.delete(f"/dependencies/{dependency_id}", expected=200)
 
 
-def create_switch(client: DemoClient, object_id: int) -> Tuple[int, dict]:
-    payload = create_switch_payload()
-    result = client.post_json(f"/objects/{object_id}/switches", payload, expected=201)
-    return result["id"], payload
-
-
-def create_scoped_switch(client: DemoClient, parser_name: str, object_id: int) -> Tuple[int, dict]:
-    payload = create_switch_payload()
-    result = client.post_json(f"/configurations/{parser_name}/objects/{object_id}/switches", payload, expected=201)
-    return result["id"], payload
-
-
-def delete_switch(client: DemoClient, switch_id: int) -> None:
-    client.delete(f"/switches/{switch_id}", expected=204)
-
-
-def create_switch_dependency_payload() -> dict:
-    return {
-        "name": unique_name("SwitchDep"),
-        "type": "uint",
-        "size": 8,
-    }
-
-
-def create_switch_dependency(client: DemoClient, switch_id: int) -> Tuple[int, dict]:
-    payload = create_switch_dependency_payload()
-    result = client.post_json(f"/switches/{switch_id}/dependencies", payload, expected=201)
-    return result["id"], payload
-
-
-def delete_switch_dependency(client: DemoClient, dep_id: int) -> None:
-    client.delete(f"/switch-dependencies/{dep_id}", expected=204)
-
-
-def create_switch_option_payload() -> dict:
-    return {
-        "value": "1",
-        "action_name": "OptionAction",
-        "action_type": "uint",
-        "action_size": 8,
-    }
-
-
-def create_switch_option(client: DemoClient, switch_id: int) -> Tuple[int, dict]:
-    payload = create_switch_option_payload()
-    result = client.post_json(f"/switches/{switch_id}/options", payload, expected=201)
-    return result["id"], payload
-
-
-def delete_switch_option(client: DemoClient, option_id: int) -> None:
-    client.delete(f"/switch-options/{option_id}", expected=204)
-
-
-def create_port_tuple(client: DemoClient, configuration_id: int | None = None) -> Tuple[int, dict]:
+def create_port_tuple(client: DemoClient) -> Tuple[int, dict]:
     payload = {"tcp_or_udp": "tcp", "number": 443}
-    if configuration_id is not None:
-        payload["configuration_id"] = configuration_id
     result = client.post_json("/port_tuple", payload, expected=201)
     return result["port_tuple_id"], payload
 
 
-def create_scope(client: DemoClient, configuration_id: int | None = None) -> Tuple[int, dict]:
+def delete_port_tuple(client: DemoClient, port_tuple_id: int) -> None:
+    client.delete(f"/port_tuple/{port_tuple_id}", expected=200)
+
+
+def create_scope(client: DemoClient) -> Tuple[int, dict]:
     payload = {"name": unique_name("Scope")}
-    if configuration_id is not None:
-        payload["configuration_id"] = configuration_id
     result = client.post_json("/scopes", payload, expected=201)
     return result["scope_id"], payload
 
 
-def create_user_type(client: DemoClient, configuration_id: int | None = None) -> Tuple[int, dict]:
+def delete_scope(client: DemoClient, scope_id: int) -> None:
+    client.delete(f"/scopes/{scope_id}", expected=200)
+
+
+def create_user_type(client: DemoClient) -> Tuple[int, dict]:
     payload = {"type_name": unique_name("UserType"), "function_name": "fn", "return_type": "uint"}
-    if configuration_id is not None:
-        payload["configuration_id"] = configuration_id
     result = client.post_json("/user_types", payload, expected=201)
     return result["user_type_id"], payload
 
 
-def create_copyright(client: DemoClient, configuration_id: int | None = None) -> Tuple[int, dict]:
+def delete_user_type(client: DemoClient, user_type_id: int) -> None:
+    client.delete(f"/user_types/{user_type_id}", expected=200)
+
+
+def create_copyright(client: DemoClient) -> Tuple[int, dict]:
     payload = {
         "copyright_holder_name": "Demo Holder",
         "copyright_contact_email": "demo@example.com",
         "license": "MIT",
     }
-    if configuration_id is not None:
-        payload["configuration_id"] = configuration_id
     result = client.post_json("/copyright", payload, expected=201)
     return result["copyright_id"], payload
 
 
-def create_porttuple_legacy(client: DemoClient, configuration_id: int | None = None) -> Tuple[int, dict]:
-    payload = {"protocol": "udp", "port": 53}
-    if configuration_id is not None:
-        payload["configuration_id"] = configuration_id
-    result = client.post_json("/porttuples", payload, expected=201)
-    return result["id"], payload
+def delete_copyright(client: DemoClient, copyright_id: int) -> None:
+    client.delete(f"/copyright/{copyright_id}", expected=200)
 
 
-def create_usertype_legacy(client: DemoClient, configuration_id: int | None = None) -> Tuple[int, dict]:
-    payload = {"type_name": unique_name("LegacyType"), "func_name": "legacy_fn", "return_type": "uint"}
-    if configuration_id is not None:
-        payload["configuration_id"] = configuration_id
-    result = client.post_json("/usertypes", payload, expected=201)
-    return result["id"], payload
+def create_configuration_port_tuple(client: DemoClient, configuration_id: int) -> Tuple[int, dict]:
+    payload = {"tcp_or_udp": "tcp", "number": 80}
+    result = client.post_json(f"/configuration/{configuration_id}/port_tuple", payload, expected=201)
+    return result["port_tuple_id"], payload
 
 
-def delete_porttuple_legacy(client: DemoClient, porttuple_id: int) -> None:
-    client.delete(f"/porttuples/{porttuple_id}", expected=204)
+def create_configuration_scope(client: DemoClient, configuration_id: int) -> Tuple[int, dict]:
+    payload = {"name": unique_name("ConfigScope")}
+    result = client.post_json(f"/configuration/{configuration_id}/scope", payload, expected=201)
+    return result["scope_id"], payload
 
 
-def delete_usertype_legacy(client: DemoClient, usertype_id: int) -> None:
-    client.delete(f"/usertypes/{usertype_id}", expected=204)
+def create_configuration_user_type(client: DemoClient, configuration_id: int) -> Tuple[int, dict]:
+    payload = {"type_name": unique_name("ConfigUserType"), "function_name": "fn", "return_type": "uint"}
+    result = client.post_json(f"/configuration/{configuration_id}/user_types", payload, expected=201)
+    return result["user_type_id"], payload
+
+
+def create_configuration_copyright(client: DemoClient, configuration_id: int) -> Tuple[int, dict]:
+    payload = {
+        "copyright_holder_name": "Config Holder",
+        "copyright_contact_email": "config@example.com",
+        "license": "MIT",
+    }
+    result = client.post_json(f"/configuration/{configuration_id}/copyright", payload, expected=201)
+    return result["copyright_id"], payload

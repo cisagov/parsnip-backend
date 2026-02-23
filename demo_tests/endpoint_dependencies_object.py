@@ -8,4 +8,4 @@ from demo_tests.demo_runner import run_endpoint
 
 
 if __name__ == '__main__':
-    run_endpoint('objects_download')
+    run_endpoint('dependencies_object')

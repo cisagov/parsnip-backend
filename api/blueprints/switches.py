@@ -361,19 +361,21 @@ def update_switch_option(option_id: int):
         return error
 
     data = request.get_json() or {}
-    error_response, error_code = validate_switch_option_data(data, require_fields=True)
+    error_response, error_code = validate_switch_option_data(data, require_fields=False)
     if error_response:
         return jsonify(error_response), error_code
 
-    action_id = data.get("action") if "action" in data else data.get("action_id")
-    action, error = _get_action(action_id)
-    if error:
-        return error
+    if "action" in data or "action_id" in data:
+        action_id = data.get("action") if "action" in data else data.get("action_id")
+        action, error = _get_action(action_id)
+        if error:
+            return error
+        option.action_id = action.id
 
-    option.value = data.get("value")
-    option.action_id = action.id
+    if "value" in data:
+        option.value = data.get("value")
     db.session.commit()
-    return jsonify({"option_id": option.id}), 200
+    return '', 204
 
 
 @switches_bp.route('/switch_options/<int:option_id>', methods=['DELETE'])
@@ -503,7 +505,7 @@ def update_switch_action(action_id: int):
         action.scope = data.get("scope")
 
     db.session.commit()
-    return jsonify({"action_id": action.id}), 200
+    return '', 204
 
 
 @switches_bp.route('/switch_actions/<int:action_id>', methods=['DELETE'])

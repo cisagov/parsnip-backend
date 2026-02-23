@@ -24,13 +24,8 @@ from models import (
 
 
 def parser_docx_dict(parser: Parser) -> dict:
-    configuration_id = parser.configuration_id
-    object_ids = []
-    bitfield_ids = []
-    if configuration_id is not None:
-        object_ids = [obj.id for obj in Object.query.filter_by(configuration_id=configuration_id).all()]
-        bitfield_ids = [bf.id for bf in Bitfield.query.filter_by(configuration_id=configuration_id).all()]
-
+    object_ids = [obj.id for obj in Object.query.filter_by(parser_id=parser.id).all()]
+    bitfield_ids = [bf.id for bf in Bitfield.query.filter_by(parser_id=parser.id).all()]
     enum_ids = [enum.id for enum in Enum.query.filter_by(parser_id=parser.id).all()]
     switch_ids = [sw.id for sw in Switch.query.filter_by(parser_id=parser.id).all()]
 

@@ -2,12 +2,13 @@ from .base import db
 
 
 class Object(db.Model):
-    """Protocol object (message structure) with fields and dependencies."""
+    """Protocol object (message structure) with fields and dependencies, scoped to a parser."""
     __tablename__ = 'objects'
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String, nullable=False)
     reference = db.Column(db.String)
-    configuration_id = db.Column(db.Integer, db.ForeignKey('configurations.configuration_id', ondelete='CASCADE'), nullable=True)
+    parser_id = db.Column(db.Integer, db.ForeignKey('parsers.parser_id', ondelete='CASCADE'), nullable=True)
+    parser = db.relationship('Parser', back_populates='objects')
     note = db.Column(db.String)
     log_independently = db.Column(db.Boolean, default=False, nullable=False)
     log_with_parent = db.Column(db.Boolean, default=True, nullable=False)
@@ -17,7 +18,7 @@ class Object(db.Model):
     depends_on = db.relationship('Dependency', backref='object', cascade="all, delete-orphan", lazy=True)
 
     __table_args__ = (
-        db.UniqueConstraint('configuration_id', 'name', name='_config_object_name_uc'),
+        db.UniqueConstraint('parser_id', 'name', name='_parser_object_name_uc'),
     )
 
     def as_dict(self, custom_keys=False):

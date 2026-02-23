@@ -38,7 +38,22 @@ Recommended one-command run:
 
 Details and manual steps live in `docs/testing.md`.
 
-Demo scripts in `demo_tests/` target legacy endpoints and are not maintained for the docx surface.
+API demo run (docx endpoints):
+```bash
+./scripts/run-demo.sh
+```
+This prints every request/response, verifies changes with follow-up GETs, and
+captures output to `docs/demo-results.md` by default. Override the output path:
+```bash
+DEMO_OUTPUT_FILE=docs/demo-results.txt ./scripts/run-demo.sh
+```
+
+Run a single endpoint demo (examples):
+```bash
+ls demo_tests/endpoint_*.py
+python3 -m demo_tests.endpoint_parsers_root
+BASE_URL=http://localhost:5000 python3 -m demo_tests.endpoint_enums_root
+```
 
 ## Documentation
 - Setup and usage: `docs/index.md`

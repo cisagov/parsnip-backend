@@ -85,7 +85,7 @@ All IDs are integer primary keys unless noted. Nullable fields are optional unle
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | id | int | yes | Primary key |
-| configuration_id | int | no | Links to `Configuration` |
+| parser_id | int | no | Links to `Parser` |
 | bitfield_name | string | yes |  |
 | bitfield_reference | string | no |  |
 | bitfield_note | string | no |  |
@@ -111,8 +111,8 @@ All IDs are integer primary keys unless noted. Nullable fields are optional unle
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | id | int | yes | Primary key |
-| configuration_id | int | no | Links to `Configuration` |
-| name | string | yes | Unique per configuration |
+| parser_id | int | no | Links to `Parser` |
+| name | string | yes | Unique per parser |
 | reference | string | no |  |
 | note | string | no |  |
 | log_independently | bool | yes |  |

@@ -32,8 +32,28 @@ pip install -r test/requirements.txt
 pytest
 ```
 
-**Demo scripts**
-Demo scripts in `demo_tests/` target legacy endpoints and are not maintained for the docx surface.
+**API demo run (exercise docx endpoints)**
+```bash
+./scripts/run-demo.sh
+```
+
+This script:
+- Starts Docker Compose
+- Runs a full API interaction demo across docx endpoints
+- Prints request/response pairs plus verification GETs for each call
+- Captures output to `docs/demo-results.md` by default
+- Cleans up by removing containers and volumes (unless `KEEP_DOCKER=1`)
+
+Override the demo output location:
+```bash
+DEMO_OUTPUT_FILE=docs/demo-results.txt ./scripts/run-demo.sh
+```
+
+Run a single endpoint demo (examples):
+```bash
+python3 -m demo_tests.endpoint_parsers_root
+BASE_URL=http://localhost:5000 python3 -m demo_tests.endpoint_enums_root
+```
 
 **Inspect Docker logs**
 ```bash

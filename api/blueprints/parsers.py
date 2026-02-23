@@ -6,8 +6,6 @@ from validators import validate_configuration_data
 
 
 def _associate_parser_resources(parser, data):
-    config_id = parser.configuration_id
-
     if "enum_ids" in data:
         enum_ids = data.get("enum_ids") or []
         if not isinstance(enum_ids, list):
@@ -25,31 +23,27 @@ def _associate_parser_resources(parser, data):
         object_ids = data.get("object_ids") or []
         if not isinstance(object_ids, list):
             return jsonify({"error": "object_ids must be a list"}), 400
-        if config_id is None and object_ids:
-            return jsonify({"error": "configuration_id is required to associate objects"}), 400
         objects = Object.query.filter(Object.id.in_(object_ids)).all() if object_ids else []
         if len(objects) != len(object_ids):
             return jsonify({"error": "One or more objects not found"}), 404
-        Object.query.filter(Object.configuration_id == config_id, ~Object.id.in_(object_ids)).update(
-            {"configuration_id": None}, synchronize_session=False
+        Object.query.filter(Object.parser_id == parser.id, ~Object.id.in_(object_ids)).update(
+            {"parser_id": None}, synchronize_session=False
         )
         for obj in objects:
-            obj.configuration_id = config_id
+            obj.parser_id = parser.id
 
     if "bitfield_ids" in data:
         bitfield_ids = data.get("bitfield_ids") or []
         if not isinstance(bitfield_ids, list):
             return jsonify({"error": "bitfield_ids must be a list"}), 400
-        if config_id is None and bitfield_ids:
-            return jsonify({"error": "configuration_id is required to associate bitfields"}), 400
         bitfields = Bitfield.query.filter(Bitfield.id.in_(bitfield_ids)).all() if bitfield_ids else []
         if len(bitfields) != len(bitfield_ids):
             return jsonify({"error": "One or more bitfields not found"}), 404
-        Bitfield.query.filter(Bitfield.configuration_id == config_id, ~Bitfield.id.in_(bitfield_ids)).update(
-            {"configuration_id": None}, synchronize_session=False
+        Bitfield.query.filter(Bitfield.parser_id == parser.id, ~Bitfield.id.in_(bitfield_ids)).update(
+            {"parser_id": None}, synchronize_session=False
         )
         for bitfield in bitfields:
-            bitfield.configuration_id = config_id
+            bitfield.parser_id = parser.id
 
     if "switch_ids" in data:
         switch_ids = data.get("switch_ids") or []

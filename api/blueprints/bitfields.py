@@ -1,7 +1,7 @@
 from flask import Blueprint, jsonify, request
 
 from models import db, Bitfield, BitfieldField, Parser
-from serializers import bitfield_docx_dict, bitfield_field_docx_dict, impacted_parsers_for_configuration_id
+from serializers import bitfield_docx_dict, bitfield_field_docx_dict, impacted_parsers_for_parser_id
 from validators import validate_bitfield_data, validate_bitfield_field_data
 
 bitfields_bp = Blueprint('bitfields', __name__)
@@ -74,10 +74,7 @@ def get_bitfields_for_parser(parser_name: str):
     if error:
         return error
 
-    if parser.configuration_id is None:
-        bitfields = []
-    else:
-        bitfields = Bitfield.query.filter_by(configuration_id=parser.configuration_id).all()
+    bitfields = Bitfield.query.filter_by(parser_id=parser.id).all()
 
     return jsonify({
         "num_bitfields": len(bitfields),
@@ -91,16 +88,13 @@ def add_bitfield_to_parser(parser_name: str):
     if error:
         return error
 
-    if parser.configuration_id is None:
-        return jsonify({"error": "Parser has no configuration"}), 400
-
     data = _normalize_bitfield_payload(request.get_json() or {})
     error_response, status = validate_bitfield_data(data)
     if error_response:
         return jsonify(error_response), status
 
     bitfield = Bitfield(
-        configuration_id=parser.configuration_id,
+        parser_id=parser.id,
         bitfield_name=data['bitfield_name'],
         bitfield_reference=data.get('bitfield_reference'),
         bitfield_note=data.get('bitfield_note'),
@@ -125,9 +119,6 @@ def associate_bitfield_with_parser(parser_name: str):
     if error:
         return error
 
-    if parser.configuration_id is None:
-        return jsonify({"error": "Parser has no configuration"}), 400
-
     data = request.get_json() or {}
     bitfield_id = data.get("bitfield_id")
     if bitfield_id is None:
@@ -137,7 +128,7 @@ def associate_bitfield_with_parser(parser_name: str):
     if not bitfield:
         return jsonify({"error": "Bitfield not found"}), 404
 
-    bitfield.configuration_id = parser.configuration_id
+    bitfield.parser_id = parser.id
     db.session.commit()
     return '', 204
 
@@ -148,9 +139,6 @@ def disassociate_bitfield_from_parser(parser_name: str):
     if error:
         return error
 
-    if parser.configuration_id is None:
-        return jsonify({"error": "Parser has no configuration"}), 400
-
     data = request.get_json() or {}
     bitfield_id = data.get("bitfield_id")
     if bitfield_id is None:
@@ -160,10 +148,10 @@ def disassociate_bitfield_from_parser(parser_name: str):
     if not bitfield:
         return jsonify({"error": "Bitfield not found"}), 404
 
-    if bitfield.configuration_id != parser.configuration_id:
+    if bitfield.parser_id != parser.id:
         return jsonify({"error": "Bitfield does not belong to this parser"}), 404
 
-    bitfield.configuration_id = None
+    bitfield.parser_id = None
     db.session.commit()
     return '', 204
 
@@ -184,13 +172,18 @@ def add_bitfield():
     if error_response:
         return jsonify(error_response), status
 
+    if data.get("parser_id") is not None:
+        parser = Parser.query.get(data.get("parser_id"))
+        if not parser:
+            return jsonify({"error": "Parser not found"}), 404
+
     bitfield = Bitfield(
         bitfield_name=data['bitfield_name'],
         bitfield_reference=data.get('bitfield_reference'),
         bitfield_note=data.get('bitfield_note'),
         bitfield_size=data['bitfield_size'],
         endianness=data.get('endianness'),
-        configuration_id=data.get('configuration_id'),
+        parser_id=data.get('parser_id'),
     )
     db.session.add(bitfield)
     db.session.flush()
@@ -226,6 +219,12 @@ def update_bitfield(bitfield_id):
     if error_response:
         return jsonify(error_response), status
 
+    if data.get("parser_id") is not None:
+        parser = Parser.query.get(data.get("parser_id"))
+        if not parser:
+            return jsonify({"error": "Parser not found"}), 404
+        bitfield.parser_id = data.get("parser_id")
+
     bitfield.bitfield_name = data['bitfield_name']
     bitfield.bitfield_reference = data.get('bitfield_reference')
     bitfield.bitfield_note = data.get('bitfield_note')
@@ -247,7 +246,7 @@ def delete_bitfield(bitfield_id):
     if not bitfield:
         return jsonify({"error": "Bitfield not found"}), 404
 
-    impacted = impacted_parsers_for_configuration_id(bitfield.configuration_id)
+    impacted = impacted_parsers_for_parser_id(bitfield.parser_id)
     db.session.delete(bitfield)
     db.session.commit()
     return jsonify({"impacted_parsers": impacted}), 200
@@ -414,4 +413,3 @@ def delete_bitfield_field(field_id):
     db.session.delete(field)
     db.session.commit()
     return jsonify({"bitfields_impacted": impacted}), 200
-

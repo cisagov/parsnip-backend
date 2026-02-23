@@ -3,24 +3,16 @@ import requests
 from ..utils import BASE_URL, TestData, generate_unique_name
 
 
-def _create_configuration_and_parser():
+def _create_parser():
     parser_name = generate_unique_name("BitfieldParser")
     create_parser = requests.post(f"{BASE_URL}/parsers", json={"parser_name": parser_name})
     assert create_parser.status_code == 201
 
-    config_data = TestData.get_configuration_data()
-    create_config = requests.post(
-        f"{BASE_URL}/parsers/{parser_name}/configuration",
-        json=config_data,
-    )
-    assert create_config.status_code == 201
-    config_id = create_config.json()["configuration_id"]
-
-    return config_id, parser_name
+    return parser_name
 
 
 def test_parser_bitfield_association_roundtrip():
-    config_id, parser_name = _create_configuration_and_parser()
+    parser_name = _create_parser()
 
     list_before = requests.get(f"{BASE_URL}/parsers/{parser_name}/bitfields")
     assert list_before.status_code == 200
@@ -70,7 +62,6 @@ def test_parser_bitfield_association_roundtrip():
 
     requests.delete(f"{BASE_URL}/bitfields/{scoped_id}")
     requests.delete(f"{BASE_URL}/bitfields/{global_id}")
-    requests.delete(f"{BASE_URL}/parsers/{parser_name}/configuration")
     requests.delete(f"{BASE_URL}/parsers/{parser_name}")
 
 

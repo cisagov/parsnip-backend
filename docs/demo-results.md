@@ -1,13 +1,13 @@
 API Demo Results
 Base URL: http://localhost:5000
-Run at: 2026-02-19T22:08:59.596467+00:00
+Run at: 2026-02-23T20:33:41.231764+00:00
 
 ================================================================================
-Demo: bitfield_fields_item
+Demo: bitfield_fields_root
 ================================================================================
 
 ================================================================================
-PUT/DELETE /bitfield_fields/<field_id>
+Bitfield fields endpoints
 ================================================================================
 
 +--------------------------------------------------------------------------------------+
@@ -15,7 +15,7 @@ PUT/DELETE /bitfield_fields/<field_id>
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "bitfield_name": "Bitfield_20260219_220859_f1c3a767",
+  "bitfield_name": "Bitfield_20260223_203341_13f11c29",
   "bitfield_reference": "Demo bitfield",
   "bitfield_note": "Demo note",
   "bitfield_size": 32,
@@ -32,159 +32,11 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [002] REQUEST POST /bitfields/1/bitfield_fields                                      |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "bitfield_field_name": "BitfieldField_20260219_220859_55f3abb0",
-  "bitfield_field_type": "uint",
-  "bitfield_field_starting_bit": 0,
-  "bitfield_field_ending_bit": 0
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] RESPONSE 201 POST /bitfields/1/bitfield_fields                                 |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "bitfield_field_id": 1
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] REQUEST PUT /bitfield_fields/1                                                 |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "bitfield_field_name": "UpdatedField",
-  "bitfield_field_type": "uint",
-  "bitfield_field_starting_bit": 0,
-  "bitfield_field_ending_bit": 0
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] RESPONSE 204 PUT /bitfield_fields/1                                            |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-+--------------------------------------------------------------------------------------+
-| [004] REQUEST GET /bitfields/1/bitfield_fields                                       |
+| [002] REQUEST GET /bitfields/1/bitfield_fields                                       |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [004] RESPONSE 200 GET /bitfields/1/bitfield_fields                                  |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-[
-  {
-    "bitfield_field_description": null,
-    "bitfield_field_ending_bit": 0,
-    "bitfield_field_id": 1,
-    "bitfield_field_name": "UpdatedField",
-    "bitfield_field_note": null,
-    "bitfield_field_reference_type": null,
-    "bitfield_field_starting_bit": 0,
-    "bitfield_field_type": "uint"
-  }
-]
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT Fields after update (verification)                                          |
-+--------------------------------------------------------------------------------------+
-[
-  {
-    "bitfield_field_description": null,
-    "bitfield_field_ending_bit": 0,
-    "bitfield_field_id": 1,
-    "bitfield_field_name": "UpdatedField",
-    "bitfield_field_note": null,
-    "bitfield_field_reference_type": null,
-    "bitfield_field_starting_bit": 0,
-    "bitfield_field_type": "uint"
-  }
-]
-
-+--------------------------------------------------------------------------------------+
-| [005] REQUEST DELETE /bitfield_fields/1                                              |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [005] RESPONSE 200 DELETE /bitfield_fields/1                                         |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "bitfields_impacted": [
-    1
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [006] REQUEST GET /bitfields/1/bitfield_fields                                       |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [006] RESPONSE 200 GET /bitfields/1/bitfield_fields                                  |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-[]
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT After delete (verification)                                                 |
-+--------------------------------------------------------------------------------------+
-[]
-
-+--------------------------------------------------------------------------------------+
-| [007] REQUEST DELETE /bitfields/1                                                    |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [007] RESPONSE 200 DELETE /bitfields/1                                               |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "impacted_parsers": []
-}
-
-================================================================================
-Demo: bitfield_fields_root
-================================================================================
-
-================================================================================
-GET/POST /bitfields/<bitfield_id>/bitfield_fields
-================================================================================
-
-+--------------------------------------------------------------------------------------+
-| [001] REQUEST POST /bitfields                                                        |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "bitfield_name": "Bitfield_20260219_220859_34c9446d",
-  "bitfield_reference": "Demo bitfield",
-  "bitfield_note": "Demo note",
-  "bitfield_size": 32,
-  "bitfield_endianness": "little"
-}
-
-+--------------------------------------------------------------------------------------+
-| [001] RESPONSE 201 POST /bitfields                                                   |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "bitfield_id": 2
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] REQUEST GET /bitfields/2/bitfield_fields                                       |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [002] RESPONSE 200 GET /bitfields/2/bitfield_fields                                  |
+| [002] RESPONSE 200 GET /bitfields/1/bitfield_fields                                  |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -196,31 +48,45 @@ Body:
 []
 
 +--------------------------------------------------------------------------------------+
-| [003] REQUEST POST /bitfields/2/bitfield_fields                                      |
+| [003] REQUEST POST /bitfield_fields                                                  |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "bitfield_field_name": "BitfieldField_20260219_220859_829fc1d1",
+  "bitfield_field_name": "BitfieldField_20260223_203341_8f2eb998",
   "bitfield_field_type": "uint",
   "bitfield_field_starting_bit": 0,
   "bitfield_field_ending_bit": 0
 }
 
 +--------------------------------------------------------------------------------------+
-| [003] RESPONSE 201 POST /bitfields/2/bitfield_fields                                 |
+| [003] RESPONSE 201 POST /bitfield_fields                                             |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "bitfield_field_id": 2
+  "bitfield_field_id": 1
 }
 
 +--------------------------------------------------------------------------------------+
-| [004] REQUEST GET /bitfields/2/bitfield_fields                                       |
+| [004] REQUEST PUT /bitfields/1/bitfield_fields                                       |
++--------------------------------------------------------------------------------------+
+Payload:
+{
+  "bitfield_field_id": 1
+}
+
++--------------------------------------------------------------------------------------+
+| [004] RESPONSE 204 PUT /bitfields/1/bitfield_fields                                  |
++--------------------------------------------------------------------------------------+
+Content-Type: text/html; charset=utf-8
+Body: (empty)
+
++--------------------------------------------------------------------------------------+
+| [005] REQUEST GET /bitfields/1/bitfield_fields                                       |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [004] RESPONSE 200 GET /bitfields/2/bitfield_fields                                  |
+| [005] RESPONSE 200 GET /bitfields/1/bitfield_fields                                  |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -228,8 +94,8 @@ Body:
   {
     "bitfield_field_description": null,
     "bitfield_field_ending_bit": 0,
-    "bitfield_field_id": 2,
-    "bitfield_field_name": "BitfieldField_20260219_220859_829fc1d1",
+    "bitfield_field_id": 1,
+    "bitfield_field_name": "BitfieldField_20260223_203341_8f2eb998",
     "bitfield_field_note": null,
     "bitfield_field_reference_type": null,
     "bitfield_field_starting_bit": 0,
@@ -244,8 +110,8 @@ Body:
   {
     "bitfield_field_description": null,
     "bitfield_field_ending_bit": 0,
-    "bitfield_field_id": 2,
-    "bitfield_field_name": "BitfieldField_20260219_220859_829fc1d1",
+    "bitfield_field_id": 1,
+    "bitfield_field_name": "BitfieldField_20260223_203341_8f2eb998",
     "bitfield_field_note": null,
     "bitfield_field_reference_type": null,
     "bitfield_field_starting_bit": 0,
@@ -254,229 +120,110 @@ Body:
 ]
 
 +--------------------------------------------------------------------------------------+
-| [005] REQUEST DELETE /bitfield_fields/2                                              |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [005] RESPONSE 200 DELETE /bitfield_fields/2                                         |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "bitfields_impacted": [
-    2
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [006] REQUEST DELETE /bitfields/2                                                    |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [006] RESPONSE 200 DELETE /bitfields/2                                               |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "impacted_parsers": []
-}
-
-================================================================================
-Demo: bitfields_download
-================================================================================
-
-================================================================================
-GET /bitfields/download
-================================================================================
-
-+--------------------------------------------------------------------------------------+
-| [001] REQUEST POST /bitfields                                                        |
+| [006] REQUEST DELETE /bitfields/1/bitfield_fields                                    |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "bitfield_name": "Bitfield_20260219_220859_f0743b77",
-  "bitfield_reference": "Demo bitfield",
-  "bitfield_note": "Demo note",
-  "bitfield_size": 32,
-  "bitfield_endianness": "little"
+  "bitfield_field_id": 1
 }
 
 +--------------------------------------------------------------------------------------+
-| [001] RESPONSE 201 POST /bitfields                                                   |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "bitfield_id": 3
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] REQUEST GET /bitfields/download                                                |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [002] RESPONSE 200 GET /bitfields/download                                           |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/zip
-Body:
-<242 bytes>
-Status: 200
-Bytes: 242
-
-+--------------------------------------------------------------------------------------+
-| [003] REQUEST DELETE /bitfields/3                                                    |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [003] RESPONSE 200 DELETE /bitfields/3                                               |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "impacted_parsers": []
-}
-
-================================================================================
-Demo: bitfields_item
-================================================================================
-
-================================================================================
-GET/PUT/DELETE /bitfields/<id>
-================================================================================
-
-+--------------------------------------------------------------------------------------+
-| [001] REQUEST POST /bitfields                                                        |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "bitfield_name": "Bitfield_20260219_220859_30e3c875",
-  "bitfield_reference": "Demo bitfield",
-  "bitfield_note": "Demo note",
-  "bitfield_size": 32,
-  "bitfield_endianness": "little"
-}
-
-+--------------------------------------------------------------------------------------+
-| [001] RESPONSE 201 POST /bitfields                                                   |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "bitfield_id": 4
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] REQUEST GET /bitfields/4                                                       |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [002] RESPONSE 200 GET /bitfields/4                                                  |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "bitfields": [
-    {
-      "bitfield_endianness": "little",
-      "bitfield_fields": [],
-      "bitfield_name": "Bitfield_20260219_220859_30e3c875",
-      "bitfield_note": "Demo note",
-      "bitfield_reference": "Demo bitfield",
-      "bitfield_size": 32
-    }
-  ],
-  "num_bitfields": 1
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] REQUEST PUT /bitfields/4                                                       |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "bitfield_name": "Bitfield_20260219_220859_30e3c875",
-  "bitfield_reference": "Updated",
-  "bitfield_note": "Updated",
-  "bitfield_size": 16,
-  "bitfield_endianness": "big"
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] RESPONSE 204 PUT /bitfields/4                                                  |
+| [006] RESPONSE 204 DELETE /bitfields/1/bitfield_fields                               |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
 
 +--------------------------------------------------------------------------------------+
-| [004] REQUEST GET /bitfields/4                                                       |
+| [007] REQUEST POST /bitfields/1/bitfield_fields                                      |
 +--------------------------------------------------------------------------------------+
+Payload:
+{
+  "bitfield_field_name": "BitfieldField_20260223_203341_afe6c0f5",
+  "bitfield_field_type": "uint",
+  "bitfield_field_starting_bit": 0,
+  "bitfield_field_ending_bit": 0
+}
 
 +--------------------------------------------------------------------------------------+
-| [004] RESPONSE 200 GET /bitfields/4                                                  |
+| [007] RESPONSE 201 POST /bitfields/1/bitfield_fields                                 |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "bitfields": [
-    {
-      "bitfield_endianness": "big",
-      "bitfield_fields": [],
-      "bitfield_name": "Bitfield_20260219_220859_30e3c875",
-      "bitfield_note": "Updated",
-      "bitfield_reference": "Updated",
-      "bitfield_size": 16
-    }
-  ],
-  "num_bitfields": 1
+  "bitfield_field_id": 2
 }
 
 +--------------------------------------------------------------------------------------+
-| SNAPSHOT GET after update (verification)                                             |
+| [008] REQUEST GET /bitfield_fields/2                                                 |
++--------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------+
+| [008] RESPONSE 200 GET /bitfield_fields/2                                            |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "bitfield_field_description": null,
+  "bitfield_field_ending_bit": 0,
+  "bitfield_field_name": "BitfieldField_20260223_203341_afe6c0f5",
+  "bitfield_field_note": null,
+  "bitfield_field_reference_type": null,
+  "bitfield_field_starting_bit": 0,
+  "bitfield_field_type": "uint"
+}
+
++--------------------------------------------------------------------------------------+
+| SNAPSHOT Attached                                                                    |
 +--------------------------------------------------------------------------------------+
 {
-  "bitfields": [
-    {
-      "bitfield_endianness": "big",
-      "bitfield_fields": [],
-      "bitfield_name": "Bitfield_20260219_220859_30e3c875",
-      "bitfield_note": "Updated",
-      "bitfield_reference": "Updated",
-      "bitfield_size": 16
-    }
-  ],
-  "num_bitfields": 1
+  "bitfield_field_description": null,
+  "bitfield_field_ending_bit": 0,
+  "bitfield_field_name": "BitfieldField_20260223_203341_afe6c0f5",
+  "bitfield_field_note": null,
+  "bitfield_field_reference_type": null,
+  "bitfield_field_starting_bit": 0,
+  "bitfield_field_type": "uint"
 }
 
 +--------------------------------------------------------------------------------------+
-| [005] REQUEST DELETE /bitfields/4                                                    |
+| [009] REQUEST DELETE /bitfield_fields/2                                              |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [005] RESPONSE 200 DELETE /bitfields/4                                               |
+| [009] RESPONSE 200 DELETE /bitfield_fields/2                                         |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "bitfields_impacted": [
+    1
+  ]
+}
+
++--------------------------------------------------------------------------------------+
+| [010] REQUEST DELETE /bitfield_fields/1                                              |
++--------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------+
+| [010] RESPONSE 200 DELETE /bitfield_fields/1                                         |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "bitfields_impacted": []
+}
+
++--------------------------------------------------------------------------------------+
+| [011] REQUEST DELETE /bitfields/1                                                    |
++--------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------+
+| [011] RESPONSE 200 DELETE /bitfields/1                                               |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
   "impacted_parsers": []
-}
-
-+--------------------------------------------------------------------------------------+
-| [006] REQUEST GET /bitfields/4                                                       |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [006] RESPONSE 404 GET /bitfields/4                                                  |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "error": "Bitfield not found"
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT After delete (verification)                                                 |
-+--------------------------------------------------------------------------------------+
-{
-  "error": "Bitfield not found"
 }
 
 ================================================================================
@@ -484,7 +231,7 @@ Demo: bitfields_root
 ================================================================================
 
 ================================================================================
-GET/POST /bitfields
+GET/POST/PUT/DELETE /bitfields
 ================================================================================
 
 +--------------------------------------------------------------------------------------+
@@ -514,7 +261,7 @@ Body:
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "bitfield_name": "Bitfield_20260219_220859_ec41f621",
+  "bitfield_name": "Bitfield_20260223_203341_8bea0eba",
   "bitfield_reference": "Demo bitfield",
   "bitfield_note": "Demo note",
   "bitfield_size": 32,
@@ -527,15 +274,15 @@ Payload:
 Content-Type: application/json
 Body:
 {
-  "bitfield_id": 5
+  "bitfield_id": 2
 }
 
 +--------------------------------------------------------------------------------------+
-| [003] REQUEST GET /bitfields                                                         |
+| [003] REQUEST GET /bitfields/2                                                       |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [003] RESPONSE 200 GET /bitfields                                                    |
+| [003] RESPONSE 200 GET /bitfields/2                                                  |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -544,8 +291,7 @@ Body:
     {
       "bitfield_endianness": "little",
       "bitfield_fields": [],
-      "bitfield_id": 5,
-      "bitfield_name": "Bitfield_20260219_220859_ec41f621",
+      "bitfield_name": "Bitfield_20260223_203341_8bea0eba",
       "bitfield_note": "Demo note",
       "bitfield_reference": "Demo bitfield",
       "bitfield_size": 32
@@ -555,29 +301,27 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| SNAPSHOT After (verification)                                                        |
+| [004] REQUEST PUT /bitfields/2                                                       |
 +--------------------------------------------------------------------------------------+
+Payload:
 {
-  "bitfields": [
-    {
-      "bitfield_endianness": "little",
-      "bitfield_fields": [],
-      "bitfield_id": 5,
-      "bitfield_name": "Bitfield_20260219_220859_ec41f621",
-      "bitfield_note": "Demo note",
-      "bitfield_reference": "Demo bitfield",
-      "bitfield_size": 32
-    }
-  ],
-  "num_bitfields": 1
+  "bitfield_name": "UpdatedBitfield",
+  "bitfield_size": 32,
+  "bitfield_endianness": "little"
 }
 
 +--------------------------------------------------------------------------------------+
-| [004] REQUEST DELETE /bitfields/5                                                    |
+| [004] RESPONSE 204 PUT /bitfields/2                                                  |
++--------------------------------------------------------------------------------------+
+Content-Type: text/html; charset=utf-8
+Body: (empty)
+
++--------------------------------------------------------------------------------------+
+| [005] REQUEST DELETE /bitfields/2                                                    |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [004] RESPONSE 200 DELETE /bitfields/5                                               |
+| [005] RESPONSE 200 DELETE /bitfields/2                                               |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -586,11 +330,11 @@ Body:
 }
 
 ================================================================================
-Demo: conditional_fields_item
+Demo: conditional_fields_root
 ================================================================================
 
 ================================================================================
-GET/POST/PUT/DELETE /object_fields/<field_id>/conditional_fields
+Conditional field endpoints
 ================================================================================
 
 +--------------------------------------------------------------------------------------+
@@ -598,7 +342,7 @@ GET/POST/PUT/DELETE /object_fields/<field_id>/conditional_fields
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "object_name": "Object_20260219_220859_e3c064d6",
+  "object_name": "Object_20260223_203341_59bf8765",
   "object_reference": "Demo object",
   "object_note": "Demo note",
   "log_independently": true,
@@ -620,7 +364,7 @@ Body:
 Payload:
 {
   "object_field_offset": 0,
-  "object_field_name": "Field_20260219_220859_86f9549a",
+  "object_field_name": "Field_20260223_203341_2d19a092",
   "object_field_type": "uint",
   "object_field_size": 8
 }
@@ -657,51 +401,36 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [004] REQUEST POST /conditional_tuples                                               |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "indicator": "flag",
-  "operator": "==",
-  "value": 1
-}
-
-+--------------------------------------------------------------------------------------+
-| [004] RESPONSE 201 POST /conditional_tuples                                          |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "tuple_id": 1
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT POST /conditional_tuples                                                    |
-+--------------------------------------------------------------------------------------+
-{
-  "tuple_id": 1
-}
-
-+--------------------------------------------------------------------------------------+
-| [005] REQUEST POST /object_fields/1/conditional_fields                               |
+| [004] REQUEST POST /conditional_fields                                               |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
   "conditional_and": true,
-  "conditional_or": false,
-  "conditional_tuples": [
-    1
-  ]
+  "conditional_or": false
 }
 
 +--------------------------------------------------------------------------------------+
-| [005] RESPONSE 201 POST /object_fields/1/conditional_fields                          |
+| [004] RESPONSE 201 POST /conditional_fields                                          |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
   "conditional_field_id": 1
 }
+
++--------------------------------------------------------------------------------------+
+| [005] REQUEST PUT /object_fields/1/conditional_fields                                |
++--------------------------------------------------------------------------------------+
+Payload:
+{
+  "conditional_field_id": 1
+}
+
++--------------------------------------------------------------------------------------+
+| [005] RESPONSE 204 PUT /object_fields/1/conditional_fields                           |
++--------------------------------------------------------------------------------------+
+Content-Type: text/html; charset=utf-8
+Body: (empty)
 
 +--------------------------------------------------------------------------------------+
 | [006] REQUEST GET /object_fields/1/conditional_fields                                |
@@ -718,9 +447,7 @@ Body:
       "conditional_and": true,
       "conditional_field_id": 1,
       "conditional_or": false,
-      "conditional_tuples": [
-        1
-      ]
+      "conditional_tuples": []
     }
   ],
   "number_of_conditional_fields": 1
@@ -735,91 +462,28 @@ Body:
       "conditional_and": true,
       "conditional_field_id": 1,
       "conditional_or": false,
-      "conditional_tuples": [
-        1
-      ]
+      "conditional_tuples": []
     }
   ],
   "number_of_conditional_fields": 1
 }
 
 +--------------------------------------------------------------------------------------+
-| [007] REQUEST GET /conditional_fields/1                                              |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [007] RESPONSE 200 GET /conditional_fields/1                                         |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "conditional_and": true,
-  "conditional_field_id": 1,
-  "conditional_or": false,
-  "conditional_tuples": [
-    1
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT GET /conditional_fields/<id>                                                |
-+--------------------------------------------------------------------------------------+
-{
-  "conditional_and": true,
-  "conditional_field_id": 1,
-  "conditional_or": false,
-  "conditional_tuples": [
-    1
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [008] REQUEST PUT /conditional_fields/1                                              |
+| [007] REQUEST DELETE /object_fields/1/conditional_fields                             |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "conditional_and": false,
-  "conditional_or": true
+  "conditional_field_id": 1
 }
 
 +--------------------------------------------------------------------------------------+
-| [008] RESPONSE 204 PUT /conditional_fields/1                                         |
+| [007] RESPONSE 204 DELETE /object_fields/1/conditional_fields                        |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
 
 +--------------------------------------------------------------------------------------+
-| [009] REQUEST GET /conditional_fields/1                                              |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [009] RESPONSE 200 GET /conditional_fields/1                                         |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "conditional_and": false,
-  "conditional_field_id": 1,
-  "conditional_or": true,
-  "conditional_tuples": [
-    1
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT After update (verification)                                                 |
-+--------------------------------------------------------------------------------------+
-{
-  "conditional_and": false,
-  "conditional_field_id": 1,
-  "conditional_or": true,
-  "conditional_tuples": [
-    1
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [010] REQUEST POST /conditional_fields                                               |
+| [008] REQUEST POST /object_fields/1/conditional_fields                               |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
@@ -828,7 +492,7 @@ Payload:
 }
 
 +--------------------------------------------------------------------------------------+
-| [010] RESPONSE 201 POST /conditional_fields                                          |
+| [008] RESPONSE 201 POST /object_fields/1/conditional_fields                          |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -837,158 +501,37 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| SNAPSHOT POST /conditional_fields                                                    |
-+--------------------------------------------------------------------------------------+
-{
-  "conditional_field_id": 2
-}
-
-+--------------------------------------------------------------------------------------+
-| [011] REQUEST PUT /object_fields/1/conditional_fields                                |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "conditional_field_id": 2
-}
-
-+--------------------------------------------------------------------------------------+
-| [011] RESPONSE 204 PUT /object_fields/1/conditional_fields                           |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-+--------------------------------------------------------------------------------------+
-| [012] REQUEST GET /object_fields/1/conditional_fields                                |
+| [009] REQUEST GET /conditional_fields/2                                              |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [012] RESPONSE 200 GET /object_fields/1/conditional_fields                           |
+| [009] RESPONSE 200 GET /conditional_fields/2                                         |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "conditional_fields": [
-    {
-      "conditional_and": false,
-      "conditional_field_id": 1,
-      "conditional_or": true,
-      "conditional_tuples": [
-        1
-      ]
-    },
-    {
-      "conditional_and": true,
-      "conditional_field_id": 2,
-      "conditional_or": false,
-      "conditional_tuples": []
-    }
-  ],
-  "number_of_conditional_fields": 2
+  "conditional_and": true,
+  "conditional_field_id": 2,
+  "conditional_or": false,
+  "conditional_tuples": []
 }
 
 +--------------------------------------------------------------------------------------+
-| SNAPSHOT After associate (verification)                                              |
+| SNAPSHOT Attached                                                                    |
 +--------------------------------------------------------------------------------------+
 {
-  "conditional_fields": [
-    {
-      "conditional_and": false,
-      "conditional_field_id": 1,
-      "conditional_or": true,
-      "conditional_tuples": [
-        1
-      ]
-    },
-    {
-      "conditional_and": true,
-      "conditional_field_id": 2,
-      "conditional_or": false,
-      "conditional_tuples": []
-    }
-  ],
-  "number_of_conditional_fields": 2
+  "conditional_and": true,
+  "conditional_field_id": 2,
+  "conditional_or": false,
+  "conditional_tuples": []
 }
 
 +--------------------------------------------------------------------------------------+
-| [013] REQUEST DELETE /object_fields/1/conditional_fields                             |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "conditional_field_id": 2
-}
-
-+--------------------------------------------------------------------------------------+
-| [013] RESPONSE 204 DELETE /object_fields/1/conditional_fields                        |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-+--------------------------------------------------------------------------------------+
-| [014] REQUEST GET /object_fields/1/conditional_fields                                |
+| [010] REQUEST DELETE /conditional_fields/2                                           |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [014] RESPONSE 200 GET /object_fields/1/conditional_fields                           |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "conditional_fields": [
-    {
-      "conditional_and": false,
-      "conditional_field_id": 1,
-      "conditional_or": true,
-      "conditional_tuples": [
-        1
-      ]
-    }
-  ],
-  "number_of_conditional_fields": 1
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT After disassociate (verification)                                           |
-+--------------------------------------------------------------------------------------+
-{
-  "conditional_fields": [
-    {
-      "conditional_and": false,
-      "conditional_field_id": 1,
-      "conditional_or": true,
-      "conditional_tuples": [
-        1
-      ]
-    }
-  ],
-  "number_of_conditional_fields": 1
-}
-
-+--------------------------------------------------------------------------------------+
-| [015] REQUEST DELETE /conditional_fields/2                                           |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [015] RESPONSE 200 DELETE /conditional_fields/2                                      |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "impacted_object_fields": []
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT DELETE /conditional_fields                                                  |
-+--------------------------------------------------------------------------------------+
-{
-  "impacted_object_fields": []
-}
-
-+--------------------------------------------------------------------------------------+
-| [016] REQUEST DELETE /conditional_fields/1                                           |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [016] RESPONSE 200 DELETE /conditional_fields/1                                      |
+| [010] RESPONSE 200 DELETE /conditional_fields/2                                      |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -999,20 +542,24 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| SNAPSHOT DELETE created                                                              |
+| [011] REQUEST DELETE /conditional_fields/1                                           |
 +--------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------+
+| [011] RESPONSE 200 DELETE /conditional_fields/1                                      |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
 {
-  "impacted_object_fields": [
-    1
-  ]
+  "impacted_object_fields": []
 }
 
 +--------------------------------------------------------------------------------------+
-| [017] REQUEST DELETE /object_fields/1                                                |
+| [012] REQUEST DELETE /object_fields/1                                                |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [017] RESPONSE 200 DELETE /object_fields/1                                           |
+| [012] RESPONSE 200 DELETE /object_fields/1                                           |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -1023,11 +570,11 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [018] REQUEST DELETE /objects/1                                                      |
+| [013] REQUEST DELETE /objects/1                                                      |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [018] RESPONSE 200 DELETE /objects/1                                                 |
+| [013] RESPONSE 200 DELETE /objects/1                                                 |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -1036,11 +583,11 @@ Body:
 }
 
 ================================================================================
-Demo: conditional_tuples_item
+Demo: conditional_tuples_root
 ================================================================================
 
 ================================================================================
-GET/POST/PUT/DELETE /conditional_fields/<id>/conditional_tuples
+Conditional tuple endpoints
 ================================================================================
 
 +--------------------------------------------------------------------------------------+
@@ -1048,7 +595,7 @@ GET/POST/PUT/DELETE /conditional_fields/<id>/conditional_tuples
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "object_name": "Object_20260219_220859_39e64f27",
+  "object_name": "Object_20260223_203341_ff8b19e2",
   "object_reference": "Demo object",
   "object_note": "Demo note",
   "log_independently": true,
@@ -1070,7 +617,7 @@ Body:
 Payload:
 {
   "object_field_offset": 0,
-  "object_field_name": "Field_20260219_220859_70c638bd",
+  "object_field_name": "Field_20260223_203341_c580bcbf",
   "object_field_type": "uint",
   "object_field_size": 8
 }
@@ -1125,7 +672,7 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [005] REQUEST POST /conditional_fields/3/conditional_tuples                          |
+| [005] REQUEST POST /conditional_tuples                                               |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
@@ -1135,20 +682,34 @@ Payload:
 }
 
 +--------------------------------------------------------------------------------------+
-| [005] RESPONSE 201 POST /conditional_fields/3/conditional_tuples                     |
+| [005] RESPONSE 201 POST /conditional_tuples                                          |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "tuple_id": 2
+  "tuple_id": 1
 }
 
 +--------------------------------------------------------------------------------------+
-| [006] REQUEST GET /conditional_fields/3/conditional_tuples                           |
+| [006] REQUEST PUT /conditional_fields/3/conditional_tuples                           |
++--------------------------------------------------------------------------------------+
+Payload:
+{
+  "tuple_id": 1
+}
+
++--------------------------------------------------------------------------------------+
+| [006] RESPONSE 204 PUT /conditional_fields/3/conditional_tuples                      |
++--------------------------------------------------------------------------------------+
+Content-Type: text/html; charset=utf-8
+Body: (empty)
+
++--------------------------------------------------------------------------------------+
+| [007] REQUEST GET /conditional_fields/3/conditional_tuples                           |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [006] RESPONSE 200 GET /conditional_fields/3/conditional_tuples                      |
+| [007] RESPONSE 200 GET /conditional_fields/3/conditional_tuples                      |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -1157,7 +718,7 @@ Body:
     {
       "indicator": "flag",
       "operator": "==",
-      "tuple_id": 2,
+      "tuple_id": 1,
       "value": 1
     }
   ],
@@ -1172,7 +733,7 @@ Body:
     {
       "indicator": "flag",
       "operator": "==",
-      "tuple_id": 2,
+      "tuple_id": 1,
       "value": 1
     }
   ],
@@ -1180,237 +741,70 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [007] REQUEST POST /conditional_tuples                                               |
+| [008] REQUEST DELETE /conditional_fields/3/conditional_tuples                        |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "indicator": "other",
-  "operator": "!=",
-  "value": 2
+  "tuple_id": 1
 }
 
 +--------------------------------------------------------------------------------------+
-| [007] RESPONSE 201 POST /conditional_tuples                                          |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "tuple_id": 3
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT POST /conditional_tuples                                                    |
-+--------------------------------------------------------------------------------------+
-{
-  "tuple_id": 3
-}
-
-+--------------------------------------------------------------------------------------+
-| [008] REQUEST PUT /conditional_fields/3/conditional_tuples                           |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "tuple_id": 3
-}
-
-+--------------------------------------------------------------------------------------+
-| [008] RESPONSE 204 PUT /conditional_fields/3/conditional_tuples                      |
+| [008] RESPONSE 204 DELETE /conditional_fields/3/conditional_tuples                   |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
 
 +--------------------------------------------------------------------------------------+
-| [009] REQUEST GET /conditional_fields/3/conditional_tuples                           |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [009] RESPONSE 200 GET /conditional_fields/3/conditional_tuples                      |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "conditional_tuples": [
-    {
-      "indicator": "flag",
-      "operator": "==",
-      "tuple_id": 2,
-      "value": 1
-    },
-    {
-      "indicator": "other",
-      "operator": "!=",
-      "tuple_id": 3,
-      "value": 2
-    }
-  ],
-  "number_of_conditional_tuples": 2
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT After associate (verification)                                              |
-+--------------------------------------------------------------------------------------+
-{
-  "conditional_tuples": [
-    {
-      "indicator": "flag",
-      "operator": "==",
-      "tuple_id": 2,
-      "value": 1
-    },
-    {
-      "indicator": "other",
-      "operator": "!=",
-      "tuple_id": 3,
-      "value": 2
-    }
-  ],
-  "number_of_conditional_tuples": 2
-}
-
-+--------------------------------------------------------------------------------------+
-| [010] REQUEST DELETE /conditional_fields/3/conditional_tuples                        |
+| [009] REQUEST POST /conditional_fields/3/conditional_tuples                          |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "tuple_id": 3
-}
-
-+--------------------------------------------------------------------------------------+
-| [010] RESPONSE 204 DELETE /conditional_fields/3/conditional_tuples                   |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-+--------------------------------------------------------------------------------------+
-| [011] REQUEST GET /conditional_fields/3/conditional_tuples                           |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [011] RESPONSE 200 GET /conditional_fields/3/conditional_tuples                      |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "conditional_tuples": [
-    {
-      "indicator": "flag",
-      "operator": "==",
-      "tuple_id": 2,
-      "value": 1
-    }
-  ],
-  "number_of_conditional_tuples": 1
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT After disassociate (verification)                                           |
-+--------------------------------------------------------------------------------------+
-{
-  "conditional_tuples": [
-    {
-      "indicator": "flag",
-      "operator": "==",
-      "tuple_id": 2,
-      "value": 1
-    }
-  ],
-  "number_of_conditional_tuples": 1
-}
-
-+--------------------------------------------------------------------------------------+
-| [012] REQUEST GET /conditional_tuples/3                                              |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [012] RESPONSE 200 GET /conditional_tuples/3                                         |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "indicator": "other",
-  "operator": "!=",
-  "tuple_id": 3,
-  "value": 2
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT GET /conditional_tuples/<id>                                                |
-+--------------------------------------------------------------------------------------+
-{
-  "indicator": "other",
-  "operator": "!=",
-  "tuple_id": 3,
-  "value": 2
-}
-
-+--------------------------------------------------------------------------------------+
-| [013] REQUEST PUT /conditional_tuples/3                                              |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "indicator": "updated",
+  "indicator": "flag",
   "operator": "==",
-  "value": 3
+  "value": 1
 }
 
 +--------------------------------------------------------------------------------------+
-| [013] RESPONSE 204 PUT /conditional_tuples/3                                         |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-+--------------------------------------------------------------------------------------+
-| [014] REQUEST GET /conditional_tuples/3                                              |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [014] RESPONSE 200 GET /conditional_tuples/3                                         |
+| [009] RESPONSE 201 POST /conditional_fields/3/conditional_tuples                     |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "indicator": "updated",
-  "operator": "==",
-  "tuple_id": 3,
-  "value": 3
+  "tuple_id": 2
 }
 
 +--------------------------------------------------------------------------------------+
-| SNAPSHOT After update (verification)                                                 |
-+--------------------------------------------------------------------------------------+
-{
-  "indicator": "updated",
-  "operator": "==",
-  "tuple_id": 3,
-  "value": 3
-}
-
-+--------------------------------------------------------------------------------------+
-| [015] REQUEST DELETE /conditional_tuples/3                                           |
+| [010] REQUEST GET /conditional_tuples/2                                              |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [015] RESPONSE 200 DELETE /conditional_tuples/3                                      |
+| [010] RESPONSE 200 GET /conditional_tuples/2                                         |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "impacted_conditionals": []
+  "indicator": "flag",
+  "operator": "==",
+  "tuple_id": 2,
+  "value": 1
 }
 
 +--------------------------------------------------------------------------------------+
-| SNAPSHOT DELETE /conditional_tuples                                                  |
+| SNAPSHOT Attached                                                                    |
 +--------------------------------------------------------------------------------------+
 {
-  "impacted_conditionals": []
+  "indicator": "flag",
+  "operator": "==",
+  "tuple_id": 2,
+  "value": 1
 }
 
 +--------------------------------------------------------------------------------------+
-| [016] REQUEST DELETE /conditional_tuples/2                                           |
+| [011] REQUEST DELETE /conditional_tuples/2                                           |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [016] RESPONSE 200 DELETE /conditional_tuples/2                                      |
+| [011] RESPONSE 200 DELETE /conditional_tuples/2                                      |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -1421,20 +815,24 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| SNAPSHOT DELETE created                                                              |
+| [012] REQUEST DELETE /conditional_tuples/1                                           |
 +--------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------+
+| [012] RESPONSE 200 DELETE /conditional_tuples/1                                      |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
 {
-  "impacted_conditionals": [
-    3
-  ]
+  "impacted_conditionals": []
 }
 
 +--------------------------------------------------------------------------------------+
-| [017] REQUEST DELETE /conditional_fields/3                                           |
+| [013] REQUEST DELETE /conditional_fields/3                                           |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [017] RESPONSE 200 DELETE /conditional_fields/3                                      |
+| [013] RESPONSE 200 DELETE /conditional_fields/3                                      |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -1445,20 +843,11 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| SNAPSHOT DELETE conditional field                                                    |
-+--------------------------------------------------------------------------------------+
-{
-  "impacted_object_fields": [
-    2
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [018] REQUEST DELETE /object_fields/2                                                |
+| [014] REQUEST DELETE /object_fields/2                                                |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [018] RESPONSE 200 DELETE /object_fields/2                                           |
+| [014] RESPONSE 200 DELETE /object_fields/2                                           |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -1469,11 +858,11 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [019] REQUEST DELETE /objects/2                                                      |
+| [015] REQUEST DELETE /objects/2                                                      |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [019] RESPONSE 200 DELETE /objects/2                                                 |
+| [015] RESPONSE 200 DELETE /objects/2                                                 |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -1482,11 +871,11 @@ Body:
 }
 
 ================================================================================
-Demo: config_bitfield_fields_item
+Demo: configuration_copyright
 ================================================================================
 
 ================================================================================
-GET/PUT/DELETE /bitfield_fields/<field_id> (parser-owned)
+GET/POST/PUT/DELETE /configuration/<id>/copyright
 ================================================================================
 
 +--------------------------------------------------------------------------------------+
@@ -1494,7 +883,7 @@ GET/PUT/DELETE /bitfield_fields/<field_id> (parser-owned)
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "parser_name": "Parser_20260219_220900_d777e46e"
+  "parser_name": "Parser_20260223_203341_6b972b0a"
 }
 
 +--------------------------------------------------------------------------------------+
@@ -1507,21 +896,23 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [002] REQUEST POST /parsers/Parser_20260219_220900_d777e46e/configuration            |
+| [002] REQUEST POST /parsers/Parser_20260223_203341_6b972b0a/configuration            |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
   "entry_point": "parse_demo",
-  "uses_tcp_ip": true,
+  "uses_tcp": true,
   "uses_layer_2": false,
   "uses_udp": false,
+  "short_description": "Demo config",
+  "long_description": "Demo configuration",
   "scope": [
     "general"
   ]
 }
 
 +--------------------------------------------------------------------------------------+
-| [002] RESPONSE 201 POST /parsers/Parser_20260219_220900_d777e46e/configuration       |
+| [002] RESPONSE 201 POST /parsers/Parser_20260223_203341_6b972b0a/configuration       |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -1530,186 +921,171 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [003] REQUEST POST /parsers/Parser_20260219_220900_d777e46e/bitfields                |
+| [003] REQUEST GET /configuration/1/copyright                                         |
 +--------------------------------------------------------------------------------------+
-Payload:
-{
-  "bitfield_name": "Bitfield_20260219_220900_dbec3048",
-  "bitfield_reference": "Demo bitfield",
-  "bitfield_note": "Demo note",
-  "bitfield_size": 32,
-  "bitfield_endianness": "little"
-}
 
 +--------------------------------------------------------------------------------------+
-| [003] RESPONSE 201 POST /parsers/Parser_20260219_220900_d777e46e/bitfields           |
+| [003] RESPONSE 404 GET /configuration/1/copyright                                    |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "bitfield_id": 6
+  "error": "Configuration has no copyright"
 }
 
 +--------------------------------------------------------------------------------------+
-| [004] REQUEST POST /bitfields/6/bitfield_fields                                      |
+| SNAPSHOT Before                                                                      |
++--------------------------------------------------------------------------------------+
+{
+  "error": "Configuration has no copyright"
+}
+
++--------------------------------------------------------------------------------------+
+| [004] REQUEST POST /configuration/1/copyright                                        |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "bitfield_field_name": "BitfieldField_20260219_220900_26ef8f3d",
-  "bitfield_field_type": "uint",
-  "bitfield_field_starting_bit": 0,
-  "bitfield_field_ending_bit": 0
+  "copyright_holder_name": "Config Holder",
+  "copyright_contact_email": "config@example.com",
+  "license": "MIT"
 }
 
 +--------------------------------------------------------------------------------------+
-| [004] RESPONSE 201 POST /bitfields/6/bitfield_fields                                 |
+| [004] RESPONSE 201 POST /configuration/1/copyright                                   |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "bitfield_field_id": 3
+  "copyright_id": 1
 }
 
 +--------------------------------------------------------------------------------------+
-| [005] REQUEST GET /bitfield_fields/3                                                 |
+| [005] REQUEST GET /configuration/1/copyright                                         |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [005] RESPONSE 200 GET /bitfield_fields/3                                            |
+| [005] RESPONSE 200 GET /configuration/1/copyright                                    |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "bitfield_field_description": null,
-  "bitfield_field_ending_bit": 0,
-  "bitfield_field_name": "BitfieldField_20260219_220900_26ef8f3d",
-  "bitfield_field_note": null,
-  "bitfield_field_reference_type": null,
-  "bitfield_field_starting_bit": 0,
-  "bitfield_field_type": "uint"
+  "copyright_contact_email": "config@example.com",
+  "copyright_holder_name": "Config Holder",
+  "copyright_id": 1,
+  "license": "MIT"
 }
 
 +--------------------------------------------------------------------------------------+
-| [006] REQUEST PUT /bitfield_fields/3                                                 |
+| SNAPSHOT After (verification)                                                        |
++--------------------------------------------------------------------------------------+
+{
+  "copyright_contact_email": "config@example.com",
+  "copyright_holder_name": "Config Holder",
+  "copyright_id": 1,
+  "license": "MIT"
+}
+
++--------------------------------------------------------------------------------------+
+| [006] REQUEST POST /copyright                                                        |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "bitfield_field_name": "UpdatedField",
-  "bitfield_field_type": "uint",
-  "bitfield_field_starting_bit": 0,
-  "bitfield_field_ending_bit": 0
+  "copyright_holder_name": "Demo Holder",
+  "copyright_contact_email": "demo@example.com",
+  "license": "MIT"
 }
 
 +--------------------------------------------------------------------------------------+
-| [006] RESPONSE 204 PUT /bitfield_fields/3                                            |
+| [006] RESPONSE 201 POST /copyright                                                   |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "copyright_id": 2
+}
+
++--------------------------------------------------------------------------------------+
+| [007] REQUEST PUT /configuration/1/copyright                                         |
++--------------------------------------------------------------------------------------+
+Payload:
+{
+  "copyright_id": 2
+}
+
++--------------------------------------------------------------------------------------+
+| [007] RESPONSE 204 PUT /configuration/1/copyright                                    |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
 
 +--------------------------------------------------------------------------------------+
-| [007] REQUEST GET /bitfield_fields/3                                                 |
+| [008] REQUEST DELETE /configuration/1/copyright                                      |
 +--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [007] RESPONSE 200 GET /bitfield_fields/3                                            |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
+Payload:
 {
-  "bitfield_field_description": null,
-  "bitfield_field_ending_bit": 0,
-  "bitfield_field_name": "UpdatedField",
-  "bitfield_field_note": null,
-  "bitfield_field_reference_type": null,
-  "bitfield_field_starting_bit": 0,
-  "bitfield_field_type": "uint"
+  "copyright_id": 2
 }
 
 +--------------------------------------------------------------------------------------+
-| SNAPSHOT GET after update (verification)                                             |
+| [008] RESPONSE 204 DELETE /configuration/1/copyright                                 |
 +--------------------------------------------------------------------------------------+
-{
-  "bitfield_field_description": null,
-  "bitfield_field_ending_bit": 0,
-  "bitfield_field_name": "UpdatedField",
-  "bitfield_field_note": null,
-  "bitfield_field_reference_type": null,
-  "bitfield_field_starting_bit": 0,
-  "bitfield_field_type": "uint"
-}
+Content-Type: text/html; charset=utf-8
+Body: (empty)
 
 +--------------------------------------------------------------------------------------+
-| [008] REQUEST DELETE /bitfield_fields/3                                              |
+| [009] REQUEST DELETE /copyright/1                                                    |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [008] RESPONSE 200 DELETE /bitfield_fields/3                                         |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "bitfields_impacted": [
-    6
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [009] REQUEST GET /bitfields/6/bitfield_fields                                       |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [009] RESPONSE 200 GET /bitfields/6/bitfield_fields                                  |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-[]
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT After delete (verification)                                                 |
-+--------------------------------------------------------------------------------------+
-[]
-
-+--------------------------------------------------------------------------------------+
-| [010] REQUEST DELETE /bitfields/6                                                    |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [010] RESPONSE 200 DELETE /bitfields/6                                               |
+| [009] RESPONSE 200 DELETE /copyright/1                                               |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
   "impacted_parsers": [
-    "Parser_20260219_220900_d777e46e"
+    "Parser_20260223_203341_6b972b0a"
   ]
 }
 
 +--------------------------------------------------------------------------------------+
-| [011] REQUEST DELETE /parsers/Parser_20260219_220900_d777e46e                        |
+| [010] REQUEST DELETE /copyright/2                                                    |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [011] RESPONSE 204 DELETE /parsers/Parser_20260219_220900_d777e46e                   |
+| [010] RESPONSE 200 DELETE /copyright/2                                               |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "impacted_parsers": []
+}
+
++--------------------------------------------------------------------------------------+
+| [011] REQUEST DELETE /parsers/Parser_20260223_203341_6b972b0a/configuration          |
++--------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------+
+| [011] RESPONSE 204 DELETE /parsers/Parser_20260223_203341_6b972b0a/configuration     |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
 
 +--------------------------------------------------------------------------------------+
-| [012] REQUEST DELETE /configurations/Parser_20260219_220900_d777e46e                 |
+| [012] REQUEST DELETE /parsers/Parser_20260223_203341_6b972b0a                        |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [012] RESPONSE 204 DELETE /configurations/Parser_20260219_220900_d777e46e            |
+| [012] RESPONSE 204 DELETE /parsers/Parser_20260223_203341_6b972b0a                   |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
 
 ================================================================================
-Demo: config_bitfield_fields_root
+Demo: configuration_port_tuple
 ================================================================================
 
 ================================================================================
-GET/POST /bitfields/<id>/bitfield_fields (parser-owned)
+GET/POST/PUT/DELETE /configuration/<id>/port_tuple
 ================================================================================
 
 +--------------------------------------------------------------------------------------+
@@ -1717,7 +1093,7 @@ GET/POST /bitfields/<id>/bitfield_fields (parser-owned)
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "parser_name": "Parser_20260219_220900_c6ba3799"
+  "parser_name": "Parser_20260223_203341_0c540985"
 }
 
 +--------------------------------------------------------------------------------------+
@@ -1730,21 +1106,23 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [002] REQUEST POST /parsers/Parser_20260219_220900_c6ba3799/configuration            |
+| [002] REQUEST POST /parsers/Parser_20260223_203341_0c540985/configuration            |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
   "entry_point": "parse_demo",
-  "uses_tcp_ip": true,
+  "uses_tcp": true,
   "uses_layer_2": false,
   "uses_udp": false,
+  "short_description": "Demo config",
+  "long_description": "Demo configuration",
   "scope": [
     "general"
   ]
 }
 
 +--------------------------------------------------------------------------------------+
-| [002] RESPONSE 201 POST /parsers/Parser_20260219_220900_c6ba3799/configuration       |
+| [002] RESPONSE 201 POST /parsers/Parser_20260223_203341_0c540985/configuration       |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -1753,156 +1131,179 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [003] REQUEST POST /parsers/Parser_20260219_220900_c6ba3799/bitfields                |
+| [003] REQUEST GET /configuration/2/port_tuple                                        |
 +--------------------------------------------------------------------------------------+
-Payload:
-{
-  "bitfield_name": "Bitfield_20260219_220900_f617abc9",
-  "bitfield_reference": "Demo bitfield",
-  "bitfield_note": "Demo note",
-  "bitfield_size": 32,
-  "bitfield_endianness": "little"
-}
 
 +--------------------------------------------------------------------------------------+
-| [003] RESPONSE 201 POST /parsers/Parser_20260219_220900_c6ba3799/bitfields           |
+| [003] RESPONSE 200 GET /configuration/2/port_tuple                                   |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "bitfield_id": 7
+  "number_of_objects": 0,
+  "port_tuples": []
 }
-
-+--------------------------------------------------------------------------------------+
-| [004] REQUEST GET /bitfields/7/bitfield_fields                                       |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [004] RESPONSE 200 GET /bitfields/7/bitfield_fields                                  |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-[]
 
 +--------------------------------------------------------------------------------------+
 | SNAPSHOT Before                                                                      |
 +--------------------------------------------------------------------------------------+
-[]
+{
+  "number_of_objects": 0,
+  "port_tuples": []
+}
 
 +--------------------------------------------------------------------------------------+
-| [005] REQUEST POST /bitfields/7/bitfield_fields                                      |
+| [004] REQUEST POST /configuration/2/port_tuple                                       |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "bitfield_field_name": "BitfieldField_20260219_220900_9b2f7e04",
-  "bitfield_field_type": "uint",
-  "bitfield_field_starting_bit": 0,
-  "bitfield_field_ending_bit": 0
+  "tcp_or_udp": "tcp",
+  "number": 80
 }
 
 +--------------------------------------------------------------------------------------+
-| [005] RESPONSE 201 POST /bitfields/7/bitfield_fields                                 |
+| [004] RESPONSE 201 POST /configuration/2/port_tuple                                  |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "bitfield_field_id": 4
+  "port_tuple_id": 1
 }
 
 +--------------------------------------------------------------------------------------+
-| [006] REQUEST GET /bitfields/7/bitfield_fields                                       |
+| [005] REQUEST GET /configuration/2/port_tuple                                        |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [006] RESPONSE 200 GET /bitfields/7/bitfield_fields                                  |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-[
-  {
-    "bitfield_field_description": null,
-    "bitfield_field_ending_bit": 0,
-    "bitfield_field_id": 4,
-    "bitfield_field_name": "BitfieldField_20260219_220900_9b2f7e04",
-    "bitfield_field_note": null,
-    "bitfield_field_reference_type": null,
-    "bitfield_field_starting_bit": 0,
-    "bitfield_field_type": "uint"
-  }
-]
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT After (verification)                                                        |
-+--------------------------------------------------------------------------------------+
-[
-  {
-    "bitfield_field_description": null,
-    "bitfield_field_ending_bit": 0,
-    "bitfield_field_id": 4,
-    "bitfield_field_name": "BitfieldField_20260219_220900_9b2f7e04",
-    "bitfield_field_note": null,
-    "bitfield_field_reference_type": null,
-    "bitfield_field_starting_bit": 0,
-    "bitfield_field_type": "uint"
-  }
-]
-
-+--------------------------------------------------------------------------------------+
-| [007] REQUEST DELETE /bitfield_fields/4                                              |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [007] RESPONSE 200 DELETE /bitfield_fields/4                                         |
+| [005] RESPONSE 200 GET /configuration/2/port_tuple                                   |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "bitfields_impacted": [
-    7
+  "number_of_objects": 1,
+  "port_tuples": [
+    {
+      "number": 80,
+      "port_tuple_id": 1,
+      "tcp_or_udp": "tcp"
+    }
   ]
 }
 
 +--------------------------------------------------------------------------------------+
-| [008] REQUEST DELETE /bitfields/7                                                    |
+| SNAPSHOT After (verification)                                                        |
++--------------------------------------------------------------------------------------+
+{
+  "number_of_objects": 1,
+  "port_tuples": [
+    {
+      "number": 80,
+      "port_tuple_id": 1,
+      "tcp_or_udp": "tcp"
+    }
+  ]
+}
+
++--------------------------------------------------------------------------------------+
+| [006] REQUEST POST /port_tuple                                                       |
++--------------------------------------------------------------------------------------+
+Payload:
+{
+  "tcp_or_udp": "tcp",
+  "number": 443
+}
+
++--------------------------------------------------------------------------------------+
+| [006] RESPONSE 201 POST /port_tuple                                                  |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "port_tuple_id": 2
+}
+
++--------------------------------------------------------------------------------------+
+| [007] REQUEST PUT /configuration/2/port_tuple                                        |
++--------------------------------------------------------------------------------------+
+Payload:
+{
+  "port_tuple_id": 2
+}
+
++--------------------------------------------------------------------------------------+
+| [007] RESPONSE 204 PUT /configuration/2/port_tuple                                   |
++--------------------------------------------------------------------------------------+
+Content-Type: text/html; charset=utf-8
+Body: (empty)
+
++--------------------------------------------------------------------------------------+
+| [008] REQUEST DELETE /configuration/2/port_tuple                                     |
++--------------------------------------------------------------------------------------+
+Payload:
+{
+  "port_tuple_id": 1
+}
+
++--------------------------------------------------------------------------------------+
+| [008] RESPONSE 204 DELETE /configuration/2/port_tuple                                |
++--------------------------------------------------------------------------------------+
+Content-Type: text/html; charset=utf-8
+Body: (empty)
+
++--------------------------------------------------------------------------------------+
+| [009] REQUEST DELETE /port_tuple/1                                                   |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [008] RESPONSE 200 DELETE /bitfields/7                                               |
+| [009] RESPONSE 200 DELETE /port_tuple/1                                              |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "impacted_parsers": []
+}
+
++--------------------------------------------------------------------------------------+
+| [010] REQUEST DELETE /port_tuple/2                                                   |
++--------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------+
+| [010] RESPONSE 200 DELETE /port_tuple/2                                              |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
   "impacted_parsers": [
-    "Parser_20260219_220900_c6ba3799"
+    "Parser_20260223_203341_0c540985"
   ]
 }
 
 +--------------------------------------------------------------------------------------+
-| [009] REQUEST DELETE /parsers/Parser_20260219_220900_c6ba3799                        |
+| [011] REQUEST DELETE /parsers/Parser_20260223_203341_0c540985/configuration          |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [009] RESPONSE 204 DELETE /parsers/Parser_20260219_220900_c6ba3799                   |
+| [011] RESPONSE 204 DELETE /parsers/Parser_20260223_203341_0c540985/configuration     |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
 
 +--------------------------------------------------------------------------------------+
-| [010] REQUEST DELETE /configurations/Parser_20260219_220900_c6ba3799                 |
+| [012] REQUEST DELETE /parsers/Parser_20260223_203341_0c540985                        |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [010] RESPONSE 204 DELETE /configurations/Parser_20260219_220900_c6ba3799            |
+| [012] RESPONSE 204 DELETE /parsers/Parser_20260223_203341_0c540985                   |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
 
 ================================================================================
-Demo: config_bitfields_root
+Demo: configuration_scope
 ================================================================================
 
 ================================================================================
-GET/POST /parsers/<parser_name>/bitfields
+GET/POST/PUT/DELETE /configuration/<id>/scope
 ================================================================================
 
 +--------------------------------------------------------------------------------------+
@@ -1910,7 +1311,7 @@ GET/POST /parsers/<parser_name>/bitfields
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "parser_name": "Parser_20260219_220900_02b6098d"
+  "parser_name": "Parser_20260223_203341_81777b06"
 }
 
 +--------------------------------------------------------------------------------------+
@@ -1923,21 +1324,23 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [002] REQUEST POST /parsers/Parser_20260219_220900_02b6098d/configuration            |
+| [002] REQUEST POST /parsers/Parser_20260223_203341_81777b06/configuration            |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
   "entry_point": "parse_demo",
-  "uses_tcp_ip": true,
+  "uses_tcp": true,
   "uses_layer_2": false,
   "uses_udp": false,
+  "short_description": "Demo config",
+  "long_description": "Demo configuration",
   "scope": [
     "general"
   ]
 }
 
 +--------------------------------------------------------------------------------------+
-| [002] RESPONSE 201 POST /parsers/Parser_20260219_220900_02b6098d/configuration       |
+| [002] RESPONSE 201 POST /parsers/Parser_20260223_203341_81777b06/configuration       |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -1946,180 +1349,423 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [003] REQUEST GET /parsers/Parser_20260219_220900_02b6098d/bitfields                 |
+| [003] REQUEST GET /configuration/3/scope                                             |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [003] RESPONSE 200 GET /parsers/Parser_20260219_220900_02b6098d/bitfields            |
+| [003] RESPONSE 200 GET /configuration/3/scope                                        |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "bitfields": [],
-  "num_bitfields": 0
+  "number_of_objects": 0,
+  "scopes": []
 }
 
 +--------------------------------------------------------------------------------------+
 | SNAPSHOT Before                                                                      |
 +--------------------------------------------------------------------------------------+
 {
-  "bitfields": [],
-  "num_bitfields": 0
+  "number_of_objects": 0,
+  "scopes": []
 }
 
 +--------------------------------------------------------------------------------------+
-| [004] REQUEST POST /parsers/Parser_20260219_220900_02b6098d/bitfields                |
+| [004] REQUEST POST /configuration/3/scope                                            |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "bitfield_name": "Bitfield_20260219_220900_18b80af8",
-  "bitfield_reference": "Demo bitfield",
-  "bitfield_note": "Demo note",
-  "bitfield_size": 32,
-  "bitfield_endianness": "little"
+  "name": "ConfigScope_20260223_203341_0b606cc6"
 }
 
 +--------------------------------------------------------------------------------------+
-| [004] RESPONSE 201 POST /parsers/Parser_20260219_220900_02b6098d/bitfields           |
+| [004] RESPONSE 201 POST /configuration/3/scope                                       |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "bitfield_id": 8
+  "scope_id": 1
 }
 
 +--------------------------------------------------------------------------------------+
-| [005] REQUEST GET /parsers/Parser_20260219_220900_02b6098d/bitfields                 |
+| [005] REQUEST GET /configuration/3/scope                                             |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [005] RESPONSE 200 GET /parsers/Parser_20260219_220900_02b6098d/bitfields            |
+| [005] RESPONSE 200 GET /configuration/3/scope                                        |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "bitfields": [
+  "number_of_objects": 1,
+  "scopes": [
     {
-      "bitfield_endianness": "little",
-      "bitfield_fields": [],
-      "bitfield_id": 8,
-      "bitfield_name": "Bitfield_20260219_220900_18b80af8",
-      "bitfield_note": "Demo note",
-      "bitfield_reference": "Demo bitfield",
-      "bitfield_size": 32
+      "name": "ConfigScope_20260223_203341_0b606cc6",
+      "scope_id": 1
     }
-  ],
-  "num_bitfields": 1
+  ]
 }
 
 +--------------------------------------------------------------------------------------+
 | SNAPSHOT After (verification)                                                        |
 +--------------------------------------------------------------------------------------+
 {
-  "bitfields": [
+  "number_of_objects": 1,
+  "scopes": [
     {
-      "bitfield_endianness": "little",
-      "bitfield_fields": [],
-      "bitfield_id": 8,
-      "bitfield_name": "Bitfield_20260219_220900_18b80af8",
-      "bitfield_note": "Demo note",
-      "bitfield_reference": "Demo bitfield",
-      "bitfield_size": 32
+      "name": "ConfigScope_20260223_203341_0b606cc6",
+      "scope_id": 1
     }
-  ],
-  "num_bitfields": 1
+  ]
 }
 
 +--------------------------------------------------------------------------------------+
-| [006] REQUEST DELETE /bitfields/8                                                    |
+| [006] REQUEST POST /scopes                                                           |
++--------------------------------------------------------------------------------------+
+Payload:
+{
+  "name": "Scope_20260223_203341_d740c2b8"
+}
+
++--------------------------------------------------------------------------------------+
+| [006] RESPONSE 201 POST /scopes                                                      |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "scope_id": 2
+}
+
++--------------------------------------------------------------------------------------+
+| [007] REQUEST PUT /configuration/3/scope                                             |
++--------------------------------------------------------------------------------------+
+Payload:
+{
+  "scope_id": 2
+}
+
++--------------------------------------------------------------------------------------+
+| [007] RESPONSE 204 PUT /configuration/3/scope                                        |
++--------------------------------------------------------------------------------------+
+Content-Type: text/html; charset=utf-8
+Body: (empty)
+
++--------------------------------------------------------------------------------------+
+| [008] REQUEST DELETE /configuration/3/scope                                          |
++--------------------------------------------------------------------------------------+
+Payload:
+{
+  "scope_id": 1
+}
+
++--------------------------------------------------------------------------------------+
+| [008] RESPONSE 204 DELETE /configuration/3/scope                                     |
++--------------------------------------------------------------------------------------+
+Content-Type: text/html; charset=utf-8
+Body: (empty)
+
++--------------------------------------------------------------------------------------+
+| [009] REQUEST DELETE /scopes/1                                                       |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [006] RESPONSE 200 DELETE /bitfields/8                                               |
+| [009] RESPONSE 200 DELETE /scopes/1                                                  |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "impacted_parsers": []
+}
+
++--------------------------------------------------------------------------------------+
+| [010] REQUEST DELETE /scopes/2                                                       |
++--------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------+
+| [010] RESPONSE 200 DELETE /scopes/2                                                  |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
   "impacted_parsers": [
-    "Parser_20260219_220900_02b6098d"
+    "Parser_20260223_203341_81777b06"
   ]
 }
 
 +--------------------------------------------------------------------------------------+
-| [007] REQUEST DELETE /parsers/Parser_20260219_220900_02b6098d                        |
+| [011] REQUEST DELETE /parsers/Parser_20260223_203341_81777b06/configuration          |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [007] RESPONSE 204 DELETE /parsers/Parser_20260219_220900_02b6098d                   |
+| [011] RESPONSE 204 DELETE /parsers/Parser_20260223_203341_81777b06/configuration     |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
 
 +--------------------------------------------------------------------------------------+
-| [008] REQUEST DELETE /configurations/Parser_20260219_220900_02b6098d                 |
+| [012] REQUEST DELETE /parsers/Parser_20260223_203341_81777b06                        |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [008] RESPONSE 204 DELETE /configurations/Parser_20260219_220900_02b6098d            |
+| [012] RESPONSE 204 DELETE /parsers/Parser_20260223_203341_81777b06                   |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
 
 ================================================================================
-Demo: config_copyright
+Demo: configuration_user_types
 ================================================================================
 
 ================================================================================
-GET/POST /configuration/<id>/copyright
+GET/POST/PUT/DELETE /configuration/<id>/user_types
 ================================================================================
 
 +--------------------------------------------------------------------------------------+
-| [001] REQUEST POST /configurations                                                   |
+| [001] REQUEST POST /parsers                                                          |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "parser_name": "Config_20260219_220900_d6a3dc0c",
+  "parser_name": "Parser_20260223_203341_7e9c7695"
+}
+
++--------------------------------------------------------------------------------------+
+| [001] RESPONSE 201 POST /parsers                                                     |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "parser_id": 4
+}
+
++--------------------------------------------------------------------------------------+
+| [002] REQUEST POST /parsers/Parser_20260223_203341_7e9c7695/configuration            |
++--------------------------------------------------------------------------------------+
+Payload:
+{
   "entry_point": "parse_demo",
-  "uses_tcp_ip": true,
+  "uses_tcp": true,
   "uses_layer_2": false,
   "uses_udp": false,
+  "short_description": "Demo config",
+  "long_description": "Demo configuration",
   "scope": [
     "general"
   ]
 }
 
 +--------------------------------------------------------------------------------------+
-| [001] RESPONSE 201 POST /configurations                                              |
+| [002] RESPONSE 201 POST /parsers/Parser_20260223_203341_7e9c7695/configuration       |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "id": 4,
-  "message": "Configuration 'Config_20260219_220900_d6a3dc0c' created successfully."
+  "configuration_id": 4
 }
 
 +--------------------------------------------------------------------------------------+
-| [002] REQUEST GET /configuration/4/copyright                                         |
+| [003] REQUEST GET /configuration/4/user_types                                        |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [002] RESPONSE 404 GET /configuration/4/copyright                                    |
+| [003] RESPONSE 200 GET /configuration/4/user_types                                   |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "error": "Configuration has no copyright"
+  "number_of_objects": 0,
+  "user_types": []
 }
 
 +--------------------------------------------------------------------------------------+
 | SNAPSHOT Before                                                                      |
 +--------------------------------------------------------------------------------------+
 {
-  "error": "Configuration has no copyright"
+  "number_of_objects": 0,
+  "user_types": []
 }
 
 +--------------------------------------------------------------------------------------+
-| [003] REQUEST POST /configuration/4/copyright                                        |
+| [004] REQUEST POST /configuration/4/user_types                                       |
++--------------------------------------------------------------------------------------+
+Payload:
+{
+  "type_name": "ConfigUserType_20260223_203341_ed0833de",
+  "function_name": "fn",
+  "return_type": "uint"
+}
+
++--------------------------------------------------------------------------------------+
+| [004] RESPONSE 201 POST /configuration/4/user_types                                  |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "user_type_id": 1
+}
+
++--------------------------------------------------------------------------------------+
+| [005] REQUEST GET /configuration/4/user_types                                        |
++--------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------+
+| [005] RESPONSE 200 GET /configuration/4/user_types                                   |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "number_of_objects": 1,
+  "user_types": [
+    {
+      "function_name": "fn",
+      "return_type": "uint",
+      "type_name": "ConfigUserType_20260223_203341_ed0833de",
+      "user_type_id": 1
+    }
+  ]
+}
+
++--------------------------------------------------------------------------------------+
+| SNAPSHOT After (verification)                                                        |
++--------------------------------------------------------------------------------------+
+{
+  "number_of_objects": 1,
+  "user_types": [
+    {
+      "function_name": "fn",
+      "return_type": "uint",
+      "type_name": "ConfigUserType_20260223_203341_ed0833de",
+      "user_type_id": 1
+    }
+  ]
+}
+
++--------------------------------------------------------------------------------------+
+| [006] REQUEST POST /user_types                                                       |
++--------------------------------------------------------------------------------------+
+Payload:
+{
+  "type_name": "UserType_20260223_203341_229161ce",
+  "function_name": "fn",
+  "return_type": "uint"
+}
+
++--------------------------------------------------------------------------------------+
+| [006] RESPONSE 201 POST /user_types                                                  |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "user_type_id": 2
+}
+
++--------------------------------------------------------------------------------------+
+| [007] REQUEST PUT /configuration/4/user_types                                        |
++--------------------------------------------------------------------------------------+
+Payload:
+{
+  "user_type_id": 2
+}
+
++--------------------------------------------------------------------------------------+
+| [007] RESPONSE 204 PUT /configuration/4/user_types                                   |
++--------------------------------------------------------------------------------------+
+Content-Type: text/html; charset=utf-8
+Body: (empty)
+
++--------------------------------------------------------------------------------------+
+| [008] REQUEST DELETE /configuration/4/user_types                                     |
++--------------------------------------------------------------------------------------+
+Payload:
+{
+  "user_type_id": 1
+}
+
++--------------------------------------------------------------------------------------+
+| [008] RESPONSE 204 DELETE /configuration/4/user_types                                |
++--------------------------------------------------------------------------------------+
+Content-Type: text/html; charset=utf-8
+Body: (empty)
+
++--------------------------------------------------------------------------------------+
+| [009] REQUEST DELETE /user_types/1                                                   |
++--------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------+
+| [009] RESPONSE 200 DELETE /user_types/1                                              |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "impacted_parsers": []
+}
+
++--------------------------------------------------------------------------------------+
+| [010] REQUEST DELETE /user_types/2                                                   |
++--------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------+
+| [010] RESPONSE 200 DELETE /user_types/2                                              |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "impacted_parsers": [
+    "Parser_20260223_203341_7e9c7695"
+  ]
+}
+
++--------------------------------------------------------------------------------------+
+| [011] REQUEST DELETE /parsers/Parser_20260223_203341_7e9c7695/configuration          |
++--------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------+
+| [011] RESPONSE 204 DELETE /parsers/Parser_20260223_203341_7e9c7695/configuration     |
++--------------------------------------------------------------------------------------+
+Content-Type: text/html; charset=utf-8
+Body: (empty)
+
++--------------------------------------------------------------------------------------+
+| [012] REQUEST DELETE /parsers/Parser_20260223_203341_7e9c7695                        |
++--------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------+
+| [012] RESPONSE 204 DELETE /parsers/Parser_20260223_203341_7e9c7695                   |
++--------------------------------------------------------------------------------------+
+Content-Type: text/html; charset=utf-8
+Body: (empty)
+
+================================================================================
+Demo: copyright_root
+================================================================================
+
+================================================================================
+GET/POST/PUT/DELETE /copyright
+================================================================================
+
++--------------------------------------------------------------------------------------+
+| [001] REQUEST GET /copyright                                                         |
++--------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------+
+| [001] RESPONSE 200 GET /copyright                                                    |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "copyright_values": [],
+  "number_of_objects": 0
+}
+
++--------------------------------------------------------------------------------------+
+| SNAPSHOT Before                                                                      |
++--------------------------------------------------------------------------------------+
+{
+  "copyright_values": [],
+  "number_of_objects": 0
+}
+
++--------------------------------------------------------------------------------------+
+| [002] REQUEST POST /copyright                                                        |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
@@ -2129,893 +1775,65 @@ Payload:
 }
 
 +--------------------------------------------------------------------------------------+
-| [003] RESPONSE 201 POST /configuration/4/copyright                                   |
+| [002] RESPONSE 201 POST /copyright                                                   |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "copyright_id": 1
+  "copyright_id": 3
 }
 
 +--------------------------------------------------------------------------------------+
-| [004] REQUEST GET /configuration/4/copyright                                         |
+| [003] REQUEST GET /copyright/3                                                       |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [004] RESPONSE 200 GET /configuration/4/copyright                                    |
+| [003] RESPONSE 200 GET /copyright/3                                                  |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
   "copyright_contact_email": "demo@example.com",
   "copyright_holder_name": "Demo Holder",
-  "copyright_id": 1,
+  "copyright_id": 3,
   "license": "MIT"
 }
 
 +--------------------------------------------------------------------------------------+
-| SNAPSHOT After (verification)                                                        |
-+--------------------------------------------------------------------------------------+
-{
-  "copyright_contact_email": "demo@example.com",
-  "copyright_holder_name": "Demo Holder",
-  "copyright_id": 1,
-  "license": "MIT"
-}
-
-+--------------------------------------------------------------------------------------+
-| [005] REQUEST DELETE /configurations/Config_20260219_220900_d6a3dc0c                 |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [005] RESPONSE 204 DELETE /configurations/Config_20260219_220900_d6a3dc0c            |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-================================================================================
-Demo: config_enums_download
-================================================================================
-
-================================================================================
-GET /configurations/<parser_name>/enums/download
-================================================================================
-
-+--------------------------------------------------------------------------------------+
-| [001] REQUEST POST /configurations                                                   |
+| [004] REQUEST PUT /copyright/3                                                       |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "parser_name": "Config_20260219_220900_71b1e759",
-  "entry_point": "parse_demo",
-  "uses_tcp_ip": true,
-  "uses_layer_2": false,
-  "uses_udp": false,
-  "scope": [
-    "general"
-  ]
+  "copyright_holder_name": "Updated Holder",
+  "copyright_contact_email": "updated@example.com",
+  "license": "Apache-2.0"
 }
 
 +--------------------------------------------------------------------------------------+
-| [001] RESPONSE 201 POST /configurations                                              |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "id": 5,
-  "message": "Configuration 'Config_20260219_220900_71b1e759' created successfully."
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] REQUEST POST /configurations/Config_20260219_220900_71b1e759/enums             |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "enum_name": "Enum_20260219_220900_f6c664f1",
-  "enum_reference": "Demo reference",
-  "enum_notes": "Demo notes",
-  "enum_size": 8,
-  "enum_endianness": "little"
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] RESPONSE 201 POST /configurations/Config_20260219_220900_71b1e759/enums        |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "enum_id": 1
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] REQUEST GET /configurations/Config_20260219_220900_71b1e759/enums/download     |
-+--------------------------------------------------------------------------------------+
-
-+---------------------------------------------------------------------------------------+
-| [003] RESPONSE 200 GET /configurations/Config_20260219_220900_71b1e759/enums/download |
-+---------------------------------------------------------------------------------------+
-Content-Type: application/zip
-Body:
-<220 bytes>
-Status: 200
-Bytes: 220
-
-+--------------------------------------------------------------------------------------+
-| [004] REQUEST DELETE /enums/1                                                        |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [004] RESPONSE 200 DELETE /enums/1                                                   |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "impacted_parsers": [
-    "Config_20260219_220900_71b1e759"
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [005] REQUEST DELETE /parsers/Config_20260219_220900_71b1e759                        |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [005] RESPONSE 204 DELETE /parsers/Config_20260219_220900_71b1e759                   |
+| [004] RESPONSE 204 PUT /copyright/3                                                  |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
 
 +--------------------------------------------------------------------------------------+
-| [006] REQUEST DELETE /configurations/Config_20260219_220900_71b1e759                 |
+| [005] REQUEST DELETE /copyright/3                                                    |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [006] RESPONSE 204 DELETE /configurations/Config_20260219_220900_71b1e759            |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-================================================================================
-Demo: config_enums_root
-================================================================================
-
-================================================================================
-GET/POST /configurations/<parser_name>/enums
-================================================================================
-
-+--------------------------------------------------------------------------------------+
-| [001] REQUEST POST /configurations                                                   |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "parser_name": "Config_20260219_220900_9860bd79",
-  "entry_point": "parse_demo",
-  "uses_tcp_ip": true,
-  "uses_layer_2": false,
-  "uses_udp": false,
-  "scope": [
-    "general"
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [001] RESPONSE 201 POST /configurations                                              |
+| [005] RESPONSE 200 DELETE /copyright/3                                               |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "id": 6,
-  "message": "Configuration 'Config_20260219_220900_9860bd79' created successfully."
+  "impacted_parsers": []
 }
-
-+--------------------------------------------------------------------------------------+
-| [002] REQUEST GET /configurations/Config_20260219_220900_9860bd79/enums              |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [002] RESPONSE 200 GET /configurations/Config_20260219_220900_9860bd79/enums         |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "enums": [],
-  "number_of_enums": 0
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT Before                                                                      |
-+--------------------------------------------------------------------------------------+
-{
-  "enums": [],
-  "number_of_enums": 0
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] REQUEST POST /configurations/Config_20260219_220900_9860bd79/enums             |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "enum_name": "Enum_20260219_220900_0da2ff47",
-  "enum_reference": "Demo reference",
-  "enum_notes": "Demo notes",
-  "enum_size": 8,
-  "enum_endianness": "little"
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] RESPONSE 201 POST /configurations/Config_20260219_220900_9860bd79/enums        |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "enum_id": 2
-}
-
-+--------------------------------------------------------------------------------------+
-| [004] REQUEST GET /configurations/Config_20260219_220900_9860bd79/enums              |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [004] RESPONSE 200 GET /configurations/Config_20260219_220900_9860bd79/enums         |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "enums": [
-    {
-      "enum_endianness": "little",
-      "enum_fields": [],
-      "enum_id": 2,
-      "enum_name": "Enum_20260219_220900_0da2ff47",
-      "enum_reference": "Demo reference",
-      "enum_size": 8,
-      "enun_notes": "Demo notes"
-    }
-  ],
-  "number_of_enums": 1
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT After (verification)                                                        |
-+--------------------------------------------------------------------------------------+
-{
-  "enums": [
-    {
-      "enum_endianness": "little",
-      "enum_fields": [],
-      "enum_id": 2,
-      "enum_name": "Enum_20260219_220900_0da2ff47",
-      "enum_reference": "Demo reference",
-      "enum_size": 8,
-      "enun_notes": "Demo notes"
-    }
-  ],
-  "number_of_enums": 1
-}
-
-+--------------------------------------------------------------------------------------+
-| [005] REQUEST DELETE /enums/2                                                        |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [005] RESPONSE 200 DELETE /enums/2                                                   |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "impacted_parsers": [
-    "Config_20260219_220900_9860bd79"
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [006] REQUEST DELETE /parsers/Config_20260219_220900_9860bd79                        |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [006] RESPONSE 204 DELETE /parsers/Config_20260219_220900_9860bd79                   |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-+--------------------------------------------------------------------------------------+
-| [007] REQUEST DELETE /configurations/Config_20260219_220900_9860bd79                 |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [007] RESPONSE 204 DELETE /configurations/Config_20260219_220900_9860bd79            |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
 
 ================================================================================
-Demo: config_enums_values
+Demo: dependencies_object
 ================================================================================
 
 ================================================================================
-GET/POST /configurations/<parser_name>/enums/<id>/values
-================================================================================
-
-+--------------------------------------------------------------------------------------+
-| [001] REQUEST POST /configurations                                                   |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "parser_name": "Config_20260219_220900_f6e8c62d",
-  "entry_point": "parse_demo",
-  "uses_tcp_ip": true,
-  "uses_layer_2": false,
-  "uses_udp": false,
-  "scope": [
-    "general"
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [001] RESPONSE 201 POST /configurations                                              |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "id": 7,
-  "message": "Configuration 'Config_20260219_220900_f6e8c62d' created successfully."
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] REQUEST POST /configurations/Config_20260219_220900_f6e8c62d/enums             |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "enum_name": "Enum_20260219_220900_fa89033f",
-  "enum_reference": "Demo reference",
-  "enum_notes": "Demo notes",
-  "enum_size": 8,
-  "enum_endianness": "little"
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] RESPONSE 201 POST /configurations/Config_20260219_220900_f6e8c62d/enums        |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "enum_id": 3
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] REQUEST GET /configurations/Config_20260219_220900_f6e8c62d/enums/3/values     |
-+--------------------------------------------------------------------------------------+
-
-+---------------------------------------------------------------------------------------+
-| [003] RESPONSE 200 GET /configurations/Config_20260219_220900_f6e8c62d/enums/3/values |
-+---------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "enums": [],
-  "number_of_values": 0
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT Before                                                                      |
-+--------------------------------------------------------------------------------------+
-{
-  "enums": [],
-  "number_of_values": 0
-}
-
-+--------------------------------------------------------------------------------------+
-| [004] REQUEST POST /configurations/Config_20260219_220900_f6e8c62d/enums/3/values    |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "enum_field_name": "EnumValue_20260219_220900_14b08674",
-  "enum_field_value": "1",
-  "enum_log_value": "ENUM_ONE",
-  "enum_field_note": "Demo enum value"
-}
-
-+----------------------------------------------------------------------------------------+
-| [004] RESPONSE 201 POST /configurations/Config_20260219_220900_f6e8c62d/enums/3/values |
-+----------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "enum_field_id": 1
-}
-
-+--------------------------------------------------------------------------------------+
-| [005] REQUEST GET /configurations/Config_20260219_220900_f6e8c62d/enums/3/values     |
-+--------------------------------------------------------------------------------------+
-
-+---------------------------------------------------------------------------------------+
-| [005] RESPONSE 200 GET /configurations/Config_20260219_220900_f6e8c62d/enums/3/values |
-+---------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "enums": [
-    {
-      "enum_field_id": 1,
-      "enum_field_name": "EnumValue_20260219_220900_14b08674",
-      "enum_field_note": "Demo enum value",
-      "enum_field_value": "1",
-      "enum_log_value": "ENUM_ONE"
-    }
-  ],
-  "number_of_values": 1
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT After (verification)                                                        |
-+--------------------------------------------------------------------------------------+
-{
-  "enums": [
-    {
-      "enum_field_id": 1,
-      "enum_field_name": "EnumValue_20260219_220900_14b08674",
-      "enum_field_note": "Demo enum value",
-      "enum_field_value": "1",
-      "enum_log_value": "ENUM_ONE"
-    }
-  ],
-  "number_of_values": 1
-}
-
-+---------------------------------------------------------------------------------------+
-| [006] REQUEST DELETE /configurations/Config_20260219_220900_f6e8c62d/enums/3/values/1 |
-+---------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------------+
-| [006] RESPONSE 204 DELETE /configurations/Config_20260219_220900_f6e8c62d/enums/3/values/1 |
-+--------------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-+--------------------------------------------------------------------------------------+
-| [007] REQUEST DELETE /enums/3                                                        |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [007] RESPONSE 200 DELETE /enums/3                                                   |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "impacted_parsers": [
-    "Config_20260219_220900_f6e8c62d"
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [008] REQUEST DELETE /parsers/Config_20260219_220900_f6e8c62d                        |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [008] RESPONSE 204 DELETE /parsers/Config_20260219_220900_f6e8c62d                   |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-+--------------------------------------------------------------------------------------+
-| [009] REQUEST DELETE /configurations/Config_20260219_220900_f6e8c62d                 |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [009] RESPONSE 204 DELETE /configurations/Config_20260219_220900_f6e8c62d            |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-================================================================================
-Demo: config_enums_values_bulk
-================================================================================
-
-================================================================================
-POST /configurations/<parser_name>/enums/<id>/values/bulk
-================================================================================
-
-+--------------------------------------------------------------------------------------+
-| [001] REQUEST POST /configurations                                                   |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "parser_name": "Config_20260219_220900_efc9b866",
-  "entry_point": "parse_demo",
-  "uses_tcp_ip": true,
-  "uses_layer_2": false,
-  "uses_udp": false,
-  "scope": [
-    "general"
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [001] RESPONSE 201 POST /configurations                                              |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "id": 8,
-  "message": "Configuration 'Config_20260219_220900_efc9b866' created successfully."
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] REQUEST POST /configurations/Config_20260219_220900_efc9b866/enums             |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "enum_name": "Enum_20260219_220900_4c7aa8f7",
-  "enum_reference": "Demo reference",
-  "enum_notes": "Demo notes",
-  "enum_size": 8,
-  "enum_endianness": "little"
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] RESPONSE 201 POST /configurations/Config_20260219_220900_efc9b866/enums        |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "enum_id": 4
-}
-
-+----------------------------------------------------------------------------------------+
-| [003] REQUEST POST /configurations/Config_20260219_220900_efc9b866/enums/4/values/bulk |
-+----------------------------------------------------------------------------------------+
-Payload:
-{
-  "values": [
-    {
-      "enum_field_name": "EnumValue_20260219_220900_3795d097",
-      "enum_field_value": "1",
-      "enum_log_value": "ENUM_ONE",
-      "enum_field_note": "Demo enum value"
-    },
-    {
-      "enum_field_name": "EnumValue_20260219_220900_e44c033f",
-      "enum_field_value": "1",
-      "enum_log_value": "ENUM_ONE",
-      "enum_field_note": "Demo enum value"
-    }
-  ]
-}
-
-+---------------------------------------------------------------------------------------------+
-| [003] RESPONSE 201 POST /configurations/Config_20260219_220900_efc9b866/enums/4/values/bulk |
-+---------------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "count": 2,
-  "ids": [
-    2,
-    3
-  ],
-  "message": "Successfully imported 2 enum values"
-}
-
-+--------------------------------------------------------------------------------------+
-| [004] REQUEST GET /configurations/Config_20260219_220900_efc9b866/enums/4/values     |
-+--------------------------------------------------------------------------------------+
-
-+---------------------------------------------------------------------------------------+
-| [004] RESPONSE 200 GET /configurations/Config_20260219_220900_efc9b866/enums/4/values |
-+---------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "enums": [
-    {
-      "enum_field_id": 2,
-      "enum_field_name": "EnumValue_20260219_220900_3795d097",
-      "enum_field_note": "Demo enum value",
-      "enum_field_value": "1",
-      "enum_log_value": "ENUM_ONE"
-    },
-    {
-      "enum_field_id": 3,
-      "enum_field_name": "EnumValue_20260219_220900_e44c033f",
-      "enum_field_note": "Demo enum value",
-      "enum_field_value": "1",
-      "enum_log_value": "ENUM_ONE"
-    }
-  ],
-  "number_of_values": 2
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT After (verification)                                                        |
-+--------------------------------------------------------------------------------------+
-{
-  "enums": [
-    {
-      "enum_field_id": 2,
-      "enum_field_name": "EnumValue_20260219_220900_3795d097",
-      "enum_field_note": "Demo enum value",
-      "enum_field_value": "1",
-      "enum_log_value": "ENUM_ONE"
-    },
-    {
-      "enum_field_id": 3,
-      "enum_field_name": "EnumValue_20260219_220900_e44c033f",
-      "enum_field_note": "Demo enum value",
-      "enum_field_value": "1",
-      "enum_log_value": "ENUM_ONE"
-    }
-  ],
-  "number_of_values": 2
-}
-
-+---------------------------------------------------------------------------------------+
-| [005] REQUEST DELETE /configurations/Config_20260219_220900_efc9b866/enums/4/values/2 |
-+---------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------------+
-| [005] RESPONSE 204 DELETE /configurations/Config_20260219_220900_efc9b866/enums/4/values/2 |
-+--------------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-+---------------------------------------------------------------------------------------+
-| [006] REQUEST DELETE /configurations/Config_20260219_220900_efc9b866/enums/4/values/3 |
-+---------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------------+
-| [006] RESPONSE 204 DELETE /configurations/Config_20260219_220900_efc9b866/enums/4/values/3 |
-+--------------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-+--------------------------------------------------------------------------------------+
-| [007] REQUEST DELETE /enums/4                                                        |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [007] RESPONSE 200 DELETE /enums/4                                                   |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "impacted_parsers": [
-    "Config_20260219_220900_efc9b866"
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [008] REQUEST DELETE /parsers/Config_20260219_220900_efc9b866                        |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [008] RESPONSE 204 DELETE /parsers/Config_20260219_220900_efc9b866                   |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-+--------------------------------------------------------------------------------------+
-| [009] REQUEST DELETE /configurations/Config_20260219_220900_efc9b866                 |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [009] RESPONSE 204 DELETE /configurations/Config_20260219_220900_efc9b866            |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-================================================================================
-Demo: config_enums_values_item
-================================================================================
-
-================================================================================
-GET/PUT/DELETE /configurations/<parser_name>/enums/<id>/values/<value_id>
-================================================================================
-
-+--------------------------------------------------------------------------------------+
-| [001] REQUEST POST /configurations                                                   |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "parser_name": "Config_20260219_220900_0293f56a",
-  "entry_point": "parse_demo",
-  "uses_tcp_ip": true,
-  "uses_layer_2": false,
-  "uses_udp": false,
-  "scope": [
-    "general"
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [001] RESPONSE 201 POST /configurations                                              |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "id": 9,
-  "message": "Configuration 'Config_20260219_220900_0293f56a' created successfully."
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] REQUEST POST /configurations/Config_20260219_220900_0293f56a/enums             |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "enum_name": "Enum_20260219_220900_7ea950ed",
-  "enum_reference": "Demo reference",
-  "enum_notes": "Demo notes",
-  "enum_size": 8,
-  "enum_endianness": "little"
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] RESPONSE 201 POST /configurations/Config_20260219_220900_0293f56a/enums        |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "enum_id": 5
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] REQUEST POST /enums/5/enumvalues                                               |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "enum_field_name": "EnumValue_20260219_220900_1f439842",
-  "enum_field_value": "1",
-  "enum_log_value": "ENUM_ONE",
-  "enum_field_note": "Demo enum value"
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] RESPONSE 201 POST /enums/5/enumvalues                                          |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "enum_field_id": 4
-}
-
-+--------------------------------------------------------------------------------------+
-| [004] REQUEST GET /configurations/Config_20260219_220900_0293f56a/enums/5/values/4   |
-+--------------------------------------------------------------------------------------+
-
-+-----------------------------------------------------------------------------------------+
-| [004] RESPONSE 200 GET /configurations/Config_20260219_220900_0293f56a/enums/5/values/4 |
-+-----------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "enum_field_id": 4,
-  "enum_field_name": "EnumValue_20260219_220900_1f439842",
-  "enum_field_note": "Demo enum value",
-  "enum_field_value": "1",
-  "enum_id": 5,
-  "enum_log_value": "ENUM_ONE"
-}
-
-+--------------------------------------------------------------------------------------+
-| [005] REQUEST PUT /configurations/Config_20260219_220900_0293f56a/enums/5/values/4   |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "enum_field_name": "EnumValue_20260219_220900_1f439842",
-  "enum_field_value": "9",
-  "enum_log_value": "ENUM_NINE",
-  "enum_field_note": "Updated"
-}
-
-+-----------------------------------------------------------------------------------------+
-| [005] RESPONSE 200 PUT /configurations/Config_20260219_220900_0293f56a/enums/5/values/4 |
-+-----------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "message": "Enum value updated"
-}
-
-+--------------------------------------------------------------------------------------+
-| [006] REQUEST GET /configurations/Config_20260219_220900_0293f56a/enums/5/values/4   |
-+--------------------------------------------------------------------------------------+
-
-+-----------------------------------------------------------------------------------------+
-| [006] RESPONSE 200 GET /configurations/Config_20260219_220900_0293f56a/enums/5/values/4 |
-+-----------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "enum_field_id": 4,
-  "enum_field_name": "EnumValue_20260219_220900_1f439842",
-  "enum_field_note": "Updated",
-  "enum_field_value": "9",
-  "enum_id": 5,
-  "enum_log_value": "ENUM_NINE"
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT GET after update (verification)                                             |
-+--------------------------------------------------------------------------------------+
-{
-  "enum_field_id": 4,
-  "enum_field_name": "EnumValue_20260219_220900_1f439842",
-  "enum_field_note": "Updated",
-  "enum_field_value": "9",
-  "enum_id": 5,
-  "enum_log_value": "ENUM_NINE"
-}
-
-+---------------------------------------------------------------------------------------+
-| [007] REQUEST DELETE /configurations/Config_20260219_220900_0293f56a/enums/5/values/4 |
-+---------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------------+
-| [007] RESPONSE 204 DELETE /configurations/Config_20260219_220900_0293f56a/enums/5/values/4 |
-+--------------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-+--------------------------------------------------------------------------------------+
-| [008] REQUEST GET /configurations/Config_20260219_220900_0293f56a/enums/5/values/4   |
-+--------------------------------------------------------------------------------------+
-
-+-----------------------------------------------------------------------------------------+
-| [008] RESPONSE 404 GET /configurations/Config_20260219_220900_0293f56a/enums/5/values/4 |
-+-----------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "error": "Enum value not found"
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT After delete (verification)                                                 |
-+--------------------------------------------------------------------------------------+
-{
-  "error": "Enum value not found"
-}
-
-+--------------------------------------------------------------------------------------+
-| [009] REQUEST DELETE /enums/5                                                        |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [009] RESPONSE 200 DELETE /enums/5                                                   |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "impacted_parsers": [
-    "Config_20260219_220900_0293f56a"
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [010] REQUEST DELETE /parsers/Config_20260219_220900_0293f56a                        |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [010] RESPONSE 204 DELETE /parsers/Config_20260219_220900_0293f56a                   |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-+--------------------------------------------------------------------------------------+
-| [011] REQUEST DELETE /configurations/Config_20260219_220900_0293f56a                 |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [011] RESPONSE 204 DELETE /configurations/Config_20260219_220900_0293f56a            |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-================================================================================
-Demo: config_object_fields_bulk
-================================================================================
-
-================================================================================
-PUT/DELETE /objects/<object_id>/fields (associate/disassociate)
+Dependency association (object)
 ================================================================================
 
 +--------------------------------------------------------------------------------------+
@@ -3023,7 +1841,7 @@ PUT/DELETE /objects/<object_id>/fields (associate/disassociate)
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "object_name": "Object_20260219_220900_c87e7905",
+  "object_name": "Object_20260223_203341_7b0e0c9c",
   "object_reference": "Demo object",
   "object_note": "Demo note",
   "log_independently": true,
@@ -3040,167 +1858,123 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [002] REQUEST POST /object_fields                                                    |
+| [002] REQUEST POST /dependencies                                                     |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "object_field_offset": 0,
-  "object_field_name": "Field_20260219_220900_dad8f515",
-  "object_field_type": "uint",
-  "object_field_size": 8
+  "name": "Dependency_20260223_203341_a45059ac",
+  "type": "uint",
+  "size": 8,
+  "reference_type": "uint",
+  "scope": "general",
+  "description": "Demo dependency",
+  "notes": "Demo notes",
+  "endianness": "little"
 }
 
 +--------------------------------------------------------------------------------------+
-| [002] RESPONSE 201 POST /object_fields                                               |
+| [002] RESPONSE 201 POST /dependencies                                                |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "object_field_id": 3
+  "dependency_id": 1
 }
 
 +--------------------------------------------------------------------------------------+
-| SNAPSHOT POST field                                                                  |
-+--------------------------------------------------------------------------------------+
-{
-  "object_field_id": 3
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] REQUEST PUT /objects/3/fields                                                  |
+| [003] REQUEST PUT /dependencies/object/3                                             |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "object_field_id": 3
+  "dependency_id": 1
 }
 
 +--------------------------------------------------------------------------------------+
-| [003] RESPONSE 204 PUT /objects/3/fields                                             |
+| [003] RESPONSE 204 PUT /dependencies/object/3                                        |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
 
 +--------------------------------------------------------------------------------------+
-| SNAPSHOT PUT associate                                                               |
-+--------------------------------------------------------------------------------------+
-
-
-+--------------------------------------------------------------------------------------+
-| [004] REQUEST GET /objects/3/fields                                                  |
+| [004] REQUEST GET /dependencies/object/3                                             |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [004] RESPONSE 200 GET /objects/3/fields                                             |
+| [004] RESPONSE 200 GET /dependencies/object/3                                        |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "fields": [
+  "dependencies": [
     {
-      "conditional_field": [],
-      "field_inputs": [],
-      "field_until_conditional": [],
-      "object_field_description": null,
-      "object_field_element_type": null,
-      "object_field_endianness": null,
-      "object_field_id": 3,
-      "object_field_name": "Field_20260219_220900_dad8f515",
-      "object_field_notes": null,
-      "object_field_offset": 0,
-      "object_field_reference_scope": null,
-      "object_field_reference_type": null,
-      "object_field_size": 8,
-      "object_field_type": "uint"
+      "dependency_id": 1,
+      "description": "Demo dependency",
+      "endianness": "little",
+      "name": "Dependency_20260223_203341_a45059ac",
+      "notes": "Demo notes",
+      "reference_type": "uint",
+      "scope": "general",
+      "size": 8,
+      "type": "uint"
     }
   ],
-  "number_of_fields": 1
+  "number_of_dependencies": 1
 }
 
 +--------------------------------------------------------------------------------------+
-| SNAPSHOT After association (verification)                                            |
+| SNAPSHOT Associated                                                                  |
 +--------------------------------------------------------------------------------------+
 {
-  "fields": [
+  "dependencies": [
     {
-      "conditional_field": [],
-      "field_inputs": [],
-      "field_until_conditional": [],
-      "object_field_description": null,
-      "object_field_element_type": null,
-      "object_field_endianness": null,
-      "object_field_id": 3,
-      "object_field_name": "Field_20260219_220900_dad8f515",
-      "object_field_notes": null,
-      "object_field_offset": 0,
-      "object_field_reference_scope": null,
-      "object_field_reference_type": null,
-      "object_field_size": 8,
-      "object_field_type": "uint"
+      "dependency_id": 1,
+      "description": "Demo dependency",
+      "endianness": "little",
+      "name": "Dependency_20260223_203341_a45059ac",
+      "notes": "Demo notes",
+      "reference_type": "uint",
+      "scope": "general",
+      "size": 8,
+      "type": "uint"
     }
   ],
-  "number_of_fields": 1
+  "number_of_dependencies": 1
 }
 
 +--------------------------------------------------------------------------------------+
-| [005] REQUEST DELETE /objects/3/fields                                               |
+| [005] REQUEST DELETE /dependencies/object/3                                          |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "object_field_id": 3
+  "dependency_id": 1
 }
 
 +--------------------------------------------------------------------------------------+
-| [005] RESPONSE 204 DELETE /objects/3/fields                                          |
+| [005] RESPONSE 204 DELETE /dependencies/object/3                                     |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
 
 +--------------------------------------------------------------------------------------+
-| SNAPSHOT DELETE disassociate                                                         |
-+--------------------------------------------------------------------------------------+
-
-
-+--------------------------------------------------------------------------------------+
-| [006] REQUEST GET /objects/3/fields                                                  |
+| [006] REQUEST DELETE /dependencies/1                                                 |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [006] RESPONSE 200 GET /objects/3/fields                                             |
+| [006] RESPONSE 200 DELETE /dependencies/1                                            |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "fields": [],
-  "number_of_fields": 0
+  "objects_impacted": [],
+  "switches_impacted": []
 }
 
 +--------------------------------------------------------------------------------------+
-| SNAPSHOT After disassociate (verification)                                           |
-+--------------------------------------------------------------------------------------+
-{
-  "fields": [],
-  "number_of_fields": 0
-}
-
-+--------------------------------------------------------------------------------------+
-| [007] REQUEST DELETE /object_fields/3                                                |
+| [007] REQUEST DELETE /objects/3                                                      |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [007] RESPONSE 200 DELETE /object_fields/3                                           |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "impacted_objects": []
-}
-
-+--------------------------------------------------------------------------------------+
-| [008] REQUEST DELETE /objects/3                                                      |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [008] RESPONSE 200 DELETE /objects/3                                                 |
+| [007] RESPONSE 200 DELETE /objects/3                                                 |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -3209,2241 +1983,257 @@ Body:
 }
 
 ================================================================================
-Demo: config_object_fields_item
+Demo: dependencies_root
 ================================================================================
 
 ================================================================================
-GET/POST/PUT/DELETE /object_fields/<field_id>/inputs
+Dependency endpoints
 ================================================================================
 
 +--------------------------------------------------------------------------------------+
-| [001] REQUEST POST /objects                                                          |
+| [001] REQUEST GET /dependencies                                                      |
 +--------------------------------------------------------------------------------------+
-Payload:
-{
-  "object_name": "Object_20260219_220900_5154f960",
-  "object_reference": "Demo object",
-  "object_note": "Demo note",
-  "log_independently": true,
-  "log_with_parent": false
-}
 
 +--------------------------------------------------------------------------------------+
-| [001] RESPONSE 201 POST /objects                                                     |
+| [001] RESPONSE 200 GET /dependencies                                                 |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "object_id": 4
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] REQUEST POST /objects/4/fields                                                 |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "object_field_offset": 0,
-  "object_field_name": "Field_20260219_220900_32676d4a",
-  "object_field_type": "uint",
-  "object_field_size": 8
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] RESPONSE 201 POST /objects/4/fields                                            |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "object_field_id": 4
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] REQUEST GET /object_fields/4/inputs                                            |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [003] RESPONSE 200 GET /object_fields/4/inputs                                       |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "inputs": [],
-  "number_of_inputs": 0
+  "dependencies": [],
+  "number_of_dependencies": 0
 }
 
 +--------------------------------------------------------------------------------------+
 | SNAPSHOT Before                                                                      |
 +--------------------------------------------------------------------------------------+
 {
-  "inputs": [],
-  "number_of_inputs": 0
+  "dependencies": [],
+  "number_of_dependencies": 0
 }
 
 +--------------------------------------------------------------------------------------+
-| [004] REQUEST POST /object_fields/4/inputs                                           |
+| [002] REQUEST POST /dependencies                                                     |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "source": "field",
-  "is_additional": false
+  "name": "Dependency_20260223_203342_c9a6e71f",
+  "type": "uint",
+  "size": 8,
+  "reference_type": "uint",
+  "scope": "general",
+  "description": "Demo dependency",
+  "notes": "Demo notes",
+  "endianness": "little"
 }
 
 +--------------------------------------------------------------------------------------+
-| [004] RESPONSE 201 POST /object_fields/4/inputs                                      |
+| [002] RESPONSE 201 POST /dependencies                                                |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "input_id": 1
+  "dependency_id": 2
 }
 
 +--------------------------------------------------------------------------------------+
-| [005] REQUEST GET /object_fields/4/inputs                                            |
+| [003] REQUEST GET /dependencies/2                                                    |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [005] RESPONSE 200 GET /object_fields/4/inputs                                       |
+| [003] RESPONSE 200 GET /dependencies/2                                               |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "inputs": [
-    {
-      "input_id": 1,
-      "is_additional": false,
-      "source": "field"
-    }
-  ],
-  "number_of_inputs": 1
+  "dependency_id": 2,
+  "description": "Demo dependency",
+  "endianness": "little",
+  "name": "Dependency_20260223_203342_c9a6e71f",
+  "notes": "Demo notes",
+  "reference_type": "uint",
+  "scope": "general",
+  "size": 8,
+  "type": "uint"
 }
 
 +--------------------------------------------------------------------------------------+
-| SNAPSHOT After (verification)                                                        |
-+--------------------------------------------------------------------------------------+
-{
-  "inputs": [
-    {
-      "input_id": 1,
-      "is_additional": false,
-      "source": "field"
-    }
-  ],
-  "number_of_inputs": 1
-}
-
-+--------------------------------------------------------------------------------------+
-| [006] REQUEST POST /inputs                                                           |
+| [004] REQUEST PUT /dependencies/2                                                    |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "source": "global",
-  "is_additional": true
+  "name": "UpdatedDependency",
+  "type": "uint",
+  "size": 8,
+  "reference_type": "uint",
+  "scope": "general",
+  "endianness": "little"
 }
 
 +--------------------------------------------------------------------------------------+
-| [006] RESPONSE 201 POST /inputs                                                      |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "input_id": 2
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT POST /inputs                                                                |
-+--------------------------------------------------------------------------------------+
-{
-  "input_id": 2
-}
-
-+--------------------------------------------------------------------------------------+
-| [007] REQUEST PUT /object_fields/4/inputs                                            |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "input_id": 2
-}
-
-+--------------------------------------------------------------------------------------+
-| [007] RESPONSE 204 PUT /object_fields/4/inputs                                       |
+| [004] RESPONSE 204 PUT /dependencies/2                                               |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
 
 +--------------------------------------------------------------------------------------+
-| SNAPSHOT PUT associate                                                               |
-+--------------------------------------------------------------------------------------+
-
-
-+--------------------------------------------------------------------------------------+
-| [008] REQUEST GET /object_fields/4/inputs                                            |
+| [005] REQUEST DELETE /dependencies/2                                                 |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [008] RESPONSE 200 GET /object_fields/4/inputs                                       |
+| [005] RESPONSE 200 DELETE /dependencies/2                                            |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "inputs": [
-    {
-      "input_id": 1,
-      "is_additional": false,
-      "source": "field"
-    },
-    {
-      "input_id": 2,
-      "is_additional": true,
-      "source": "global"
-    }
-  ],
-  "number_of_inputs": 2
+  "objects_impacted": [],
+  "switches_impacted": []
 }
 
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT After associate (verification)                                              |
-+--------------------------------------------------------------------------------------+
-{
-  "inputs": [
-    {
-      "input_id": 1,
-      "is_additional": false,
-      "source": "field"
-    },
-    {
-      "input_id": 2,
-      "is_additional": true,
-      "source": "global"
-    }
-  ],
-  "number_of_inputs": 2
-}
+================================================================================
+Demo: dependencies_switch
+================================================================================
+
+================================================================================
+Dependency association (switch)
+================================================================================
 
 +--------------------------------------------------------------------------------------+
-| [009] REQUEST DELETE /object_fields/4/inputs                                         |
+| [001] REQUEST POST /switches                                                         |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "input_id": 2
+  "name": "Switch_20260223_203342_b4943997",
+  "switch_options": []
 }
 
 +--------------------------------------------------------------------------------------+
-| [009] RESPONSE 204 DELETE /object_fields/4/inputs                                    |
+| [001] RESPONSE 201 POST /switches                                                    |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "switch_id": 1
+}
+
++--------------------------------------------------------------------------------------+
+| [002] REQUEST POST /dependencies                                                     |
++--------------------------------------------------------------------------------------+
+Payload:
+{
+  "name": "Dependency_20260223_203342_1257b51a",
+  "type": "uint",
+  "size": 8,
+  "reference_type": "uint",
+  "scope": "general",
+  "description": "Demo dependency",
+  "notes": "Demo notes",
+  "endianness": "little"
+}
+
++--------------------------------------------------------------------------------------+
+| [002] RESPONSE 201 POST /dependencies                                                |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "dependency_id": 3
+}
+
++--------------------------------------------------------------------------------------+
+| [003] REQUEST PUT /dependencies/switch/1                                             |
++--------------------------------------------------------------------------------------+
+Payload:
+{
+  "dependency_id": 3
+}
+
++--------------------------------------------------------------------------------------+
+| [003] RESPONSE 204 PUT /dependencies/switch/1                                        |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
 
 +--------------------------------------------------------------------------------------+
-| [010] REQUEST GET /object_fields/4/inputs                                            |
+| [004] REQUEST GET /dependencies/switch/1                                             |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [010] RESPONSE 200 GET /object_fields/4/inputs                                       |
+| [004] RESPONSE 200 GET /dependencies/switch/1                                        |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "inputs": [
+  "dependencies": [
     {
-      "input_id": 1,
-      "is_additional": false,
-      "source": "field"
-    }
-  ],
-  "number_of_inputs": 1
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT After disassociate (verification)                                           |
-+--------------------------------------------------------------------------------------+
-{
-  "inputs": [
-    {
-      "input_id": 1,
-      "is_additional": false,
-      "source": "field"
-    }
-  ],
-  "number_of_inputs": 1
-}
-
-+--------------------------------------------------------------------------------------+
-| [011] REQUEST DELETE /inputs/2                                                       |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [011] RESPONSE 200 DELETE /inputs/2                                                  |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "impacted_object_fields": []
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT DELETE /inputs                                                              |
-+--------------------------------------------------------------------------------------+
-{
-  "impacted_object_fields": []
-}
-
-+--------------------------------------------------------------------------------------+
-| [012] REQUEST DELETE /object_fields/4                                                |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [012] RESPONSE 200 DELETE /object_fields/4                                           |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "impacted_objects": [
-    4
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [013] REQUEST DELETE /objects/4                                                      |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [013] RESPONSE 200 DELETE /objects/4                                                 |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "impacted_parsers": []
-}
-
-================================================================================
-Demo: config_object_fields_root
-================================================================================
-
-================================================================================
-GET/POST /object_fields
-================================================================================
-
-+--------------------------------------------------------------------------------------+
-| [001] REQUEST GET /object_fields                                                     |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [001] RESPONSE 200 GET /object_fields                                                |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "fields": [],
-  "number_of_fields": 0
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT Before                                                                      |
-+--------------------------------------------------------------------------------------+
-{
-  "fields": [],
-  "number_of_fields": 0
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] REQUEST POST /object_fields                                                    |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "object_field_offset": 0,
-  "object_field_name": "Field_20260219_220900_b495fb9d",
-  "object_field_type": "uint",
-  "object_field_size": 8
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] RESPONSE 201 POST /object_fields                                               |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "object_field_id": 5
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] REQUEST GET /object_fields                                                     |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [003] RESPONSE 200 GET /object_fields                                                |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "fields": [
-    {
-      "conditional_field": [],
-      "field_inputs": [],
-      "field_until_conditional": [],
-      "object_field_description": null,
-      "object_field_element_type": null,
-      "object_field_endianness": null,
-      "object_field_id": 5,
-      "object_field_name": "Field_20260219_220900_b495fb9d",
-      "object_field_notes": null,
-      "object_field_offset": 0,
-      "object_field_reference_scope": null,
-      "object_field_reference_type": null,
-      "object_field_size": 8,
-      "object_field_type": "uint"
-    }
-  ],
-  "number_of_fields": 1
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT After (verification)                                                        |
-+--------------------------------------------------------------------------------------+
-{
-  "fields": [
-    {
-      "conditional_field": [],
-      "field_inputs": [],
-      "field_until_conditional": [],
-      "object_field_description": null,
-      "object_field_element_type": null,
-      "object_field_endianness": null,
-      "object_field_id": 5,
-      "object_field_name": "Field_20260219_220900_b495fb9d",
-      "object_field_notes": null,
-      "object_field_offset": 0,
-      "object_field_reference_scope": null,
-      "object_field_reference_type": null,
-      "object_field_size": 8,
-      "object_field_type": "uint"
-    }
-  ],
-  "number_of_fields": 1
-}
-
-+--------------------------------------------------------------------------------------+
-| [004] REQUEST DELETE /object_fields/5                                                |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [004] RESPONSE 200 DELETE /object_fields/5                                           |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "impacted_objects": []
-}
-
-================================================================================
-Demo: config_object_switches_root
-================================================================================
-
-================================================================================
-GET/POST /configurations/<parser_name>/objects/<object_id>/switches
-================================================================================
-
-+--------------------------------------------------------------------------------------+
-| [001] REQUEST POST /parsers                                                          |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "parser_name": "Parser_20260219_220900_797a267b"
-}
-
-+--------------------------------------------------------------------------------------+
-| [001] RESPONSE 201 POST /parsers                                                     |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "parser_id": 9
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] REQUEST POST /parsers/Parser_20260219_220900_797a267b/configuration            |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "entry_point": "parse_demo",
-  "uses_tcp_ip": true,
-  "uses_layer_2": false,
-  "uses_udp": false,
-  "scope": [
-    "general"
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] RESPONSE 201 POST /parsers/Parser_20260219_220900_797a267b/configuration       |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "configuration_id": 10
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] REQUEST POST /parsers/Parser_20260219_220900_797a267b/objects                  |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "object_name": "Object_20260219_220900_921c071d",
-  "object_reference": "Demo object",
-  "object_note": "Demo note",
-  "log_independently": true,
-  "log_with_parent": false
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] RESPONSE 201 POST /parsers/Parser_20260219_220900_797a267b/objects             |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "object_id": 5
-}
-
-+--------------------------------------------------------------------------------------+
-| [004] REQUEST GET /configurations/Parser_20260219_220900_797a267b/objects/5/switches |
-+--------------------------------------------------------------------------------------+
-
-+-------------------------------------------------------------------------------------------+
-| [004] RESPONSE 200 GET /configurations/Parser_20260219_220900_797a267b/objects/5/switches |
-+-------------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-[]
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT Before                                                                      |
-+--------------------------------------------------------------------------------------+
-[]
-
-+---------------------------------------------------------------------------------------+
-| [005] REQUEST POST /configurations/Parser_20260219_220900_797a267b/objects/5/switches |
-+---------------------------------------------------------------------------------------+
-Payload:
-{
-  "name": "Switch_20260219_220900_3a89497c",
-  "until_condition": null,
-  "default_action": {
-    "type": "uint",
-    "name": "DefaultAction",
-    "size": 8
-  }
-}
-
-+--------------------------------------------------------------------------------------------+
-| [005] RESPONSE 201 POST /configurations/Parser_20260219_220900_797a267b/objects/5/switches |
-+--------------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "id": 1,
-  "message": "Switch created"
-}
-
-+--------------------------------------------------------------------------------------+
-| [006] REQUEST GET /configurations/Parser_20260219_220900_797a267b/objects/5/switches |
-+--------------------------------------------------------------------------------------+
-
-+-------------------------------------------------------------------------------------------+
-| [006] RESPONSE 200 GET /configurations/Parser_20260219_220900_797a267b/objects/5/switches |
-+-------------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-[
-  {
-    "default_action": {
-      "description": null,
-      "element_type": null,
-      "id": 1,
-      "name": "DefaultAction",
-      "notes": null,
-      "reference_scope": null,
-      "reference_type": null,
+      "dependency_id": 3,
+      "description": "Demo dependency",
+      "endianness": "little",
+      "name": "Dependency_20260223_203342_1257b51a",
+      "notes": "Demo notes",
+      "reference_type": "uint",
+      "scope": "general",
       "size": 8,
-      "switch_id": 1,
-      "type": "uint",
-      "until_condition": null
-    },
-    "id": 1,
-    "name": "Switch_20260219_220900_3a89497c",
-    "until_condition": null
-  }
-]
+      "type": "uint"
+    }
+  ],
+  "number_of_dependencies": 1
+}
 
 +--------------------------------------------------------------------------------------+
-| SNAPSHOT After (verification)                                                        |
+| SNAPSHOT Associated                                                                  |
 +--------------------------------------------------------------------------------------+
-[
-  {
-    "default_action": {
-      "description": null,
-      "element_type": null,
-      "id": 1,
-      "name": "DefaultAction",
-      "notes": null,
-      "reference_scope": null,
-      "reference_type": null,
+{
+  "dependencies": [
+    {
+      "dependency_id": 3,
+      "description": "Demo dependency",
+      "endianness": "little",
+      "name": "Dependency_20260223_203342_1257b51a",
+      "notes": "Demo notes",
+      "reference_type": "uint",
+      "scope": "general",
       "size": 8,
-      "switch_id": 1,
-      "type": "uint",
-      "until_condition": null
-    },
-    "id": 1,
-    "name": "Switch_20260219_220900_3a89497c",
-    "until_condition": null
-  }
-]
+      "type": "uint"
+    }
+  ],
+  "number_of_dependencies": 1
+}
+
++--------------------------------------------------------------------------------------+
+| [005] REQUEST DELETE /dependencies/switch/1                                          |
++--------------------------------------------------------------------------------------+
+Payload:
+{
+  "dependency_id": 3
+}
+
++--------------------------------------------------------------------------------------+
+| [005] RESPONSE 204 DELETE /dependencies/switch/1                                     |
++--------------------------------------------------------------------------------------+
+Content-Type: text/html; charset=utf-8
+Body: (empty)
+
++--------------------------------------------------------------------------------------+
+| [006] REQUEST DELETE /dependencies/3                                                 |
++--------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------+
+| [006] RESPONSE 200 DELETE /dependencies/3                                            |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "objects_impacted": [],
+  "switches_impacted": []
+}
 
 +--------------------------------------------------------------------------------------+
 | [007] REQUEST DELETE /switches/1                                                     |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [007] RESPONSE 204 DELETE /switches/1                                                |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-+--------------------------------------------------------------------------------------+
-| [008] REQUEST DELETE /objects/5                                                      |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [008] RESPONSE 200 DELETE /objects/5                                                 |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "impacted_parsers": [
-    "Parser_20260219_220900_797a267b"
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [009] REQUEST DELETE /parsers/Parser_20260219_220900_797a267b                        |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [009] RESPONSE 204 DELETE /parsers/Parser_20260219_220900_797a267b                   |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-+--------------------------------------------------------------------------------------+
-| [010] REQUEST DELETE /configurations/Parser_20260219_220900_797a267b                 |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [010] RESPONSE 204 DELETE /configurations/Parser_20260219_220900_797a267b            |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-================================================================================
-Demo: config_objects_download
-================================================================================
-
-================================================================================
-GET /configurations/<parser_name>/objects/download
-================================================================================
-
-+--------------------------------------------------------------------------------------+
-| [001] REQUEST POST /parsers                                                          |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "parser_name": "Parser_20260219_220900_59e4407e"
-}
-
-+--------------------------------------------------------------------------------------+
-| [001] RESPONSE 201 POST /parsers                                                     |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "parser_id": 10
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] REQUEST POST /parsers/Parser_20260219_220900_59e4407e/configuration            |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "entry_point": "parse_demo",
-  "uses_tcp_ip": true,
-  "uses_layer_2": false,
-  "uses_udp": false,
-  "scope": [
-    "general"
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] RESPONSE 201 POST /parsers/Parser_20260219_220900_59e4407e/configuration       |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "configuration_id": 11
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] REQUEST POST /parsers/Parser_20260219_220900_59e4407e/objects                  |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "object_name": "Object_20260219_220900_c285e614",
-  "object_reference": "Demo object",
-  "object_note": "Demo note",
-  "log_independently": true,
-  "log_with_parent": false
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] RESPONSE 201 POST /parsers/Parser_20260219_220900_59e4407e/objects             |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "object_id": 6
-}
-
-+--------------------------------------------------------------------------------------+
-| [004] REQUEST GET /configurations/Parser_20260219_220900_59e4407e/objects/download   |
-+--------------------------------------------------------------------------------------+
-
-+-----------------------------------------------------------------------------------------+
-| [004] RESPONSE 200 GET /configurations/Parser_20260219_220900_59e4407e/objects/download |
-+-----------------------------------------------------------------------------------------+
-Content-Type: application/zip
-Body:
-<291 bytes>
-Status: 200
-Bytes: 291
-
-+--------------------------------------------------------------------------------------+
-| [005] REQUEST DELETE /objects/6                                                      |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [005] RESPONSE 200 DELETE /objects/6                                                 |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "impacted_parsers": [
-    "Parser_20260219_220900_59e4407e"
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [006] REQUEST DELETE /parsers/Parser_20260219_220900_59e4407e                        |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [006] RESPONSE 204 DELETE /parsers/Parser_20260219_220900_59e4407e                   |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-+--------------------------------------------------------------------------------------+
-| [007] REQUEST DELETE /configurations/Parser_20260219_220900_59e4407e                 |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [007] RESPONSE 204 DELETE /configurations/Parser_20260219_220900_59e4407e            |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-================================================================================
-Demo: config_objects_root
-================================================================================
-
-================================================================================
-GET/POST /parsers/<parser_name>/objects
-================================================================================
-
-+--------------------------------------------------------------------------------------+
-| [001] REQUEST POST /parsers                                                          |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "parser_name": "Parser_20260219_220901_b6e06f55"
-}
-
-+--------------------------------------------------------------------------------------+
-| [001] RESPONSE 201 POST /parsers                                                     |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "parser_id": 11
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] REQUEST POST /parsers/Parser_20260219_220901_b6e06f55/configuration            |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "entry_point": "parse_demo",
-  "uses_tcp_ip": true,
-  "uses_layer_2": false,
-  "uses_udp": false,
-  "scope": [
-    "general"
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] RESPONSE 201 POST /parsers/Parser_20260219_220901_b6e06f55/configuration       |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "configuration_id": 12
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] REQUEST GET /parsers/Parser_20260219_220901_b6e06f55/objects                   |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [003] RESPONSE 200 GET /parsers/Parser_20260219_220901_b6e06f55/objects              |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "number_of_objects": 0,
-  "objects": []
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT Before                                                                      |
-+--------------------------------------------------------------------------------------+
-{
-  "number_of_objects": 0,
-  "objects": []
-}
-
-+--------------------------------------------------------------------------------------+
-| [004] REQUEST POST /parsers/Parser_20260219_220901_b6e06f55/objects                  |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "object_name": "Object_20260219_220901_246ba261",
-  "object_reference": "Demo object",
-  "object_note": "Demo note",
-  "log_independently": true,
-  "log_with_parent": false
-}
-
-+--------------------------------------------------------------------------------------+
-| [004] RESPONSE 201 POST /parsers/Parser_20260219_220901_b6e06f55/objects             |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "object_id": 7
-}
-
-+--------------------------------------------------------------------------------------+
-| [005] REQUEST GET /parsers/Parser_20260219_220901_b6e06f55/objects                   |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [005] RESPONSE 200 GET /parsers/Parser_20260219_220901_b6e06f55/objects              |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "number_of_objects": 1,
-  "objects": [
-    {
-      "log_independently": true,
-      "log_with_parent": false,
-      "object_fields": [],
-      "object_id": 7,
-      "object_name": "Object_20260219_220901_246ba261",
-      "object_note": "Demo note",
-      "object_reference": "Demo object"
-    }
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT After (verification)                                                        |
-+--------------------------------------------------------------------------------------+
-{
-  "number_of_objects": 1,
-  "objects": [
-    {
-      "log_independently": true,
-      "log_with_parent": false,
-      "object_fields": [],
-      "object_id": 7,
-      "object_name": "Object_20260219_220901_246ba261",
-      "object_note": "Demo note",
-      "object_reference": "Demo object"
-    }
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [006] REQUEST DELETE /objects/7                                                      |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [006] RESPONSE 200 DELETE /objects/7                                                 |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "impacted_parsers": [
-    "Parser_20260219_220901_b6e06f55"
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [007] REQUEST DELETE /parsers/Parser_20260219_220901_b6e06f55                        |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [007] RESPONSE 204 DELETE /parsers/Parser_20260219_220901_b6e06f55                   |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-+--------------------------------------------------------------------------------------+
-| [008] REQUEST DELETE /configurations/Parser_20260219_220901_b6e06f55                 |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [008] RESPONSE 204 DELETE /configurations/Parser_20260219_220901_b6e06f55            |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-================================================================================
-Demo: config_port_tuple
-================================================================================
-
-================================================================================
-GET/POST /configuration/<id>/port_tuple
-================================================================================
-
-+--------------------------------------------------------------------------------------+
-| [001] REQUEST POST /configurations                                                   |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "parser_name": "Config_20260219_220901_434c71eb",
-  "entry_point": "parse_demo",
-  "uses_tcp_ip": true,
-  "uses_layer_2": false,
-  "uses_udp": false,
-  "scope": [
-    "general"
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [001] RESPONSE 201 POST /configurations                                              |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "id": 13,
-  "message": "Configuration 'Config_20260219_220901_434c71eb' created successfully."
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] REQUEST GET /configuration/13/port_tuple                                       |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [002] RESPONSE 200 GET /configuration/13/port_tuple                                  |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "number_of_objects": 0,
-  "port_tuples": []
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT Before                                                                      |
-+--------------------------------------------------------------------------------------+
-{
-  "number_of_objects": 0,
-  "port_tuples": []
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] REQUEST POST /configuration/13/port_tuple                                      |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "number": 8080,
-  "tcp_or_udp": "tcp"
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] RESPONSE 201 POST /configuration/13/port_tuple                                 |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "port_tuple_id": 1
-}
-
-+--------------------------------------------------------------------------------------+
-| [004] REQUEST GET /configuration/13/port_tuple                                       |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [004] RESPONSE 200 GET /configuration/13/port_tuple                                  |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "number_of_objects": 1,
-  "port_tuples": [
-    {
-      "number": 8080,
-      "port_tuple_id": 1,
-      "tcp_or_udp": "tcp"
-    }
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT After (verification)                                                        |
-+--------------------------------------------------------------------------------------+
-{
-  "number_of_objects": 1,
-  "port_tuples": [
-    {
-      "number": 8080,
-      "port_tuple_id": 1,
-      "tcp_or_udp": "tcp"
-    }
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [005] REQUEST DELETE /configurations/Config_20260219_220901_434c71eb                 |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [005] RESPONSE 204 DELETE /configurations/Config_20260219_220901_434c71eb            |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-================================================================================
-Demo: config_scope
-================================================================================
-
-================================================================================
-GET/POST /configuration/<id>/scope
-================================================================================
-
-+--------------------------------------------------------------------------------------+
-| [001] REQUEST POST /configurations                                                   |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "parser_name": "Config_20260219_220901_bcb1141d",
-  "entry_point": "parse_demo",
-  "uses_tcp_ip": true,
-  "uses_layer_2": false,
-  "uses_udp": false,
-  "scope": [
-    "general"
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [001] RESPONSE 201 POST /configurations                                              |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "id": 14,
-  "message": "Configuration 'Config_20260219_220901_bcb1141d' created successfully."
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] REQUEST GET /configuration/14/scope                                            |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [002] RESPONSE 200 GET /configuration/14/scope                                       |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "number_of_objects": 0,
-  "scopes": []
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT Before                                                                      |
-+--------------------------------------------------------------------------------------+
-{
-  "number_of_objects": 0,
-  "scopes": []
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] REQUEST POST /configuration/14/scope                                           |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "name": "demo"
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] RESPONSE 201 POST /configuration/14/scope                                      |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "scope_id": 1
-}
-
-+--------------------------------------------------------------------------------------+
-| [004] REQUEST GET /configuration/14/scope                                            |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [004] RESPONSE 200 GET /configuration/14/scope                                       |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "number_of_objects": 1,
-  "scopes": [
-    {
-      "name": "demo",
-      "scope_id": 1
-    }
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT After (verification)                                                        |
-+--------------------------------------------------------------------------------------+
-{
-  "number_of_objects": 1,
-  "scopes": [
-    {
-      "name": "demo",
-      "scope_id": 1
-    }
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [005] REQUEST DELETE /configurations/Config_20260219_220901_bcb1141d                 |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [005] RESPONSE 204 DELETE /configurations/Config_20260219_220901_bcb1141d            |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-================================================================================
-Demo: config_switch_dependencies_root
-================================================================================
-
-================================================================================
-GET/POST /configurations/<parser_name>/objects/<object_id>/switches/<switch_id>/dependencies
-================================================================================
-
-+--------------------------------------------------------------------------------------+
-| [001] REQUEST POST /parsers                                                          |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "parser_name": "Parser_20260219_220901_e88dd3f9"
-}
-
-+--------------------------------------------------------------------------------------+
-| [001] RESPONSE 201 POST /parsers                                                     |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "parser_id": 12
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] REQUEST POST /parsers/Parser_20260219_220901_e88dd3f9/configuration            |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "entry_point": "parse_demo",
-  "uses_tcp_ip": true,
-  "uses_layer_2": false,
-  "uses_udp": false,
-  "scope": [
-    "general"
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] RESPONSE 201 POST /parsers/Parser_20260219_220901_e88dd3f9/configuration       |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "configuration_id": 15
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] REQUEST POST /parsers/Parser_20260219_220901_e88dd3f9/objects                  |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "object_name": "Object_20260219_220901_cff54214",
-  "object_reference": "Demo object",
-  "object_note": "Demo note",
-  "log_independently": true,
-  "log_with_parent": false
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] RESPONSE 201 POST /parsers/Parser_20260219_220901_e88dd3f9/objects             |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "object_id": 8
-}
-
-+---------------------------------------------------------------------------------------+
-| [004] REQUEST POST /configurations/Parser_20260219_220901_e88dd3f9/objects/8/switches |
-+---------------------------------------------------------------------------------------+
-Payload:
-{
-  "name": "Switch_20260219_220901_73afffec",
-  "until_condition": null,
-  "default_action": {
-    "type": "uint",
-    "name": "DefaultAction",
-    "size": 8
-  }
-}
-
-+--------------------------------------------------------------------------------------------+
-| [004] RESPONSE 201 POST /configurations/Parser_20260219_220901_e88dd3f9/objects/8/switches |
-+--------------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "id": 2,
-  "message": "Switch created"
-}
-
-+-----------------------------------------------------------------------------------------------------+
-| [005] REQUEST GET /configurations/Parser_20260219_220901_e88dd3f9/objects/8/switches/2/dependencies |
-+-----------------------------------------------------------------------------------------------------+
-
-+----------------------------------------------------------------------------------------------------------+
-| [005] RESPONSE 200 GET /configurations/Parser_20260219_220901_e88dd3f9/objects/8/switches/2/dependencies |
-+----------------------------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-[]
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT Before                                                                      |
-+--------------------------------------------------------------------------------------+
-[]
-
-+------------------------------------------------------------------------------------------------------+
-| [006] REQUEST POST /configurations/Parser_20260219_220901_e88dd3f9/objects/8/switches/2/dependencies |
-+------------------------------------------------------------------------------------------------------+
-Payload:
-{
-  "name": "SwitchDep_20260219_220901_88550db2",
-  "type": "uint",
-  "size": 8
-}
-
-+-----------------------------------------------------------------------------------------------------------+
-| [006] RESPONSE 201 POST /configurations/Parser_20260219_220901_e88dd3f9/objects/8/switches/2/dependencies |
-+-----------------------------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "id": 1,
-  "message": "Switch dependency added"
-}
-
-+-----------------------------------------------------------------------------------------------------+
-| [007] REQUEST GET /configurations/Parser_20260219_220901_e88dd3f9/objects/8/switches/2/dependencies |
-+-----------------------------------------------------------------------------------------------------+
-
-+----------------------------------------------------------------------------------------------------------+
-| [007] RESPONSE 200 GET /configurations/Parser_20260219_220901_e88dd3f9/objects/8/switches/2/dependencies |
-+----------------------------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-[
-  {
-    "id": 1,
-    "name": "SwitchDep_20260219_220901_88550db2",
-    "reference_scope": null,
-    "reference_type": null,
-    "size": 8,
-    "type": "uint"
-  }
-]
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT After (verification)                                                        |
-+--------------------------------------------------------------------------------------+
-[
-  {
-    "id": 1,
-    "name": "SwitchDep_20260219_220901_88550db2",
-    "reference_scope": null,
-    "reference_type": null,
-    "size": 8,
-    "type": "uint"
-  }
-]
-
-+--------------------------------------------------------------------------------------+
-| [008] REQUEST DELETE /switch-dependencies/1                                          |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [008] RESPONSE 204 DELETE /switch-dependencies/1                                     |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-+--------------------------------------------------------------------------------------+
-| [009] REQUEST DELETE /switches/2                                                     |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [009] RESPONSE 204 DELETE /switches/2                                                |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-+--------------------------------------------------------------------------------------+
-| [010] REQUEST DELETE /objects/8                                                      |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [010] RESPONSE 200 DELETE /objects/8                                                 |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "impacted_parsers": [
-    "Parser_20260219_220901_e88dd3f9"
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [011] REQUEST DELETE /parsers/Parser_20260219_220901_e88dd3f9                        |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [011] RESPONSE 204 DELETE /parsers/Parser_20260219_220901_e88dd3f9                   |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-+--------------------------------------------------------------------------------------+
-| [012] REQUEST DELETE /configurations/Parser_20260219_220901_e88dd3f9                 |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [012] RESPONSE 204 DELETE /configurations/Parser_20260219_220901_e88dd3f9            |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-================================================================================
-Demo: config_switch_options_root
-================================================================================
-
-================================================================================
-GET/POST /configurations/<parser_name>/objects/<object_id>/switches/<switch_id>/options
-================================================================================
-
-+--------------------------------------------------------------------------------------+
-| [001] REQUEST POST /parsers                                                          |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "parser_name": "Parser_20260219_220901_43504c62"
-}
-
-+--------------------------------------------------------------------------------------+
-| [001] RESPONSE 201 POST /parsers                                                     |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "parser_id": 13
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] REQUEST POST /parsers/Parser_20260219_220901_43504c62/configuration            |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "entry_point": "parse_demo",
-  "uses_tcp_ip": true,
-  "uses_layer_2": false,
-  "uses_udp": false,
-  "scope": [
-    "general"
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] RESPONSE 201 POST /parsers/Parser_20260219_220901_43504c62/configuration       |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "configuration_id": 16
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] REQUEST POST /parsers/Parser_20260219_220901_43504c62/objects                  |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "object_name": "Object_20260219_220901_aa81535e",
-  "object_reference": "Demo object",
-  "object_note": "Demo note",
-  "log_independently": true,
-  "log_with_parent": false
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] RESPONSE 201 POST /parsers/Parser_20260219_220901_43504c62/objects             |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "object_id": 9
-}
-
-+---------------------------------------------------------------------------------------+
-| [004] REQUEST POST /configurations/Parser_20260219_220901_43504c62/objects/9/switches |
-+---------------------------------------------------------------------------------------+
-Payload:
-{
-  "name": "Switch_20260219_220901_88563f90",
-  "until_condition": null,
-  "default_action": {
-    "type": "uint",
-    "name": "DefaultAction",
-    "size": 8
-  }
-}
-
-+--------------------------------------------------------------------------------------------+
-| [004] RESPONSE 201 POST /configurations/Parser_20260219_220901_43504c62/objects/9/switches |
-+--------------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "id": 3,
-  "message": "Switch created"
-}
-
-+------------------------------------------------------------------------------------------------+
-| [005] REQUEST GET /configurations/Parser_20260219_220901_43504c62/objects/9/switches/3/options |
-+------------------------------------------------------------------------------------------------+
-
-+-----------------------------------------------------------------------------------------------------+
-| [005] RESPONSE 200 GET /configurations/Parser_20260219_220901_43504c62/objects/9/switches/3/options |
-+-----------------------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-[]
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT Before                                                                      |
-+--------------------------------------------------------------------------------------+
-[]
-
-+-------------------------------------------------------------------------------------------------+
-| [006] REQUEST POST /configurations/Parser_20260219_220901_43504c62/objects/9/switches/3/options |
-+-------------------------------------------------------------------------------------------------+
-Payload:
-{
-  "value": "1",
-  "action_name": "OptionAction",
-  "action_type": "uint",
-  "action_size": 8
-}
-
-+------------------------------------------------------------------------------------------------------+
-| [006] RESPONSE 201 POST /configurations/Parser_20260219_220901_43504c62/objects/9/switches/3/options |
-+------------------------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "id": 1,
-  "message": "Switch option added"
-}
-
-+------------------------------------------------------------------------------------------------+
-| [007] REQUEST GET /configurations/Parser_20260219_220901_43504c62/objects/9/switches/3/options |
-+------------------------------------------------------------------------------------------------+
-
-+-----------------------------------------------------------------------------------------------------+
-| [007] RESPONSE 200 GET /configurations/Parser_20260219_220901_43504c62/objects/9/switches/3/options |
-+-----------------------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-[
-  {
-    "action_description": null,
-    "action_name": "OptionAction",
-    "action_notes": null,
-    "action_size": 8,
-    "action_type": "uint",
-    "element_type": null,
-    "id": 1,
-    "reference_scope": null,
-    "reference_type": null,
-    "until_condition": null,
-    "value": "1"
-  }
-]
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT After (verification)                                                        |
-+--------------------------------------------------------------------------------------+
-[
-  {
-    "action_description": null,
-    "action_name": "OptionAction",
-    "action_notes": null,
-    "action_size": 8,
-    "action_type": "uint",
-    "element_type": null,
-    "id": 1,
-    "reference_scope": null,
-    "reference_type": null,
-    "until_condition": null,
-    "value": "1"
-  }
-]
-
-+--------------------------------------------------------------------------------------+
-| [008] REQUEST DELETE /switch-options/1                                               |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [008] RESPONSE 204 DELETE /switch-options/1                                          |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-+--------------------------------------------------------------------------------------+
-| [009] REQUEST DELETE /switches/3                                                     |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [009] RESPONSE 204 DELETE /switches/3                                                |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-+--------------------------------------------------------------------------------------+
-| [010] REQUEST DELETE /objects/9                                                      |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [010] RESPONSE 200 DELETE /objects/9                                                 |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "impacted_parsers": [
-    "Parser_20260219_220901_43504c62"
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [011] REQUEST DELETE /parsers/Parser_20260219_220901_43504c62                        |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [011] RESPONSE 204 DELETE /parsers/Parser_20260219_220901_43504c62                   |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-+--------------------------------------------------------------------------------------+
-| [012] REQUEST DELETE /configurations/Parser_20260219_220901_43504c62                 |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [012] RESPONSE 204 DELETE /configurations/Parser_20260219_220901_43504c62            |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-================================================================================
-Demo: config_user_types
-================================================================================
-
-================================================================================
-GET/POST /configuration/<id>/user_types
-================================================================================
-
-+--------------------------------------------------------------------------------------+
-| [001] REQUEST POST /configurations                                                   |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "parser_name": "Config_20260219_220901_6cb2757b",
-  "entry_point": "parse_demo",
-  "uses_tcp_ip": true,
-  "uses_layer_2": false,
-  "uses_udp": false,
-  "scope": [
-    "general"
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [001] RESPONSE 201 POST /configurations                                              |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "id": 17,
-  "message": "Configuration 'Config_20260219_220901_6cb2757b' created successfully."
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] REQUEST GET /configuration/17/user_types                                       |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [002] RESPONSE 200 GET /configuration/17/user_types                                  |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "number_of_objects": 0,
-  "user_types": []
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT Before                                                                      |
-+--------------------------------------------------------------------------------------+
-{
-  "number_of_objects": 0,
-  "user_types": []
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] REQUEST POST /configuration/17/user_types                                      |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "type_name": "DemoType",
-  "function_name": "demo_fn",
-  "return_type": "uint"
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] RESPONSE 201 POST /configuration/17/user_types                                 |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "user_type_id": 1
-}
-
-+--------------------------------------------------------------------------------------+
-| [004] REQUEST GET /configuration/17/user_types                                       |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [004] RESPONSE 200 GET /configuration/17/user_types                                  |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "number_of_objects": 1,
-  "user_types": [
-    {
-      "function_name": "demo_fn",
-      "return_type": "uint",
-      "type_name": "DemoType",
-      "user_type_id": 1
-    }
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT After (verification)                                                        |
-+--------------------------------------------------------------------------------------+
-{
-  "number_of_objects": 1,
-  "user_types": [
-    {
-      "function_name": "demo_fn",
-      "return_type": "uint",
-      "type_name": "DemoType",
-      "user_type_id": 1
-    }
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [005] REQUEST DELETE /configurations/Config_20260219_220901_6cb2757b                 |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [005] RESPONSE 204 DELETE /configurations/Config_20260219_220901_6cb2757b            |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-================================================================================
-Demo: configurations_download
-================================================================================
-
-================================================================================
-GET /configurations/<parser_name>/download
-================================================================================
-
-+--------------------------------------------------------------------------------------+
-| [001] REQUEST POST /configurations                                                   |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "parser_name": "Config_20260219_220901_a11a55c8",
-  "entry_point": "parse_demo",
-  "uses_tcp_ip": true,
-  "uses_layer_2": false,
-  "uses_udp": false,
-  "scope": [
-    "general"
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [001] RESPONSE 201 POST /configurations                                              |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "id": 18,
-  "message": "Configuration 'Config_20260219_220901_a11a55c8' created successfully."
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] REQUEST GET /configurations/Config_20260219_220901_a11a55c8/download           |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [002] RESPONSE 200 GET /configurations/Config_20260219_220901_a11a55c8/download      |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/zip
-Body:
-<301 bytes>
-Status: 200
-Bytes: 301
-
-+--------------------------------------------------------------------------------------+
-| [003] REQUEST DELETE /configurations/Config_20260219_220901_a11a55c8                 |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [003] RESPONSE 204 DELETE /configurations/Config_20260219_220901_a11a55c8            |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-================================================================================
-Demo: configurations_item
-================================================================================
-
-================================================================================
-GET/PUT/DELETE /configurations/<parser_name>
-================================================================================
-
-+--------------------------------------------------------------------------------------+
-| [001] REQUEST POST /configurations                                                   |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "parser_name": "Config_20260219_220901_11d7327e",
-  "entry_point": "parse_demo",
-  "uses_tcp_ip": true,
-  "uses_layer_2": false,
-  "uses_udp": false,
-  "scope": [
-    "general"
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [001] RESPONSE 201 POST /configurations                                              |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "id": 19,
-  "message": "Configuration 'Config_20260219_220901_11d7327e' created successfully."
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] REQUEST GET /configurations/Config_20260219_220901_11d7327e                    |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [002] RESPONSE 200 GET /configurations/Config_20260219_220901_11d7327e               |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "conversion_file": null,
-  "copyright": [],
-  "entry_point": "parse_demo",
-  "ethernet_protocol_number": null,
-  "gitignore": null,
-  "id": 19,
-  "long_description": "",
-  "parser_name": "Config_20260219_220901_11d7327e",
-  "port_tuples": [],
-  "scope": [],
-  "short_description": "",
-  "signature_file": null,
-  "user_types": [],
-  "uses_layer_2": false,
-  "uses_tcp_ip": true,
-  "uses_udp": false
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] REQUEST PUT /configurations/Config_20260219_220901_11d7327e                    |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "entry_point": "parse_updated",
-  "uses_tcp_ip": true,
-  "uses_layer_2": false,
-  "uses_udp": false,
-  "scope": [
-    "general",
-    "demo"
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] RESPONSE 200 PUT /configurations/Config_20260219_220901_11d7327e               |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "message": "Configuration updated."
-}
-
-+--------------------------------------------------------------------------------------+
-| [004] REQUEST GET /configurations/Config_20260219_220901_11d7327e                    |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [004] RESPONSE 200 GET /configurations/Config_20260219_220901_11d7327e               |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "conversion_file": null,
-  "copyright": [],
-  "entry_point": "parse_updated",
-  "ethernet_protocol_number": null,
-  "gitignore": null,
-  "id": 19,
-  "long_description": "",
-  "parser_name": "Config_20260219_220901_11d7327e",
-  "port_tuples": [],
-  "scope": [],
-  "short_description": "",
-  "signature_file": null,
-  "user_types": [],
-  "uses_layer_2": false,
-  "uses_tcp_ip": true,
-  "uses_udp": false
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT GET after update (verification)                                             |
-+--------------------------------------------------------------------------------------+
-{
-  "conversion_file": null,
-  "copyright": [],
-  "entry_point": "parse_updated",
-  "ethernet_protocol_number": null,
-  "gitignore": null,
-  "id": 19,
-  "long_description": "",
-  "parser_name": "Config_20260219_220901_11d7327e",
-  "port_tuples": [],
-  "scope": [],
-  "short_description": "",
-  "signature_file": null,
-  "user_types": [],
-  "uses_layer_2": false,
-  "uses_tcp_ip": true,
-  "uses_udp": false
-}
-
-+--------------------------------------------------------------------------------------+
-| [005] REQUEST DELETE /configurations/Config_20260219_220901_11d7327e                 |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [005] RESPONSE 204 DELETE /configurations/Config_20260219_220901_11d7327e            |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-+--------------------------------------------------------------------------------------+
-| [006] REQUEST GET /configurations/Config_20260219_220901_11d7327e                    |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [006] RESPONSE 404 GET /configurations/Config_20260219_220901_11d7327e               |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "error": "Configuration not found"
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT After delete (verification)                                                 |
-+--------------------------------------------------------------------------------------+
-{
-  "error": "Configuration not found"
-}
-
-================================================================================
-Demo: configurations_root
-================================================================================
-
-================================================================================
-GET/POST /configurations
-================================================================================
-
-+--------------------------------------------------------------------------------------+
-| [001] REQUEST GET /configurations                                                    |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [001] RESPONSE 200 GET /configurations                                               |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-[]
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT Before                                                                      |
-+--------------------------------------------------------------------------------------+
-[]
-
-+--------------------------------------------------------------------------------------+
-| [002] REQUEST POST /configurations                                                   |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "parser_name": "Config_20260219_220901_86ab95cb",
-  "entry_point": "parse_demo",
-  "uses_tcp_ip": true,
-  "uses_layer_2": false,
-  "uses_udp": false,
-  "scope": [
-    "general"
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] RESPONSE 201 POST /configurations                                              |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "id": 20,
-  "message": "Configuration 'Config_20260219_220901_86ab95cb' created successfully."
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] REQUEST GET /configurations                                                    |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [003] RESPONSE 200 GET /configurations                                               |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-[
-  {
-    "conversion_file": null,
-    "copyright": [],
-    "entry_point": "parse_demo",
-    "ethernet_protocol_number": null,
-    "gitignore": null,
-    "id": 20,
-    "long_description": "",
-    "parser_name": "Config_20260219_220901_86ab95cb",
-    "port_tuples": [],
-    "scope": [],
-    "short_description": "",
-    "signature_file": null,
-    "user_types": [],
-    "uses_layer_2": false,
-    "uses_tcp_ip": true,
-    "uses_udp": false
-  }
-]
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT After (verification)                                                        |
-+--------------------------------------------------------------------------------------+
-[
-  {
-    "conversion_file": null,
-    "copyright": [],
-    "entry_point": "parse_demo",
-    "ethernet_protocol_number": null,
-    "gitignore": null,
-    "id": 20,
-    "long_description": "",
-    "parser_name": "Config_20260219_220901_86ab95cb",
-    "port_tuples": [],
-    "scope": [],
-    "short_description": "",
-    "signature_file": null,
-    "user_types": [],
-    "uses_layer_2": false,
-    "uses_tcp_ip": true,
-    "uses_udp": false
-  }
-]
-
-+--------------------------------------------------------------------------------------+
-| [004] REQUEST DELETE /configurations/Config_20260219_220901_86ab95cb                 |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [004] RESPONSE 204 DELETE /configurations/Config_20260219_220901_86ab95cb            |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-+--------------------------------------------------------------------------------------+
-| [005] REQUEST GET /configurations                                                    |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [005] RESPONSE 200 GET /configurations                                               |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-[]
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT After cleanup (verification)                                                |
-+--------------------------------------------------------------------------------------+
-[]
-
-================================================================================
-Demo: copyright_root
-================================================================================
-
-================================================================================
-GET/POST /copyright
-================================================================================
-
-+--------------------------------------------------------------------------------------+
-| [001] REQUEST POST /configurations                                                   |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "parser_name": "Config_20260219_220901_9a294a01",
-  "entry_point": "parse_demo",
-  "uses_tcp_ip": true,
-  "uses_layer_2": false,
-  "uses_udp": false,
-  "scope": [
-    "general"
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [001] RESPONSE 201 POST /configurations                                              |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "id": 21,
-  "message": "Configuration 'Config_20260219_220901_9a294a01' created successfully."
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] REQUEST GET /copyright                                                         |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [002] RESPONSE 200 GET /copyright                                                    |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "copyright_values": [],
-  "number_of_objects": 0
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT Before                                                                      |
-+--------------------------------------------------------------------------------------+
-{
-  "copyright_values": [],
-  "number_of_objects": 0
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] REQUEST POST /copyright                                                        |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "copyright_holder_name": "Demo Holder",
-  "copyright_contact_email": "demo@example.com",
-  "license": "MIT",
-  "configuration_id": 21
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] RESPONSE 201 POST /copyright                                                   |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "copyright_id": 2
-}
-
-+--------------------------------------------------------------------------------------+
-| [004] REQUEST GET /copyright                                                         |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [004] RESPONSE 200 GET /copyright                                                    |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "copyright_values": [
-    {
-      "copyright_contact_email": "demo@example.com",
-      "copyright_holder_name": "Demo Holder",
-      "copyright_id": 2,
-      "license": "MIT"
-    }
-  ],
-  "number_of_objects": 1
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT After (verification)                                                        |
-+--------------------------------------------------------------------------------------+
-{
-  "copyright_values": [
-    {
-      "copyright_contact_email": "demo@example.com",
-      "copyright_holder_name": "Demo Holder",
-      "copyright_id": 2,
-      "license": "MIT"
-    }
-  ],
-  "number_of_objects": 1
-}
-
-+--------------------------------------------------------------------------------------+
-| [005] REQUEST DELETE /configurations/Config_20260219_220901_9a294a01                 |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [005] RESPONSE 204 DELETE /configurations/Config_20260219_220901_9a294a01            |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-================================================================================
-Demo: enums_download
-================================================================================
-
-================================================================================
-GET /enums/download
-================================================================================
-
-+--------------------------------------------------------------------------------------+
-| [001] REQUEST POST /enums                                                            |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "enum_name": "Enum_20260219_220901_ce0cbd59",
-  "enum_reference": "Demo reference",
-  "enum_notes": "Demo notes",
-  "enum_size": 8,
-  "enum_endianness": "little"
-}
-
-+--------------------------------------------------------------------------------------+
-| [001] RESPONSE 201 POST /enums                                                       |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "enum_id": 6
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] REQUEST GET /enums/download                                                    |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [002] RESPONSE 200 GET /enums/download                                               |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/zip
-Body:
-<220 bytes>
-Status: 200
-Bytes: 220
-
-+--------------------------------------------------------------------------------------+
-| [003] REQUEST DELETE /enums/6                                                        |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [003] RESPONSE 200 DELETE /enums/6                                                   |
+| [007] RESPONSE 200 DELETE /switches/1                                                |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -5456,7 +2246,7 @@ Demo: enums_enumvalues
 ================================================================================
 
 ================================================================================
-GET/POST /enums/<id>/enumvalues
+GET/POST/PUT/DELETE /enums/<id>/enumvalues
 ================================================================================
 
 +--------------------------------------------------------------------------------------+
@@ -5464,7 +2254,7 @@ GET/POST /enums/<id>/enumvalues
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "enum_name": "Enum_20260219_220901_a344e659",
+  "enum_name": "Enum_20260223_203342_edada9a4",
   "enum_reference": "Demo reference",
   "enum_notes": "Demo notes",
   "enum_size": 8,
@@ -5477,15 +2267,15 @@ Payload:
 Content-Type: application/json
 Body:
 {
-  "enum_id": 7
+  "enum_id": 1
 }
 
 +--------------------------------------------------------------------------------------+
-| [002] REQUEST GET /enums/7/enumvalues                                                |
+| [002] REQUEST GET /enums/1/enumvalues                                                |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [002] RESPONSE 200 GET /enums/7/enumvalues                                           |
+| [002] RESPONSE 200 GET /enums/1/enumvalues                                           |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -5503,39 +2293,39 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [003] REQUEST POST /enums/7/enumvalues                                               |
+| [003] REQUEST POST /enums/1/enumvalues                                               |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "enum_field_name": "EnumValue_20260219_220901_05019e70",
+  "enum_field_name": "EnumValue_20260223_203342_0dd87027",
   "enum_field_value": "1",
   "enum_log_value": "ENUM_ONE",
   "enum_field_note": "Demo enum value"
 }
 
 +--------------------------------------------------------------------------------------+
-| [003] RESPONSE 201 POST /enums/7/enumvalues                                          |
+| [003] RESPONSE 201 POST /enums/1/enumvalues                                          |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "enum_field_id": 5
+  "enum_field_id": 1
 }
 
 +--------------------------------------------------------------------------------------+
-| [004] REQUEST GET /enums/7/enumvalues                                                |
+| [004] REQUEST GET /enums/1/enumvalues                                                |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [004] RESPONSE 200 GET /enums/7/enumvalues                                           |
+| [004] RESPONSE 200 GET /enums/1/enumvalues                                           |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
   "enums": [
     {
-      "enum_field_id": 5,
-      "enum_field_name": "EnumValue_20260219_220901_05019e70",
+      "enum_field_id": 1,
+      "enum_field_name": "EnumValue_20260223_203342_0dd87027",
       "enum_field_note": "Demo enum value",
       "enum_field_value": "1",
       "enum_log_value": "ENUM_ONE"
@@ -5550,8 +2340,8 @@ Body:
 {
   "enums": [
     {
-      "enum_field_id": 5,
-      "enum_field_name": "EnumValue_20260219_220901_05019e70",
+      "enum_field_id": 1,
+      "enum_field_name": "EnumValue_20260223_203342_0dd87027",
       "enum_field_note": "Demo enum value",
       "enum_field_value": "1",
       "enum_log_value": "ENUM_ONE"
@@ -5561,162 +2351,92 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [005] REQUEST DELETE /enumvalues/5                                                   |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [005] RESPONSE 200 DELETE /enumvalues/5                                              |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "enums_impacted": [
-    7
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [006] REQUEST DELETE /enums/7                                                        |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [006] RESPONSE 200 DELETE /enums/7                                                   |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "impacted_parsers": []
-}
-
-================================================================================
-Demo: enums_item
-================================================================================
-
-================================================================================
-GET/PUT/DELETE /enums/<id>
-================================================================================
-
-+--------------------------------------------------------------------------------------+
-| [001] REQUEST POST /enums                                                            |
+| [005] REQUEST POST /enumvalues                                                       |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "enum_name": "Enum_20260219_220901_be99ed18",
-  "enum_reference": "Demo reference",
-  "enum_notes": "Demo notes",
-  "enum_size": 8,
-  "enum_endianness": "little"
+  "enum_field_name": "EnumValue_20260223_203342_9acc81a3",
+  "enum_field_value": "1",
+  "enum_log_value": "ENUM_ONE",
+  "enum_field_note": "Demo enum value"
 }
 
 +--------------------------------------------------------------------------------------+
-| [001] RESPONSE 201 POST /enums                                                       |
+| [005] RESPONSE 201 POST /enumvalues                                                  |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "enum_id": 8
+  "enum_field_id": 2
 }
 
 +--------------------------------------------------------------------------------------+
-| [002] REQUEST GET /enums/8                                                           |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [002] RESPONSE 200 GET /enums/8                                                      |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "enum_endianness": "little",
-  "enum_fields": [],
-  "enum_id": 8,
-  "enum_name": "Enum_20260219_220901_be99ed18",
-  "enum_reference": "Demo reference",
-  "enum_size": 8,
-  "enun_notes": "Demo notes"
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] REQUEST PUT /enums/8                                                           |
+| [006] REQUEST PUT /enums/1/enumvalues                                                |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "enum_name": "Enum_20260219_220901_be99ed18",
-  "enum_reference": "Updated",
-  "enum_notes": "Updated notes",
-  "enum_size": 16,
-  "enum_endianness": "big"
+  "enum_field_id": 2
 }
 
 +--------------------------------------------------------------------------------------+
-| [003] RESPONSE 204 PUT /enums/8                                                      |
+| [006] RESPONSE 204 PUT /enums/1/enumvalues                                           |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
 
 +--------------------------------------------------------------------------------------+
-| [004] REQUEST GET /enums/8                                                           |
+| [007] REQUEST DELETE /enums/1/enumvalues                                             |
++--------------------------------------------------------------------------------------+
+Payload:
+{
+  "enum_field_id": 1
+}
+
++--------------------------------------------------------------------------------------+
+| [007] RESPONSE 204 DELETE /enums/1/enumvalues                                        |
++--------------------------------------------------------------------------------------+
+Content-Type: text/html; charset=utf-8
+Body: (empty)
+
++--------------------------------------------------------------------------------------+
+| [008] REQUEST DELETE /enumvalues/1                                                   |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [004] RESPONSE 200 GET /enums/8                                                      |
+| [008] RESPONSE 200 DELETE /enumvalues/1                                              |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "enum_endianness": "big",
-  "enum_fields": [],
-  "enum_id": 8,
-  "enum_name": "Enum_20260219_220901_be99ed18",
-  "enum_reference": "Updated",
-  "enum_size": 16,
-  "enun_notes": "Updated notes"
+  "enums_impacted": []
 }
 
 +--------------------------------------------------------------------------------------+
-| SNAPSHOT GET after update (verification)                                             |
+| [009] REQUEST DELETE /enumvalues/2                                                   |
 +--------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------+
+| [009] RESPONSE 200 DELETE /enumvalues/2                                              |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
 {
-  "enum_endianness": "big",
-  "enum_fields": [],
-  "enum_id": 8,
-  "enum_name": "Enum_20260219_220901_be99ed18",
-  "enum_reference": "Updated",
-  "enum_size": 16,
-  "enun_notes": "Updated notes"
+  "enums_impacted": [
+    1
+  ]
 }
 
 +--------------------------------------------------------------------------------------+
-| [005] REQUEST DELETE /enums/8                                                        |
+| [010] REQUEST DELETE /enums/1                                                        |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [005] RESPONSE 200 DELETE /enums/8                                                   |
+| [010] RESPONSE 200 DELETE /enums/1                                                   |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
   "impacted_parsers": []
-}
-
-+--------------------------------------------------------------------------------------+
-| [006] REQUEST GET /enums/8                                                           |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [006] RESPONSE 404 GET /enums/8                                                      |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "error": "Enum not found"
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT After delete (verification)                                                 |
-+--------------------------------------------------------------------------------------+
-{
-  "error": "Enum not found"
 }
 
 ================================================================================
@@ -5724,7 +2444,7 @@ Demo: enums_root
 ================================================================================
 
 ================================================================================
-GET/POST /enums
+GET/POST/PUT/DELETE /enums
 ================================================================================
 
 +--------------------------------------------------------------------------------------+
@@ -5754,7 +2474,7 @@ Body:
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "enum_name": "Enum_20260219_220901_bafd981e",
+  "enum_name": "Enum_20260223_203342_cbcff725",
   "enum_reference": "Demo reference",
   "enum_notes": "Demo notes",
   "enum_size": 8,
@@ -5767,517 +2487,55 @@ Payload:
 Content-Type: application/json
 Body:
 {
-  "enum_id": 9
+  "enum_id": 2
 }
 
 +--------------------------------------------------------------------------------------+
-| [003] REQUEST GET /enums                                                             |
+| [003] REQUEST GET /enums/2                                                           |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [003] RESPONSE 200 GET /enums                                                        |
+| [003] RESPONSE 200 GET /enums/2                                                      |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "enums": [
-    {
-      "enum_endianness": "little",
-      "enum_fields": [],
-      "enum_id": 9,
-      "enum_name": "Enum_20260219_220901_bafd981e",
-      "enum_reference": "Demo reference",
-      "enum_size": 8,
-      "enun_notes": "Demo notes"
-    }
-  ],
-  "number_of_enums": 1
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT After (verification)                                                        |
-+--------------------------------------------------------------------------------------+
-{
-  "enums": [
-    {
-      "enum_endianness": "little",
-      "enum_fields": [],
-      "enum_id": 9,
-      "enum_name": "Enum_20260219_220901_bafd981e",
-      "enum_reference": "Demo reference",
-      "enum_size": 8,
-      "enun_notes": "Demo notes"
-    }
-  ],
-  "number_of_enums": 1
-}
-
-+--------------------------------------------------------------------------------------+
-| [004] REQUEST DELETE /enums/9                                                        |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [004] RESPONSE 200 DELETE /enums/9                                                   |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "impacted_parsers": []
-}
-
-================================================================================
-Demo: enums_values_alias
-================================================================================
-
-================================================================================
-GET/POST /enums/<id>/values (alias)
-================================================================================
-
-+--------------------------------------------------------------------------------------+
-| [001] REQUEST POST /enums                                                            |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "enum_name": "Enum_20260219_220901_858a972c",
+  "enum_endianness": "little",
+  "enum_fields": [],
+  "enum_id": 2,
+  "enum_name": "Enum_20260223_203342_cbcff725",
   "enum_reference": "Demo reference",
-  "enum_notes": "Demo notes",
   "enum_size": 8,
-  "enum_endianness": "little"
+  "enun_notes": "Demo notes"
 }
 
 +--------------------------------------------------------------------------------------+
-| [001] RESPONSE 201 POST /enums                                                       |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "enum_id": 10
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] REQUEST GET /enums/10/values                                                   |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [002] RESPONSE 200 GET /enums/10/values                                              |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "enums": [],
-  "number_of_values": 0
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT Before                                                                      |
-+--------------------------------------------------------------------------------------+
-{
-  "enums": [],
-  "number_of_values": 0
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] REQUEST POST /enums/10/values                                                  |
+| [004] REQUEST PUT /enums/2                                                           |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "enum_field_name": "EnumValue_20260219_220901_5f34c29e",
-  "enum_field_value": "1",
-  "enum_log_value": "ENUM_ONE",
-  "enum_field_note": "Demo enum value"
+  "name": "UpdatedEnum",
+  "size": 8,
+  "endianness": "little"
 }
 
 +--------------------------------------------------------------------------------------+
-| [003] RESPONSE 201 POST /enums/10/values                                             |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "enum_field_id": 6
-}
-
-+--------------------------------------------------------------------------------------+
-| [004] REQUEST GET /enums/10/values                                                   |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [004] RESPONSE 200 GET /enums/10/values                                              |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "enums": [
-    {
-      "enum_field_id": 6,
-      "enum_field_name": "EnumValue_20260219_220901_5f34c29e",
-      "enum_field_note": "Demo enum value",
-      "enum_field_value": "1",
-      "enum_log_value": "ENUM_ONE"
-    }
-  ],
-  "number_of_values": 1
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT After (verification)                                                        |
-+--------------------------------------------------------------------------------------+
-{
-  "enums": [
-    {
-      "enum_field_id": 6,
-      "enum_field_name": "EnumValue_20260219_220901_5f34c29e",
-      "enum_field_note": "Demo enum value",
-      "enum_field_value": "1",
-      "enum_log_value": "ENUM_ONE"
-    }
-  ],
-  "number_of_values": 1
-}
-
-+--------------------------------------------------------------------------------------+
-| [005] REQUEST DELETE /enumvalues/6                                                   |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [005] RESPONSE 200 DELETE /enumvalues/6                                              |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "enums_impacted": [
-    10
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [006] REQUEST DELETE /enums/10                                                       |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [006] RESPONSE 200 DELETE /enums/10                                                  |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "impacted_parsers": []
-}
-
-================================================================================
-Demo: enums_values_bulk
-================================================================================
-
-================================================================================
-POST /enums/<id>/values/bulk
-================================================================================
-
-+--------------------------------------------------------------------------------------+
-| [001] REQUEST POST /enums                                                            |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "enum_name": "Enum_20260219_220901_6d3e0537",
-  "enum_reference": "Demo reference",
-  "enum_notes": "Demo notes",
-  "enum_size": 8,
-  "enum_endianness": "little"
-}
-
-+--------------------------------------------------------------------------------------+
-| [001] RESPONSE 201 POST /enums                                                       |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "enum_id": 11
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] REQUEST POST /enums/11/values/bulk                                             |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "values": [
-    {
-      "enum_field_name": "EnumValue_20260219_220901_089a0ea6",
-      "enum_field_value": "1",
-      "enum_log_value": "ENUM_ONE",
-      "enum_field_note": "Demo enum value"
-    },
-    {
-      "enum_field_name": "EnumValue_20260219_220901_87bb05e9",
-      "enum_field_value": "1",
-      "enum_log_value": "ENUM_ONE",
-      "enum_field_note": "Demo enum value"
-    }
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] RESPONSE 201 POST /enums/11/values/bulk                                        |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "count": 2,
-  "ids": [
-    7,
-    8
-  ],
-  "message": "Successfully imported 2 enum values"
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] REQUEST GET /enums/11/values                                                   |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [003] RESPONSE 200 GET /enums/11/values                                              |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "enums": [
-    {
-      "enum_field_id": 7,
-      "enum_field_name": "EnumValue_20260219_220901_089a0ea6",
-      "enum_field_note": "Demo enum value",
-      "enum_field_value": "1",
-      "enum_log_value": "ENUM_ONE"
-    },
-    {
-      "enum_field_id": 8,
-      "enum_field_name": "EnumValue_20260219_220901_87bb05e9",
-      "enum_field_note": "Demo enum value",
-      "enum_field_value": "1",
-      "enum_log_value": "ENUM_ONE"
-    }
-  ],
-  "number_of_values": 2
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT After (verification)                                                        |
-+--------------------------------------------------------------------------------------+
-{
-  "enums": [
-    {
-      "enum_field_id": 7,
-      "enum_field_name": "EnumValue_20260219_220901_089a0ea6",
-      "enum_field_note": "Demo enum value",
-      "enum_field_value": "1",
-      "enum_log_value": "ENUM_ONE"
-    },
-    {
-      "enum_field_id": 8,
-      "enum_field_name": "EnumValue_20260219_220901_87bb05e9",
-      "enum_field_note": "Demo enum value",
-      "enum_field_value": "1",
-      "enum_log_value": "ENUM_ONE"
-    }
-  ],
-  "number_of_values": 2
-}
-
-+--------------------------------------------------------------------------------------+
-| [004] REQUEST DELETE /enumvalues/7                                                   |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [004] RESPONSE 200 DELETE /enumvalues/7                                              |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "enums_impacted": [
-    11
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [005] REQUEST DELETE /enumvalues/8                                                   |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [005] RESPONSE 200 DELETE /enumvalues/8                                              |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "enums_impacted": [
-    11
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [006] REQUEST DELETE /enums/11                                                       |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [006] RESPONSE 200 DELETE /enums/11                                                  |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "impacted_parsers": []
-}
-
-================================================================================
-Demo: enumvalues_item
-================================================================================
-
-================================================================================
-GET/PUT/DELETE /enumvalues/<id>
-================================================================================
-
-+--------------------------------------------------------------------------------------+
-| [001] REQUEST POST /enums                                                            |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "enum_name": "Enum_20260219_220901_936bfcee",
-  "enum_reference": "Demo reference",
-  "enum_notes": "Demo notes",
-  "enum_size": 8,
-  "enum_endianness": "little"
-}
-
-+--------------------------------------------------------------------------------------+
-| [001] RESPONSE 201 POST /enums                                                       |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "enum_id": 12
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] REQUEST POST /enums/12/enumvalues                                              |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "enum_field_name": "EnumValue_20260219_220901_7628b823",
-  "enum_field_value": "1",
-  "enum_log_value": "ENUM_ONE",
-  "enum_field_note": "Demo enum value"
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] RESPONSE 201 POST /enums/12/enumvalues                                         |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "enum_field_id": 9
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] REQUEST GET /enumvalues/9                                                      |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [003] RESPONSE 200 GET /enumvalues/9                                                 |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "enum_field_id": 9,
-  "enum_field_name": "EnumValue_20260219_220901_7628b823",
-  "enum_field_note": "Demo enum value",
-  "enum_field_value": "1",
-  "enum_log_value": "ENUM_ONE"
-}
-
-+--------------------------------------------------------------------------------------+
-| [004] REQUEST PUT /enumvalues/9                                                      |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "enum_field_name": "EnumValue_20260219_220901_7628b823",
-  "enum_field_value": "2",
-  "enum_log_value": "ENUM_TWO",
-  "enum_field_note": "Updated"
-}
-
-+--------------------------------------------------------------------------------------+
-| [004] RESPONSE 204 PUT /enumvalues/9                                                 |
+| [004] RESPONSE 204 PUT /enums/2                                                      |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
 
 +--------------------------------------------------------------------------------------+
-| [005] REQUEST GET /enumvalues/9                                                      |
+| [005] REQUEST DELETE /enums/2                                                        |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [005] RESPONSE 200 GET /enumvalues/9                                                 |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "enum_field_id": 9,
-  "enum_field_name": "EnumValue_20260219_220901_7628b823",
-  "enum_field_note": "Updated",
-  "enum_field_value": "2",
-  "enum_log_value": "ENUM_TWO"
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT GET after update (verification)                                             |
-+--------------------------------------------------------------------------------------+
-{
-  "enum_field_id": 9,
-  "enum_field_name": "EnumValue_20260219_220901_7628b823",
-  "enum_field_note": "Updated",
-  "enum_field_value": "2",
-  "enum_log_value": "ENUM_TWO"
-}
-
-+--------------------------------------------------------------------------------------+
-| [006] REQUEST DELETE /enumvalues/9                                                   |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [006] RESPONSE 200 DELETE /enumvalues/9                                              |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "enums_impacted": [
-    12
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [007] REQUEST DELETE /enums/12                                                       |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [007] RESPONSE 200 DELETE /enums/12                                                  |
+| [005] RESPONSE 200 DELETE /enums/2                                                   |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
   "impacted_parsers": []
-}
-
-+--------------------------------------------------------------------------------------+
-| [008] REQUEST GET /enumvalues/9                                                      |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [008] RESPONSE 404 GET /enumvalues/9                                                 |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "error": "Enum value not found"
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT After delete (verification)                                                 |
-+--------------------------------------------------------------------------------------+
-{
-  "error": "Enum value not found"
 }
 
 ================================================================================
@@ -6285,36 +2543,15 @@ Demo: enumvalues_root
 ================================================================================
 
 ================================================================================
-GET/POST /enumvalues
+GET/POST/PUT/DELETE /enumvalues
 ================================================================================
 
 +--------------------------------------------------------------------------------------+
-| [001] REQUEST POST /enums                                                            |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "enum_name": "Enum_20260219_220901_1c9f089c",
-  "enum_reference": "Demo reference",
-  "enum_notes": "Demo notes",
-  "enum_size": 8,
-  "enum_endianness": "little"
-}
-
-+--------------------------------------------------------------------------------------+
-| [001] RESPONSE 201 POST /enums                                                       |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "enum_id": 13
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] REQUEST GET /enumvalues                                                        |
+| [001] REQUEST GET /enumvalues                                                        |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [002] RESPONSE 200 GET /enumvalues                                                   |
+| [001] RESPONSE 200 GET /enumvalues                                                   |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -6332,478 +2569,313 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [003] REQUEST POST /enumvalues                                                       |
+| [002] REQUEST POST /enumvalues                                                       |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "enum_field_name": "EnumValue_20260219_220901_8826d8e0",
+  "enum_field_name": "EnumValue_20260223_203342_b1833c56",
   "enum_field_value": "1",
   "enum_log_value": "ENUM_ONE",
+  "enum_field_note": "Demo enum value"
+}
+
++--------------------------------------------------------------------------------------+
+| [002] RESPONSE 201 POST /enumvalues                                                  |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "enum_field_id": 3
+}
+
++--------------------------------------------------------------------------------------+
+| [003] REQUEST GET /enumvalues/3                                                      |
++--------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------+
+| [003] RESPONSE 200 GET /enumvalues/3                                                 |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "enum_field_id": 3,
+  "enum_field_name": "EnumValue_20260223_203342_b1833c56",
   "enum_field_note": "Demo enum value",
-  "enum_id": 13
+  "enum_field_value": "1",
+  "enum_log_value": "ENUM_ONE"
 }
 
 +--------------------------------------------------------------------------------------+
-| [003] RESPONSE 201 POST /enumvalues                                                  |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "enum_field_id": 10
-}
-
-+--------------------------------------------------------------------------------------+
-| [004] REQUEST GET /enumvalues                                                        |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [004] RESPONSE 200 GET /enumvalues                                                   |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "enums": [
-    {
-      "enum_field_id": 10,
-      "enum_field_name": "EnumValue_20260219_220901_8826d8e0",
-      "enum_field_note": "Demo enum value",
-      "enum_field_value": "1",
-      "enum_log_value": "ENUM_ONE"
-    }
-  ],
-  "number_of_values": 1
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT After (verification)                                                        |
-+--------------------------------------------------------------------------------------+
-{
-  "enums": [
-    {
-      "enum_field_id": 10,
-      "enum_field_name": "EnumValue_20260219_220901_8826d8e0",
-      "enum_field_note": "Demo enum value",
-      "enum_field_value": "1",
-      "enum_log_value": "ENUM_ONE"
-    }
-  ],
-  "number_of_values": 1
-}
-
-+--------------------------------------------------------------------------------------+
-| [005] REQUEST DELETE /enumvalues/10                                                  |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [005] RESPONSE 200 DELETE /enumvalues/10                                             |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "enums_impacted": [
-    13
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [006] REQUEST DELETE /enums/13                                                       |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [006] RESPONSE 200 DELETE /enums/13                                                  |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "impacted_parsers": []
-}
-
-================================================================================
-Demo: object_dependencies_root
-================================================================================
-
-================================================================================
-POST /objects/<object_id>/dependencies
-================================================================================
-
-+--------------------------------------------------------------------------------------+
-| [001] REQUEST POST /objects                                                          |
+| [004] REQUEST PUT /enumvalues/3                                                      |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "object_name": "Object_20260219_220901_da104a2d",
-  "object_reference": "Demo object",
-  "object_note": "Demo note",
-  "log_independently": true,
-  "log_with_parent": false
+  "enum_field_name": "UpdatedValue",
+  "enum_field_value": "2",
+  "enum_log_value": "ENUM_TWO"
 }
 
 +--------------------------------------------------------------------------------------+
-| [001] RESPONSE 201 POST /objects                                                     |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "object_id": 10
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] REQUEST GET /objects/10                                                        |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [002] RESPONSE 200 GET /objects/10                                                   |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "log_independently": true,
-  "log_with_parent": false,
-  "object_fields": [],
-  "object_name": "Object_20260219_220901_da104a2d",
-  "object_note": "Demo note",
-  "object_reference": "Demo object"
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT Before                                                                      |
-+--------------------------------------------------------------------------------------+
-{
-  "log_independently": true,
-  "log_with_parent": false,
-  "object_fields": [],
-  "object_name": "Object_20260219_220901_da104a2d",
-  "object_note": "Demo note",
-  "object_reference": "Demo object"
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] REQUEST POST /objects/10/dependencies                                          |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "name": "Dependency_20260219_220901_f206c0cc",
-  "type": "uint",
-  "size": 8
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] RESPONSE 201 POST /objects/10/dependencies                                     |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "id": 2,
-  "message": "Object dependency added successfully."
-}
-
-+--------------------------------------------------------------------------------------+
-| [004] REQUEST GET /objects/10                                                        |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [004] RESPONSE 200 GET /objects/10                                                   |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "log_independently": true,
-  "log_with_parent": false,
-  "object_fields": [],
-  "object_name": "Object_20260219_220901_da104a2d",
-  "object_note": "Demo note",
-  "object_reference": "Demo object"
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT After (verification)                                                        |
-+--------------------------------------------------------------------------------------+
-{
-  "log_independently": true,
-  "log_with_parent": false,
-  "object_fields": [],
-  "object_name": "Object_20260219_220901_da104a2d",
-  "object_note": "Demo note",
-  "object_reference": "Demo object"
-}
-
-+--------------------------------------------------------------------------------------+
-| [005] REQUEST DELETE /objects/10                                                     |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [005] RESPONSE 200 DELETE /objects/10                                                |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "impacted_parsers": []
-}
-
-================================================================================
-Demo: object_fields_bulk
-================================================================================
-
-================================================================================
-POST /objects/<object_id>/fields/bulk
-================================================================================
-
-+--------------------------------------------------------------------------------------+
-| [001] REQUEST POST /objects                                                          |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "object_name": "Object_20260219_220901_4d414c3e",
-  "object_reference": "Demo object",
-  "object_note": "Demo note",
-  "log_independently": true,
-  "log_with_parent": false
-}
-
-+--------------------------------------------------------------------------------------+
-| [001] RESPONSE 201 POST /objects                                                     |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "object_id": 11
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] REQUEST POST /objects/11/fields/bulk                                           |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "fields": [
-    {
-      "object_field_offset": 0,
-      "object_field_name": "Field_20260219_220901_798c8da2",
-      "object_field_type": "uint",
-      "object_field_size": 8
-    },
-    {
-      "object_field_offset": 0,
-      "object_field_name": "Field_20260219_220901_1637778d",
-      "object_field_type": "uint",
-      "object_field_size": 8
-    }
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] RESPONSE 201 POST /objects/11/fields/bulk                                      |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "count": 2,
-  "ids": [
-    6,
-    7
-  ],
-  "message": "Successfully imported 2 object fields"
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] REQUEST GET /objects/11                                                        |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [003] RESPONSE 200 GET /objects/11                                                   |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "log_independently": true,
-  "log_with_parent": false,
-  "object_fields": [
-    6,
-    7
-  ],
-  "object_name": "Object_20260219_220901_4d414c3e",
-  "object_note": "Demo note",
-  "object_reference": "Demo object"
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT After (verification)                                                        |
-+--------------------------------------------------------------------------------------+
-{
-  "log_independently": true,
-  "log_with_parent": false,
-  "object_fields": [
-    6,
-    7
-  ],
-  "object_name": "Object_20260219_220901_4d414c3e",
-  "object_note": "Demo note",
-  "object_reference": "Demo object"
-}
-
-+--------------------------------------------------------------------------------------+
-| [004] REQUEST DELETE /object_fields/6                                                |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [004] RESPONSE 200 DELETE /object_fields/6                                           |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "impacted_objects": [
-    11
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [005] REQUEST DELETE /object_fields/7                                                |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [005] RESPONSE 200 DELETE /object_fields/7                                           |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "impacted_objects": [
-    11
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [006] REQUEST DELETE /objects/11                                                     |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [006] RESPONSE 200 DELETE /objects/11                                                |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "impacted_parsers": []
-}
-
-================================================================================
-Demo: object_fields_item
-================================================================================
-
-================================================================================
-PUT/DELETE /object_fields/<field_id>
-================================================================================
-
-+--------------------------------------------------------------------------------------+
-| [001] REQUEST POST /objects                                                          |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "object_name": "Object_20260219_220901_fe13780c",
-  "object_reference": "Demo object",
-  "object_note": "Demo note",
-  "log_independently": true,
-  "log_with_parent": false
-}
-
-+--------------------------------------------------------------------------------------+
-| [001] RESPONSE 201 POST /objects                                                     |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "object_id": 12
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] REQUEST POST /objects/12/fields                                                |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "object_field_offset": 0,
-  "object_field_name": "Field_20260219_220901_4ec2bdc8",
-  "object_field_type": "uint",
-  "object_field_size": 8
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] RESPONSE 201 POST /objects/12/fields                                           |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "object_field_id": 8
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] REQUEST PUT /object_fields/8                                                   |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "object_field_offset": 0,
-  "object_field_name": "UpdatedField",
-  "object_field_type": "uint",
-  "object_field_size": 8
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] RESPONSE 204 PUT /object_fields/8                                              |
+| [004] RESPONSE 204 PUT /enumvalues/3                                                 |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
 
 +--------------------------------------------------------------------------------------+
-| [004] REQUEST GET /objects/12                                                        |
+| [005] REQUEST DELETE /enumvalues/3                                                   |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [004] RESPONSE 200 GET /objects/12                                                   |
+| [005] RESPONSE 200 DELETE /enumvalues/3                                              |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "log_independently": true,
-  "log_with_parent": false,
-  "object_fields": [
-    8
-  ],
-  "object_name": "Object_20260219_220901_fe13780c",
+  "enums_impacted": []
+}
+
+================================================================================
+Demo: inputs_root
+================================================================================
+
+================================================================================
+Input endpoints
+================================================================================
+
++--------------------------------------------------------------------------------------+
+| [001] REQUEST POST /objects                                                          |
++--------------------------------------------------------------------------------------+
+Payload:
+{
+  "object_name": "Object_20260223_203342_790fbf9e",
+  "object_reference": "Demo object",
   "object_note": "Demo note",
-  "object_reference": "Demo object"
+  "log_independently": true,
+  "log_with_parent": false
+}
+
++--------------------------------------------------------------------------------------+
+| [001] RESPONSE 201 POST /objects                                                     |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "object_id": 4
+}
+
++--------------------------------------------------------------------------------------+
+| [002] REQUEST POST /objects/4/fields                                                 |
++--------------------------------------------------------------------------------------+
+Payload:
+{
+  "object_field_offset": 0,
+  "object_field_name": "Field_20260223_203342_a7d3b69d",
+  "object_field_type": "uint",
+  "object_field_size": 8
+}
+
++--------------------------------------------------------------------------------------+
+| [002] RESPONSE 201 POST /objects/4/fields                                            |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "object_field_id": 3
+}
+
++--------------------------------------------------------------------------------------+
+| [003] REQUEST GET /object_fields/3/inputs                                            |
++--------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------+
+| [003] RESPONSE 200 GET /object_fields/3/inputs                                       |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "inputs": [],
+  "number_of_inputs": 0
+}
+
++--------------------------------------------------------------------------------------+
+| SNAPSHOT Before                                                                      |
++--------------------------------------------------------------------------------------+
+{
+  "inputs": [],
+  "number_of_inputs": 0
+}
+
++--------------------------------------------------------------------------------------+
+| [004] REQUEST POST /inputs                                                           |
++--------------------------------------------------------------------------------------+
+Payload:
+{
+  "source": "field",
+  "is_additional": false
+}
+
++--------------------------------------------------------------------------------------+
+| [004] RESPONSE 201 POST /inputs                                                      |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "input_id": 1
+}
+
++--------------------------------------------------------------------------------------+
+| [005] REQUEST PUT /object_fields/3/inputs                                            |
++--------------------------------------------------------------------------------------+
+Payload:
+{
+  "input_id": 1
+}
+
++--------------------------------------------------------------------------------------+
+| [005] RESPONSE 204 PUT /object_fields/3/inputs                                       |
++--------------------------------------------------------------------------------------+
+Content-Type: text/html; charset=utf-8
+Body: (empty)
+
++--------------------------------------------------------------------------------------+
+| [006] REQUEST GET /object_fields/3/inputs                                            |
++--------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------+
+| [006] RESPONSE 200 GET /object_fields/3/inputs                                       |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "inputs": [
+    {
+      "input_id": 1,
+      "is_additional": false,
+      "source": "field"
+    }
+  ],
+  "number_of_inputs": 1
 }
 
 +--------------------------------------------------------------------------------------+
 | SNAPSHOT After (verification)                                                        |
 +--------------------------------------------------------------------------------------+
 {
-  "log_independently": true,
-  "log_with_parent": false,
-  "object_fields": [
-    8
+  "inputs": [
+    {
+      "input_id": 1,
+      "is_additional": false,
+      "source": "field"
+    }
   ],
-  "object_name": "Object_20260219_220901_fe13780c",
-  "object_note": "Demo note",
-  "object_reference": "Demo object"
+  "number_of_inputs": 1
 }
 
 +--------------------------------------------------------------------------------------+
-| [005] REQUEST DELETE /object_fields/8                                                |
+| [007] REQUEST DELETE /object_fields/3/inputs                                         |
++--------------------------------------------------------------------------------------+
+Payload:
+{
+  "input_id": 1
+}
+
++--------------------------------------------------------------------------------------+
+| [007] RESPONSE 204 DELETE /object_fields/3/inputs                                    |
++--------------------------------------------------------------------------------------+
+Content-Type: text/html; charset=utf-8
+Body: (empty)
+
++--------------------------------------------------------------------------------------+
+| [008] REQUEST POST /object_fields/3/inputs                                           |
++--------------------------------------------------------------------------------------+
+Payload:
+{
+  "source": "field",
+  "is_additional": false
+}
+
++--------------------------------------------------------------------------------------+
+| [008] RESPONSE 201 POST /object_fields/3/inputs                                      |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "input_id": 2
+}
+
++--------------------------------------------------------------------------------------+
+| [009] REQUEST GET /inputs/2                                                          |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [005] RESPONSE 200 DELETE /object_fields/8                                           |
+| [009] RESPONSE 200 GET /inputs/2                                                     |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "input_id": 2,
+  "is_additional": false,
+  "source": "field"
+}
+
++--------------------------------------------------------------------------------------+
+| SNAPSHOT Attached                                                                    |
++--------------------------------------------------------------------------------------+
+{
+  "input_id": 2,
+  "is_additional": false,
+  "source": "field"
+}
+
++--------------------------------------------------------------------------------------+
+| [010] REQUEST DELETE /inputs/2                                                       |
++--------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------+
+| [010] RESPONSE 200 DELETE /inputs/2                                                  |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "impacted_object_fields": [
+    3
+  ]
+}
+
++--------------------------------------------------------------------------------------+
+| [011] REQUEST DELETE /inputs/1                                                       |
++--------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------+
+| [011] RESPONSE 200 DELETE /inputs/1                                                  |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "impacted_object_fields": []
+}
+
++--------------------------------------------------------------------------------------+
+| [012] REQUEST DELETE /object_fields/3                                                |
++--------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------+
+| [012] RESPONSE 200 DELETE /object_fields/3                                           |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
   "impacted_objects": [
-    12
+    4
   ]
 }
 
 +--------------------------------------------------------------------------------------+
-| [006] REQUEST DELETE /objects/12                                                     |
+| [013] REQUEST DELETE /objects/4                                                      |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [006] RESPONSE 200 DELETE /objects/12                                                |
+| [013] RESPONSE 200 DELETE /objects/4                                                 |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -6816,7 +2888,7 @@ Demo: object_fields_root
 ================================================================================
 
 ================================================================================
-GET/POST /objects/<object_id>/fields
+Object field endpoints
 ================================================================================
 
 +--------------------------------------------------------------------------------------+
@@ -6824,7 +2896,7 @@ GET/POST /objects/<object_id>/fields
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "object_name": "Object_20260219_220901_e110d0f2",
+  "object_name": "Object_20260223_203342_4dacfc66",
   "object_reference": "Demo object",
   "object_note": "Demo note",
   "log_independently": true,
@@ -6837,478 +2909,238 @@ Payload:
 Content-Type: application/json
 Body:
 {
-  "object_id": 13
+  "object_id": 5
 }
 
 +--------------------------------------------------------------------------------------+
-| [002] REQUEST GET /objects/13                                                        |
+| [002] REQUEST GET /objects/5/fields                                                  |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [002] RESPONSE 200 GET /objects/13                                                   |
+| [002] RESPONSE 200 GET /objects/5/fields                                             |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "log_independently": true,
-  "log_with_parent": false,
-  "object_fields": [],
-  "object_name": "Object_20260219_220901_e110d0f2",
-  "object_note": "Demo note",
-  "object_reference": "Demo object"
+  "fields": [],
+  "number_of_fields": 0
 }
 
 +--------------------------------------------------------------------------------------+
 | SNAPSHOT Before                                                                      |
 +--------------------------------------------------------------------------------------+
 {
-  "log_independently": true,
-  "log_with_parent": false,
-  "object_fields": [],
-  "object_name": "Object_20260219_220901_e110d0f2",
-  "object_note": "Demo note",
-  "object_reference": "Demo object"
+  "fields": [],
+  "number_of_fields": 0
 }
 
 +--------------------------------------------------------------------------------------+
-| [003] REQUEST POST /objects/13/fields                                                |
+| [003] REQUEST POST /object_fields                                                    |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
   "object_field_offset": 0,
-  "object_field_name": "Field_20260219_220901_27ea13a1",
+  "object_field_name": "Field_20260223_203342_57c1dd57",
   "object_field_type": "uint",
   "object_field_size": 8
 }
 
 +--------------------------------------------------------------------------------------+
-| [003] RESPONSE 201 POST /objects/13/fields                                           |
+| [003] RESPONSE 201 POST /object_fields                                               |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "object_field_id": 9
+  "object_field_id": 4
 }
 
 +--------------------------------------------------------------------------------------+
-| [004] REQUEST GET /objects/13                                                        |
+| [004] REQUEST PUT /objects/5/fields                                                  |
++--------------------------------------------------------------------------------------+
+Payload:
+{
+  "object_field_id": 4
+}
+
++--------------------------------------------------------------------------------------+
+| [004] RESPONSE 204 PUT /objects/5/fields                                             |
++--------------------------------------------------------------------------------------+
+Content-Type: text/html; charset=utf-8
+Body: (empty)
+
++--------------------------------------------------------------------------------------+
+| [005] REQUEST GET /objects/5/fields                                                  |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [004] RESPONSE 200 GET /objects/13                                                   |
+| [005] RESPONSE 200 GET /objects/5/fields                                             |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "log_independently": true,
-  "log_with_parent": false,
-  "object_fields": [
-    9
+  "fields": [
+    {
+      "conditional_field": [],
+      "field_inputs": [],
+      "field_until_conditional": [],
+      "object_field_description": null,
+      "object_field_element_type": null,
+      "object_field_endianness": null,
+      "object_field_id": 4,
+      "object_field_name": "Field_20260223_203342_57c1dd57",
+      "object_field_notes": null,
+      "object_field_offset": 0,
+      "object_field_reference_scope": null,
+      "object_field_reference_type": null,
+      "object_field_size": 8,
+      "object_field_type": "uint"
+    }
   ],
-  "object_name": "Object_20260219_220901_e110d0f2",
-  "object_note": "Demo note",
-  "object_reference": "Demo object"
+  "number_of_fields": 1
 }
 
 +--------------------------------------------------------------------------------------+
 | SNAPSHOT After (verification)                                                        |
 +--------------------------------------------------------------------------------------+
 {
-  "log_independently": true,
-  "log_with_parent": false,
-  "object_fields": [
-    9
+  "fields": [
+    {
+      "conditional_field": [],
+      "field_inputs": [],
+      "field_until_conditional": [],
+      "object_field_description": null,
+      "object_field_element_type": null,
+      "object_field_endianness": null,
+      "object_field_id": 4,
+      "object_field_name": "Field_20260223_203342_57c1dd57",
+      "object_field_notes": null,
+      "object_field_offset": 0,
+      "object_field_reference_scope": null,
+      "object_field_reference_type": null,
+      "object_field_size": 8,
+      "object_field_type": "uint"
+    }
   ],
-  "object_name": "Object_20260219_220901_e110d0f2",
-  "object_note": "Demo note",
-  "object_reference": "Demo object"
+  "number_of_fields": 1
 }
 
 +--------------------------------------------------------------------------------------+
-| [005] REQUEST DELETE /object_fields/9                                                |
+| [006] REQUEST DELETE /objects/5/fields                                               |
++--------------------------------------------------------------------------------------+
+Payload:
+{
+  "object_field_id": 4
+}
+
++--------------------------------------------------------------------------------------+
+| [006] RESPONSE 204 DELETE /objects/5/fields                                          |
++--------------------------------------------------------------------------------------+
+Content-Type: text/html; charset=utf-8
+Body: (empty)
+
++--------------------------------------------------------------------------------------+
+| [007] REQUEST POST /objects/5/fields                                                 |
++--------------------------------------------------------------------------------------+
+Payload:
+{
+  "object_field_offset": 0,
+  "object_field_name": "Field_20260223_203342_755e148c",
+  "object_field_type": "uint",
+  "object_field_size": 8
+}
+
++--------------------------------------------------------------------------------------+
+| [007] RESPONSE 201 POST /objects/5/fields                                            |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "object_field_id": 5
+}
+
++--------------------------------------------------------------------------------------+
+| [008] REQUEST GET /object_fields/5                                                   |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [005] RESPONSE 200 DELETE /object_fields/9                                           |
+| [008] RESPONSE 200 GET /object_fields/5                                              |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "conditional_field": [],
+  "field_inputs": [],
+  "field_until_conditional": [],
+  "object_field_description": null,
+  "object_field_element_type": null,
+  "object_field_endianness": null,
+  "object_field_name": "Field_20260223_203342_755e148c",
+  "object_field_notes": null,
+  "object_field_offset": 0,
+  "object_field_reference_scope": null,
+  "object_field_reference_type": null,
+  "object_field_size": 8,
+  "object_field_type": "uint"
+}
+
++--------------------------------------------------------------------------------------+
+| SNAPSHOT Attached                                                                    |
++--------------------------------------------------------------------------------------+
+{
+  "conditional_field": [],
+  "field_inputs": [],
+  "field_until_conditional": [],
+  "object_field_description": null,
+  "object_field_element_type": null,
+  "object_field_endianness": null,
+  "object_field_name": "Field_20260223_203342_755e148c",
+  "object_field_notes": null,
+  "object_field_offset": 0,
+  "object_field_reference_scope": null,
+  "object_field_reference_type": null,
+  "object_field_size": 8,
+  "object_field_type": "uint"
+}
+
++--------------------------------------------------------------------------------------+
+| [009] REQUEST DELETE /object_fields/5                                                |
++--------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------+
+| [009] RESPONSE 200 DELETE /object_fields/5                                           |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
   "impacted_objects": [
-    13
+    5
   ]
 }
 
 +--------------------------------------------------------------------------------------+
-| [006] REQUEST GET /objects/13                                                        |
+| [010] REQUEST DELETE /object_fields/4                                                |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [006] RESPONSE 200 GET /objects/13                                                   |
+| [010] RESPONSE 200 DELETE /object_fields/4                                           |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "log_independently": true,
-  "log_with_parent": false,
-  "object_fields": [],
-  "object_name": "Object_20260219_220901_e110d0f2",
-  "object_note": "Demo note",
-  "object_reference": "Demo object"
+  "impacted_objects": []
 }
 
 +--------------------------------------------------------------------------------------+
-| SNAPSHOT After delete (verification)                                                 |
-+--------------------------------------------------------------------------------------+
-{
-  "log_independently": true,
-  "log_with_parent": false,
-  "object_fields": [],
-  "object_name": "Object_20260219_220901_e110d0f2",
-  "object_note": "Demo note",
-  "object_reference": "Demo object"
-}
-
-+--------------------------------------------------------------------------------------+
-| [007] REQUEST DELETE /objects/13                                                     |
+| [011] REQUEST DELETE /objects/5                                                      |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [007] RESPONSE 200 DELETE /objects/13                                                |
+| [011] RESPONSE 200 DELETE /objects/5                                                 |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
   "impacted_parsers": []
-}
-
-================================================================================
-Demo: object_switches_root
-================================================================================
-
-================================================================================
-GET/POST /objects/<object_id>/switches
-================================================================================
-
-+--------------------------------------------------------------------------------------+
-| [001] REQUEST POST /objects                                                          |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "object_name": "Object_20260219_220901_384c0aad",
-  "object_reference": "Demo object",
-  "object_note": "Demo note",
-  "log_independently": true,
-  "log_with_parent": false
-}
-
-+--------------------------------------------------------------------------------------+
-| [001] RESPONSE 201 POST /objects                                                     |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "object_id": 14
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] REQUEST GET /objects/14/switches                                               |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [002] RESPONSE 200 GET /objects/14/switches                                          |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-[]
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT Before                                                                      |
-+--------------------------------------------------------------------------------------+
-[]
-
-+--------------------------------------------------------------------------------------+
-| [003] REQUEST POST /objects/14/switches                                              |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "name": "Switch_20260219_220901_49a86947",
-  "until_condition": null,
-  "default_action": {
-    "type": "uint",
-    "name": "DefaultAction",
-    "size": 8
-  }
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] RESPONSE 201 POST /objects/14/switches                                         |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "id": 4,
-  "message": "Switch created"
-}
-
-+--------------------------------------------------------------------------------------+
-| [004] REQUEST GET /objects/14/switches                                               |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [004] RESPONSE 200 GET /objects/14/switches                                          |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-[
-  {
-    "default_action": {
-      "description": null,
-      "element_type": null,
-      "id": 4,
-      "name": "DefaultAction",
-      "notes": null,
-      "reference_scope": null,
-      "reference_type": null,
-      "size": 8,
-      "switch_id": 4,
-      "type": "uint",
-      "until_condition": null
-    },
-    "id": 4,
-    "name": "Switch_20260219_220901_49a86947",
-    "until_condition": null
-  }
-]
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT After (verification)                                                        |
-+--------------------------------------------------------------------------------------+
-[
-  {
-    "default_action": {
-      "description": null,
-      "element_type": null,
-      "id": 4,
-      "name": "DefaultAction",
-      "notes": null,
-      "reference_scope": null,
-      "reference_type": null,
-      "size": 8,
-      "switch_id": 4,
-      "type": "uint",
-      "until_condition": null
-    },
-    "id": 4,
-    "name": "Switch_20260219_220901_49a86947",
-    "until_condition": null
-  }
-]
-
-+--------------------------------------------------------------------------------------+
-| [005] REQUEST DELETE /switches/4                                                     |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [005] RESPONSE 204 DELETE /switches/4                                                |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-+--------------------------------------------------------------------------------------+
-| [006] REQUEST DELETE /objects/14                                                     |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [006] RESPONSE 200 DELETE /objects/14                                                |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "impacted_parsers": []
-}
-
-================================================================================
-Demo: objects_download
-================================================================================
-
-================================================================================
-GET /objects/download
-================================================================================
-
-+--------------------------------------------------------------------------------------+
-| [001] REQUEST POST /objects                                                          |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "object_name": "Object_20260219_220901_d19dd67d",
-  "object_reference": "Demo object",
-  "object_note": "Demo note",
-  "log_independently": true,
-  "log_with_parent": false
-}
-
-+--------------------------------------------------------------------------------------+
-| [001] RESPONSE 201 POST /objects                                                     |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "object_id": 15
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] REQUEST GET /objects/download                                                  |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [002] RESPONSE 200 GET /objects/download                                             |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/zip
-Body:
-<290 bytes>
-Status: 200
-Bytes: 290
-
-+--------------------------------------------------------------------------------------+
-| [003] REQUEST DELETE /objects/15                                                     |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [003] RESPONSE 200 DELETE /objects/15                                                |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "impacted_parsers": []
-}
-
-================================================================================
-Demo: objects_item
-================================================================================
-
-================================================================================
-GET/PUT/DELETE /objects/<id>
-================================================================================
-
-+--------------------------------------------------------------------------------------+
-| [001] REQUEST POST /objects                                                          |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "object_name": "Object_20260219_220901_de05fc3b",
-  "object_reference": "Demo object",
-  "object_note": "Demo note",
-  "log_independently": true,
-  "log_with_parent": false
-}
-
-+--------------------------------------------------------------------------------------+
-| [001] RESPONSE 201 POST /objects                                                     |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "object_id": 16
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] REQUEST GET /objects/16                                                        |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [002] RESPONSE 200 GET /objects/16                                                   |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "log_independently": true,
-  "log_with_parent": false,
-  "object_fields": [],
-  "object_name": "Object_20260219_220901_de05fc3b",
-  "object_note": "Demo note",
-  "object_reference": "Demo object"
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] REQUEST PUT /objects/16                                                        |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "object_name": "Object_20260219_220901_de05fc3b",
-  "object_reference": "Updated",
-  "object_note": "Updated",
-  "log_independently": false,
-  "log_with_parent": true
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] RESPONSE 204 PUT /objects/16                                                   |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-+--------------------------------------------------------------------------------------+
-| [004] REQUEST GET /objects/16                                                        |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [004] RESPONSE 200 GET /objects/16                                                   |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "log_independently": false,
-  "log_with_parent": true,
-  "object_fields": [],
-  "object_name": "Object_20260219_220901_de05fc3b",
-  "object_note": "Updated",
-  "object_reference": "Updated"
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT GET after update (verification)                                             |
-+--------------------------------------------------------------------------------------+
-{
-  "log_independently": false,
-  "log_with_parent": true,
-  "object_fields": [],
-  "object_name": "Object_20260219_220901_de05fc3b",
-  "object_note": "Updated",
-  "object_reference": "Updated"
-}
-
-+--------------------------------------------------------------------------------------+
-| [005] REQUEST DELETE /objects/16                                                     |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [005] RESPONSE 200 DELETE /objects/16                                                |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "impacted_parsers": []
-}
-
-+--------------------------------------------------------------------------------------+
-| [006] REQUEST GET /objects/16                                                        |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [006] RESPONSE 404 GET /objects/16                                                   |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "error": "Object not found"
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT After delete (verification)                                                 |
-+--------------------------------------------------------------------------------------+
-{
-  "error": "Object not found"
 }
 
 ================================================================================
@@ -7316,7 +3148,7 @@ Demo: objects_root
 ================================================================================
 
 ================================================================================
-GET/POST /objects
+GET/POST/PUT/DELETE /objects
 ================================================================================
 
 +--------------------------------------------------------------------------------------+
@@ -7346,7 +3178,7 @@ Body:
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "object_name": "Object_20260219_220902_ce7911e4",
+  "object_name": "Object_20260223_203342_2c4f8bee",
   "object_reference": "Demo object",
   "object_note": "Demo note",
   "log_independently": true,
@@ -7359,57 +3191,49 @@ Payload:
 Content-Type: application/json
 Body:
 {
-  "object_id": 17
+  "object_id": 6
 }
 
 +--------------------------------------------------------------------------------------+
-| [003] REQUEST GET /objects                                                           |
+| [003] REQUEST GET /objects/6                                                         |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [003] RESPONSE 200 GET /objects                                                      |
+| [003] RESPONSE 200 GET /objects/6                                                    |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "number_of_objects": 1,
-  "objects": [
-    {
-      "log_independently": true,
-      "log_with_parent": false,
-      "object_fields": [],
-      "object_id": 17,
-      "object_name": "Object_20260219_220902_ce7911e4",
-      "object_note": "Demo note",
-      "object_reference": "Demo object"
-    }
-  ]
+  "log_independently": true,
+  "log_with_parent": false,
+  "object_fields": [],
+  "object_name": "Object_20260223_203342_2c4f8bee",
+  "object_note": "Demo note",
+  "object_reference": "Demo object"
 }
 
 +--------------------------------------------------------------------------------------+
-| SNAPSHOT After (verification)                                                        |
+| [004] REQUEST PUT /objects/6                                                         |
 +--------------------------------------------------------------------------------------+
+Payload:
 {
-  "number_of_objects": 1,
-  "objects": [
-    {
-      "log_independently": true,
-      "log_with_parent": false,
-      "object_fields": [],
-      "object_id": 17,
-      "object_name": "Object_20260219_220902_ce7911e4",
-      "object_note": "Demo note",
-      "object_reference": "Demo object"
-    }
-  ]
+  "object_name": "UpdatedObject",
+  "log_independently": true,
+  "log_with_parent": false
 }
 
 +--------------------------------------------------------------------------------------+
-| [004] REQUEST DELETE /objects/17                                                     |
+| [004] RESPONSE 204 PUT /objects/6                                                    |
++--------------------------------------------------------------------------------------+
+Content-Type: text/html; charset=utf-8
+Body: (empty)
+
++--------------------------------------------------------------------------------------+
+| [005] REQUEST DELETE /objects/6                                                      |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [004] RESPONSE 200 DELETE /objects/17                                                |
+| [005] RESPONSE 200 DELETE /objects/6                                                 |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -7418,11 +3242,11 @@ Body:
 }
 
 ================================================================================
-Demo: parsers_configuration
+Demo: parsers_bitfields
 ================================================================================
 
 ================================================================================
-GET/POST /parsers/<parser_name>/configuration
+GET/POST/PUT/DELETE /parsers/<parser_name>/bitfields
 ================================================================================
 
 +--------------------------------------------------------------------------------------+
@@ -7430,7 +3254,7 @@ GET/POST /parsers/<parser_name>/configuration
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "parser_name": "Parser_20260219_220902_3f793ee8"
+  "parser_name": "Parser_20260223_203342_e44e4593"
 }
 
 +--------------------------------------------------------------------------------------+
@@ -7439,90 +3263,269 @@ Payload:
 Content-Type: application/json
 Body:
 {
-  "parser_id": 14
+  "parser_id": 5
 }
 
 +--------------------------------------------------------------------------------------+
-| [002] REQUEST GET /parsers/Parser_20260219_220902_3f793ee8/configuration             |
+| [002] REQUEST GET /parsers/Parser_20260223_203342_e44e4593/bitfields                 |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [002] RESPONSE 404 GET /parsers/Parser_20260219_220902_3f793ee8/configuration        |
+| [002] RESPONSE 200 GET /parsers/Parser_20260223_203342_e44e4593/bitfields            |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "error": "Parser has no configuration"
+  "bitfields": [],
+  "num_bitfields": 0
 }
 
 +--------------------------------------------------------------------------------------+
 | SNAPSHOT Before                                                                      |
 +--------------------------------------------------------------------------------------+
 {
-  "error": "Parser has no configuration"
+  "bitfields": [],
+  "num_bitfields": 0
 }
 
 +--------------------------------------------------------------------------------------+
-| [003] REQUEST POST /parsers/Parser_20260219_220902_3f793ee8/configuration            |
+| [003] REQUEST POST /parsers/Parser_20260223_203342_e44e4593/bitfields                |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "entry_point": "parse_demo",
-  "uses_tcp": true,
-  "uses_layer_2": false,
-  "uses_udp": false,
-  "scope": [
-    "general"
-  ]
+  "bitfield_name": "Bitfield_20260223_203342_50b2c7ee",
+  "bitfield_reference": "Demo bitfield",
+  "bitfield_note": "Demo note",
+  "bitfield_size": 32,
+  "bitfield_endianness": "little"
 }
 
 +--------------------------------------------------------------------------------------+
-| [003] RESPONSE 201 POST /parsers/Parser_20260219_220902_3f793ee8/configuration       |
+| [003] RESPONSE 201 POST /parsers/Parser_20260223_203342_e44e4593/bitfields           |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "configuration_id": 22
+  "bitfield_id": 3
 }
 
 +--------------------------------------------------------------------------------------+
-| [004] REQUEST GET /parsers/Parser_20260219_220902_3f793ee8/configuration             |
+| [004] REQUEST GET /parsers/Parser_20260223_203342_e44e4593/bitfields                 |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [004] RESPONSE 200 GET /parsers/Parser_20260219_220902_3f793ee8/configuration        |
+| [004] RESPONSE 200 GET /parsers/Parser_20260223_203342_e44e4593/bitfields            |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "conversion_file": null,
-  "copyright_id": null,
-  "entry_point": "parse_demo",
-  "ethernet_protocol_number": null,
-  "gitignore": null,
-  "long_description": "",
-  "port_tuples": [],
-  "short_description": "",
-  "signature_file": null,
-  "user_types": [],
-  "uses_layer_2": false,
-  "uses_tcp": true,
-  "uses_udp": false,
-  "version": null
+  "bitfields": [
+    {
+      "bitfield_endianness": "little",
+      "bitfield_fields": [],
+      "bitfield_id": 3,
+      "bitfield_name": "Bitfield_20260223_203342_50b2c7ee",
+      "bitfield_note": "Demo note",
+      "bitfield_reference": "Demo bitfield",
+      "bitfield_size": 32
+    }
+  ],
+  "num_bitfields": 1
 }
 
 +--------------------------------------------------------------------------------------+
 | SNAPSHOT After (verification)                                                        |
 +--------------------------------------------------------------------------------------+
 {
+  "bitfields": [
+    {
+      "bitfield_endianness": "little",
+      "bitfield_fields": [],
+      "bitfield_id": 3,
+      "bitfield_name": "Bitfield_20260223_203342_50b2c7ee",
+      "bitfield_note": "Demo note",
+      "bitfield_reference": "Demo bitfield",
+      "bitfield_size": 32
+    }
+  ],
+  "num_bitfields": 1
+}
+
++--------------------------------------------------------------------------------------+
+| [005] REQUEST POST /bitfields                                                        |
++--------------------------------------------------------------------------------------+
+Payload:
+{
+  "bitfield_name": "Bitfield_20260223_203342_02c8676c",
+  "bitfield_reference": "Demo bitfield",
+  "bitfield_note": "Demo note",
+  "bitfield_size": 32,
+  "bitfield_endianness": "little"
+}
+
++--------------------------------------------------------------------------------------+
+| [005] RESPONSE 201 POST /bitfields                                                   |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "bitfield_id": 4
+}
+
++--------------------------------------------------------------------------------------+
+| [006] REQUEST PUT /parsers/Parser_20260223_203342_e44e4593/bitfields                 |
++--------------------------------------------------------------------------------------+
+Payload:
+{
+  "bitfield_id": 4
+}
+
++--------------------------------------------------------------------------------------+
+| [006] RESPONSE 204 PUT /parsers/Parser_20260223_203342_e44e4593/bitfields            |
++--------------------------------------------------------------------------------------+
+Content-Type: text/html; charset=utf-8
+Body: (empty)
+
++--------------------------------------------------------------------------------------+
+| [007] REQUEST DELETE /parsers/Parser_20260223_203342_e44e4593/bitfields              |
++--------------------------------------------------------------------------------------+
+Payload:
+{
+  "bitfield_id": 3
+}
+
++--------------------------------------------------------------------------------------+
+| [007] RESPONSE 204 DELETE /parsers/Parser_20260223_203342_e44e4593/bitfields         |
++--------------------------------------------------------------------------------------+
+Content-Type: text/html; charset=utf-8
+Body: (empty)
+
++--------------------------------------------------------------------------------------+
+| [008] REQUEST DELETE /bitfields/3                                                    |
++--------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------+
+| [008] RESPONSE 200 DELETE /bitfields/3                                               |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "impacted_parsers": []
+}
+
++--------------------------------------------------------------------------------------+
+| [009] REQUEST DELETE /bitfields/4                                                    |
++--------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------+
+| [009] RESPONSE 200 DELETE /bitfields/4                                               |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "impacted_parsers": [
+    "Parser_20260223_203342_e44e4593"
+  ]
+}
+
++--------------------------------------------------------------------------------------+
+| [010] REQUEST DELETE /parsers/Parser_20260223_203342_e44e4593                        |
++--------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------+
+| [010] RESPONSE 204 DELETE /parsers/Parser_20260223_203342_e44e4593                   |
++--------------------------------------------------------------------------------------+
+Content-Type: text/html; charset=utf-8
+Body: (empty)
+
+================================================================================
+Demo: parsers_configuration
+================================================================================
+
+================================================================================
+GET/POST/PUT/DELETE /parsers/<parser_name>/configuration
+================================================================================
+
++--------------------------------------------------------------------------------------+
+| [001] REQUEST POST /parsers                                                          |
++--------------------------------------------------------------------------------------+
+Payload:
+{
+  "parser_name": "Parser_20260223_203342_3f18c4d1"
+}
+
++--------------------------------------------------------------------------------------+
+| [001] RESPONSE 201 POST /parsers                                                     |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "parser_id": 6
+}
+
++--------------------------------------------------------------------------------------+
+| [002] REQUEST GET /parsers/Parser_20260223_203342_3f18c4d1/configuration             |
++--------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------+
+| [002] RESPONSE 404 GET /parsers/Parser_20260223_203342_3f18c4d1/configuration        |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "error": "Parser has no configuration"
+}
+
++--------------------------------------------------------------------------------------+
+| SNAPSHOT Before                                                                      |
++--------------------------------------------------------------------------------------+
+{
+  "error": "Parser has no configuration"
+}
+
++--------------------------------------------------------------------------------------+
+| [003] REQUEST POST /parsers/Parser_20260223_203342_3f18c4d1/configuration            |
++--------------------------------------------------------------------------------------+
+Payload:
+{
+  "entry_point": "parse_demo",
+  "uses_tcp": true,
+  "uses_layer_2": false,
+  "uses_udp": false,
+  "short_description": "Demo config",
+  "long_description": "Demo configuration",
+  "scope": [
+    "general"
+  ]
+}
+
++--------------------------------------------------------------------------------------+
+| [003] RESPONSE 201 POST /parsers/Parser_20260223_203342_3f18c4d1/configuration       |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "configuration_id": 5
+}
+
++--------------------------------------------------------------------------------------+
+| [004] REQUEST GET /parsers/Parser_20260223_203342_3f18c4d1/configuration             |
++--------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------+
+| [004] RESPONSE 200 GET /parsers/Parser_20260223_203342_3f18c4d1/configuration        |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
   "conversion_file": null,
   "copyright_id": null,
   "entry_point": "parse_demo",
   "ethernet_protocol_number": null,
   "gitignore": null,
-  "long_description": "",
+  "long_description": "Demo configuration",
   "port_tuples": [],
-  "short_description": "",
+  "short_description": "Demo config",
   "signature_file": null,
   "user_types": [],
   "uses_layer_2": false,
@@ -7532,51 +3535,99 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [005] REQUEST DELETE /parsers/Parser_20260219_220902_3f793ee8                        |
+| [005] REQUEST PUT /parsers/Parser_20260223_203342_3f18c4d1/configuration             |
 +--------------------------------------------------------------------------------------+
+Payload:
+{
+  "entry_point": "parse_demo_updated",
+  "uses_tcp": true,
+  "uses_layer_2": false,
+  "uses_udp": false,
+  "short_description": "Updated",
+  "long_description": "Updated configuration"
+}
 
 +--------------------------------------------------------------------------------------+
-| [005] RESPONSE 204 DELETE /parsers/Parser_20260219_220902_3f793ee8                   |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-+--------------------------------------------------------------------------------------+
-| [006] REQUEST DELETE /configurations/Parser_20260219_220902_3f793ee8                 |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [006] RESPONSE 204 DELETE /configurations/Parser_20260219_220902_3f793ee8            |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-+--------------------------------------------------------------------------------------+
-| [007] REQUEST GET /parsers/Parser_20260219_220902_3f793ee8/configuration             |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [007] RESPONSE 404 GET /parsers/Parser_20260219_220902_3f793ee8/configuration        |
+| [005] RESPONSE 200 PUT /parsers/Parser_20260223_203342_3f18c4d1/configuration        |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "error": "Parser not found"
+  "configuration_id": 5
 }
 
 +--------------------------------------------------------------------------------------+
-| SNAPSHOT After cleanup (verification)                                                |
+| [006] REQUEST GET /parsers/Parser_20260223_203342_3f18c4d1/configuration             |
++--------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------+
+| [006] RESPONSE 200 GET /parsers/Parser_20260223_203342_3f18c4d1/configuration        |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "conversion_file": null,
+  "copyright_id": null,
+  "entry_point": "parse_demo_updated",
+  "ethernet_protocol_number": null,
+  "gitignore": null,
+  "long_description": "Updated configuration",
+  "port_tuples": [],
+  "short_description": "Updated",
+  "signature_file": null,
+  "user_types": [],
+  "uses_layer_2": false,
+  "uses_tcp": true,
+  "uses_udp": false,
+  "version": null
+}
+
++--------------------------------------------------------------------------------------+
+| SNAPSHOT After update (verification)                                                 |
 +--------------------------------------------------------------------------------------+
 {
-  "error": "Parser not found"
+  "conversion_file": null,
+  "copyright_id": null,
+  "entry_point": "parse_demo_updated",
+  "ethernet_protocol_number": null,
+  "gitignore": null,
+  "long_description": "Updated configuration",
+  "port_tuples": [],
+  "short_description": "Updated",
+  "signature_file": null,
+  "user_types": [],
+  "uses_layer_2": false,
+  "uses_tcp": true,
+  "uses_udp": false,
+  "version": null
 }
+
++--------------------------------------------------------------------------------------+
+| [007] REQUEST DELETE /parsers/Parser_20260223_203342_3f18c4d1/configuration          |
++--------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------+
+| [007] RESPONSE 204 DELETE /parsers/Parser_20260223_203342_3f18c4d1/configuration     |
++--------------------------------------------------------------------------------------+
+Content-Type: text/html; charset=utf-8
+Body: (empty)
+
++--------------------------------------------------------------------------------------+
+| [008] REQUEST DELETE /parsers/Parser_20260223_203342_3f18c4d1                        |
++--------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------+
+| [008] RESPONSE 204 DELETE /parsers/Parser_20260223_203342_3f18c4d1                   |
++--------------------------------------------------------------------------------------+
+Content-Type: text/html; charset=utf-8
+Body: (empty)
 
 ================================================================================
 Demo: parsers_enums
 ================================================================================
 
 ================================================================================
-GET/POST /parsers/<parser_name>/enums
+GET/POST/PUT/DELETE /parsers/<parser_name>/enums
 ================================================================================
 
 +--------------------------------------------------------------------------------------+
@@ -7584,7 +3635,7 @@ GET/POST /parsers/<parser_name>/enums
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "parser_name": "Parser_20260219_220902_c7ac4609"
+  "parser_name": "Parser_20260223_203342_eef066bb"
 }
 
 +--------------------------------------------------------------------------------------+
@@ -7593,15 +3644,15 @@ Payload:
 Content-Type: application/json
 Body:
 {
-  "parser_id": 15
+  "parser_id": 7
 }
 
 +--------------------------------------------------------------------------------------+
-| [002] REQUEST GET /parsers/Parser_20260219_220902_c7ac4609/enums                     |
+| [002] REQUEST GET /parsers/Parser_20260223_203342_eef066bb/enums                     |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [002] RESPONSE 200 GET /parsers/Parser_20260219_220902_c7ac4609/enums                |
+| [002] RESPONSE 200 GET /parsers/Parser_20260223_203342_eef066bb/enums                |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -7619,11 +3670,11 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [003] REQUEST POST /parsers/Parser_20260219_220902_c7ac4609/enums                    |
+| [003] REQUEST POST /parsers/Parser_20260223_203342_eef066bb/enums                    |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "enum_name": "Enum_20260219_220902_8ce5db2f",
+  "enum_name": "Enum_20260223_203342_6f5b9d04",
   "enum_reference": "Demo reference",
   "enum_notes": "Demo notes",
   "enum_size": 8,
@@ -7631,20 +3682,20 @@ Payload:
 }
 
 +--------------------------------------------------------------------------------------+
-| [003] RESPONSE 201 POST /parsers/Parser_20260219_220902_c7ac4609/enums               |
+| [003] RESPONSE 201 POST /parsers/Parser_20260223_203342_eef066bb/enums               |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "enum_id": 14
+  "enum_id": 3
 }
 
 +--------------------------------------------------------------------------------------+
-| [004] REQUEST GET /parsers/Parser_20260219_220902_c7ac4609/enums                     |
+| [004] REQUEST GET /parsers/Parser_20260223_203342_eef066bb/enums                     |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [004] RESPONSE 200 GET /parsers/Parser_20260219_220902_c7ac4609/enums                |
+| [004] RESPONSE 200 GET /parsers/Parser_20260223_203342_eef066bb/enums                |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -7653,8 +3704,8 @@ Body:
     {
       "enum_endianness": "little",
       "enum_fields": [],
-      "enum_id": 14,
-      "enum_name": "Enum_20260219_220902_8ce5db2f",
+      "enum_id": 3,
+      "enum_name": "Enum_20260223_203342_6f5b9d04",
       "enum_reference": "Demo reference",
       "enum_size": 8,
       "enun_notes": "Demo notes"
@@ -7671,8 +3722,8 @@ Body:
     {
       "enum_endianness": "little",
       "enum_fields": [],
-      "enum_id": 14,
-      "enum_name": "Enum_20260219_220902_8ce5db2f",
+      "enum_id": 3,
+      "enum_name": "Enum_20260223_203342_6f5b9d04",
       "enum_reference": "Demo reference",
       "enum_size": 8,
       "enun_notes": "Demo notes"
@@ -7682,26 +3733,88 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [005] REQUEST DELETE /enums/14                                                       |
+| [005] REQUEST POST /enums                                                            |
++--------------------------------------------------------------------------------------+
+Payload:
+{
+  "enum_name": "Enum_20260223_203342_3c17b0a0",
+  "enum_reference": "Demo reference",
+  "enum_notes": "Demo notes",
+  "enum_size": 8,
+  "enum_endianness": "little"
+}
+
++--------------------------------------------------------------------------------------+
+| [005] RESPONSE 201 POST /enums                                                       |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "enum_id": 4
+}
+
++--------------------------------------------------------------------------------------+
+| [006] REQUEST PUT /parsers/Parser_20260223_203342_eef066bb/enums                     |
++--------------------------------------------------------------------------------------+
+Payload:
+{
+  "enum_id": 4
+}
+
++--------------------------------------------------------------------------------------+
+| [006] RESPONSE 204 PUT /parsers/Parser_20260223_203342_eef066bb/enums                |
++--------------------------------------------------------------------------------------+
+Content-Type: text/html; charset=utf-8
+Body: (empty)
+
++--------------------------------------------------------------------------------------+
+| [007] REQUEST DELETE /parsers/Parser_20260223_203342_eef066bb/enums                  |
++--------------------------------------------------------------------------------------+
+Payload:
+{
+  "enum_id": 3
+}
+
++--------------------------------------------------------------------------------------+
+| [007] RESPONSE 204 DELETE /parsers/Parser_20260223_203342_eef066bb/enums             |
++--------------------------------------------------------------------------------------+
+Content-Type: text/html; charset=utf-8
+Body: (empty)
+
++--------------------------------------------------------------------------------------+
+| [008] REQUEST DELETE /enums/3                                                        |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [005] RESPONSE 200 DELETE /enums/14                                                  |
+| [008] RESPONSE 200 DELETE /enums/3                                                   |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "impacted_parsers": []
+}
+
++--------------------------------------------------------------------------------------+
+| [009] REQUEST DELETE /enums/4                                                        |
++--------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------+
+| [009] RESPONSE 200 DELETE /enums/4                                                   |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
   "impacted_parsers": [
-    "Parser_20260219_220902_c7ac4609"
+    "Parser_20260223_203342_eef066bb"
   ]
 }
 
 +--------------------------------------------------------------------------------------+
-| [006] REQUEST DELETE /parsers/Parser_20260219_220902_c7ac4609                        |
+| [010] REQUEST DELETE /parsers/Parser_20260223_203342_eef066bb                        |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [006] RESPONSE 204 DELETE /parsers/Parser_20260219_220902_c7ac4609                   |
+| [010] RESPONSE 204 DELETE /parsers/Parser_20260223_203342_eef066bb                   |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
@@ -7719,7 +3832,7 @@ GET/PUT/DELETE /parsers/<parser_name>
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "parser_name": "Parser_20260219_220902_0df5804a"
+  "parser_name": "Parser_20260223_203342_34790df0"
 }
 
 +--------------------------------------------------------------------------------------+
@@ -7728,141 +3841,411 @@ Payload:
 Content-Type: application/json
 Body:
 {
-  "parser_id": 16
+  "parser_id": 8
 }
 
 +--------------------------------------------------------------------------------------+
-| [002] REQUEST GET /parsers/Parser_20260219_220902_0df5804a                           |
+| [002] REQUEST POST /enums                                                            |
 +--------------------------------------------------------------------------------------+
+Payload:
+{
+  "enum_name": "Enum_20260223_203342_85ebfe83",
+  "enum_reference": "Demo reference",
+  "enum_notes": "Demo notes",
+  "enum_size": 8,
+  "enum_endianness": "little"
+}
 
 +--------------------------------------------------------------------------------------+
-| [002] RESPONSE 200 GET /parsers/Parser_20260219_220902_0df5804a                      |
+| [002] RESPONSE 201 POST /enums                                                       |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "bitfield_ids": [],
-  "configuration_id": null,
-  "enum_ids": [],
-  "object_ids": [],
-  "parser_id": 16,
-  "parser_name": "Parser_20260219_220902_0df5804a",
-  "switch_ids": []
+  "enum_id": 5
 }
 
 +--------------------------------------------------------------------------------------+
-| [003] REQUEST POST /configurations                                                   |
+| [003] REQUEST POST /bitfields                                                        |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "parser_name": "Config_20260219_220902_612ad3aa",
-  "entry_point": "parse_demo",
-  "uses_tcp_ip": true,
-  "uses_layer_2": false,
-  "uses_udp": false,
-  "scope": [
-    "general"
+  "bitfield_name": "Bitfield_20260223_203342_2327d3c0",
+  "bitfield_reference": "Demo bitfield",
+  "bitfield_note": "Demo note",
+  "bitfield_size": 32,
+  "bitfield_endianness": "little"
+}
+
++--------------------------------------------------------------------------------------+
+| [003] RESPONSE 201 POST /bitfields                                                   |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "bitfield_id": 5
+}
+
++--------------------------------------------------------------------------------------+
+| [004] REQUEST POST /objects                                                          |
++--------------------------------------------------------------------------------------+
+Payload:
+{
+  "object_name": "Object_20260223_203342_a2ff4d55",
+  "object_reference": "Demo object",
+  "object_note": "Demo note",
+  "log_independently": true,
+  "log_with_parent": false
+}
+
++--------------------------------------------------------------------------------------+
+| [004] RESPONSE 201 POST /objects                                                     |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "object_id": 7
+}
+
++--------------------------------------------------------------------------------------+
+| [005] REQUEST POST /switches                                                         |
++--------------------------------------------------------------------------------------+
+Payload:
+{
+  "name": "Switch_20260223_203342_404dfcbd",
+  "switch_options": []
+}
+
++--------------------------------------------------------------------------------------+
+| [005] RESPONSE 201 POST /switches                                                    |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "switch_id": 2
+}
+
++--------------------------------------------------------------------------------------+
+| [006] REQUEST PUT /parsers/Parser_20260223_203342_34790df0                           |
++--------------------------------------------------------------------------------------+
+Payload:
+{
+  "enum_ids": [
+    5
+  ],
+  "bitfield_ids": [
+    5
+  ],
+  "object_ids": [
+    7
+  ],
+  "switch_ids": [
+    2
   ]
 }
 
 +--------------------------------------------------------------------------------------+
-| [003] RESPONSE 201 POST /configurations                                              |
+| [006] RESPONSE 200 PUT /parsers/Parser_20260223_203342_34790df0                      |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "id": 23,
-  "message": "Configuration 'Config_20260219_220902_612ad3aa' created successfully."
+  "parser_id": 8
 }
 
 +--------------------------------------------------------------------------------------+
-| [004] REQUEST PUT /parsers/Parser_20260219_220902_0df5804a                           |
+| [007] REQUEST GET /parsers/Parser_20260223_203342_34790df0                           |
++--------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------+
+| [007] RESPONSE 200 GET /parsers/Parser_20260223_203342_34790df0                      |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "bitfield_ids": [
+    5
+  ],
+  "configuration_id": null,
+  "enum_ids": [
+    5
+  ],
+  "object_ids": [
+    7
+  ],
+  "parser_id": 8,
+  "parser_name": "Parser_20260223_203342_34790df0",
+  "switch_ids": [
+    2
+  ]
+}
+
++--------------------------------------------------------------------------------------+
+| [008] REQUEST DELETE /enums/5                                                        |
++--------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------+
+| [008] RESPONSE 200 DELETE /enums/5                                                   |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "impacted_parsers": [
+    "Parser_20260223_203342_34790df0"
+  ]
+}
+
++--------------------------------------------------------------------------------------+
+| [009] REQUEST DELETE /bitfields/5                                                    |
++--------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------+
+| [009] RESPONSE 200 DELETE /bitfields/5                                               |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "impacted_parsers": [
+    "Parser_20260223_203342_34790df0"
+  ]
+}
+
++--------------------------------------------------------------------------------------+
+| [010] REQUEST DELETE /objects/7                                                      |
++--------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------+
+| [010] RESPONSE 200 DELETE /objects/7                                                 |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "impacted_parsers": [
+    "Parser_20260223_203342_34790df0"
+  ]
+}
+
++--------------------------------------------------------------------------------------+
+| [011] REQUEST DELETE /switches/2                                                     |
++--------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------+
+| [011] RESPONSE 200 DELETE /switches/2                                                |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "impacted_parsers": [
+    "Parser_20260223_203342_34790df0"
+  ]
+}
+
++--------------------------------------------------------------------------------------+
+| [012] REQUEST DELETE /parsers/Parser_20260223_203342_34790df0                        |
++--------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------+
+| [012] RESPONSE 204 DELETE /parsers/Parser_20260223_203342_34790df0                   |
++--------------------------------------------------------------------------------------+
+Content-Type: text/html; charset=utf-8
+Body: (empty)
+
+================================================================================
+Demo: parsers_objects
+================================================================================
+
+================================================================================
+GET/POST/PUT/DELETE /parsers/<parser_name>/objects
+================================================================================
+
++--------------------------------------------------------------------------------------+
+| [001] REQUEST POST /parsers                                                          |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "configuration_id": 23
+  "parser_name": "Parser_20260223_203342_5f46178e"
 }
 
 +--------------------------------------------------------------------------------------+
-| [004] RESPONSE 200 PUT /parsers/Parser_20260219_220902_0df5804a                      |
+| [001] RESPONSE 201 POST /parsers                                                     |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "parser_id": 16
+  "parser_id": 9
 }
 
 +--------------------------------------------------------------------------------------+
-| [005] REQUEST GET /parsers/Parser_20260219_220902_0df5804a                           |
+| [002] REQUEST GET /parsers/Parser_20260223_203342_5f46178e/objects                   |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [005] RESPONSE 200 GET /parsers/Parser_20260219_220902_0df5804a                      |
+| [002] RESPONSE 200 GET /parsers/Parser_20260223_203342_5f46178e/objects              |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "bitfield_ids": [],
-  "configuration_id": 23,
-  "enum_ids": [],
-  "object_ids": [],
-  "parser_id": 16,
-  "parser_name": "Parser_20260219_220902_0df5804a",
-  "switch_ids": []
+  "number_of_objects": 0,
+  "objects": []
 }
 
 +--------------------------------------------------------------------------------------+
-| SNAPSHOT GET after update (verification)                                             |
+| SNAPSHOT Before                                                                      |
 +--------------------------------------------------------------------------------------+
 {
-  "bitfield_ids": [],
-  "configuration_id": 23,
-  "enum_ids": [],
-  "object_ids": [],
-  "parser_id": 16,
-  "parser_name": "Parser_20260219_220902_0df5804a",
-  "switch_ids": []
+  "number_of_objects": 0,
+  "objects": []
 }
 
 +--------------------------------------------------------------------------------------+
-| [006] REQUEST DELETE /parsers/Parser_20260219_220902_0df5804a                        |
+| [003] REQUEST POST /parsers/Parser_20260223_203342_5f46178e/objects                  |
++--------------------------------------------------------------------------------------+
+Payload:
+{
+  "object_name": "Object_20260223_203342_ffa19137",
+  "object_reference": "Demo object",
+  "object_note": "Demo note",
+  "log_independently": true,
+  "log_with_parent": false
+}
+
++--------------------------------------------------------------------------------------+
+| [003] RESPONSE 201 POST /parsers/Parser_20260223_203342_5f46178e/objects             |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "object_id": 8
+}
+
++--------------------------------------------------------------------------------------+
+| [004] REQUEST GET /parsers/Parser_20260223_203342_5f46178e/objects                   |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [006] RESPONSE 204 DELETE /parsers/Parser_20260219_220902_0df5804a                   |
+| [004] RESPONSE 200 GET /parsers/Parser_20260223_203342_5f46178e/objects              |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "number_of_objects": 1,
+  "objects": [
+    {
+      "log_independently": true,
+      "log_with_parent": false,
+      "object_fields": [],
+      "object_id": 8,
+      "object_name": "Object_20260223_203342_ffa19137",
+      "object_note": "Demo note",
+      "object_reference": "Demo object"
+    }
+  ]
+}
+
++--------------------------------------------------------------------------------------+
+| SNAPSHOT After (verification)                                                        |
++--------------------------------------------------------------------------------------+
+{
+  "number_of_objects": 1,
+  "objects": [
+    {
+      "log_independently": true,
+      "log_with_parent": false,
+      "object_fields": [],
+      "object_id": 8,
+      "object_name": "Object_20260223_203342_ffa19137",
+      "object_note": "Demo note",
+      "object_reference": "Demo object"
+    }
+  ]
+}
+
++--------------------------------------------------------------------------------------+
+| [005] REQUEST POST /objects                                                          |
++--------------------------------------------------------------------------------------+
+Payload:
+{
+  "object_name": "Object_20260223_203342_6da9da4c",
+  "object_reference": "Demo object",
+  "object_note": "Demo note",
+  "log_independently": true,
+  "log_with_parent": false
+}
+
++--------------------------------------------------------------------------------------+
+| [005] RESPONSE 201 POST /objects                                                     |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "object_id": 9
+}
+
++--------------------------------------------------------------------------------------+
+| [006] REQUEST PUT /parsers/Parser_20260223_203342_5f46178e/objects                   |
++--------------------------------------------------------------------------------------+
+Payload:
+{
+  "object_id": 9
+}
+
++--------------------------------------------------------------------------------------+
+| [006] RESPONSE 204 PUT /parsers/Parser_20260223_203342_5f46178e/objects              |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
 
 +--------------------------------------------------------------------------------------+
-| [007] REQUEST DELETE /configurations/Config_20260219_220902_612ad3aa                 |
+| [007] REQUEST DELETE /parsers/Parser_20260223_203342_5f46178e/objects                |
 +--------------------------------------------------------------------------------------+
+Payload:
+{
+  "object_id": 8
+}
 
 +--------------------------------------------------------------------------------------+
-| [007] RESPONSE 204 DELETE /configurations/Config_20260219_220902_612ad3aa            |
+| [007] RESPONSE 204 DELETE /parsers/Parser_20260223_203342_5f46178e/objects           |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
 
 +--------------------------------------------------------------------------------------+
-| [008] REQUEST GET /parsers/Parser_20260219_220902_0df5804a                           |
+| [008] REQUEST DELETE /objects/8                                                      |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [008] RESPONSE 404 GET /parsers/Parser_20260219_220902_0df5804a                      |
+| [008] RESPONSE 200 DELETE /objects/8                                                 |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "error": "Parser not found"
+  "impacted_parsers": []
 }
 
 +--------------------------------------------------------------------------------------+
-| SNAPSHOT After delete (verification)                                                 |
+| [009] REQUEST DELETE /objects/9                                                      |
 +--------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------+
+| [009] RESPONSE 200 DELETE /objects/9                                                 |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
 {
-  "error": "Parser not found"
+  "impacted_parsers": [
+    "Parser_20260223_203342_5f46178e"
+  ]
 }
+
++--------------------------------------------------------------------------------------+
+| [010] REQUEST DELETE /parsers/Parser_20260223_203342_5f46178e                        |
++--------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------+
+| [010] RESPONSE 204 DELETE /parsers/Parser_20260223_203342_5f46178e                   |
++--------------------------------------------------------------------------------------+
+Content-Type: text/html; charset=utf-8
+Body: (empty)
 
 ================================================================================
 Demo: parsers_root
@@ -7899,7 +4282,7 @@ Body:
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "parser_name": "Parser_20260219_220902_17c563e4"
+  "parser_name": "Parser_20260223_203342_78c71aae"
 }
 
 +--------------------------------------------------------------------------------------+
@@ -7908,15 +4291,15 @@ Payload:
 Content-Type: application/json
 Body:
 {
-  "parser_id": 17
+  "parser_id": 10
 }
 
 +--------------------------------------------------------------------------------------+
-| [003] REQUEST GET /parsers/Parser_20260219_220902_17c563e4                           |
+| [003] REQUEST GET /parsers/Parser_20260223_203342_78c71aae                           |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [003] RESPONSE 200 GET /parsers/Parser_20260219_220902_17c563e4                      |
+| [003] RESPONSE 200 GET /parsers/Parser_20260223_203342_78c71aae                      |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -7925,8 +4308,8 @@ Body:
   "configuration_id": null,
   "enum_ids": [],
   "object_ids": [],
-  "parser_id": 17,
-  "parser_name": "Parser_20260219_220902_17c563e4",
+  "parser_id": 10,
+  "parser_name": "Parser_20260223_203342_78c71aae",
   "switch_ids": []
 }
 
@@ -7938,8 +4321,8 @@ Body:
   "configuration_id": null,
   "enum_ids": [],
   "object_ids": [],
-  "parser_id": 17,
-  "parser_name": "Parser_20260219_220902_17c563e4",
+  "parser_id": 10,
+  "parser_name": "Parser_20260223_203342_78c71aae",
   "switch_ids": []
 }
 
@@ -7960,8 +4343,8 @@ Body:
       "configuration_id": null,
       "enum_ids": [],
       "object_ids": [],
-      "parser_id": 17,
-      "parser_name": "Parser_20260219_220902_17c563e4",
+      "parser_id": 10,
+      "parser_name": "Parser_20260223_203342_78c71aae",
       "switch_ids": []
     }
   ]
@@ -7978,19 +4361,19 @@ Body:
       "configuration_id": null,
       "enum_ids": [],
       "object_ids": [],
-      "parser_id": 17,
-      "parser_name": "Parser_20260219_220902_17c563e4",
+      "parser_id": 10,
+      "parser_name": "Parser_20260223_203342_78c71aae",
       "switch_ids": []
     }
   ]
 }
 
 +--------------------------------------------------------------------------------------+
-| [005] REQUEST DELETE /parsers/Parser_20260219_220902_17c563e4                        |
+| [005] REQUEST DELETE /parsers/Parser_20260223_203342_78c71aae                        |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [005] RESPONSE 204 DELETE /parsers/Parser_20260219_220902_17c563e4                   |
+| [005] RESPONSE 204 DELETE /parsers/Parser_20260223_203342_78c71aae                   |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
@@ -8018,44 +4401,202 @@ Body:
 }
 
 ================================================================================
+Demo: parsers_switches
+================================================================================
+
+================================================================================
+GET/POST/PUT/DELETE /parsers/<parser_name>/switches
+================================================================================
+
++--------------------------------------------------------------------------------------+
+| [001] REQUEST POST /parsers                                                          |
++--------------------------------------------------------------------------------------+
+Payload:
+{
+  "parser_name": "Parser_20260223_203342_1661e0a2"
+}
+
++--------------------------------------------------------------------------------------+
+| [001] RESPONSE 201 POST /parsers                                                     |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "parser_id": 11
+}
+
++--------------------------------------------------------------------------------------+
+| [002] REQUEST GET /parsers/Parser_20260223_203342_1661e0a2/switches                  |
++--------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------+
+| [002] RESPONSE 200 GET /parsers/Parser_20260223_203342_1661e0a2/switches             |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "number_of_switches": 0,
+  "switches": []
+}
+
++--------------------------------------------------------------------------------------+
+| SNAPSHOT Before                                                                      |
++--------------------------------------------------------------------------------------+
+{
+  "number_of_switches": 0,
+  "switches": []
+}
+
++--------------------------------------------------------------------------------------+
+| [003] REQUEST POST /parsers/Parser_20260223_203342_1661e0a2/switches                 |
++--------------------------------------------------------------------------------------+
+Payload:
+{
+  "name": "Switch_20260223_203342_1144a1cb",
+  "switch_options": []
+}
+
++--------------------------------------------------------------------------------------+
+| [003] RESPONSE 201 POST /parsers/Parser_20260223_203342_1661e0a2/switches            |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "switch_id": 3
+}
+
++--------------------------------------------------------------------------------------+
+| [004] REQUEST GET /parsers/Parser_20260223_203342_1661e0a2/switches                  |
++--------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------+
+| [004] RESPONSE 200 GET /parsers/Parser_20260223_203342_1661e0a2/switches             |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "number_of_switches": 1,
+  "switches": [
+    {
+      "name": "Switch_20260223_203342_1144a1cb",
+      "switch_id": 3,
+      "switch_options": []
+    }
+  ]
+}
+
++--------------------------------------------------------------------------------------+
+| SNAPSHOT After (verification)                                                        |
++--------------------------------------------------------------------------------------+
+{
+  "number_of_switches": 1,
+  "switches": [
+    {
+      "name": "Switch_20260223_203342_1144a1cb",
+      "switch_id": 3,
+      "switch_options": []
+    }
+  ]
+}
+
++--------------------------------------------------------------------------------------+
+| [005] REQUEST POST /switches                                                         |
++--------------------------------------------------------------------------------------+
+Payload:
+{
+  "name": "Switch_20260223_203342_dd5a2a72",
+  "switch_options": []
+}
+
++--------------------------------------------------------------------------------------+
+| [005] RESPONSE 201 POST /switches                                                    |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "switch_id": 4
+}
+
++--------------------------------------------------------------------------------------+
+| [006] REQUEST PUT /parsers/Parser_20260223_203342_1661e0a2/switches                  |
++--------------------------------------------------------------------------------------+
+Payload:
+{
+  "switch_id": 4
+}
+
++--------------------------------------------------------------------------------------+
+| [006] RESPONSE 204 PUT /parsers/Parser_20260223_203342_1661e0a2/switches             |
++--------------------------------------------------------------------------------------+
+Content-Type: text/html; charset=utf-8
+Body: (empty)
+
++--------------------------------------------------------------------------------------+
+| [007] REQUEST DELETE /parsers/Parser_20260223_203342_1661e0a2/switches               |
++--------------------------------------------------------------------------------------+
+Payload:
+{
+  "switch_id": 3
+}
+
++--------------------------------------------------------------------------------------+
+| [007] RESPONSE 204 DELETE /parsers/Parser_20260223_203342_1661e0a2/switches          |
++--------------------------------------------------------------------------------------+
+Content-Type: text/html; charset=utf-8
+Body: (empty)
+
++--------------------------------------------------------------------------------------+
+| [008] REQUEST DELETE /switches/3                                                     |
++--------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------+
+| [008] RESPONSE 200 DELETE /switches/3                                                |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "impacted_parsers": []
+}
+
++--------------------------------------------------------------------------------------+
+| [009] REQUEST DELETE /switches/4                                                     |
++--------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------+
+| [009] RESPONSE 200 DELETE /switches/4                                                |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "impacted_parsers": [
+    "Parser_20260223_203342_1661e0a2"
+  ]
+}
+
++--------------------------------------------------------------------------------------+
+| [010] REQUEST DELETE /parsers/Parser_20260223_203342_1661e0a2                        |
++--------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------+
+| [010] RESPONSE 204 DELETE /parsers/Parser_20260223_203342_1661e0a2                   |
++--------------------------------------------------------------------------------------+
+Content-Type: text/html; charset=utf-8
+Body: (empty)
+
+================================================================================
 Demo: port_tuple_root
 ================================================================================
 
 ================================================================================
-GET/POST /port_tuple
+GET/POST/PUT/DELETE /port_tuple
 ================================================================================
 
 +--------------------------------------------------------------------------------------+
-| [001] REQUEST POST /configurations                                                   |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "parser_name": "Config_20260219_220902_6c2f2a85",
-  "entry_point": "parse_demo",
-  "uses_tcp_ip": true,
-  "uses_layer_2": false,
-  "uses_udp": false,
-  "scope": [
-    "general"
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [001] RESPONSE 201 POST /configurations                                              |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "id": 24,
-  "message": "Configuration 'Config_20260219_220902_6c2f2a85' created successfully."
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] REQUEST GET /port_tuple                                                        |
+| [001] REQUEST GET /port_tuple                                                        |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [002] RESPONSE 200 GET /port_tuple                                                   |
+| [001] RESPONSE 200 GET /port_tuple                                                   |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -8073,295 +4614,65 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [003] REQUEST POST /port_tuple                                                       |
+| [002] REQUEST POST /port_tuple                                                       |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
   "tcp_or_udp": "tcp",
+  "number": 443
+}
+
++--------------------------------------------------------------------------------------+
+| [002] RESPONSE 201 POST /port_tuple                                                  |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "port_tuple_id": 3
+}
+
++--------------------------------------------------------------------------------------+
+| [003] REQUEST GET /port_tuple/3                                                      |
++--------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------+
+| [003] RESPONSE 200 GET /port_tuple/3                                                 |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
   "number": 443,
-  "configuration_id": 24
+  "port_tuple_id": 3,
+  "tcp_or_udp": "tcp"
 }
 
 +--------------------------------------------------------------------------------------+
-| [003] RESPONSE 201 POST /port_tuple                                                  |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "port_tuple_id": 2
-}
-
-+--------------------------------------------------------------------------------------+
-| [004] REQUEST GET /port_tuple                                                        |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [004] RESPONSE 200 GET /port_tuple                                                   |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "number_of_objects": 1,
-  "port_tuples": [
-    {
-      "number": 443,
-      "port_tuple_id": 2,
-      "tcp_or_udp": "tcp"
-    }
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT After (verification)                                                        |
-+--------------------------------------------------------------------------------------+
-{
-  "number_of_objects": 1,
-  "port_tuples": [
-    {
-      "number": 443,
-      "port_tuple_id": 2,
-      "tcp_or_udp": "tcp"
-    }
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [005] REQUEST DELETE /configurations/Config_20260219_220902_6c2f2a85                 |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [005] RESPONSE 204 DELETE /configurations/Config_20260219_220902_6c2f2a85            |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-================================================================================
-Demo: porttuples_item
-================================================================================
-
-================================================================================
-GET/PUT/DELETE /porttuples/<id>
-================================================================================
-
-+--------------------------------------------------------------------------------------+
-| [001] REQUEST POST /porttuples                                                       |
+| [004] REQUEST PUT /port_tuple/3                                                      |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "protocol": "udp",
-  "port": 53
+  "tcp_or_udp": "udp",
+  "number": 53
 }
 
 +--------------------------------------------------------------------------------------+
-| [001] RESPONSE 201 POST /porttuples                                                  |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "id": 3,
-  "message": "PortTuple 'udp' added successfully."
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] REQUEST GET /porttuples/3                                                      |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [002] RESPONSE 200 GET /porttuples/3                                                 |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "id": 3,
-  "port": 53,
-  "protocol": "udp"
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] REQUEST PUT /porttuples/3                                                      |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "protocol": "tcp",
-  "port": 8443
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] RESPONSE 204 PUT /porttuples/3                                                 |
+| [004] RESPONSE 204 PUT /port_tuple/3                                                 |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
 
 +--------------------------------------------------------------------------------------+
-| [004] REQUEST GET /porttuples/3                                                      |
+| [005] REQUEST DELETE /port_tuple/3                                                   |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [004] RESPONSE 200 GET /porttuples/3                                                 |
+| [005] RESPONSE 200 DELETE /port_tuple/3                                              |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "id": 3,
-  "port": 8443,
-  "protocol": "tcp"
+  "impacted_parsers": []
 }
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT GET after update (verification)                                             |
-+--------------------------------------------------------------------------------------+
-{
-  "id": 3,
-  "port": 8443,
-  "protocol": "tcp"
-}
-
-+--------------------------------------------------------------------------------------+
-| [005] REQUEST DELETE /porttuples/3                                                   |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [005] RESPONSE 204 DELETE /porttuples/3                                              |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-+--------------------------------------------------------------------------------------+
-| [006] REQUEST GET /porttuples/3                                                      |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [006] RESPONSE 404 GET /porttuples/3                                                 |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body:
-<!doctype html>
-<html lang=en>
-<title>404 Not Found</title>
-<h1>Not Found</h1>
-<p>The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.</p>
-
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT After delete (verification)                                                 |
-+--------------------------------------------------------------------------------------+
-<!doctype html>
-<html lang=en>
-<title>404 Not Found</title>
-<h1>Not Found</h1>
-<p>The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.</p>
-
-
-================================================================================
-Demo: porttuples_root
-================================================================================
-
-================================================================================
-GET/POST /porttuples
-================================================================================
-
-+--------------------------------------------------------------------------------------+
-| [001] REQUEST GET /porttuples                                                        |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [001] RESPONSE 200 GET /porttuples                                                   |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-[]
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT Before                                                                      |
-+--------------------------------------------------------------------------------------+
-[]
-
-+--------------------------------------------------------------------------------------+
-| [002] REQUEST POST /porttuples                                                       |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "protocol": "udp",
-  "port": 53
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] RESPONSE 201 POST /porttuples                                                  |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "id": 4,
-  "message": "PortTuple 'udp' added successfully."
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] REQUEST GET /porttuples                                                        |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [003] RESPONSE 200 GET /porttuples                                                   |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-[
-  {
-    "id": 4,
-    "port": 53,
-    "protocol": "udp"
-  }
-]
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT After (verification)                                                        |
-+--------------------------------------------------------------------------------------+
-[
-  {
-    "id": 4,
-    "port": 53,
-    "protocol": "udp"
-  }
-]
-
-+--------------------------------------------------------------------------------------+
-| [004] REQUEST DELETE /porttuples/4                                                   |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [004] RESPONSE 204 DELETE /porttuples/4                                              |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-================================================================================
-Demo: root_export_data
-================================================================================
-
-================================================================================
-GET /export_data
-================================================================================
-
-+--------------------------------------------------------------------------------------+
-| [001] REQUEST GET /export_data                                                       |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [001] RESPONSE 200 GET /export_data                                                  |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "enums": [],
-  "bitfields": [],
-  "objects": [],
-  "direct_fields": [],
-  "usertypes": [],
-  "switches": [],
-  "offsets": []
-}
-Status: 200
-Content-Type: application/json
-Bytes: 144
 
 ================================================================================
 Demo: root_health
@@ -8411,11 +4722,11 @@ Body:
 {
   "message": "Parsnip Parser Backend API",
   "try": [
-    "/configurations",
     "/enums",
     "/bitfields",
     "/objects",
-    "/switches"
+    "/switches",
+    "/parsers"
   ]
 }
 
@@ -8425,11 +4736,11 @@ Body:
 {
   "message": "Parsnip Parser Backend API",
   "try": [
-    "/configurations",
     "/enums",
     "/bitfields",
     "/objects",
-    "/switches"
+    "/switches",
+    "/parsers"
   ]
 }
 
@@ -8438,40 +4749,15 @@ Demo: scopes_root
 ================================================================================
 
 ================================================================================
-GET/POST /scopes
+GET/POST/PUT/DELETE /scopes
 ================================================================================
 
 +--------------------------------------------------------------------------------------+
-| [001] REQUEST POST /configurations                                                   |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "parser_name": "Config_20260219_220902_a2330b9f",
-  "entry_point": "parse_demo",
-  "uses_tcp_ip": true,
-  "uses_layer_2": false,
-  "uses_udp": false,
-  "scope": [
-    "general"
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [001] RESPONSE 201 POST /configurations                                              |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "id": 25,
-  "message": "Configuration 'Config_20260219_220902_a2330b9f' created successfully."
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] REQUEST GET /scopes                                                            |
+| [001] REQUEST GET /scopes                                                            |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [002] RESPONSE 200 GET /scopes                                                       |
+| [001] RESPONSE 200 GET /scopes                                                       |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -8489,180 +4775,55 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [003] REQUEST POST /scopes                                                           |
+| [002] REQUEST POST /scopes                                                           |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "name": "Scope_20260219_220902_611fc1cf",
-  "configuration_id": 25
+  "name": "Scope_20260223_203342_9d2c434a"
 }
 
 +--------------------------------------------------------------------------------------+
-| [003] RESPONSE 201 POST /scopes                                                      |
+| [002] RESPONSE 201 POST /scopes                                                      |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "scope_id": 2
+  "scope_id": 3
 }
 
 +--------------------------------------------------------------------------------------+
-| [004] REQUEST GET /scopes                                                            |
+| [003] REQUEST GET /scopes/3                                                          |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [004] RESPONSE 200 GET /scopes                                                       |
+| [003] RESPONSE 200 GET /scopes/3                                                     |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "number_of_objects": 1,
-  "scopes": [
-    {
-      "name": "Scope_20260219_220902_611fc1cf",
-      "scope_id": 2
-    }
-  ]
+  "name": "Scope_20260223_203342_9d2c434a"
 }
 
 +--------------------------------------------------------------------------------------+
-| SNAPSHOT After (verification)                                                        |
-+--------------------------------------------------------------------------------------+
-{
-  "number_of_objects": 1,
-  "scopes": [
-    {
-      "name": "Scope_20260219_220902_611fc1cf",
-      "scope_id": 2
-    }
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [005] REQUEST DELETE /configurations/Config_20260219_220902_a2330b9f                 |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [005] RESPONSE 204 DELETE /configurations/Config_20260219_220902_a2330b9f            |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-================================================================================
-Demo: switch_dependencies_item
-================================================================================
-
-================================================================================
-DELETE /switch-dependencies/<dep_id>
-================================================================================
-
-+--------------------------------------------------------------------------------------+
-| [001] REQUEST POST /objects                                                          |
+| [004] REQUEST PUT /scopes/3                                                          |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "object_name": "Object_20260219_220902_29c93c13",
-  "object_reference": "Demo object",
-  "object_note": "Demo note",
-  "log_independently": true,
-  "log_with_parent": false
+  "name": "updated-scope"
 }
 
 +--------------------------------------------------------------------------------------+
-| [001] RESPONSE 201 POST /objects                                                     |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "object_id": 18
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] REQUEST POST /objects/18/switches                                              |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "name": "Switch_20260219_220902_a66c9413",
-  "until_condition": null,
-  "default_action": {
-    "type": "uint",
-    "name": "DefaultAction",
-    "size": 8
-  }
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] RESPONSE 201 POST /objects/18/switches                                         |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "id": 5,
-  "message": "Switch created"
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] REQUEST POST /switches/5/dependencies                                          |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "name": "SwitchDep_20260219_220902_21421ebd",
-  "type": "uint",
-  "size": 8
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] RESPONSE 201 POST /switches/5/dependencies                                     |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "id": 3,
-  "message": "Switch dependency added"
-}
-
-+--------------------------------------------------------------------------------------+
-| [004] REQUEST DELETE /switch-dependencies/3                                          |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [004] RESPONSE 204 DELETE /switch-dependencies/3                                     |
+| [004] RESPONSE 204 PUT /scopes/3                                                     |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
 
 +--------------------------------------------------------------------------------------+
-| [005] REQUEST GET /switches/5/dependencies                                           |
+| [005] REQUEST DELETE /scopes/3                                                       |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [005] RESPONSE 200 GET /switches/5/dependencies                                      |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-[]
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT After delete (verification)                                                 |
-+--------------------------------------------------------------------------------------+
-[]
-
-+--------------------------------------------------------------------------------------+
-| [006] REQUEST DELETE /switches/5                                                     |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [006] RESPONSE 204 DELETE /switches/5                                                |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-+--------------------------------------------------------------------------------------+
-| [007] REQUEST DELETE /objects/18                                                     |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [007] RESPONSE 200 DELETE /objects/18                                                |
+| [005] RESPONSE 200 DELETE /scopes/3                                                  |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -8671,282 +4832,100 @@ Body:
 }
 
 ================================================================================
-Demo: switch_dependencies_root
+Demo: switch_actions_root
 ================================================================================
 
 ================================================================================
-GET/POST /switches/<switch_id>/dependencies
+Switch action endpoints
 ================================================================================
 
 +--------------------------------------------------------------------------------------+
-| [001] REQUEST POST /objects                                                          |
+| [001] REQUEST GET /switch_actions                                                    |
 +--------------------------------------------------------------------------------------+
-Payload:
-{
-  "object_name": "Object_20260219_220902_25ba44a9",
-  "object_reference": "Demo object",
-  "object_note": "Demo note",
-  "log_independently": true,
-  "log_with_parent": false
-}
 
 +--------------------------------------------------------------------------------------+
-| [001] RESPONSE 201 POST /objects                                                     |
+| [001] RESPONSE 200 GET /switch_actions                                               |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "object_id": 19
+  "number_of_switch_action": 0,
+  "switch_action": []
 }
-
-+--------------------------------------------------------------------------------------+
-| [002] REQUEST POST /objects/19/switches                                              |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "name": "Switch_20260219_220902_d6315f00",
-  "until_condition": null,
-  "default_action": {
-    "type": "uint",
-    "name": "DefaultAction",
-    "size": 8
-  }
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] RESPONSE 201 POST /objects/19/switches                                         |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "id": 6,
-  "message": "Switch created"
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] REQUEST GET /switches/6/dependencies                                           |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [003] RESPONSE 200 GET /switches/6/dependencies                                      |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-[]
 
 +--------------------------------------------------------------------------------------+
 | SNAPSHOT Before                                                                      |
 +--------------------------------------------------------------------------------------+
-[]
+{
+  "number_of_switch_action": 0,
+  "switch_action": []
+}
 
 +--------------------------------------------------------------------------------------+
-| [004] REQUEST POST /switches/6/dependencies                                          |
+| [002] REQUEST POST /switch_actions                                                   |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "name": "SwitchDep_20260219_220902_33e3662b",
-  "type": "uint",
-  "size": 8
-}
-
-+--------------------------------------------------------------------------------------+
-| [004] RESPONSE 201 POST /switches/6/dependencies                                     |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "id": 4,
-  "message": "Switch dependency added"
-}
-
-+--------------------------------------------------------------------------------------+
-| [005] REQUEST GET /switches/6/dependencies                                           |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [005] RESPONSE 200 GET /switches/6/dependencies                                      |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-[
-  {
-    "id": 4,
-    "name": "SwitchDep_20260219_220902_33e3662b",
-    "reference_scope": null,
-    "reference_type": null,
-    "size": 8,
-    "type": "uint"
-  }
-]
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT After (verification)                                                        |
-+--------------------------------------------------------------------------------------+
-[
-  {
-    "id": 4,
-    "name": "SwitchDep_20260219_220902_33e3662b",
-    "reference_scope": null,
-    "reference_type": null,
-    "size": 8,
-    "type": "uint"
-  }
-]
-
-+--------------------------------------------------------------------------------------+
-| [006] REQUEST DELETE /switch-dependencies/4                                          |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [006] RESPONSE 204 DELETE /switch-dependencies/4                                     |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-+--------------------------------------------------------------------------------------+
-| [007] REQUEST DELETE /switches/6                                                     |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [007] RESPONSE 204 DELETE /switches/6                                                |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-+--------------------------------------------------------------------------------------+
-| [008] REQUEST DELETE /objects/19                                                     |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [008] RESPONSE 200 DELETE /objects/19                                                |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "impacted_parsers": []
-}
-
-================================================================================
-Demo: switch_options_item
-================================================================================
-
-================================================================================
-DELETE /switch-options/<option_id>
-================================================================================
-
-+--------------------------------------------------------------------------------------+
-| [001] REQUEST POST /objects                                                          |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "object_name": "Object_20260219_220902_6c346afa",
-  "object_reference": "Demo object",
-  "object_note": "Demo note",
-  "log_independently": true,
-  "log_with_parent": false
-}
-
-+--------------------------------------------------------------------------------------+
-| [001] RESPONSE 201 POST /objects                                                     |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "object_id": 20
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] REQUEST POST /objects/20/switches                                              |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "name": "Switch_20260219_220902_c1df7d41",
-  "until_condition": null,
-  "default_action": {
-    "type": "uint",
-    "name": "DefaultAction",
-    "size": 8
-  }
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] RESPONSE 201 POST /objects/20/switches                                         |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "id": 7,
-  "message": "Switch created"
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] REQUEST POST /switches/7/options                                               |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "value": "1",
-  "action_name": "OptionAction",
+  "action_name": "SwitchAction_20260223_203342_f3a83827",
   "action_type": "uint",
-  "action_size": 8
+  "reference_type": "uint",
+  "scope": "general"
 }
 
 +--------------------------------------------------------------------------------------+
-| [003] RESPONSE 201 POST /switches/7/options                                          |
+| [002] RESPONSE 201 POST /switch_actions                                              |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "id": 2,
-  "message": "Switch option added"
+  "action_id": 1
 }
 
 +--------------------------------------------------------------------------------------+
-| [004] REQUEST DELETE /switch-options/2                                               |
+| [003] REQUEST GET /switch_actions/1                                                  |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [004] RESPONSE 204 DELETE /switch-options/2                                          |
+| [003] RESPONSE 200 GET /switch_actions/1                                             |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "action_id": 1,
+  "action_name": "SwitchAction_20260223_203342_f3a83827",
+  "action_type": "uint",
+  "reference_type": "uint",
+  "scope": "general"
+}
+
++--------------------------------------------------------------------------------------+
+| [004] REQUEST PUT /switch_actions/1                                                  |
++--------------------------------------------------------------------------------------+
+Payload:
+{
+  "action_name": "UpdatedAction",
+  "action_type": "uint",
+  "reference_type": "uint",
+  "scope": "general"
+}
+
++--------------------------------------------------------------------------------------+
+| [004] RESPONSE 204 PUT /switch_actions/1                                             |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
 
 +--------------------------------------------------------------------------------------+
-| [005] REQUEST GET /switches/7/options                                                |
+| [005] REQUEST DELETE /switch_actions/1                                               |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [005] RESPONSE 200 GET /switches/7/options                                           |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-[]
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT After delete (verification)                                                 |
-+--------------------------------------------------------------------------------------+
-[]
-
-+--------------------------------------------------------------------------------------+
-| [006] REQUEST DELETE /switches/7                                                     |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [006] RESPONSE 204 DELETE /switches/7                                                |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-+--------------------------------------------------------------------------------------+
-| [007] REQUEST DELETE /objects/20                                                     |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [007] RESPONSE 200 DELETE /objects/20                                                |
+| [005] RESPONSE 200 DELETE /switch_actions/1                                          |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "impacted_parsers": []
+  "impacted_options": []
 }
 
 ================================================================================
@@ -8954,443 +4933,122 @@ Demo: switch_options_root
 ================================================================================
 
 ================================================================================
-GET/POST /switches/<switch_id>/options
+Switch option endpoints
 ================================================================================
 
 +--------------------------------------------------------------------------------------+
-| [001] REQUEST POST /objects                                                          |
+| [001] REQUEST POST /switch_actions                                                   |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "object_name": "Object_20260219_220902_f6e49ee4",
-  "object_reference": "Demo object",
-  "object_note": "Demo note",
-  "log_independently": true,
-  "log_with_parent": false
+  "action_name": "SwitchAction_20260223_203342_197a2dc5",
+  "action_type": "uint",
+  "reference_type": "uint",
+  "scope": "general"
 }
 
 +--------------------------------------------------------------------------------------+
-| [001] RESPONSE 201 POST /objects                                                     |
+| [001] RESPONSE 201 POST /switch_actions                                              |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "object_id": 21
+  "action_id": 2
 }
 
 +--------------------------------------------------------------------------------------+
-| [002] REQUEST POST /objects/21/switches                                              |
+| [002] REQUEST GET /switch_options                                                    |
 +--------------------------------------------------------------------------------------+
-Payload:
-{
-  "name": "Switch_20260219_220902_5f34f8d6",
-  "until_condition": null,
-  "default_action": {
-    "type": "uint",
-    "name": "DefaultAction",
-    "size": 8
-  }
-}
 
 +--------------------------------------------------------------------------------------+
-| [002] RESPONSE 201 POST /objects/21/switches                                         |
+| [002] RESPONSE 200 GET /switch_options                                               |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "id": 8,
-  "message": "Switch created"
+  "number_of_switch_options": 0,
+  "options": []
 }
-
-+--------------------------------------------------------------------------------------+
-| [003] REQUEST GET /switches/8/options                                                |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [003] RESPONSE 200 GET /switches/8/options                                           |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-[]
 
 +--------------------------------------------------------------------------------------+
 | SNAPSHOT Before                                                                      |
 +--------------------------------------------------------------------------------------+
-[]
+{
+  "number_of_switch_options": 0,
+  "options": []
+}
 
 +--------------------------------------------------------------------------------------+
-| [004] REQUEST POST /switches/8/options                                               |
+| [003] REQUEST POST /switch_options                                                   |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
   "value": "1",
-  "action_name": "OptionAction",
-  "action_type": "uint",
-  "action_size": 8
+  "action": 2
 }
 
 +--------------------------------------------------------------------------------------+
-| [004] RESPONSE 201 POST /switches/8/options                                          |
+| [003] RESPONSE 201 POST /switch_options                                              |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "id": 3,
-  "message": "Switch option added"
+  "option_id": 1
 }
 
 +--------------------------------------------------------------------------------------+
-| [005] REQUEST GET /switches/8/options                                                |
+| [004] REQUEST GET /switch_options/1                                                  |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [005] RESPONSE 200 GET /switches/8/options                                           |
+| [004] RESPONSE 200 GET /switch_options/1                                             |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
-[
-  {
-    "action_description": null,
-    "action_name": "OptionAction",
-    "action_notes": null,
-    "action_size": 8,
-    "action_type": "uint",
-    "element_type": null,
-    "id": 3,
-    "reference_scope": null,
-    "reference_type": null,
-    "until_condition": null,
-    "value": "1"
-  }
-]
+{
+  "action": 2,
+  "option_id": 1,
+  "value": "1"
+}
 
 +--------------------------------------------------------------------------------------+
-| SNAPSHOT After (verification)                                                        |
+| [005] REQUEST PUT /switch_options/1                                                  |
 +--------------------------------------------------------------------------------------+
-[
-  {
-    "action_description": null,
-    "action_name": "OptionAction",
-    "action_notes": null,
-    "action_size": 8,
-    "action_type": "uint",
-    "element_type": null,
-    "id": 3,
-    "reference_scope": null,
-    "reference_type": null,
-    "until_condition": null,
-    "value": "1"
-  }
-]
+Payload:
+{
+  "value": "2"
+}
 
 +--------------------------------------------------------------------------------------+
-| [006] REQUEST DELETE /switch-options/3                                               |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [006] RESPONSE 204 DELETE /switch-options/3                                          |
+| [005] RESPONSE 204 PUT /switch_options/1                                             |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
 
 +--------------------------------------------------------------------------------------+
-| [007] REQUEST DELETE /switches/8                                                     |
+| [006] REQUEST DELETE /switch_options/1                                               |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [007] RESPONSE 204 DELETE /switches/8                                                |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-+--------------------------------------------------------------------------------------+
-| [008] REQUEST DELETE /objects/21                                                     |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [008] RESPONSE 200 DELETE /objects/21                                                |
+| [006] RESPONSE 200 DELETE /switch_options/1                                          |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "impacted_parsers": []
-}
-
-================================================================================
-Demo: switches_download
-================================================================================
-
-================================================================================
-GET /switches/download
-================================================================================
-
-+--------------------------------------------------------------------------------------+
-| [001] REQUEST POST /objects                                                          |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "object_name": "Object_20260219_220902_6e4408b6",
-  "object_reference": "Demo object",
-  "object_note": "Demo note",
-  "log_independently": true,
-  "log_with_parent": false
+  "impacted_switches": []
 }
 
 +--------------------------------------------------------------------------------------+
-| [001] RESPONSE 201 POST /objects                                                     |
+| [007] REQUEST DELETE /switch_actions/2                                               |
++--------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------+
+| [007] RESPONSE 200 DELETE /switch_actions/2                                          |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "object_id": 22
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] REQUEST POST /objects/22/switches                                              |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "name": "Switch_20260219_220902_fcd4fba9",
-  "until_condition": null,
-  "default_action": {
-    "type": "uint",
-    "name": "DefaultAction",
-    "size": 8
-  }
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] RESPONSE 201 POST /objects/22/switches                                         |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "id": 9,
-  "message": "Switch created"
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] REQUEST GET /switches/download                                                 |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [003] RESPONSE 200 GET /switches/download                                            |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/zip
-Body:
-<320 bytes>
-Status: 200
-Bytes: 320
-
-+--------------------------------------------------------------------------------------+
-| [004] REQUEST DELETE /switches/9                                                     |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [004] RESPONSE 204 DELETE /switches/9                                                |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-+--------------------------------------------------------------------------------------+
-| [005] REQUEST DELETE /objects/22                                                     |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [005] RESPONSE 200 DELETE /objects/22                                                |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "impacted_parsers": []
-}
-
-================================================================================
-Demo: switches_item
-================================================================================
-
-================================================================================
-GET/PUT/DELETE /switches/<switch_id>
-================================================================================
-
-+--------------------------------------------------------------------------------------+
-| [001] REQUEST POST /objects                                                          |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "object_name": "Object_20260219_220902_2cf30cbd",
-  "object_reference": "Demo object",
-  "object_note": "Demo note",
-  "log_independently": true,
-  "log_with_parent": false
-}
-
-+--------------------------------------------------------------------------------------+
-| [001] RESPONSE 201 POST /objects                                                     |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "object_id": 23
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] REQUEST POST /objects/23/switches                                              |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "name": "Switch_20260219_220902_eeb19f66",
-  "until_condition": null,
-  "default_action": {
-    "type": "uint",
-    "name": "DefaultAction",
-    "size": 8
-  }
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] RESPONSE 201 POST /objects/23/switches                                         |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "id": 10,
-  "message": "Switch created"
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] REQUEST GET /switches/10                                                       |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [003] RESPONSE 200 GET /switches/10                                                  |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "default_action": {
-    "description": null,
-    "element_type": null,
-    "name": "DefaultAction",
-    "notes": null,
-    "reference_scope": null,
-    "reference_type": null,
-    "size": 8,
-    "type": "uint",
-    "until_condition": null
-  },
-  "id": 10,
-  "name": "Switch_20260219_220902_eeb19f66",
-  "object_id": 23,
-  "until_condition": null
-}
-
-+--------------------------------------------------------------------------------------+
-| [004] REQUEST PUT /switches/10                                                       |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "name": "UpdatedSwitch"
-}
-
-+--------------------------------------------------------------------------------------+
-| [004] RESPONSE 200 PUT /switches/10                                                  |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "message": "Switch updated"
-}
-
-+--------------------------------------------------------------------------------------+
-| [005] REQUEST GET /switches/10                                                       |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [005] RESPONSE 200 GET /switches/10                                                  |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "default_action": {
-    "description": null,
-    "element_type": null,
-    "name": "DefaultAction",
-    "notes": null,
-    "reference_scope": null,
-    "reference_type": null,
-    "size": 8,
-    "type": "uint",
-    "until_condition": null
-  },
-  "id": 10,
-  "name": "UpdatedSwitch",
-  "object_id": 23,
-  "until_condition": null
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT GET after update (verification)                                             |
-+--------------------------------------------------------------------------------------+
-{
-  "default_action": {
-    "description": null,
-    "element_type": null,
-    "name": "DefaultAction",
-    "notes": null,
-    "reference_scope": null,
-    "reference_type": null,
-    "size": 8,
-    "type": "uint",
-    "until_condition": null
-  },
-  "id": 10,
-  "name": "UpdatedSwitch",
-  "object_id": 23,
-  "until_condition": null
-}
-
-+--------------------------------------------------------------------------------------+
-| [006] REQUEST DELETE /switches/10                                                    |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [006] RESPONSE 204 DELETE /switches/10                                               |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-+--------------------------------------------------------------------------------------+
-| [007] REQUEST DELETE /objects/23                                                     |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [007] RESPONSE 200 DELETE /objects/23                                                |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "impacted_parsers": []
-}
-
-+--------------------------------------------------------------------------------------+
-| [008] REQUEST GET /switches/10                                                       |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [008] RESPONSE 404 GET /switches/10                                                  |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "error": "Switch not found"
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT After delete (verification)                                                 |
-+--------------------------------------------------------------------------------------+
-{
-  "error": "Switch not found"
+  "impacted_options": []
 }
 
 ================================================================================
@@ -9398,7 +5056,7 @@ Demo: switches_root
 ================================================================================
 
 ================================================================================
-GET /switches
+Switch endpoints
 ================================================================================
 
 +--------------------------------------------------------------------------------------+
@@ -9410,136 +5068,116 @@ GET /switches
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
-[]
+{
+  "number_of_switches": 0,
+  "switches": []
+}
 
 +--------------------------------------------------------------------------------------+
 | SNAPSHOT Before                                                                      |
 +--------------------------------------------------------------------------------------+
-[]
+{
+  "number_of_switches": 0,
+  "switches": []
+}
 
 +--------------------------------------------------------------------------------------+
-| [002] REQUEST POST /objects                                                          |
+| [002] REQUEST POST /switch_actions                                                   |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "object_name": "Object_20260219_220902_0d7629a8",
-  "object_reference": "Demo object",
-  "object_note": "Demo note",
-  "log_independently": true,
-  "log_with_parent": false
+  "action_name": "SwitchAction_20260223_203343_222ff90d",
+  "action_type": "uint",
+  "reference_type": "uint",
+  "scope": "general"
 }
 
 +--------------------------------------------------------------------------------------+
-| [002] RESPONSE 201 POST /objects                                                     |
+| [002] RESPONSE 201 POST /switch_actions                                              |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "object_id": 24
+  "action_id": 3
 }
 
 +--------------------------------------------------------------------------------------+
-| [003] REQUEST POST /objects/24/switches                                              |
+| [003] REQUEST POST /switch_options                                                   |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "name": "Switch_20260219_220902_4aa530ad",
-  "until_condition": null,
-  "default_action": {
-    "type": "uint",
-    "name": "DefaultAction",
-    "size": 8
-  }
+  "value": "1",
+  "action": 3
 }
 
 +--------------------------------------------------------------------------------------+
-| [003] RESPONSE 201 POST /objects/24/switches                                         |
+| [003] RESPONSE 201 POST /switch_options                                              |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "id": 11,
-  "message": "Switch created"
+  "option_id": 2
 }
 
 +--------------------------------------------------------------------------------------+
-| [004] REQUEST GET /switches                                                          |
+| [004] REQUEST POST /switches                                                         |
 +--------------------------------------------------------------------------------------+
+Payload:
+{
+  "name": "Switch_20260223_203343_82d73874",
+  "switch_options": [
+    2
+  ]
+}
 
 +--------------------------------------------------------------------------------------+
-| [004] RESPONSE 200 GET /switches                                                     |
+| [004] RESPONSE 201 POST /switches                                                    |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
-[
-  {
-    "configuration_id": null,
-    "default_action": {
-      "description": null,
-      "element_type": null,
-      "id": 11,
-      "name": "DefaultAction",
-      "notes": null,
-      "reference_scope": null,
-      "reference_type": null,
-      "size": 8,
-      "switch_id": 11,
-      "type": "uint",
-      "until_condition": null
-    },
-    "dependencies": [],
-    "id": 11,
-    "name": "Switch_20260219_220902_4aa530ad",
-    "object_id": 24,
-    "options": [],
-    "until_condition": null
-  }
-]
+{
+  "switch_id": 5
+}
 
 +--------------------------------------------------------------------------------------+
-| SNAPSHOT After (verification)                                                        |
-+--------------------------------------------------------------------------------------+
-[
-  {
-    "configuration_id": null,
-    "default_action": {
-      "description": null,
-      "element_type": null,
-      "id": 11,
-      "name": "DefaultAction",
-      "notes": null,
-      "reference_scope": null,
-      "reference_type": null,
-      "size": 8,
-      "switch_id": 11,
-      "type": "uint",
-      "until_condition": null
-    },
-    "dependencies": [],
-    "id": 11,
-    "name": "Switch_20260219_220902_4aa530ad",
-    "object_id": 24,
-    "options": [],
-    "until_condition": null
-  }
-]
-
-+--------------------------------------------------------------------------------------+
-| [005] REQUEST DELETE /switches/11                                                    |
+| [005] REQUEST GET /switches/5                                                        |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [005] RESPONSE 204 DELETE /switches/11                                               |
+| [005] RESPONSE 200 GET /switches/5                                                   |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "name": "Switch_20260223_203343_82d73874",
+  "switch_options": [
+    2
+  ]
+}
+
++--------------------------------------------------------------------------------------+
+| [006] REQUEST PUT /switches/5                                                        |
++--------------------------------------------------------------------------------------+
+Payload:
+{
+  "name": "UpdatedSwitch",
+  "switch_options": [
+    2
+  ]
+}
+
++--------------------------------------------------------------------------------------+
+| [006] RESPONSE 204 PUT /switches/5                                                   |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
 
 +--------------------------------------------------------------------------------------+
-| [006] REQUEST DELETE /objects/24                                                     |
+| [007] REQUEST DELETE /switches/5                                                     |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [006] RESPONSE 200 DELETE /objects/24                                                |
+| [007] RESPONSE 200 DELETE /switches/5                                                |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -9547,12 +5185,38 @@ Body:
   "impacted_parsers": []
 }
 
++--------------------------------------------------------------------------------------+
+| [008] REQUEST DELETE /switch_options/2                                               |
++--------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------+
+| [008] RESPONSE 200 DELETE /switch_options/2                                          |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "impacted_switches": []
+}
+
++--------------------------------------------------------------------------------------+
+| [009] REQUEST DELETE /switch_actions/3                                               |
++--------------------------------------------------------------------------------------+
+
++--------------------------------------------------------------------------------------+
+| [009] RESPONSE 200 DELETE /switch_actions/3                                          |
++--------------------------------------------------------------------------------------+
+Content-Type: application/json
+Body:
+{
+  "impacted_options": []
+}
+
 ================================================================================
-Demo: until_conditionals_item
+Demo: until_conditionals_root
 ================================================================================
 
 ================================================================================
-GET/POST/PUT/DELETE /object_fields/<field_id>/until_conditionals
+Until conditional endpoints
 ================================================================================
 
 +--------------------------------------------------------------------------------------+
@@ -9560,7 +5224,7 @@ GET/POST/PUT/DELETE /object_fields/<field_id>/until_conditionals
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "object_name": "Object_20260219_220902_599d7b9d",
+  "object_name": "Object_20260223_203343_d9f5ef08",
   "object_reference": "Demo object",
   "object_note": "Demo note",
   "log_independently": true,
@@ -9573,35 +5237,35 @@ Payload:
 Content-Type: application/json
 Body:
 {
-  "object_id": 25
+  "object_id": 10
 }
 
 +--------------------------------------------------------------------------------------+
-| [002] REQUEST POST /objects/25/fields                                                |
+| [002] REQUEST POST /objects/10/fields                                                |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
   "object_field_offset": 0,
-  "object_field_name": "Field_20260219_220902_c8a72e67",
+  "object_field_name": "Field_20260223_203343_bfdbd9e3",
   "object_field_type": "uint",
   "object_field_size": 8
 }
 
 +--------------------------------------------------------------------------------------+
-| [002] RESPONSE 201 POST /objects/25/fields                                           |
+| [002] RESPONSE 201 POST /objects/10/fields                                           |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "object_field_id": 10
+  "object_field_id": 6
 }
 
 +--------------------------------------------------------------------------------------+
-| [003] REQUEST GET /object_fields/10/until_conditionals                               |
+| [003] REQUEST GET /object_fields/6/until_conditionals                                |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [003] RESPONSE 200 GET /object_fields/10/until_conditionals                          |
+| [003] RESPONSE 200 GET /object_fields/6/until_conditionals                           |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -9619,7 +5283,7 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [004] REQUEST POST /object_fields/10/until_conditionals                              |
+| [004] REQUEST POST /until_conditionals                                               |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
@@ -9629,7 +5293,7 @@ Payload:
 }
 
 +--------------------------------------------------------------------------------------+
-| [004] RESPONSE 201 POST /object_fields/10/until_conditionals                         |
+| [004] RESPONSE 201 POST /until_conditionals                                          |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -9638,11 +5302,25 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [005] REQUEST GET /object_fields/10/until_conditionals                               |
+| [005] REQUEST PUT /object_fields/6/until_conditionals                                |
++--------------------------------------------------------------------------------------+
+Payload:
+{
+  "until_conditional_id": 1
+}
+
++--------------------------------------------------------------------------------------+
+| [005] RESPONSE 204 PUT /object_fields/6/until_conditionals                           |
++--------------------------------------------------------------------------------------+
+Content-Type: text/html; charset=utf-8
+Body: (empty)
+
++--------------------------------------------------------------------------------------+
+| [006] REQUEST GET /object_fields/6/until_conditionals                                |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [005] RESPONSE 200 GET /object_fields/10/until_conditionals                          |
+| [006] RESPONSE 200 GET /object_fields/6/until_conditionals                           |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -9674,7 +5352,21 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [006] REQUEST POST /until_conditionals                                               |
+| [007] REQUEST DELETE /object_fields/6/until_conditionals                             |
++--------------------------------------------------------------------------------------+
+Payload:
+{
+  "until_conditional_id": 1
+}
+
++--------------------------------------------------------------------------------------+
+| [007] RESPONSE 204 DELETE /object_fields/6/until_conditionals                        |
++--------------------------------------------------------------------------------------+
+Content-Type: text/html; charset=utf-8
+Body: (empty)
+
++--------------------------------------------------------------------------------------+
+| [008] REQUEST POST /object_fields/6/until_conditionals                               |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
@@ -9684,60 +5376,13 @@ Payload:
 }
 
 +--------------------------------------------------------------------------------------+
-| [006] RESPONSE 201 POST /until_conditionals                                          |
+| [008] RESPONSE 201 POST /object_fields/6/until_conditionals                          |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
   "until_conditional_id": 2
 }
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT POST /until_conditionals                                                    |
-+--------------------------------------------------------------------------------------+
-{
-  "until_conditional_id": 2
-}
-
-+--------------------------------------------------------------------------------------+
-| [007] REQUEST GET /until_conditionals/2                                              |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [007] RESPONSE 200 GET /until_conditionals/2                                         |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "condition_type": "size",
-  "indicator": "length",
-  "minus": 1,
-  "until_conditional_id": 2
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT GET /until_conditionals/<id>                                                |
-+--------------------------------------------------------------------------------------+
-{
-  "condition_type": "size",
-  "indicator": "length",
-  "minus": 1,
-  "until_conditional_id": 2
-}
-
-+--------------------------------------------------------------------------------------+
-| [008] REQUEST PUT /until_conditionals/2                                              |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "minus": 2
-}
-
-+--------------------------------------------------------------------------------------+
-| [008] RESPONSE 204 PUT /until_conditionals/2                                         |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
 
 +--------------------------------------------------------------------------------------+
 | [009] REQUEST GET /until_conditionals/2                                              |
@@ -9751,138 +5396,41 @@ Body:
 {
   "condition_type": "size",
   "indicator": "length",
-  "minus": 2,
+  "minus": 1,
   "until_conditional_id": 2
 }
 
 +--------------------------------------------------------------------------------------+
-| SNAPSHOT After update (verification)                                                 |
+| SNAPSHOT Attached                                                                    |
 +--------------------------------------------------------------------------------------+
 {
   "condition_type": "size",
   "indicator": "length",
-  "minus": 2,
+  "minus": 1,
   "until_conditional_id": 2
 }
 
 +--------------------------------------------------------------------------------------+
-| [010] REQUEST PUT /object_fields/10/until_conditionals                               |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "until_conditional_id": 2
-}
-
-+--------------------------------------------------------------------------------------+
-| [010] RESPONSE 204 PUT /object_fields/10/until_conditionals                          |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-+--------------------------------------------------------------------------------------+
-| [011] REQUEST GET /object_fields/10/until_conditionals                               |
+| [010] REQUEST DELETE /until_conditionals/2                                           |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [011] RESPONSE 200 GET /object_fields/10/until_conditionals                          |
+| [010] RESPONSE 200 DELETE /until_conditionals/2                                      |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "number_of_until_conditionals": 2,
-  "until_conditionals": [
-    {
-      "condition_type": "size",
-      "indicator": "length",
-      "minus": 1,
-      "until_conditional_id": 1
-    },
-    {
-      "condition_type": "size",
-      "indicator": "length",
-      "minus": 2,
-      "until_conditional_id": 2
-    }
+  "impacted_object_fields": [
+    6
   ]
 }
 
 +--------------------------------------------------------------------------------------+
-| SNAPSHOT After associate (verification)                                              |
-+--------------------------------------------------------------------------------------+
-{
-  "number_of_until_conditionals": 2,
-  "until_conditionals": [
-    {
-      "condition_type": "size",
-      "indicator": "length",
-      "minus": 1,
-      "until_conditional_id": 1
-    },
-    {
-      "condition_type": "size",
-      "indicator": "length",
-      "minus": 2,
-      "until_conditional_id": 2
-    }
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [012] REQUEST DELETE /object_fields/10/until_conditionals                            |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "until_conditional_id": 2
-}
-
-+--------------------------------------------------------------------------------------+
-| [012] RESPONSE 204 DELETE /object_fields/10/until_conditionals                       |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-+--------------------------------------------------------------------------------------+
-| [013] REQUEST GET /object_fields/10/until_conditionals                               |
+| [011] REQUEST DELETE /until_conditionals/1                                           |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [013] RESPONSE 200 GET /object_fields/10/until_conditionals                          |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "number_of_until_conditionals": 1,
-  "until_conditionals": [
-    {
-      "condition_type": "size",
-      "indicator": "length",
-      "minus": 1,
-      "until_conditional_id": 1
-    }
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT After disassociate (verification)                                           |
-+--------------------------------------------------------------------------------------+
-{
-  "number_of_until_conditionals": 1,
-  "until_conditionals": [
-    {
-      "condition_type": "size",
-      "indicator": "length",
-      "minus": 1,
-      "until_conditional_id": 1
-    }
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [014] REQUEST DELETE /until_conditionals/2                                           |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [014] RESPONSE 200 DELETE /until_conditionals/2                                      |
+| [011] RESPONSE 200 DELETE /until_conditionals/1                                      |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -9891,57 +5439,26 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| SNAPSHOT DELETE /until_conditionals                                                  |
-+--------------------------------------------------------------------------------------+
-{
-  "impacted_object_fields": []
-}
-
-+--------------------------------------------------------------------------------------+
-| [015] REQUEST DELETE /until_conditionals/1                                           |
+| [012] REQUEST DELETE /object_fields/6                                                |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [015] RESPONSE 200 DELETE /until_conditionals/1                                      |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "impacted_object_fields": [
-    10
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT DELETE created                                                              |
-+--------------------------------------------------------------------------------------+
-{
-  "impacted_object_fields": [
-    10
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [016] REQUEST DELETE /object_fields/10                                               |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [016] RESPONSE 200 DELETE /object_fields/10                                          |
+| [012] RESPONSE 200 DELETE /object_fields/6                                           |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
   "impacted_objects": [
-    25
+    10
   ]
 }
 
 +--------------------------------------------------------------------------------------+
-| [017] REQUEST DELETE /objects/25                                                     |
+| [013] REQUEST DELETE /objects/10                                                     |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [017] RESPONSE 200 DELETE /objects/25                                                |
+| [013] RESPONSE 200 DELETE /objects/10                                                |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -9954,40 +5471,15 @@ Demo: user_types_root
 ================================================================================
 
 ================================================================================
-GET/POST /user_types
+GET/POST/PUT/DELETE /user_types
 ================================================================================
 
 +--------------------------------------------------------------------------------------+
-| [001] REQUEST POST /configurations                                                   |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "parser_name": "Config_20260219_220902_03e4917a",
-  "entry_point": "parse_demo",
-  "uses_tcp_ip": true,
-  "uses_layer_2": false,
-  "uses_udp": false,
-  "scope": [
-    "general"
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [001] RESPONSE 201 POST /configurations                                              |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "id": 26,
-  "message": "Configuration 'Config_20260219_220902_03e4917a' created successfully."
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] REQUEST GET /user_types                                                        |
+| [001] REQUEST GET /user_types                                                        |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [002] RESPONSE 200 GET /user_types                                                   |
+| [001] RESPONSE 200 GET /user_types                                                   |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -10005,270 +5497,66 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [003] REQUEST POST /user_types                                                       |
+| [002] REQUEST POST /user_types                                                       |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "type_name": "UserType_20260219_220902_cf649165",
+  "type_name": "UserType_20260223_203343_9597ea31",
   "function_name": "fn",
-  "return_type": "uint",
-  "configuration_id": 26
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] RESPONSE 201 POST /user_types                                                  |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "user_type_id": 2
-}
-
-+--------------------------------------------------------------------------------------+
-| [004] REQUEST GET /user_types                                                        |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [004] RESPONSE 200 GET /user_types                                                   |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "number_of_objects": 1,
-  "user_types": [
-    {
-      "function_name": "fn",
-      "return_type": "uint",
-      "type_name": "UserType_20260219_220902_cf649165",
-      "user_type_id": 2
-    }
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT After (verification)                                                        |
-+--------------------------------------------------------------------------------------+
-{
-  "number_of_objects": 1,
-  "user_types": [
-    {
-      "function_name": "fn",
-      "return_type": "uint",
-      "type_name": "UserType_20260219_220902_cf649165",
-      "user_type_id": 2
-    }
-  ]
-}
-
-+--------------------------------------------------------------------------------------+
-| [005] REQUEST DELETE /configurations/Config_20260219_220902_03e4917a                 |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [005] RESPONSE 204 DELETE /configurations/Config_20260219_220902_03e4917a            |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-================================================================================
-Demo: usertypes_item
-================================================================================
-
-================================================================================
-GET/PUT/DELETE /usertypes/<id>
-================================================================================
-
-+--------------------------------------------------------------------------------------+
-| [001] REQUEST POST /usertypes                                                        |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "type_name": "LegacyType_20260219_220902_bc68065d",
-  "func_name": "legacy_fn",
   "return_type": "uint"
 }
 
 +--------------------------------------------------------------------------------------+
-| [001] RESPONSE 201 POST /usertypes                                                   |
+| [002] RESPONSE 201 POST /user_types                                                  |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "id": 3,
-  "message": "UserType 'LegacyType_20260219_220902_bc68065d' added successfully."
+  "user_type_id": 3
 }
 
 +--------------------------------------------------------------------------------------+
-| [002] REQUEST GET /usertypes/3                                                       |
+| [003] REQUEST GET /user_types/3                                                      |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [002] RESPONSE 200 GET /usertypes/3                                                  |
+| [003] RESPONSE 200 GET /user_types/3                                                 |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "id": 3,
+  "function_name": "fn",
   "return_type": "uint",
-  "type_name": "LegacyType_20260219_220902_bc68065d"
+  "type_name": "UserType_20260223_203343_9597ea31"
 }
 
 +--------------------------------------------------------------------------------------+
-| [003] REQUEST PUT /usertypes/3                                                       |
+| [004] REQUEST PUT /user_types/3                                                      |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
   "type_name": "UpdatedType",
-  "func_name": "updated_fn",
+  "function_name": "fn",
   "return_type": "uint"
 }
 
 +--------------------------------------------------------------------------------------+
-| [003] RESPONSE 204 PUT /usertypes/3                                                  |
+| [004] RESPONSE 204 PUT /user_types/3                                                 |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
 
 +--------------------------------------------------------------------------------------+
-| [004] REQUEST GET /usertypes/3                                                       |
+| [005] REQUEST DELETE /user_types/3                                                   |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [004] RESPONSE 200 GET /usertypes/3                                                  |
+| [005] RESPONSE 200 DELETE /user_types/3                                              |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
 {
-  "id": 3,
-  "return_type": "uint",
-  "type_name": "UpdatedType"
+  "impacted_parsers": []
 }
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT GET after update (verification)                                             |
-+--------------------------------------------------------------------------------------+
-{
-  "id": 3,
-  "return_type": "uint",
-  "type_name": "UpdatedType"
-}
-
-+--------------------------------------------------------------------------------------+
-| [005] REQUEST DELETE /usertypes/3                                                    |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [005] RESPONSE 204 DELETE /usertypes/3                                               |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
-
-+--------------------------------------------------------------------------------------+
-| [006] REQUEST GET /usertypes/3                                                       |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [006] RESPONSE 404 GET /usertypes/3                                                  |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body:
-<!doctype html>
-<html lang=en>
-<title>404 Not Found</title>
-<h1>Not Found</h1>
-<p>The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.</p>
-
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT After delete (verification)                                                 |
-+--------------------------------------------------------------------------------------+
-<!doctype html>
-<html lang=en>
-<title>404 Not Found</title>
-<h1>Not Found</h1>
-<p>The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.</p>
-
-
-================================================================================
-Demo: usertypes_root
-================================================================================
-
-================================================================================
-GET/POST /usertypes
-================================================================================
-
-+--------------------------------------------------------------------------------------+
-| [001] REQUEST GET /usertypes                                                         |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [001] RESPONSE 200 GET /usertypes                                                    |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-[]
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT Before                                                                      |
-+--------------------------------------------------------------------------------------+
-[]
-
-+--------------------------------------------------------------------------------------+
-| [002] REQUEST POST /usertypes                                                        |
-+--------------------------------------------------------------------------------------+
-Payload:
-{
-  "type_name": "LegacyType_20260219_220902_80950d79",
-  "func_name": "legacy_fn",
-  "return_type": "uint"
-}
-
-+--------------------------------------------------------------------------------------+
-| [002] RESPONSE 201 POST /usertypes                                                   |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-{
-  "id": 4,
-  "message": "UserType 'LegacyType_20260219_220902_80950d79' added successfully."
-}
-
-+--------------------------------------------------------------------------------------+
-| [003] REQUEST GET /usertypes                                                         |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [003] RESPONSE 200 GET /usertypes                                                    |
-+--------------------------------------------------------------------------------------+
-Content-Type: application/json
-Body:
-[
-  {
-    "id": 4,
-    "return_type": "uint",
-    "type_name": "LegacyType_20260219_220902_80950d79"
-  }
-]
-
-+--------------------------------------------------------------------------------------+
-| SNAPSHOT After (verification)                                                        |
-+--------------------------------------------------------------------------------------+
-[
-  {
-    "id": 4,
-    "return_type": "uint",
-    "type_name": "LegacyType_20260219_220902_80950d79"
-  }
-]
-
-+--------------------------------------------------------------------------------------+
-| [004] REQUEST DELETE /usertypes/4                                                    |
-+--------------------------------------------------------------------------------------+
-
-+--------------------------------------------------------------------------------------+
-| [004] RESPONSE 204 DELETE /usertypes/4                                               |
-+--------------------------------------------------------------------------------------+
-Content-Type: text/html; charset=utf-8
-Body: (empty)
 
 All demo endpoints completed successfully.

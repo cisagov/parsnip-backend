@@ -17,7 +17,7 @@ from serializers import (
     conditional_field_docx_dict,
     conditional_tuple_docx_dict,
     until_conditional_docx_dict,
-    impacted_parsers_for_configuration_id,
+    impacted_parsers_for_parser_id,
 )
 from validators import (
     validate_object_field_data,
@@ -241,15 +241,11 @@ def _apply_object_fields(obj: Object, field_ids):
 
 @objects_bp.route('/parsers/<string:parser_name>/objects', methods=['GET'])
 def list_objects_for_parser_docx(parser_name):
-    """List objects associated with a parser configuration."""
+    """List objects associated with a parser."""
     parser, error = _get_parser(parser_name)
     if error:
         return error
-
-    if parser.configuration_id is None:
-        objects = []
-    else:
-        objects = Object.query.filter_by(configuration_id=parser.configuration_id).all()
+    objects = Object.query.filter_by(parser_id=parser.id).all()
 
     return jsonify({
         "number_of_objects": len(objects),
@@ -259,13 +255,10 @@ def list_objects_for_parser_docx(parser_name):
 
 @objects_bp.route('/parsers/<string:parser_name>/objects', methods=['POST'])
 def add_object_to_parser_docx(parser_name):
-    """Create an object and associate it with the parser configuration."""
+    """Create an object and associate it with the parser."""
     parser, error = _get_parser(parser_name)
     if error:
         return error
-
-    if parser.configuration_id is None:
-        return jsonify({"error": "Parser has no configuration"}), 400
 
     data = _normalize_object_payload(request.get_json() or {})
     name = data.get("name")
@@ -273,7 +266,7 @@ def add_object_to_parser_docx(parser_name):
         return jsonify({"error": "object_name is required"}), 400
 
     obj = Object(
-        configuration_id=parser.configuration_id,
+        parser_id=parser.id,
         name=name,
         reference=data.get("reference"),
         note=data.get("note"),
@@ -296,13 +289,10 @@ def add_object_to_parser_docx(parser_name):
 
 @objects_bp.route('/parsers/<string:parser_name>/objects', methods=['PUT'])
 def associate_object_to_parser_docx(parser_name):
-    """Associate an existing object with the parser configuration."""
+    """Associate an existing object with the parser."""
     parser, error = _get_parser(parser_name)
     if error:
         return error
-
-    if parser.configuration_id is None:
-        return jsonify({"error": "Parser has no configuration"}), 400
 
     data = request.get_json() or {}
     object_id = data.get("object_id")
@@ -313,20 +303,17 @@ def associate_object_to_parser_docx(parser_name):
     if not obj:
         return jsonify({"error": "Object not found"}), 404
 
-    obj.configuration_id = parser.configuration_id
+    obj.parser_id = parser.id
     db.session.commit()
     return '', 204
 
 
 @objects_bp.route('/parsers/<string:parser_name>/objects', methods=['DELETE'])
 def disassociate_object_from_parser_docx(parser_name):
-    """Disassociate an object from the parser configuration."""
+    """Disassociate an object from the parser."""
     parser, error = _get_parser(parser_name)
     if error:
         return error
-
-    if parser.configuration_id is None:
-        return jsonify({"error": "Parser has no configuration"}), 400
 
     data = request.get_json() or {}
     object_id = data.get("object_id")
@@ -334,10 +321,10 @@ def disassociate_object_from_parser_docx(parser_name):
         return jsonify({"error": "object_id is required"}), 400
 
     obj = Object.query.get(object_id)
-    if not obj or obj.configuration_id != parser.configuration_id:
+    if not obj or obj.parser_id != parser.id:
         return jsonify({"error": "Object does not belong to this parser"}), 404
 
-    obj.configuration_id = None
+    obj.parser_id = None
     db.session.commit()
     return '', 204
 
@@ -360,6 +347,11 @@ def add_object():
     if not name or not isinstance(name, str):
         return jsonify({"error": "object_name is required"}), 400
 
+    if data.get("parser_id") is not None:
+        parser = Parser.query.get(data.get("parser_id"))
+        if not parser:
+            return jsonify({"error": "Parser not found"}), 404
+
     new_object = Object(
         name=name,
         reference=data.get('reference'),
@@ -368,7 +360,7 @@ def add_object():
         log_with_parent=data.get('log_with_parent', True),
         endianness=data.get('endianness'),
         scope=data.get('scope', 'general'),
-        configuration_id=data.get('configuration_id'),
+        parser_id=data.get('parser_id'),
     )
     db.session.add(new_object)
     db.session.flush()
@@ -413,6 +405,11 @@ def update_object(object_id):
         obj.endianness = data.get('endianness')
     if 'scope' in data:
         obj.scope = data.get('scope')
+    if data.get("parser_id") is not None:
+        parser = Parser.query.get(data.get("parser_id"))
+        if not parser:
+            return jsonify({"error": "Parser not found"}), 404
+        obj.parser_id = data.get("parser_id")
 
     apply_error = _apply_object_fields(obj, data.get("object_fields"))
     if apply_error:
@@ -430,7 +427,7 @@ def delete_object(object_id):
     if not obj:
         return jsonify({"error": "Object not found"}), 404
 
-    impacted = impacted_parsers_for_configuration_id(obj.configuration_id)
+    impacted = impacted_parsers_for_parser_id(obj.parser_id)
     db.session.delete(obj)
     db.session.commit()
     return jsonify({"impacted_parsers": impacted}), 200

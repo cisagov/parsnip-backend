@@ -18,6 +18,13 @@ def _create_configuration_and_parser():
     return config_id, parser_name
 
 
+def _create_parser():
+    parser_name = generate_unique_name("ImpactParser")
+    create_parser = requests.post(f"{BASE_URL}/parsers", json={"parser_name": parser_name})
+    assert create_parser.status_code == 201
+    return parser_name
+
+
 def test_delete_impacted_parsers_for_configuration_resources():
     config_id, parser_name = _create_configuration_and_parser()
 
@@ -145,7 +152,7 @@ def test_delete_impacted_enums_for_enumvalues():
 
 
 def test_delete_impacted_parsers_for_bitfields():
-    config_id, parser_name = _create_configuration_and_parser()
+    parser_name = _create_parser()
 
     create_bitfield = requests.post(
         f"{BASE_URL}/parsers/{parser_name}/bitfields",
@@ -158,7 +165,6 @@ def test_delete_impacted_parsers_for_bitfields():
     assert delete_bitfield.status_code == 200
     assert delete_bitfield.json()["impacted_parsers"] == [parser_name]
 
-    requests.delete(f"{BASE_URL}/parsers/{parser_name}/configuration")
     requests.delete(f"{BASE_URL}/parsers/{parser_name}")
 
 
@@ -187,7 +193,7 @@ def test_delete_impacted_bitfields_for_bitfield_fields():
 
 
 def test_delete_impacted_parsers_for_objects():
-    config_id, parser_name = _create_configuration_and_parser()
+    parser_name = _create_parser()
 
     object_data = TestData.get_object_data()
     create_object = requests.post(
@@ -201,7 +207,6 @@ def test_delete_impacted_parsers_for_objects():
     assert delete_object.status_code == 200
     assert delete_object.json()["impacted_parsers"] == [parser_name]
 
-    requests.delete(f"{BASE_URL}/parsers/{parser_name}/configuration")
     requests.delete(f"{BASE_URL}/parsers/{parser_name}")
 
 

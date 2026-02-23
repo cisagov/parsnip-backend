@@ -7,7 +7,7 @@
 #2 DONE 0.0s
 
 #3 [internal] load metadata for docker.io/library/python:3.9-slim
-#3 DONE 0.6s
+#3 DONE 0.8s
 
 #4 [internal] load .dockerignore
 #4 transferring context: 2B done
@@ -17,32 +17,32 @@
 #5 DONE 0.0s
 
 #6 [internal] load build context
-#6 transferring context: 57.22kB done
+#6 transferring context: 100.69kB done
 #6 DONE 0.0s
 
-#7 [3/7] WORKDIR /api
+#7 [2/7] RUN apt-get update && apt-get install -y     gcc     libpq-dev     python3-dev     build-essential     postgresql-client     && rm -rf /var/lib/apt/lists/*
 #7 CACHED
 
-#8 [5/7] ADD --chmod=755 api/entrypoint.sh /usr/local/bin/
+#8 [3/7] WORKDIR /api
 #8 CACHED
 
-#9 [4/7] COPY api/requirements.txt /tmp/requirements.txt
+#9 [5/7] ADD --chmod=755 api/entrypoint.sh /usr/local/bin/
 #9 CACHED
 
-#10 [2/7] RUN apt-get update && apt-get install -y     gcc     libpq-dev     python3-dev     build-essential     postgresql-client     && rm -rf /var/lib/apt/lists/*
+#10 [4/7] COPY api/requirements.txt /tmp/requirements.txt
 #10 CACHED
 
 #11 [6/7] RUN pip install --no-cache-dir -r /tmp/requirements.txt
 #11 CACHED
 
 #12 [7/7] COPY api/ .
-#12 DONE 0.0s
+#12 DONE 0.1s
 
 #13 exporting to image
 #13 exporting layers 0.0s done
-#13 writing image sha256:c2d63396588d9509c81f3f1c526a76a47b47d4b44ddd9da6477eb0d59ea340f0 done
+#13 writing image sha256:96fcdc8ba2901f6a071301279367ff4065603171bd8aa8d5b15407455e254ad2 done
 #13 naming to docker.io/library/parsnip-backend-api done
-#13 DONE 0.0s
+#13 DONE 0.1s
 
 #14 resolving provenance for metadata file
 #14 DONE 0.0s
@@ -98,5 +98,5 @@ test/roundtrip/test_switches_roundtrip.py .                              [ 93%]
 test/schema/test_core_schema.py .                                        [ 95%]
 test/test_docker_setup.py ..                                             [100%]
 
-============================== 46 passed in 4.27s ==============================
+============================== 46 passed in 4.57s ==============================
  Container parsnip-backend-api-1  Stopping

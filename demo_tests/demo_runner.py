@@ -11,6 +11,7 @@ from ._fixtures import (
     create_parser_with_configuration,
     create_enum,
     create_parser_enum,
+    create_enum_payload,
     delete_enum,
     create_enum_value,
     delete_enum_value,
@@ -430,6 +431,30 @@ def demo_enums_root(base_url: str) -> None:
         expected=204,
     )
     delete_enum(client, enum_id)
+
+    value_id_one, _ = create_enum_value(client)
+    value_id_two, _ = create_enum_value(client)
+    full_payload = create_enum_payload()
+    full_payload["enum_fields"] = [value_id_one, value_id_two]
+    full_create = client.post_json("/enums", full_payload, expected=201)
+    full_enum_id = full_create["enum_id"]
+    full_retrieved = client.get_json(f"/enums/{full_enum_id}")
+    show("With optional fields", full_retrieved)
+
+    minimal_seed = create_enum_payload()
+    minimal_payload = {
+        "enum_name": minimal_seed["enum_name"],
+        "enum_size": minimal_seed["enum_size"],
+    }
+    minimal_create = client.post_json("/enums", minimal_payload, expected=201)
+    minimal_enum_id = minimal_create["enum_id"]
+    minimal_retrieved = client.get_json(f"/enums/{minimal_enum_id}")
+    show("Without optional fields", minimal_retrieved)
+
+    delete_enum_value(client, value_id_one)
+    delete_enum_value(client, value_id_two)
+    delete_enum(client, full_enum_id)
+    delete_enum(client, minimal_enum_id)
 
 
 def demo_enumvalues_root(base_url: str) -> None:

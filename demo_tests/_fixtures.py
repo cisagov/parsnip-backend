@@ -42,7 +42,7 @@ def create_enum_payload() -> dict:
     return {
         "enum_name": unique_name("Enum"),
         "enum_reference": "Demo reference",
-        "enun_notes": "Demo notes",
+        "enum_notes": "Demo notes",
         "enum_size": 8,
         "enum_endianness": "little",
     }

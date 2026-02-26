@@ -19,7 +19,7 @@ class TestData:
         return {
             "enum_name": generate_unique_name("TestEnum"),
             "enum_reference": "Test enum reference",
-            "enun_notes": "Test enum note",
+            "enum_notes": "Test enum note",
             "enum_size": 8,
             "enum_endianness": "little"
         }

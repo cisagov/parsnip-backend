@@ -13,7 +13,7 @@ def _normalize_enum_payload(data):
     return {
         "name": data.get("enum_name") if "enum_name" in data else data.get("name"),
         "reference": data.get("enum_reference") if "enum_reference" in data else data.get("reference"),
-        "note": data.get("enun_notes") if "enun_notes" in data else data.get("enum_notes") if "enum_notes" in data else data.get("note"),
+        "note": data.get("enum_notes") if "enum_notes" in data else data.get("note"),
         "size": data.get("enum_size") if "enum_size" in data else data.get("size"),
         "endianness": data.get("enum_endianness") if "enum_endianness" in data else data.get("endianness"),
     }

@@ -103,7 +103,7 @@ def enum_docx_dict(enum: Enum) -> dict:
         "enum_id": enum.id,
         "enum_name": enum.name,
         "enum_reference": enum.reference,
-        "enun_notes": enum.note,
+        "enum_notes": enum.note,
         "enum_size": enum.size,
         "enum_endianness": enum.endianness,
         "enum_fields": [val.id for val in enum.values],

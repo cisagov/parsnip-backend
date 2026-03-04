@@ -245,7 +245,10 @@ def get_bitfield_fields(bitfield_id):
     bitfield = Bitfield.query.get(bitfield_id)
     if not bitfield:
         return jsonify({"error": "Bitfield not found"}), 404
-    return jsonify([bitfield_field_docx_dict(field) for field in bitfield.fields]), 200
+    return jsonify({
+        "num_bitfield_fields": len(bitfield.fields),
+        "bitfield_fields": [bitfield_field_docx_dict(field) for field in bitfield.fields],
+    }), 200
 
 
 @bitfields_bp.route('/bitfields/<int:bitfield_id>/bitfield_fields', methods=['POST'])

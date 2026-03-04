@@ -88,7 +88,9 @@ def test_bitfield_fields_endpoints():
 
     list_fields = requests.get(f"{BASE_URL}/bitfields/{bitfield_id}/bitfield_fields")
     assert list_fields.status_code == 200
-    assert any(f["bitfield_field_id"] == field_id for f in list_fields.json())
+    list_fields_payload = list_fields.json()
+    assert list_fields_payload["num_bitfield_fields"] == 1
+    assert any(f["bitfield_field_id"] == field_id for f in list_fields_payload["bitfield_fields"])
 
     disassociate = requests.delete(
         f"{BASE_URL}/bitfields/{bitfield_id}/bitfield_fields",
@@ -98,7 +100,9 @@ def test_bitfield_fields_endpoints():
 
     list_after = requests.get(f"{BASE_URL}/bitfields/{bitfield_id}/bitfield_fields")
     assert list_after.status_code == 200
-    assert all(f["bitfield_field_id"] != field_id for f in list_after.json())
+    list_after_payload = list_after.json()
+    assert list_after_payload["num_bitfield_fields"] == 0
+    assert all(f["bitfield_field_id"] != field_id for f in list_after_payload["bitfield_fields"])
 
     create_attached = requests.post(
         f"{BASE_URL}/bitfields/{bitfield_id}/bitfield_fields",

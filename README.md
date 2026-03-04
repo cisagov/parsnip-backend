@@ -67,6 +67,11 @@ pip install -r docs/requirements-docs.txt
 PYTHONPATH=api mkdocs serve -f mkdocs.yml
 ```
 
+Run docs + API + workbench runner together:
+```bash
+./scripts/run-docs-workbench.sh
+```
+
 ## Requirements
 - Python 3.9+
 - PostgreSQL 16

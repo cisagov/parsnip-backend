@@ -55,12 +55,21 @@ python3 -m demo_tests.endpoint_parsers_root
 BASE_URL=http://localhost:5000 python3 -m demo_tests.endpoint_enums_root
 ```
 
-Run the in-docs browser smoke test:
-1. Serve docs: `PYTHONPATH=api mkdocs serve -f mkdocs.yml`
-2. Open `http://127.0.0.1:8000/demo-workbench/`
-3. Use `Run Read-Only Smoke Test` or `Run Create/Delete Smoke Test`
+Run the docs workbench (recommended):
+```bash
+./scripts/run-docs-workbench.sh
+```
 
-Note: for browser-run tests, `CORS_ORIGINS` must include the docs origin.
+Then open:
+- `http://127.0.0.1:8000/demo-workbench/`
+
+This includes selectors for:
+- full demo suite
+- every endpoint demo
+- smoke checks
+- docs-formatting demo output
+- full pytest run
+- every collected individual pytest case
 
 **Inspect Docker logs**
 ```bash

@@ -57,10 +57,14 @@ See `docs/reference/api-reference.md` for the full canonical route, request, and
 **Request/Response Forms**
 See `docs/reference/request-response-forms.md` for copy-friendly JSON request/response payload forms.
 
-**Interactive Demo**
-See `docs/demo-workbench.md` for the browser-based smoke-test runner inside the docs.
+**Interactive Demo + Docs (one command)**
+```bash
+./scripts/run-docs-workbench.sh
+```
 
-**Docs Site**
+Open `http://127.0.0.1:8000/demo-workbench/` to run every demo endpoint and every pytest case from the docs UI.
+
+**Manual Docs Site**
 ```bash
 pip install -r docs/requirements-docs.txt
 PYTHONPATH=api mkdocs serve -f mkdocs.yml

@@ -1,88 +1,97 @@
 # Demo Workbench
 
-A browser-based smoke-test console for quickly verifying the API from inside the docs.
+Run every API demo and every pytest case from inside the docs UI.
 
-!!! info "When this is useful"
-    Use this page when you want a fast functional check without running the full pytest suite.
+## One Command Start
 
-## Before You Run
-
-1. Start the API:
+Use the launcher script (recommended):
 
 ```bash
-docker compose up -d --build
+./scripts/run-docs-workbench.sh
 ```
 
-2. Serve docs locally:
+What this script does:
+- Starts Docker services (`api` + `db`) with docs-safe CORS origins
+- Waits for API health (`GET /health`)
+- Creates/updates a local venv for docs + demo + test dependencies
+- Starts the local workbench runner service
+- Serves MkDocs locally
+- Cleans everything up on `Ctrl+C` (runner + Docker containers/volumes)
 
-```bash
-PYTHONPATH=api mkdocs serve -f mkdocs.yml
-```
-
-3. Open `http://127.0.0.1:8000/demo-workbench/`.
-
-!!! warning "CORS Requirement"
-    The browser can only call the API if `CORS_ORIGINS` allows the docs origin.
-
-    Example:
-
-    ```bash
-    CORS_ORIGINS=http://localhost:4200,http://127.0.0.1:8000,http://localhost:8000
-    ```
+Then open:
+- `http://127.0.0.1:8000/demo-workbench/`
 
 ## Interactive Runner
 
-<div id="demo-workbench">
+<div
+  id="demo-workbench"
+  data-default-runner-url="http://127.0.0.1:8765"
+  data-default-api-base-url="http://localhost:5000"
+>
   <div class="controls">
+    <div class="field">
+      <label for="demo-runner-url">Runner URL</label>
+      <input id="demo-runner-url" type="text" value="http://127.0.0.1:8765" />
+    </div>
     <div class="field">
       <label for="demo-api-base-url">API Base URL</label>
       <input id="demo-api-base-url" type="text" value="http://localhost:5000" />
     </div>
-    <button id="demo-run-readonly" type="button">Run Read-Only Smoke Test</button>
-    <button id="demo-run-write" type="button">Run Create/Delete Smoke Test</button>
-    <button id="demo-clear-results" type="button" class="secondary">Clear Results</button>
+    <div class="field">
+      <label for="demo-test-select">Test Selector</label>
+      <select id="demo-test-select"></select>
+    </div>
+  </div>
+  <div class="button-row">
+    <button id="demo-refresh-tests" type="button">Reload Tests</button>
+    <button id="demo-run-selected" type="button">Run Selected Test</button>
+    <button id="demo-clear-results" type="button" class="secondary">Clear History</button>
   </div>
   <div id="demo-summary" class="demo-summary info"></div>
-  <table>
-    <thead>
-      <tr>
-        <th>Check</th>
-        <th>Status</th>
-        <th>Time</th>
-        <th>Details</th>
-      </tr>
-    </thead>
-    <tbody id="demo-results-body"></tbody>
-  </table>
+
+  <div class="workbench-panels">
+    <div class="panel">
+      <h3>Run History</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Finished At</th>
+            <th>Test</th>
+            <th>Status</th>
+            <th>Duration</th>
+            <th>Exit</th>
+          </tr>
+        </thead>
+        <tbody id="demo-results-body"></tbody>
+      </table>
+    </div>
+
+    <div class="panel">
+      <h3 id="demo-output-title">Output</h3>
+      <pre id="demo-output" class="output-panel">No run yet.</pre>
+    </div>
+  </div>
 </div>
 
-## What Each Mode Does
+## What Is Included In The Selector
 
-=== "Read-Only Smoke Test"
+- Full demo suite (`demo:all`)
+- Every endpoint demo from `demo_tests.demo_runner.ENDPOINTS`
+- Read-only smoke checks
+- Create/delete smoke checks
+- Docs-formatting-specific output demo
+- Full pytest run (`pytest -q`)
+- Every collected individual pytest test node (`pytest --collect-only`)
 
-    Runs non-mutating checks:
+## Notes
 
-    - `GET /health`
-    - `GET /`
-    - `GET /parsers`
-    - `GET /enums`
-    - `GET /bitfields`
-    - `GET /objects`
-    - `GET /switches`
-    - `GET /dependencies`
+- The runner service executes test commands server-side and returns captured output to the page.
+- Click any row in `Run History` to view its output again.
+- If pytest collection fails, the summary banner reports it and you can inspect runner output in `/tmp/parsnip-docs-workbench-runner.log`.
 
-=== "Create/Delete Smoke Test"
+## Full Demo Transcript
 
-    Runs a minimal mutation lifecycle:
-
-    - `POST /parsers` with a unique parser name
-    - `GET /parsers/<parser_name>`
-    - `DELETE /parsers/<parser_name>`
-    - cleanup verification
-
-## Full Demo Run (Terminal)
-
-For the complete route walkthrough with request/response logs:
+To regenerate the full markdown transcript:
 
 ```bash
 python3 -m demo_tests.run_all > docs/demo-results.md

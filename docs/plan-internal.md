@@ -40,13 +40,15 @@ Bring all API routes, request fields, response fields, and naming conventions in
 - Documentation updated to canonical contract:
   - `docs/reference/api-reference.md` (full contract)
   - supporting index/model/validator pages now point to canonical reference.
+  - `docs/demo-workbench.md` now includes a runner-backed selector for every endpoint demo and every collected pytest case.
+  - `scripts/run-docs-workbench.sh` provides one-command docs/API/runner orchestration with clean shutdown.
 
 ## Verification
 
 - Automated tests: `59 passed`.
 - Docs build: `mkdocs build` succeeds.
 - Demo runner output regenerated in `docs/demo-results.md` against current routes.
-- Browser smoke-test page available at `docs/demo-workbench.md`.
+- Browser workbench now supports full test catalog + output inspection at `docs/demo-workbench.md`.
 
 ## Follow-up Guidance
 

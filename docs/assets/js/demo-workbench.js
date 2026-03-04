@@ -4,15 +4,31 @@
     return;
   }
 
-  const baseUrlInput = document.getElementById("demo-api-base-url");
-  const readOnlyBtn = document.getElementById("demo-run-readonly");
-  const writeBtn = document.getElementById("demo-run-write");
+  const runnerUrlInput = document.getElementById("demo-runner-url");
+  const apiBaseUrlInput = document.getElementById("demo-api-base-url");
+  const testSelect = document.getElementById("demo-test-select");
+  const refreshBtn = document.getElementById("demo-refresh-tests");
+  const runBtn = document.getElementById("demo-run-selected");
   const clearBtn = document.getElementById("demo-clear-results");
   const summary = document.getElementById("demo-summary");
-  const tbody = document.getElementById("demo-results-body");
+  const resultsBody = document.getElementById("demo-results-body");
+  const outputTitle = document.getElementById("demo-output-title");
+  const outputPanel = document.getElementById("demo-output");
+
+  const defaultRunnerUrl = root.dataset.defaultRunnerUrl || "http://127.0.0.1:8765";
+  const defaultApiBaseUrl = root.dataset.defaultApiBaseUrl || "http://localhost:5000";
+
+  runnerUrlInput.value = defaultRunnerUrl;
+  apiBaseUrlInput.value = defaultApiBaseUrl;
+
+  const history = [];
 
   function nowIso() {
     return new Date().toISOString();
+  }
+
+  function normalizeUrl(url) {
+    return (url || "").trim().replace(/\/$/, "");
   }
 
   function setSummary(message, kind) {
@@ -20,333 +36,250 @@
     summary.className = "demo-summary " + (kind || "info");
   }
 
-  function clearRows() {
-    while (tbody.firstChild) {
-      tbody.removeChild(tbody.firstChild);
+  function outputText(value) {
+    if (value === null || value === undefined) {
+      return "";
+    }
+    if (typeof value === "string") {
+      return value;
+    }
+    try {
+      return JSON.stringify(value, null, 2);
+    } catch (err) {
+      return String(value);
     }
   }
 
-  function appendRow(result) {
-    const tr = document.createElement("tr");
-    tr.className = result.ok ? "ok" : "fail";
-
-    const nameTd = document.createElement("td");
-    nameTd.textContent = result.name;
-
-    const statusTd = document.createElement("td");
-    statusTd.textContent = result.status;
-
-    const timeTd = document.createElement("td");
-    timeTd.textContent = result.ms + " ms";
-
-    const detailsTd = document.createElement("td");
-    detailsTd.textContent = result.details;
-
-    tr.appendChild(nameTd);
-    tr.appendChild(statusTd);
-    tr.appendChild(timeTd);
-    tr.appendChild(detailsTd);
-    tbody.appendChild(tr);
+  function clearChildren(node) {
+    while (node.firstChild) {
+      node.removeChild(node.firstChild);
+    }
   }
 
-  async function fetchJson(baseUrl, path, options) {
-    const controller = new AbortController();
-    const timeoutMs = 12000;
-    const timeout = setTimeout(function () {
-      controller.abort();
-    }, timeoutMs);
+  function renderSelectOptions(items) {
+    clearChildren(testSelect);
+    if (!items.length) {
+      const option = document.createElement("option");
+      option.value = "";
+      option.textContent = "No tests discovered";
+      testSelect.appendChild(option);
+      runBtn.disabled = true;
+      return;
+    }
+
+    runBtn.disabled = false;
+    const grouped = {};
+    const orderedGroups = [];
+
+    for (let i = 0; i < items.length; i += 1) {
+      const item = items[i];
+      const group = item.group || "Other";
+      if (!grouped[group]) {
+        grouped[group] = [];
+        orderedGroups.push(group);
+      }
+      grouped[group].push(item);
+    }
+
+    for (let i = 0; i < orderedGroups.length; i += 1) {
+      const groupName = orderedGroups[i];
+      const optgroup = document.createElement("optgroup");
+      optgroup.label = groupName;
+
+      const entries = grouped[groupName];
+      for (let j = 0; j < entries.length; j += 1) {
+        const item = entries[j];
+        const option = document.createElement("option");
+        option.value = item.id;
+        option.textContent = item.label;
+        optgroup.appendChild(option);
+      }
+
+      testSelect.appendChild(optgroup);
+    }
+  }
+
+  function renderOutput(entry) {
+    if (!entry) {
+      outputTitle.textContent = "Output";
+      outputPanel.textContent = "No run yet.";
+      return;
+    }
+
+    outputTitle.textContent = entry.label + " (" + entry.status + ")";
+    outputPanel.textContent = entry.output || "(no output)";
+  }
+
+  function appendHistoryRow(entry, index) {
+    const tr = document.createElement("tr");
+    tr.className = entry.ok ? "ok" : "fail";
+
+    const whenTd = document.createElement("td");
+    whenTd.textContent = entry.finishedAt;
+
+    const testTd = document.createElement("td");
+    testTd.textContent = entry.label;
+
+    const statusTd = document.createElement("td");
+    statusTd.textContent = entry.status;
+
+    const durationTd = document.createElement("td");
+    durationTd.textContent = entry.durationMs + " ms";
+
+    const codeTd = document.createElement("td");
+    codeTd.textContent = String(entry.exitCode);
+
+    tr.appendChild(whenTd);
+    tr.appendChild(testTd);
+    tr.appendChild(statusTd);
+    tr.appendChild(durationTd);
+    tr.appendChild(codeTd);
+
+    tr.addEventListener("click", function () {
+      renderOutput(history[index]);
+    });
+
+    resultsBody.insertBefore(tr, resultsBody.firstChild);
+  }
+
+  function clearHistory() {
+    history.length = 0;
+    clearChildren(resultsBody);
+    renderOutput(null);
+    setSummary("History cleared.", "info");
+  }
+
+  async function fetchJson(url, options) {
+    const response = await fetch(url, options || {});
+    const text = await response.text();
+
+    let data;
+    try {
+      data = text ? JSON.parse(text) : {};
+    } catch (err) {
+      data = { raw: text };
+    }
+
+    if (!response.ok) {
+      const detail = outputText(data);
+      throw new Error("HTTP " + response.status + " from " + url + "\n" + detail);
+    }
+
+    return data;
+  }
+
+  async function loadTests() {
+    const runnerUrl = normalizeUrl(runnerUrlInput.value);
+    if (!runnerUrl) {
+      setSummary("Runner URL is required.", "fail");
+      runBtn.disabled = true;
+      return;
+    }
+
+    setSummary("Loading test catalog from " + runnerUrl + " ...", "info");
+    runBtn.disabled = true;
 
     try {
-      const response = await fetch(baseUrl + path, {
-        method: (options && options.method) || "GET",
+      const data = await fetchJson(runnerUrl + "/endpoints");
+      const endpoints = Array.isArray(data.endpoints) ? data.endpoints : [];
+      renderSelectOptions(endpoints);
+
+      const count = typeof data.num_endpoints === "number" ? data.num_endpoints : endpoints.length;
+      const pytestCount = typeof data.num_pytest_cases === "number" ? data.num_pytest_cases : 0;
+
+      if (data.pytest_collect_error) {
+        setSummary(
+          "Loaded " + count + " selectable runs (pytest cases: " + pytestCount + "). Pytest collection reported an issue; details are in runner output.",
+          "warn"
+        );
+      } else {
+        setSummary("Loaded " + count + " selectable runs (pytest cases: " + pytestCount + ").", "ok");
+      }
+    } catch (err) {
+      runBtn.disabled = true;
+      const message = err && err.message ? err.message : String(err);
+      setSummary("Failed to load tests: " + message, "fail");
+    }
+  }
+
+  function selectedLabel() {
+    const selected = testSelect.options[testSelect.selectedIndex];
+    if (!selected) {
+      return "(no selection)";
+    }
+    return selected.textContent || selected.value;
+  }
+
+  async function runSelected() {
+    const runnerUrl = normalizeUrl(runnerUrlInput.value);
+    const apiBaseUrl = normalizeUrl(apiBaseUrlInput.value);
+    const id = testSelect.value;
+
+    if (!runnerUrl) {
+      setSummary("Runner URL is required.", "fail");
+      return;
+    }
+    if (!id) {
+      setSummary("Pick a test from the selector.", "fail");
+      return;
+    }
+
+    const label = selectedLabel();
+    setSummary("Running " + label + " ...", "info");
+    runBtn.disabled = true;
+
+    try {
+      const data = await fetchJson(runnerUrl + "/run", {
+        method: "POST",
         headers: {
           "Content-Type": "application/json"
         },
-        body: options && options.body ? JSON.stringify(options.body) : undefined,
-        signal: controller.signal
+        body: JSON.stringify({
+          id: id,
+          base_url: apiBaseUrl
+        })
       });
 
-      let data = null;
-      const contentType = response.headers.get("content-type") || "";
-      if (contentType.indexOf("application/json") >= 0) {
-        data = await response.json();
-      } else {
-        data = await response.text();
-      }
-
-      return {
-        status: response.status,
-        data: data
+      const entry = {
+        id: id,
+        label: label,
+        ok: !!data.ok,
+        status: data.ok ? "PASS" : "FAIL",
+        exitCode: typeof data.exit_code === "number" ? data.exit_code : -1,
+        durationMs: typeof data.duration_ms === "number" ? data.duration_ms : 0,
+        startedAt: data.started_at || nowIso(),
+        finishedAt: data.finished_at || nowIso(),
+        output: outputText(data.output)
       };
-    } finally {
-      clearTimeout(timeout);
-    }
-  }
 
-  function normalizeBaseUrl() {
-    const raw = (baseUrlInput.value || "").trim();
-    return raw.replace(/\/$/, "");
-  }
-
-  async function runChecks(checks, startedLabel) {
-    clearRows();
-    setSummary(startedLabel + " started at " + nowIso(), "info");
-
-    let passed = 0;
-    for (let i = 0; i < checks.length; i += 1) {
-      const check = checks[i];
-      const start = performance.now();
-      try {
-        const result = await check();
-        const ms = Math.round(performance.now() - start);
-        const row = {
-          name: result.name,
-          ok: !!result.ok,
-          status: result.ok ? "PASS" : "FAIL",
-          ms: ms,
-          details: result.details
-        };
-        if (row.ok) {
-          passed += 1;
-        }
-        appendRow(row);
-      } catch (err) {
-        const ms = Math.round(performance.now() - start);
-        const message = err && err.message ? err.message : String(err);
-        appendRow({
-          name: check.label,
-          ok: false,
-          status: "FAIL",
-          ms: ms,
-          details: message
-        });
-      }
-    }
-
-    const failed = checks.length - passed;
-    const level = failed === 0 ? "ok" : "fail";
-    setSummary(
-      startedLabel + " finished: " + passed + " passed, " + failed + " failed",
-      level
-    );
-  }
-
-  function readOnlyChecks(baseUrl) {
-    return [
-      {
-        label: "GET /health",
-        run: async function () {
-          const res = await fetchJson(baseUrl, "/health");
-          const ok = res.status === 200 && res.data && res.data.status === "ok";
-          return {
-            name: "GET /health",
-            ok: ok,
-            details: ok ? "status=ok" : "unexpected response"
-          };
-        }
-      },
-      {
-        label: "GET /",
-        run: async function () {
-          const res = await fetchJson(baseUrl, "/");
-          const ok = res.status === 200 && res.data && Array.isArray(res.data.try);
-          return {
-            name: "GET /",
-            ok: ok,
-            details: ok ? "index payload shape is valid" : "missing message/try fields"
-          };
-        }
-      },
-      {
-        label: "GET /parsers",
-        run: async function () {
-          const res = await fetchJson(baseUrl, "/parsers");
-          const ok = res.status === 200 && typeof res.data.num_parsers === "number" && Array.isArray(res.data.parsers);
-          return {
-            name: "GET /parsers",
-            ok: ok,
-            details: ok ? "num_parsers + parsers[]" : "invalid list envelope"
-          };
-        }
-      },
-      {
-        label: "GET /enums",
-        run: async function () {
-          const res = await fetchJson(baseUrl, "/enums");
-          const ok = res.status === 200 && typeof res.data.num_enums === "number" && Array.isArray(res.data.enums);
-          return {
-            name: "GET /enums",
-            ok: ok,
-            details: ok ? "num_enums + enums[]" : "invalid list envelope"
-          };
-        }
-      },
-      {
-        label: "GET /bitfields",
-        run: async function () {
-          const res = await fetchJson(baseUrl, "/bitfields");
-          const ok = res.status === 200 && typeof res.data.num_bitfields === "number" && Array.isArray(res.data.bitfields);
-          return {
-            name: "GET /bitfields",
-            ok: ok,
-            details: ok ? "num_bitfields + bitfields[]" : "invalid list envelope"
-          };
-        }
-      },
-      {
-        label: "GET /objects",
-        run: async function () {
-          const res = await fetchJson(baseUrl, "/objects");
-          const ok = res.status === 200 && typeof res.data.num_objects === "number" && Array.isArray(res.data.objects);
-          return {
-            name: "GET /objects",
-            ok: ok,
-            details: ok ? "num_objects + objects[]" : "invalid list envelope"
-          };
-        }
-      },
-      {
-        label: "GET /switches",
-        run: async function () {
-          const res = await fetchJson(baseUrl, "/switches");
-          const ok = res.status === 200 && typeof res.data.num_switches === "number" && Array.isArray(res.data.switches);
-          return {
-            name: "GET /switches",
-            ok: ok,
-            details: ok ? "num_switches + switches[]" : "invalid list envelope"
-          };
-        }
-      },
-      {
-        label: "GET /dependencies",
-        run: async function () {
-          const res = await fetchJson(baseUrl, "/dependencies");
-          const ok = res.status === 200 && typeof res.data.num_dependencies === "number" && Array.isArray(res.data.dependencies);
-          return {
-            name: "GET /dependencies",
-            ok: ok,
-            details: ok ? "num_dependencies + dependencies[]" : "invalid list envelope"
-          };
-        }
-      }
-    ].map(function (entry) {
-      return {
-        label: entry.label,
-        execute: entry.run
-      };
-    });
-  }
-
-  function writeChecks(baseUrl) {
-    const parserName = "DocsSmoke_" + Date.now();
-    let parserCreated = false;
-
-    return [
-      {
-        label: "POST /parsers",
-        execute: async function () {
-          const res = await fetchJson(baseUrl, "/parsers", {
-            method: "POST",
-            body: { parser_name: parserName }
-          });
-          const ok = res.status === 201 && typeof res.data.parser_id === "number";
-          parserCreated = ok;
-          return {
-            name: "POST /parsers",
-            ok: ok,
-            details: ok ? "created " + parserName : "create failed"
-          };
-        }
-      },
-      {
-        label: "GET /parsers/<name>",
-        execute: async function () {
-          const res = await fetchJson(baseUrl, "/parsers/" + encodeURIComponent(parserName));
-          const ok = res.status === 200 && res.data && res.data.parser_name === parserName;
-          return {
-            name: "GET /parsers/<name>",
-            ok: ok,
-            details: ok ? "retrieved created parser" : "missing parser"
-          };
-        }
-      },
-      {
-        label: "DELETE /parsers/<name>",
-        execute: async function () {
-          const res = await fetchJson(baseUrl, "/parsers/" + encodeURIComponent(parserName), {
-            method: "DELETE"
-          });
-          const ok = res.status === 204;
-          parserCreated = false;
-          return {
-            name: "DELETE /parsers/<name>",
-            ok: ok,
-            details: ok ? "deleted " + parserName : "delete failed"
-          };
-        }
-      },
-      {
-        label: "Cleanup check",
-        execute: async function () {
-          if (!parserCreated) {
-            return {
-              name: "Cleanup check",
-              ok: true,
-              details: "no extra cleanup needed"
-            };
-          }
-          const res = await fetchJson(baseUrl, "/parsers/" + encodeURIComponent(parserName), {
-            method: "DELETE"
-          });
-          const ok = res.status === 204 || res.status === 404;
-          return {
-            name: "Cleanup check",
-            ok: ok,
-            details: ok ? "cleanup applied" : "cleanup failed"
-          };
-        }
-      }
-    ];
-  }
-
-  async function executeReadOnly() {
-    const baseUrl = normalizeBaseUrl();
-    const checks = readOnlyChecks(baseUrl).map(function (item) {
-      const fn = item.execute;
-      fn.label = item.label;
-      return fn;
-    });
-    await runChecks(checks, "Read-only smoke test");
-  }
-
-  async function executeWrite() {
-    const baseUrl = normalizeBaseUrl();
-    const checks = writeChecks(baseUrl).map(function (item) {
-      const fn = item.execute;
-      fn.label = item.label;
-      return fn;
-    });
-    await runChecks(checks, "Create/delete smoke test");
-  }
-
-  readOnlyBtn.addEventListener("click", function () {
-    executeReadOnly().catch(function (err) {
+      history.push(entry);
+      appendHistoryRow(entry, history.length - 1);
+      renderOutput(entry);
+      setSummary(
+        "Finished " + label + " with status " + entry.status + " in " + entry.durationMs + " ms.",
+        entry.ok ? "ok" : "fail"
+      );
+    } catch (err) {
       const message = err && err.message ? err.message : String(err);
-      setSummary("Read-only smoke test crashed: " + message, "fail");
-    });
+      setSummary("Run failed: " + message, "fail");
+    } finally {
+      runBtn.disabled = false;
+    }
+  }
+
+  refreshBtn.addEventListener("click", function () {
+    loadTests();
   });
 
-  writeBtn.addEventListener("click", function () {
-    executeWrite().catch(function (err) {
-      const message = err && err.message ? err.message : String(err);
-      setSummary("Create/delete smoke test crashed: " + message, "fail");
-    });
+  runBtn.addEventListener("click", function () {
+    runSelected();
   });
 
   clearBtn.addEventListener("click", function () {
-    clearRows();
-    setSummary("No test run yet.", "info");
+    clearHistory();
   });
 
   setSummary("No test run yet.", "info");
+  renderOutput(null);
+  loadTests();
 })();

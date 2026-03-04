@@ -66,6 +66,19 @@ class CommandFailed(RuntimeError):
         self.exit_code = exit_code
 
 
+def to_markdown_html(markdown_text: str) -> str | None:
+    """Convert markdown to HTML when the markdown package is available."""
+    try:
+        import markdown
+    except ImportError:
+        return None
+
+    return markdown.markdown(
+        markdown_text,
+        extensions=["fenced_code", "tables", "sane_lists"],
+    )
+
+
 def run_callable(fn: Callable[[], None]) -> RunResult:
     out = io.StringIO()
     err = io.StringIO()
@@ -303,62 +316,86 @@ def run_create_delete_smoke(base_url: str) -> None:
             print(f"- cleanup DELETE /parsers/{parser_name}: status={cleanup_resp.status_code}")
 
 
-def run_docs_format_output(base_url: str) -> None:
+def _format_markdown_code_block(text: str, language: str = "text") -> str:
+    fence = "```"
+    while fence in text:
+        fence += "`"
+    return f"{fence}{language}\n{text}\n{fence}"
+
+
+def run_docs_format_output(base_url: str) -> RunResult:
     endpoint_names = sorted(ENDPOINTS.keys())
     total = len(endpoint_names)
     started = iso_now()
 
-    print("Docs Formatted Full Demo Output")
-    print("=" * 100)
-    print(f"Base URL: {base_url}")
-    print(f"Started at: {started}")
-    print(f"Total endpoint demos: {total}")
-    print("Format goal: readable in the docs workbench output panel with clear section boundaries.")
-
     failures: List[Tuple[str, str]] = []
     passed = 0
+    total_duration_ms = 0
+    lines: List[str] = []
+
+    lines.append("# Docs Workbench: Full Demo Output")
+    lines.append("")
+    lines.append("This run executes every endpoint demo and renders in markdown for in-doc reading.")
+    lines.append("")
+    lines.append("## Run Metadata")
+    lines.append("")
+    lines.append(f"- Base URL: `{base_url}`")
+    lines.append(f"- Started At: `{started}`")
+    lines.append(f"- Total Endpoint Demos: `{total}`")
+    lines.append("")
+    lines.append("## Demo Results")
 
     for index, endpoint_name in enumerate(endpoint_names, start=1):
         result = run_callable(lambda name=endpoint_name: run_endpoint(name, base_url=base_url))
+        total_duration_ms += result.duration_ms
+        status = "PASS" if result.ok else "FAIL"
+        endpoint_output = result.output.strip() or "(no output)"
 
-        section_prefix = f"[{index:02d}/{total:02d}] {endpoint_name}"
-        print("\n" + "#" * 100)
-        print(section_prefix)
-        print("#" * 100)
-        print(
-            f"Status: {'PASS' if result.ok else 'FAIL'} | Exit Code: {result.exit_code} | Duration: {result.duration_ms} ms"
-        )
-        print("-" * 100)
+        lines.append("")
+        lines.append(f"### [{index:02d}/{total:02d}] `{endpoint_name}`")
+        lines.append("")
+        lines.append(f"- Status: **{status}**")
+        lines.append(f"- Exit Code: `{result.exit_code}`")
+        lines.append(f"- Duration: `{result.duration_ms} ms`")
+        lines.append("")
+        lines.append(_format_markdown_code_block(endpoint_output, "text"))
 
-        endpoint_output = result.output.strip()
-        if endpoint_output:
-            print(endpoint_output)
-        else:
-            print("(no output)")
-
-        if result.ok:
-            passed += 1
-        else:
+        if not result.ok:
             failures.append((endpoint_name, "endpoint demo failed"))
+            continue
+        passed += 1
 
     finished = iso_now()
     failed = len(failures)
-    print("\n" + "=" * 100)
-    print("Docs Full Demo Summary")
-    print("=" * 100)
-    print(f"Started at: {started}")
-    print(f"Finished at: {finished}")
-    print(f"Passed: {passed}")
-    print(f"Failed: {failed}")
-    print(f"Total:  {total}")
+    lines.append("")
+    lines.append("## Summary")
+    lines.append("")
+    lines.append("| Metric | Value |")
+    lines.append("| --- | --- |")
+    lines.append(f"| Started At | `{started}` |")
+    lines.append(f"| Finished At | `{finished}` |")
+    lines.append(f"| Passed | `{passed}` |")
+    lines.append(f"| Failed | `{failed}` |")
+    lines.append(f"| Total | `{total}` |")
+    lines.append(f"| Total Duration | `{total_duration_ms} ms` |")
 
     if failures:
-        print("\nFailed demos:")
+        lines.append("")
+        lines.append("## Failed Demos")
+        lines.append("")
         for name, reason in failures:
-            print(f"- {name}: {reason}")
-        raise RuntimeError("One or more endpoint demos failed in docs formatted full demo run")
+            lines.append(f"- `{name}`: {reason}")
+    else:
+        lines.append("")
+        lines.append("All endpoint demos completed successfully.")
 
-    print("\nAll endpoint demos completed successfully.")
+    output = "\n".join(lines).strip() + "\n"
+    return RunResult(
+        ok=(failed == 0),
+        exit_code=0 if failed == 0 else 1,
+        output=truncate_output(output),
+        duration_ms=total_duration_ms,
+    )
 
 
 def run_pytest(args: List[str]) -> None:
@@ -449,45 +486,49 @@ class RunnerHandler(BaseHTTPRequestHandler):
             return
 
         started = iso_now()
+        output_format = "text"
+        output_html: str | None = None
 
-        def dispatch() -> None:
-            if test_id == "demo:all":
-                run_demo_all(base_url)
-                return
+        if test_id == "docs:format_output":
+            result = run_docs_format_output(base_url)
+            output_format = "markdown"
+            output_html = to_markdown_html(result.output)
+        else:
 
-            if test_id.startswith("demo:"):
-                endpoint_name = test_id.split(":", 1)[1]
-                if endpoint_name not in ENDPOINTS:
-                    raise RuntimeError(f"Unknown demo endpoint: {endpoint_name}")
-                run_endpoint(endpoint_name, base_url=base_url)
-                return
+            def dispatch() -> None:
+                if test_id == "demo:all":
+                    run_demo_all(base_url)
+                    return
 
-            if test_id == "checks:read_only_smoke":
-                run_read_only_smoke(base_url)
-                return
+                if test_id.startswith("demo:"):
+                    endpoint_name = test_id.split(":", 1)[1]
+                    if endpoint_name not in ENDPOINTS:
+                        raise RuntimeError(f"Unknown demo endpoint: {endpoint_name}")
+                    run_endpoint(endpoint_name, base_url=base_url)
+                    return
 
-            if test_id == "checks:create_delete_smoke":
-                run_create_delete_smoke(base_url)
-                return
+                if test_id == "checks:read_only_smoke":
+                    run_read_only_smoke(base_url)
+                    return
 
-            if test_id == "docs:format_output":
-                run_docs_format_output(base_url)
-                return
+                if test_id == "checks:create_delete_smoke":
+                    run_create_delete_smoke(base_url)
+                    return
 
-            if test_id == "pytest:full":
-                run_pytest_full()
-                return
+                if test_id == "pytest:full":
+                    run_pytest_full()
+                    return
 
-            if test_id.startswith("pytest:node:"):
-                node_id = test_id.removeprefix("pytest:node:")
-                if not node_id:
-                    raise RuntimeError("Missing pytest node id")
-                run_pytest_node(node_id)
-                return
+                if test_id.startswith("pytest:node:"):
+                    node_id = test_id.removeprefix("pytest:node:")
+                    if not node_id:
+                        raise RuntimeError("Missing pytest node id")
+                    run_pytest_node(node_id)
+                    return
 
-            raise RuntimeError(f"Unsupported test id: {test_id}")
+                raise RuntimeError(f"Unsupported test id: {test_id}")
 
-        result = run_callable(dispatch)
+            result = run_callable(dispatch)
         finished = iso_now()
         self._send_json(
             HTTPStatus.OK,
@@ -500,6 +541,8 @@ class RunnerHandler(BaseHTTPRequestHandler):
                 "exit_code": result.exit_code,
                 "duration_ms": result.duration_ms,
                 "output": result.output,
+                "output_format": output_format,
+                "output_html": output_html,
             },
         )
 

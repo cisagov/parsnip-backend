@@ -144,11 +144,81 @@
   min-height: 680px;
   max-height: 82vh;
   overflow: auto;
+  background: #fbfdff;
+}
+
+#demo-workbench .output-panel.output-text {
   font-size: 0.83rem;
   line-height: 1.4;
-  background: #fbfdff;
   white-space: pre-wrap;
   word-break: break-word;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+#demo-workbench .output-panel.output-markdown {
+  font-size: 0.92rem;
+  line-height: 1.45;
+  white-space: normal;
+}
+
+#demo-workbench .output-panel.output-markdown h1,
+#demo-workbench .output-panel.output-markdown h2,
+#demo-workbench .output-panel.output-markdown h3 {
+  margin-top: 0.85rem;
+  margin-bottom: 0.45rem;
+}
+
+#demo-workbench .output-panel.output-markdown h1 {
+  font-size: 1.25rem;
+}
+
+#demo-workbench .output-panel.output-markdown h2 {
+  font-size: 1.05rem;
+}
+
+#demo-workbench .output-panel.output-markdown h3 {
+  font-size: 0.96rem;
+}
+
+#demo-workbench .output-panel.output-markdown p,
+#demo-workbench .output-panel.output-markdown ul {
+  margin-top: 0.3rem;
+  margin-bottom: 0.6rem;
+}
+
+#demo-workbench .output-panel.output-markdown code {
+  background: rgba(12, 59, 96, 0.08);
+  border: 1px solid rgba(12, 59, 96, 0.14);
+  border-radius: 4px;
+  padding: 0.08rem 0.28rem;
+  font-size: 0.84em;
+}
+
+#demo-workbench .output-panel.output-markdown pre {
+  background: #f3f8fd;
+  border: 1px solid #d9e6f2;
+  border-radius: 8px;
+  padding: 0.6rem;
+  overflow: auto;
+  margin: 0.35rem 0 0.85rem;
+}
+
+#demo-workbench .output-panel.output-markdown pre code {
+  border: none;
+  background: transparent;
+  padding: 0;
+}
+
+#demo-workbench .output-panel.output-markdown table {
+  margin-top: 0.5rem;
+  margin-bottom: 0.7rem;
+  font-size: 0.86rem;
+}
+
+#demo-workbench .output-panel.output-markdown th,
+#demo-workbench .output-panel.output-markdown td {
+  border: 1px solid #dce7f2;
+  padding: 0.32rem 0.45rem;
 }
 
 @media (max-width: 920px) {

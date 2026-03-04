@@ -102,11 +102,22 @@
   function renderOutput(entry) {
     if (!entry) {
       outputTitle.textContent = "Output";
+      outputPanel.classList.remove("output-markdown");
+      outputPanel.classList.add("output-text");
       outputPanel.textContent = "No run yet.";
       return;
     }
 
     outputTitle.textContent = entry.label + " (" + entry.status + ")";
+    if (entry.outputFormat === "markdown" && entry.outputHtml) {
+      outputPanel.classList.remove("output-text");
+      outputPanel.classList.add("output-markdown");
+      outputPanel.innerHTML = entry.outputHtml;
+      return;
+    }
+
+    outputPanel.classList.remove("output-markdown");
+    outputPanel.classList.add("output-text");
     outputPanel.textContent = entry.output || "(no output)";
   }
 
@@ -249,7 +260,9 @@
         durationMs: typeof data.duration_ms === "number" ? data.duration_ms : 0,
         startedAt: data.started_at || nowIso(),
         finishedAt: data.finished_at || nowIso(),
-        output: outputText(data.output)
+        output: outputText(data.output),
+        outputFormat: data.output_format || "text",
+        outputHtml: typeof data.output_html === "string" ? data.output_html : ""
       };
 
       history.push(entry);

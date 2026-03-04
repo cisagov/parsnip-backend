@@ -68,7 +68,7 @@ Then open:
 
     <div class="panel">
       <h3 id="demo-output-title">Output</h3>
-      <pre id="demo-output" class="output-panel">No run yet.</pre>
+      <div id="demo-output" class="output-panel output-text">No run yet.</div>
     </div>
   </div>
 </div>
@@ -86,6 +86,7 @@ Then open:
 ## Notes
 
 - The runner service executes test commands server-side and returns captured output to the page.
+- `docs:format_output` is emitted as markdown and rendered as markdown in the output panel.
 - Click any row in `Run History` to view its output again.
 - If pytest collection fails, the summary banner reports it and you can inspect runner output in `/tmp/parsnip-docs-workbench-runner.log`.
 

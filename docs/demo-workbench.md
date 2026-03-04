@@ -1,44 +1,37 @@
-# Scalar Testing Workbench
+# Scalar Testing In Practice
 
-Run endpoint demos and pytest directly from the docs UI.
+Scalar Try-It is now the primary test surface for API validation.
 
-## Start
+## Start Docs
 
 ```bash
 ./scripts/parsnip.sh docs
 ```
 
+This startup flow:
+- starts API + DB
+- seeds example records for valid path/body defaults
+- generates `docs/openapi.json` with seeded defaults
+- serves Scalar docs
+
 Open:
-- `http://127.0.0.1:8000/#testing-workbench`
+- `http://127.0.0.1:8000/`
 
-## Selector Coverage
+## How To Test In Scalar
 
-The selector includes:
-- `demo:all`
-- every endpoint in `demo_tests.demo_runner.ENDPOINTS`
-- `checks:read_only_smoke`
-- `checks:create_delete_smoke`
-- `docs:format_output` (markdown-formatted full demo report, default)
-- `pytest:full`
-- every collected `pytest` node
+1. Open any endpoint.
+2. Click `Try it`.
+3. Use the prefilled path parameters/body.
+4. Execute.
 
-## Behavior
+Defaults are generated with:
+- required fields populated
+- optional fields omitted unless useful for clarity
+- seeded IDs for association/path endpoints
 
-- Runner service: `http://127.0.0.1:8765` by default
-- API URL: `http://localhost:5000` by default
-- Output panel renders markdown when a run reports `output_format=markdown`
-- Run history entries are clickable and restore prior output
+## Notes
 
-## Artifact Regeneration
+- Create endpoints use generated names to reduce collision risk.
+- If you delete seeded records during testing, regenerate state by restarting docs.
+- The full pytest/demo workflows remain available via `./scripts/parsnip.sh test`, `demo`, and `demo-markdown`.
 
-Classic transcript:
-
-```bash
-python3 -m demo_tests.run_all > docs/demo-results.md
-```
-
-Markdown transcript:
-
-```bash
-python3 -m demo_tests.run_all_markdown > docs/demo-results-formatted.md
-```

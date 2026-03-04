@@ -3,7 +3,7 @@
 Parsnip is a Flask + PostgreSQL backend for protocol parser configuration data, with:
 - a full REST API
 - a full pytest suite
-- Scalar API documentation with an integrated test/demo workbench
+- Scalar API documentation as the full docs surface
 
 ## One Command Entry Point
 
@@ -31,7 +31,7 @@ This opens an interactive menu that lets you run backend, tests, demos, and docs
 
 ## Scalar Docs (Primary Docs System)
 
-Start full docs workbench stack (recommended):
+Start full docs stack (recommended):
 
 ```bash
 ./scripts/parsnip.sh docs
@@ -41,15 +41,14 @@ This command:
 - starts Docker services (`api` + `db`) with docs-safe CORS
 - waits for API health
 - installs/updates Python dependencies in `.venv`
+- seeds docs example data for valid Try-It defaults
 - generates `docs/openapi.json`
-- starts the workbench runner service
 - serves Scalar docs locally
 - shuts down everything cleanly on `Ctrl+C`
 
 Then open:
 - `http://127.0.0.1:8000/` (full Scalar docs experience)
-- `http://127.0.0.1:8000/#api-reference`
-- `http://127.0.0.1:8000/#testing-workbench`
+- Everything (reference + guides + testing instructions) is rendered in Scalar on this page.
 
 Build static docs snapshot:
 

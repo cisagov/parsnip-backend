@@ -27,7 +27,7 @@ Direct commands:
 
 ## Scalar Docs
 
-Start local Scalar docs + workbench:
+Start local Scalar docs:
 
 ```bash
 ./scripts/parsnip.sh docs
@@ -35,8 +35,7 @@ Start local Scalar docs + workbench:
 
 Open:
 - `http://127.0.0.1:8000/`
-- `http://127.0.0.1:8000/#api-reference`
-- `http://127.0.0.1:8000/#testing-workbench`
+- Scalar is the full docs surface (API reference + embedded guides in intro markdown).
 
 Build static snapshot:
 

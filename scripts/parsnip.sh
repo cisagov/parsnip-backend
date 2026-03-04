@@ -130,7 +130,7 @@ Commands:
   test-list             List collected pytest node IDs
   demo                  Run classic demo transcript -> docs/demo-results.md
   demo-markdown         Run markdown-formatted full demo -> docs/demo-results-formatted.md
-  docs                  Start docs workbench (API + runner + Scalar docs)
+  docs                  Start docs stack (API + seeded examples + Scalar docs)
   docs-build            Build static Scalar docs site
 
 Examples:
@@ -155,7 +155,7 @@ Parsnip Command Menu
   7) Run one specific pytest test node
   8) Run demo transcript (plain)
   9) Run demo transcript (markdown-formatted)
- 10) Start docs workbench (Scalar)
+ 10) Start docs stack (Scalar)
  11) Build static docs (Scalar)
  12) Exit
 EOF

@@ -57,23 +57,19 @@ Artifacts:
 - `docs/demo-results.md`
 - `docs/demo-results-formatted.md`
 
-## Scalar Docs Workbench
+## Scalar Try-It Testing
 
 ```bash
 ./scripts/parsnip.sh docs
 ```
 
 Includes:
-- full endpoint demo suite
-- every individual endpoint demo
-- read-only smoke checks
-- create/delete smoke checks
-- docs-formatted full markdown demo report
-- full pytest run
-- every collected pytest node
+- prefilled path/body examples aligned to required fields
+- seeded IDs and parser names for scoped/association endpoints
+- request/response testing directly inside Scalar UI
 
 Open:
-- `http://127.0.0.1:8000/#testing-workbench`
+- `http://127.0.0.1:8000/`
 
 ## Static Docs Build
 

@@ -68,8 +68,8 @@ parsers_bp = Blueprint('parsers', __name__)
 def list_parsers():
     parsers = Parser.query.all()
     return jsonify({
-        "number_of_parsers": len(parsers),
-        "parsers_config": [parser_docx_dict(parser) for parser in parsers],
+        "num_parsers": len(parsers),
+        "parsers": [parser_docx_dict(parser) for parser in parsers],
     }), 200
 
 
@@ -128,8 +128,22 @@ def create_parser_with_name(parser_name):
     data = request.get_json() or {}
     if "parser_name" in data and data["parser_name"] != parser_name:
         return jsonify({"error": "parser_name in body must match URL"}), 400
-    data["parser_name"] = parser_name
-    return create_parser()
+
+    existing = Parser.query.filter_by(parser_name=parser_name).first()
+    if existing:
+        return jsonify({"error": "Parser already exists"}), 409
+
+    parser = Parser(parser_name=parser_name)
+    if "configuration_id" in data:
+        parser.configuration_id = data.get("configuration_id")
+
+    db.session.add(parser)
+    error = _associate_parser_resources(parser, data)
+    if error:
+        db.session.rollback()
+        return error
+    db.session.commit()
+    return jsonify({"parser_id": parser.id}), 201
 
 
 @parsers_bp.route('/parsers/<string:parser_name>', methods=['DELETE'])
@@ -170,15 +184,8 @@ def create_parser_configuration(parser_name):
 
     data = request.get_json() or {}
     data['parser_name'] = parser_name
-    if "uses_tcp" in data and "uses_tcp_ip" not in data:
-        data["uses_tcp_ip"] = data.get("uses_tcp")
-    if "port_tuple" in data and "port_tuples" not in data:
-        data["port_tuples"] = data.get("port_tuple")
-
-    data.setdefault('entry_point', '')
-    data.setdefault('uses_tcp_ip', True)
-    data.setdefault('uses_layer_2', False)
-    data.setdefault('uses_udp', False)
+    data.setdefault('port_tuple_ids', [])
+    data.setdefault('user_type_ids', [])
 
     error_response, error_code = validate_configuration_data(data)
     if error_response:
@@ -187,7 +194,7 @@ def create_parser_configuration(parser_name):
     config = Configuration(
         parser_name=parser_name,
         entry_point=data.get("entry_point", ""),
-        uses_tcp_ip=data.get("uses_tcp_ip", True),
+        uses_tcp_ip=data.get("uses_tcp", True),
         uses_layer_2=data.get("uses_layer_2", False),
         uses_udp=data.get("uses_udp", False),
         ethernet_protocol_number=data.get("ethernet_protocol_number"),
@@ -203,23 +210,23 @@ def create_parser_configuration(parser_name):
 
     parser.configuration_id = config.id
 
-    if "user_types" in data:
-        user_type_ids = data.get("user_types") or []
+    if "user_type_ids" in data:
+        user_type_ids = data.get("user_type_ids") or []
         if not isinstance(user_type_ids, list):
-            return jsonify({"error": "user_types must be a list"}), 400
+            return jsonify({"error": "user_type_ids must be a list"}), 400
         user_types = UserType.query.filter(UserType.id.in_(user_type_ids)).all() if user_type_ids else []
         if len(user_types) != len(user_type_ids):
-            return jsonify({"error": "One or more user_types not found"}), 404
+            return jsonify({"error": "One or more user_type_ids not found"}), 404
         for user_type in user_types:
             user_type.configuration_id = config.id
 
-    if "port_tuples" in data:
-        port_tuple_ids = data.get("port_tuples") or []
+    if "port_tuple_ids" in data:
+        port_tuple_ids = data.get("port_tuple_ids") or []
         if not isinstance(port_tuple_ids, list):
-            return jsonify({"error": "port_tuples must be a list"}), 400
+            return jsonify({"error": "port_tuple_ids must be a list"}), 400
         port_tuples = PortTuple.query.filter(PortTuple.id.in_(port_tuple_ids)).all() if port_tuple_ids else []
         if len(port_tuples) != len(port_tuple_ids):
-            return jsonify({"error": "One or more port_tuples not found"}), 404
+            return jsonify({"error": "One or more port_tuple_ids not found"}), 404
         for port_tuple in port_tuples:
             port_tuple.configuration_id = config.id
 
@@ -248,30 +255,26 @@ def update_parser_configuration(parser_name):
         return jsonify({"error": "Configuration not found"}), 404
 
     data = request.get_json() or {}
-    if "uses_tcp" in data and "uses_tcp_ip" not in data:
-        data["uses_tcp_ip"] = data.get("uses_tcp")
-    if "port_tuple" in data and "port_tuples" not in data:
-        data["port_tuples"] = data.get("port_tuple")
 
     error_response, error_code = validate_configuration_data({
         "parser_name": parser_name,
         "entry_point": data.get("entry_point", config.entry_point),
-        "uses_tcp_ip": data.get("uses_tcp_ip", config.uses_tcp_ip),
+        "uses_tcp": data.get("uses_tcp", config.uses_tcp_ip),
         "uses_layer_2": data.get("uses_layer_2", config.uses_layer_2),
         "uses_udp": data.get("uses_udp", config.uses_udp),
         "ethernet_protocol_number": data.get("ethernet_protocol_number", config.ethernet_protocol_number),
         "short_description": data.get("short_description", config.short_description),
         "long_description": data.get("long_description", config.long_description),
-        "port_tuples": data.get("port_tuples", []),
-        "user_types": data.get("user_types", []),
+        "port_tuple_ids": data.get("port_tuple_ids", [pt.id for pt in config.port_tuples]),
+        "user_type_ids": data.get("user_type_ids", [ut.id for ut in config.user_types]),
     })
     if error_response:
         return jsonify(error_response), error_code
 
     if "entry_point" in data:
         config.entry_point = data.get("entry_point")
-    if "uses_tcp_ip" in data:
-        config.uses_tcp_ip = data.get("uses_tcp_ip")
+    if "uses_tcp" in data:
+        config.uses_tcp_ip = data.get("uses_tcp")
     if "uses_layer_2" in data:
         config.uses_layer_2 = data.get("uses_layer_2")
     if "uses_udp" in data:
@@ -291,26 +294,26 @@ def update_parser_configuration(parser_name):
     if "version" in data:
         config.version = data.get("version")
 
-    if "user_types" in data:
-        user_type_ids = data.get("user_types") or []
+    if "user_type_ids" in data:
+        user_type_ids = data.get("user_type_ids") or []
         if not isinstance(user_type_ids, list):
-            return jsonify({"error": "user_types must be a list"}), 400
+            return jsonify({"error": "user_type_ids must be a list"}), 400
         user_types = UserType.query.filter(UserType.id.in_(user_type_ids)).all() if user_type_ids else []
         if len(user_types) != len(user_type_ids):
-            return jsonify({"error": "One or more user_types not found"}), 404
+            return jsonify({"error": "One or more user_type_ids not found"}), 404
         UserType.query.filter(UserType.configuration_id == config.id, ~UserType.id.in_(user_type_ids)).update(
             {"configuration_id": None}, synchronize_session=False
         )
         for user_type in user_types:
             user_type.configuration_id = config.id
 
-    if "port_tuples" in data:
-        port_tuple_ids = data.get("port_tuples") or []
+    if "port_tuple_ids" in data:
+        port_tuple_ids = data.get("port_tuple_ids") or []
         if not isinstance(port_tuple_ids, list):
-            return jsonify({"error": "port_tuples must be a list"}), 400
+            return jsonify({"error": "port_tuple_ids must be a list"}), 400
         port_tuples = PortTuple.query.filter(PortTuple.id.in_(port_tuple_ids)).all() if port_tuple_ids else []
         if len(port_tuples) != len(port_tuple_ids):
-            return jsonify({"error": "One or more port_tuples not found"}), 404
+            return jsonify({"error": "One or more port_tuple_ids not found"}), 404
         PortTuple.query.filter(PortTuple.configuration_id == config.id, ~PortTuple.id.in_(port_tuple_ids)).update(
             {"configuration_id": None}, synchronize_session=False
         )

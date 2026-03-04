@@ -39,10 +39,18 @@ def create_app(config_object=Config):
             "message": "Parsnip Parser Backend API",
             "try": [
                 "/enums",
+                "/enum_values",
                 "/bitfields",
                 "/objects",
                 "/switches",
-                "/parsers"
+                "/switch_options",
+                "/switch_actions",
+                "/dependencies",
+                "/parsers",
+                "/port_tuples",
+                "/scopes",
+                "/user_types",
+                "/copyright_entries",
             ],
         }), 200
 

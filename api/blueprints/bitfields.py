@@ -15,8 +15,6 @@ def _get_parser(parser_name: str):
 
 
 def _normalize_bitfield_payload(data: dict) -> dict:
-    if "bitfield_endianness" in data and "endianness" not in data:
-        data["endianness"] = data.get("bitfield_endianness")
     return data
 
 
@@ -40,11 +38,11 @@ def _apply_bitfield_fields(bitfield: Bitfield, field_ids):
     if field_ids is None:
         return None
     if not isinstance(field_ids, list):
-        return jsonify({"error": "bitfield_fields must be a list"}), 400
+        return jsonify({"error": "bitfield_field_ids must be a list"}), 400
 
     fields = BitfieldField.query.filter(BitfieldField.id.in_(field_ids)).all() if field_ids else []
     if len(fields) != len(field_ids):
-        return jsonify({"error": "One or more bitfield_fields not found"}), 404
+        return jsonify({"error": "One or more bitfield_field_ids not found"}), 404
 
     if field_ids:
         BitfieldField.query.filter(
@@ -99,12 +97,12 @@ def add_bitfield_to_parser(parser_name: str):
         bitfield_reference=data.get('bitfield_reference'),
         bitfield_note=data.get('bitfield_note'),
         bitfield_size=data['bitfield_size'],
-        endianness=data.get('endianness'),
+        endianness=data.get('bitfield_endianness'),
     )
     db.session.add(bitfield)
     db.session.flush()
 
-    apply_error = _apply_bitfield_fields(bitfield, data.get('bitfield_fields'))
+    apply_error = _apply_bitfield_fields(bitfield, data.get('bitfield_field_ids'))
     if apply_error:
         db.session.rollback()
         return apply_error
@@ -177,12 +175,12 @@ def add_bitfield():
         bitfield_reference=data.get('bitfield_reference'),
         bitfield_note=data.get('bitfield_note'),
         bitfield_size=data['bitfield_size'],
-        endianness=data.get('endianness'),
+        endianness=data.get('bitfield_endianness'),
     )
     db.session.add(bitfield)
     db.session.flush()
 
-    apply_error = _apply_bitfield_fields(bitfield, data.get('bitfield_fields'))
+    apply_error = _apply_bitfield_fields(bitfield, data.get('bitfield_field_ids'))
     if apply_error:
         db.session.rollback()
         return apply_error
@@ -196,10 +194,7 @@ def get_bitfield(bitfield_id):
     bitfield = Bitfield.query.get(bitfield_id)
     if not bitfield:
         return jsonify({"error": "Bitfield not found"}), 404
-    return jsonify({
-        "num_bitfields": 1,
-        "bitfields": [bitfield_docx_dict(bitfield, include_id=False)],
-    }), 200
+    return jsonify(bitfield_docx_dict(bitfield, include_id=True)), 200
 
 
 @bitfields_bp.route('/bitfields/<int:bitfield_id>', methods=['PUT'])
@@ -217,9 +212,9 @@ def update_bitfield(bitfield_id):
     bitfield.bitfield_reference = data.get('bitfield_reference')
     bitfield.bitfield_note = data.get('bitfield_note')
     bitfield.bitfield_size = data['bitfield_size']
-    bitfield.endianness = data.get('endianness')
+    bitfield.endianness = data.get('bitfield_endianness')
 
-    apply_error = _apply_bitfield_fields(bitfield, data.get('bitfield_fields'))
+    apply_error = _apply_bitfield_fields(bitfield, data.get('bitfield_field_ids'))
     if apply_error:
         db.session.rollback()
         return apply_error
@@ -237,7 +232,7 @@ def delete_bitfield(bitfield_id):
     impacted = impacted_parsers_for_parser_id(bitfield.parser_id)
     db.session.delete(bitfield)
     db.session.commit()
-    return jsonify({"impacted_parsers": impacted}), 200
+    return jsonify({"impacted_parser_names": impacted}), 200
 
 
 @bitfields_bp.route('/bitfields/<int:bitfield_id>/bitfield_fields', methods=['GET'])
@@ -325,7 +320,10 @@ def disassociate_bitfield_field(bitfield_id):
 @bitfields_bp.route('/bitfield_fields', methods=['GET'])
 def list_bitfield_fields():
     fields = BitfieldField.query.all()
-    return jsonify([bitfield_field_docx_dict(field) for field in fields]), 200
+    return jsonify({
+        "num_bitfield_fields": len(fields),
+        "bitfield_fields": [bitfield_field_docx_dict(field) for field in fields],
+    }), 200
 
 
 @bitfields_bp.route('/bitfield_fields', methods=['POST'])
@@ -360,7 +358,7 @@ def get_bitfield_field(field_id):
     field = BitfieldField.query.get(field_id)
     if not field:
         return jsonify({"error": "Bitfield field not found"}), 404
-    return jsonify(bitfield_field_docx_dict(field, include_id=False)), 200
+    return jsonify(bitfield_field_docx_dict(field, include_id=True)), 200
 
 
 @bitfields_bp.route('/bitfield_fields/<int:field_id>', methods=['PUT'])
@@ -403,4 +401,4 @@ def delete_bitfield_field(field_id):
 
     db.session.delete(field)
     db.session.commit()
-    return jsonify({"bitfields_impacted": impacted}), 200
+    return jsonify({"impacted_bitfield_ids": impacted}), 200

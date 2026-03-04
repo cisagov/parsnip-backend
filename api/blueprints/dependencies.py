@@ -32,7 +32,7 @@ def _get_object(object_id: int):
 def list_dependencies():
     deps = Dependency.query.all()
     return jsonify({
-        "number_of_dependencies": len(deps),
+        "num_dependencies": len(deps),
         "dependencies": [dependency_docx_dict(dep) for dep in deps],
     }), 200
 
@@ -125,12 +125,12 @@ def delete_dependency(dependency_id: int):
     db.session.delete(dep)
     db.session.commit()
     return jsonify({
-        "objects_impacted": objects_impacted,
-        "switches_impacted": switches_impacted,
+        "impacted_object_ids": objects_impacted,
+        "impacted_switch_ids": switches_impacted,
     }), 200
 
 
-@dependencies_bp.route('/dependencies/switch/<int:switch_id>', methods=['GET'])
+@dependencies_bp.route('/switches/<int:switch_id>/dependencies', methods=['GET'])
 def list_dependencies_for_switch(switch_id: int):
     switch, error = _get_switch(switch_id)
     if error:
@@ -138,12 +138,12 @@ def list_dependencies_for_switch(switch_id: int):
 
     deps = Dependency.query.filter_by(switch_id=switch.id).all()
     return jsonify({
-        "number_of_dependencies": len(deps),
+        "num_dependencies": len(deps),
         "dependencies": [dependency_docx_dict(dep) for dep in deps],
     }), 200
 
 
-@dependencies_bp.route('/dependencies/switch/<int:switch_id>', methods=['PUT'])
+@dependencies_bp.route('/switches/<int:switch_id>/dependencies', methods=['PUT'])
 def associate_dependency_with_switch(switch_id: int):
     switch, error = _get_switch(switch_id)
     if error:
@@ -163,7 +163,7 @@ def associate_dependency_with_switch(switch_id: int):
     return '', 204
 
 
-@dependencies_bp.route('/dependencies/switch/<int:switch_id>', methods=['DELETE'])
+@dependencies_bp.route('/switches/<int:switch_id>/dependencies', methods=['DELETE'])
 def disassociate_dependency_from_switch(switch_id: int):
     switch, error = _get_switch(switch_id)
     if error:
@@ -186,7 +186,7 @@ def disassociate_dependency_from_switch(switch_id: int):
     return '', 204
 
 
-@dependencies_bp.route('/dependencies/object/<int:object_id>', methods=['GET'])
+@dependencies_bp.route('/objects/<int:object_id>/dependencies', methods=['GET'])
 def list_dependencies_for_object(object_id: int):
     obj, error = _get_object(object_id)
     if error:
@@ -194,12 +194,12 @@ def list_dependencies_for_object(object_id: int):
 
     deps = Dependency.query.filter_by(object_id=obj.id).all()
     return jsonify({
-        "number_of_dependencies": len(deps),
+        "num_dependencies": len(deps),
         "dependencies": [dependency_docx_dict(dep) for dep in deps],
     }), 200
 
 
-@dependencies_bp.route('/dependencies/object/<int:object_id>', methods=['PUT'])
+@dependencies_bp.route('/objects/<int:object_id>/dependencies', methods=['PUT'])
 def associate_dependency_with_object(object_id: int):
     obj, error = _get_object(object_id)
     if error:
@@ -219,7 +219,7 @@ def associate_dependency_with_object(object_id: int):
     return '', 204
 
 
-@dependencies_bp.route('/dependencies/object/<int:object_id>', methods=['DELETE'])
+@dependencies_bp.route('/objects/<int:object_id>/dependencies', methods=['DELETE'])
 def disassociate_dependency_from_object(object_id: int):
     obj, error = _get_object(object_id)
     if error:

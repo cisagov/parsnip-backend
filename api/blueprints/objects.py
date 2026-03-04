@@ -53,25 +53,15 @@ def _normalize_object_payload(data: dict) -> dict:
 def _normalize_object_field_payload(data: dict) -> dict:
     mapping = {
         "object_field_offset": "offset",
-        "object_offset": "offset",
         "object_field_name": "name",
-        "object_name": "name",
         "object_field_description": "description",
-        "object_description": "description",
         "object_field_type": "type",
-        "object_type": "type",
         "object_field_size": "size",
-        "object_size": "size",
         "object_field_notes": "notes",
-        "object_notes": "notes",
         "object_field_reference_type": "reference_type",
-        "object_reference_type": "reference_type",
         "object_field_element_type": "element_type",
-        "object_element_type": "element_type",
         "object_field_reference_scope": "reference_scope",
-        "object_reference_scope": "reference_scope",
         "object_field_endianness": "endianness",
-        "object_endianness": "endianness",
     }
     for src, dest in mapping.items():
         if src in data and dest not in data:
@@ -128,7 +118,7 @@ def _apply_field_conditionals(field: ObjectField, conditional_ids):
     if conditional_ids is None:
         return None
     if not isinstance(conditional_ids, list):
-        return jsonify({"error": "conditional_field must be a list"}), 400
+        return jsonify({"error": "conditional_field_ids must be a list"}), 400
 
     conditionals = (
         ConditionalField.query.filter(ConditionalField.id.in_(conditional_ids)).all()
@@ -158,7 +148,7 @@ def _apply_field_until_conditionals(field: ObjectField, until_ids):
     if until_ids is None:
         return None
     if not isinstance(until_ids, list):
-        return jsonify({"error": "until_conditional must be a list"}), 400
+        return jsonify({"error": "until_conditional_ids must be a list"}), 400
 
     until_conditionals = (
         UntilConditional.query.filter(UntilConditional.id.in_(until_ids)).all()
@@ -188,7 +178,7 @@ def _apply_conditional_tuples(conditional_field: ConditionalField, tuple_ids):
     if tuple_ids is None:
         return None
     if not isinstance(tuple_ids, list):
-        return jsonify({"error": "conditional_tuples must be a list"}), 400
+        return jsonify({"error": "conditional_tuple_ids must be a list"}), 400
 
     tuples = (
         ConditionalTuple.query.filter(ConditionalTuple.id.in_(tuple_ids)).all()
@@ -196,7 +186,7 @@ def _apply_conditional_tuples(conditional_field: ConditionalField, tuple_ids):
         else []
     )
     if len(tuples) != len(tuple_ids):
-        return jsonify({"error": "One or more conditional_tuples not found"}), 404
+        return jsonify({"error": "One or more conditional_tuple_ids not found"}), 404
 
     if tuple_ids:
         ConditionalTuple.query.filter(
@@ -218,11 +208,11 @@ def _apply_object_fields(obj: Object, field_ids):
     if field_ids is None:
         return None
     if not isinstance(field_ids, list):
-        return jsonify({"error": "object_fields must be a list"}), 400
+        return jsonify({"error": "object_field_ids must be a list"}), 400
 
     fields = ObjectField.query.filter(ObjectField.id.in_(field_ids)).all() if field_ids else []
     if len(fields) != len(field_ids):
-        return jsonify({"error": "One or more object_fields not found"}), 404
+        return jsonify({"error": "One or more object_field_ids not found"}), 404
 
     if field_ids:
         ObjectField.query.filter(
@@ -246,7 +236,7 @@ def _apply_object_dependencies(obj: Object, dependency_ids):
     if obj.id is None:
         return jsonify({"error": "Object is required to associate dependencies"}), 400
     if not isinstance(dependency_ids, list):
-        return jsonify({"error": "dependency must be a list"}), 400
+        return jsonify({"error": "dependency_ids must be a list"}), 400
 
     deps = Dependency.query.filter(Dependency.id.in_(dependency_ids)).all() if dependency_ids else []
     if len(deps) != len(dependency_ids):
@@ -277,7 +267,7 @@ def list_objects_for_parser_docx(parser_name):
     objects = Object.query.filter_by(parser_id=parser.id).all()
 
     return jsonify({
-        "number_of_objects": len(objects),
+        "num_objects": len(objects),
         "objects": [object_docx_dict(obj) for obj in objects],
     }), 200
 
@@ -307,10 +297,17 @@ def add_object_to_parser_docx(parser_name):
     db.session.add(obj)
     db.session.flush()
 
-    apply_error = _apply_object_fields(obj, data.get("object_fields"))
+    apply_error = _apply_object_fields(obj, data.get("object_field_ids"))
     if apply_error:
         db.session.rollback()
         return apply_error
+
+    dependency_ids = data.get("dependency_ids")
+    if dependency_ids is not None:
+        apply_error = _apply_object_dependencies(obj, dependency_ids)
+        if apply_error:
+            db.session.rollback()
+            return apply_error
 
     db.session.commit()
     return jsonify({"object_id": obj.id}), 201
@@ -363,7 +360,7 @@ def get_objects():
     """List all objects globally (docx shape)."""
     objects = Object.query.all()
     return jsonify({
-        "number_of_objects": len(objects),
+        "num_objects": len(objects),
         "objects": [object_docx_dict(obj) for obj in objects],
     }), 200
 
@@ -386,12 +383,12 @@ def add_object():
     db.session.add(new_object)
     db.session.flush()
 
-    apply_error = _apply_object_fields(new_object, data.get("object_fields"))
+    apply_error = _apply_object_fields(new_object, data.get("object_field_ids"))
     if apply_error:
         db.session.rollback()
         return apply_error
 
-    dependency_ids = data.get("dependency")
+    dependency_ids = data.get("dependency_ids")
     if dependency_ids is not None:
         apply_error = _apply_object_dependencies(new_object, dependency_ids)
         if apply_error:
@@ -408,7 +405,7 @@ def get_object(object_id):
     obj = Object.query.get(object_id)
     if not obj:
         return jsonify({"error": "Object not found"}), 404
-    return jsonify(object_docx_dict(obj, include_id=False)), 200
+    return jsonify(object_docx_dict(obj, include_id=True)), 200
 
 
 @objects_bp.route('/objects/<int:object_id>', methods=['PUT'])
@@ -430,12 +427,12 @@ def update_object(object_id):
     if 'log_with_parent' in data:
         obj.log_with_parent = data.get('log_with_parent')
 
-    apply_error = _apply_object_fields(obj, data.get("object_fields"))
+    apply_error = _apply_object_fields(obj, data.get("object_field_ids"))
     if apply_error:
         db.session.rollback()
         return apply_error
 
-    dependency_ids = data.get("dependency")
+    dependency_ids = data.get("dependency_ids")
     if dependency_ids is not None:
         apply_error = _apply_object_dependencies(obj, dependency_ids)
         if apply_error:
@@ -456,9 +453,9 @@ def delete_object(object_id):
     impacted = impacted_parsers_for_parser_id(obj.parser_id)
     db.session.delete(obj)
     db.session.commit()
-    return jsonify({"impacted_parsers": impacted}), 200
+    return jsonify({"impacted_parser_names": impacted}), 200
 
-@objects_bp.route('/objects/<int:object_id>/fields', methods=['GET'])
+@objects_bp.route('/objects/<int:object_id>/object_fields', methods=['GET'])
 def list_object_fields(object_id):
     """List fields for a specific object (docx shape)."""
     obj = Object.query.get(object_id)
@@ -467,12 +464,12 @@ def list_object_fields(object_id):
 
     fields = ObjectField.query.filter_by(object_id=object_id).all()
     return jsonify({
-        "number_of_fields": len(fields),
-        "fields": [object_field_docx_dict(field) for field in fields],
+        "num_object_fields": len(fields),
+        "object_fields": [object_field_docx_dict(field) for field in fields],
     }), 200
 
 
-@objects_bp.route('/objects/<int:object_id>/fields', methods=['POST'])
+@objects_bp.route('/objects/<int:object_id>/object_fields', methods=['POST'])
 def add_object_field(object_id):
     """Add a field to an object by id. Returns docx response."""
     obj = Object.query.get(object_id)
@@ -484,10 +481,10 @@ def add_object_field(object_id):
     if error_response:
         return jsonify(error_response), error_code
 
-    input_ids = _extract_list_field(data, ["inputs", "field_inputs"])
-    conditional_ids = _extract_list_field(data, ["conditional_field", "conditional_fields"])
-    until_ids = _extract_list_field(data, ["until_conditional", "field_until_conditional"])
-    dependency_ids = data.get("dependency")
+    input_ids = _extract_list_field(data, ["input_ids"])
+    conditional_ids = _extract_list_field(data, ["conditional_field_ids"])
+    until_ids = _extract_list_field(data, ["until_conditional_ids"])
+    dependency_ids = data.get("dependency_ids")
 
     new_field = ObjectField(
         object_id=object_id,
@@ -528,7 +525,7 @@ def add_object_field(object_id):
     return jsonify({"object_field_id": new_field.id}), 201
 
 
-@objects_bp.route('/objects/<int:object_id>/fields', methods=['PUT'])
+@objects_bp.route('/objects/<int:object_id>/object_fields', methods=['PUT'])
 def associate_object_field(object_id):
     """Associate an existing object field with an object."""
     obj = Object.query.get(object_id)
@@ -549,7 +546,7 @@ def associate_object_field(object_id):
     return '', 204
 
 
-@objects_bp.route('/objects/<int:object_id>/fields', methods=['DELETE'])
+@objects_bp.route('/objects/<int:object_id>/object_fields', methods=['DELETE'])
 def disassociate_object_field(object_id):
     """Disassociate an object field from an object."""
     obj = Object.query.get(object_id)
@@ -574,8 +571,8 @@ def list_object_fields_global():
     """List all object fields (docx shape)."""
     fields = ObjectField.query.all()
     return jsonify({
-        "number_of_fields": len(fields),
-        "fields": [object_field_docx_dict(field) for field in fields],
+        "num_object_fields": len(fields),
+        "object_fields": [object_field_docx_dict(field) for field in fields],
     }), 200
 
 
@@ -587,10 +584,10 @@ def create_object_field_global():
     if error_response:
         return jsonify(error_response), error_code
 
-    input_ids = _extract_list_field(data, ["inputs", "field_inputs"])
-    conditional_ids = _extract_list_field(data, ["conditional_field", "conditional_fields"])
-    until_ids = _extract_list_field(data, ["until_conditional", "field_until_conditional"])
-    dependency_ids = data.get("dependency")
+    input_ids = _extract_list_field(data, ["input_ids"])
+    conditional_ids = _extract_list_field(data, ["conditional_field_ids"])
+    until_ids = _extract_list_field(data, ["until_conditional_ids"])
+    dependency_ids = data.get("dependency_ids")
 
     field = ObjectField(
         object_id=None,
@@ -652,9 +649,10 @@ def update_object_field(field_id):
     if error_response:
         return jsonify(error_response), error_code
 
-    input_ids = _extract_list_field(data, ["inputs", "field_inputs"])
-    conditional_ids = _extract_list_field(data, ["conditional_field", "conditional_fields"])
-    until_ids = _extract_list_field(data, ["until_conditional", "field_until_conditional"])
+    input_ids = _extract_list_field(data, ["input_ids"])
+    conditional_ids = _extract_list_field(data, ["conditional_field_ids"])
+    until_ids = _extract_list_field(data, ["until_conditional_ids"])
+    dependency_ids = data.get("dependency_ids")
 
     if 'offset' in data:
         field.offset = data['offset']
@@ -713,7 +711,7 @@ def delete_object_field(field_id):
 
     db.session.delete(field)
     db.session.commit()
-    return jsonify({"impacted_objects": impacted}), 200
+    return jsonify({"impacted_object_ids": impacted}), 200
 
 
 @objects_bp.route('/object_fields/<int:field_id>/inputs', methods=['GET'])
@@ -724,7 +722,7 @@ def list_inputs_for_field(field_id):
 
     inputs = Input.query.filter_by(object_field_id=field_id).all()
     return jsonify({
-        "number_of_inputs": len(inputs),
+        "num_inputs": len(inputs),
         "inputs": [input_docx_dict(item) for item in inputs],
     }), 200
 
@@ -794,7 +792,7 @@ def disassociate_input_from_field(field_id):
 def list_inputs():
     inputs = Input.query.all()
     return jsonify({
-        "number_of_inputs": len(inputs),
+        "num_inputs": len(inputs),
         "inputs": [input_docx_dict(item) for item in inputs],
     }), 200
 
@@ -859,7 +857,7 @@ def delete_input(input_id):
 
     db.session.delete(inp)
     db.session.commit()
-    return jsonify({"impacted_object_fields": impacted}), 200
+    return jsonify({"impacted_object_field_ids": impacted}), 200
 
 
 @objects_bp.route('/object_fields/<int:field_id>/until_conditionals', methods=['GET'])
@@ -870,7 +868,7 @@ def list_until_conditionals_for_field(field_id):
 
     entries = UntilConditional.query.filter_by(object_field_id=field_id).all()
     return jsonify({
-        "number_of_until_conditionals": len(entries),
+        "num_until_conditionals": len(entries),
         "until_conditionals": [until_conditional_docx_dict(entry) for entry in entries],
     }), 200
 
@@ -941,7 +939,7 @@ def disassociate_until_conditional_from_field(field_id):
 def list_until_conditionals():
     entries = UntilConditional.query.all()
     return jsonify({
-        "number_of_until_conditionals": len(entries),
+        "num_until_conditionals": len(entries),
         "until_conditionals": [until_conditional_docx_dict(entry) for entry in entries],
     }), 200
 
@@ -1011,7 +1009,7 @@ def delete_until_conditional(until_id):
 
     db.session.delete(entry)
     db.session.commit()
-    return jsonify({"impacted_object_fields": impacted}), 200
+    return jsonify({"impacted_object_field_ids": impacted}), 200
 
 
 @objects_bp.route('/object_fields/<int:field_id>/conditional_fields', methods=['GET'])
@@ -1022,7 +1020,7 @@ def list_conditional_fields_for_field(field_id):
 
     entries = ConditionalField.query.filter_by(object_field_id=field_id).all()
     return jsonify({
-        "number_of_conditional_fields": len(entries),
+        "num_conditional_fields": len(entries),
         "conditional_fields": [conditional_field_docx_dict(entry) for entry in entries],
     }), 200
 
@@ -1038,7 +1036,7 @@ def add_conditional_field_for_field(field_id):
     if error_response:
         return jsonify(error_response), error_code
 
-    tuple_ids = _extract_list_field(data, ["conditional_tuples"])
+    tuple_ids = _extract_list_field(data, ["conditional_tuple_ids"])
     entry = ConditionalField(
         conditional_and=data.get("conditional_and"),
         conditional_or=data.get("conditional_or"),
@@ -1100,7 +1098,7 @@ def disassociate_conditional_field_from_field(field_id):
 def list_conditional_fields():
     entries = ConditionalField.query.all()
     return jsonify({
-        "number_of_conditional_fields": len(entries),
+        "num_conditional_fields": len(entries),
         "conditional_fields": [conditional_field_docx_dict(entry) for entry in entries],
     }), 200
 
@@ -1118,7 +1116,7 @@ def create_conditional_field():
         if not field:
             return jsonify({"error": "Object field not found"}), 404
 
-    tuple_ids = _extract_list_field(data, ["conditional_tuples"])
+    tuple_ids = _extract_list_field(data, ["conditional_tuple_ids"])
     entry = ConditionalField(
         conditional_and=data.get("conditional_and"),
         conditional_or=data.get("conditional_or"),
@@ -1155,7 +1153,7 @@ def update_conditional_field(conditional_id):
     if error_response:
         return jsonify(error_response), error_code
 
-    tuple_ids = _extract_list_field(data, ["conditional_tuples"])
+    tuple_ids = _extract_list_field(data, ["conditional_tuple_ids"])
     if "conditional_and" in data:
         entry.conditional_and = data.get("conditional_and")
     if "conditional_or" in data:
@@ -1182,7 +1180,7 @@ def delete_conditional_field(conditional_id):
 
     db.session.delete(entry)
     db.session.commit()
-    return jsonify({"impacted_object_fields": impacted}), 200
+    return jsonify({"impacted_object_field_ids": impacted}), 200
 
 
 @objects_bp.route('/conditional_fields/<int:conditional_id>/conditional_tuples', methods=['GET'])
@@ -1193,7 +1191,7 @@ def list_conditional_tuples_for_field(conditional_id):
 
     tuples = ConditionalTuple.query.filter_by(conditional_field_id=conditional_id).all()
     return jsonify({
-        "number_of_conditional_tuples": len(tuples),
+        "num_conditional_tuples": len(tuples),
         "conditional_tuples": [conditional_tuple_docx_dict(item) for item in tuples],
     }), 200
 
@@ -1217,7 +1215,7 @@ def add_conditional_tuple_for_field(conditional_id):
     )
     db.session.add(tup)
     db.session.commit()
-    return jsonify({"tuple_id": tup.id}), 201
+    return jsonify({"conditional_tuple_id": tup.id}), 201
 
 
 @objects_bp.route('/conditional_fields/<int:conditional_id>/conditional_tuples', methods=['PUT'])
@@ -1227,9 +1225,9 @@ def associate_conditional_tuple_to_field(conditional_id):
         return jsonify({"error": "Conditional field not found"}), 404
 
     data = request.get_json() or {}
-    tuple_id = data.get("tuple_id")
+    tuple_id = data.get("conditional_tuple_id")
     if tuple_id is None:
-        return jsonify({"error": "tuple_id is required"}), 400
+        return jsonify({"error": "conditional_tuple_id is required"}), 400
 
     tup = ConditionalTuple.query.get(tuple_id)
     if not tup:
@@ -1247,9 +1245,9 @@ def disassociate_conditional_tuple_from_field(conditional_id):
         return jsonify({"error": "Conditional field not found"}), 404
 
     data = request.get_json() or {}
-    tuple_id = data.get("tuple_id")
+    tuple_id = data.get("conditional_tuple_id")
     if tuple_id is None:
-        return jsonify({"error": "tuple_id is required"}), 400
+        return jsonify({"error": "conditional_tuple_id is required"}), 400
 
     tup = ConditionalTuple.query.get(tuple_id)
     if not tup or tup.conditional_field_id != conditional_id:
@@ -1264,7 +1262,7 @@ def disassociate_conditional_tuple_from_field(conditional_id):
 def list_conditional_tuples():
     tuples = ConditionalTuple.query.all()
     return jsonify({
-        "number_of_conditional_tuples": len(tuples),
+        "num_conditional_tuples": len(tuples),
         "conditional_tuples": [conditional_tuple_docx_dict(item) for item in tuples],
     }), 200
 
@@ -1290,7 +1288,7 @@ def create_conditional_tuple():
     )
     db.session.add(tup)
     db.session.commit()
-    return jsonify({"tuple_id": tup.id}), 201
+    return jsonify({"conditional_tuple_id": tup.id}), 201
 
 
 @objects_bp.route('/conditional_tuples/<int:tuple_id>', methods=['GET'])
@@ -1334,4 +1332,4 @@ def delete_conditional_tuple(tuple_id):
 
     db.session.delete(tup)
     db.session.commit()
-    return jsonify({"impacted_conditionals": impacted}), 200
+    return jsonify({"impacted_conditional_field_ids": impacted}), 200

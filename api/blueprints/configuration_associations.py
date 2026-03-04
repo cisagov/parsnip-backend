@@ -21,31 +21,26 @@ def _get_configuration(configuration_id):
     return config, None
 
 
-@configuration_assoc_bp.route('/port_tuple', methods=['GET'])
+@configuration_assoc_bp.route('/port_tuples', methods=['GET'])
 def list_port_tuples():
     port_tuples = PortTuple.query.all()
     return jsonify({
-        "number_of_objects": len(port_tuples),
+        "num_port_tuples": len(port_tuples),
         "port_tuples": [port_tuple_docx_dict(pt) for pt in port_tuples],
     }), 200
 
 
-@configuration_assoc_bp.route('/port_tuple', methods=['POST'])
+@configuration_assoc_bp.route('/port_tuples', methods=['POST'])
 def create_port_tuple():
     data = request.get_json() or {}
-    # map docx keys if provided
-    if "tcp_or_udp" in data and "protocol" not in data:
-        data["protocol"] = data.get("tcp_or_udp")
-    if "number" in data and "port" not in data:
-        data["port"] = data.get("number")
 
     error_response, error_code = validate_porttuple_data(data)
     if error_response:
         return jsonify(error_response), error_code
 
     pt = PortTuple(
-        protocol=data.get("protocol"),
-        port=data.get("port"),
+        protocol=data.get("tcp_or_udp"),
+        port=data.get("number"),
         configuration_id=data.get("configuration_id"),
     )
     db.session.add(pt)
@@ -53,7 +48,7 @@ def create_port_tuple():
     return jsonify({"port_tuple_id": pt.id}), 201
 
 
-@configuration_assoc_bp.route('/port_tuple/<int:id>', methods=['GET'])
+@configuration_assoc_bp.route('/port_tuples/<int:id>', methods=['GET'])
 def get_port_tuple(id):
     pt = PortTuple.query.get(id)
     if not pt:
@@ -61,29 +56,25 @@ def get_port_tuple(id):
     return jsonify(port_tuple_docx_dict(pt)), 200
 
 
-@configuration_assoc_bp.route('/port_tuple/<int:id>', methods=['PUT'])
+@configuration_assoc_bp.route('/port_tuples/<int:id>', methods=['PUT'])
 def update_port_tuple(id):
     pt = PortTuple.query.get(id)
     if not pt:
         return jsonify({"error": "Port tuple not found"}), 404
 
     data = request.get_json() or {}
-    if "tcp_or_udp" in data and "protocol" not in data:
-        data["protocol"] = data.get("tcp_or_udp")
-    if "number" in data and "port" not in data:
-        data["port"] = data.get("number")
 
     error_response, error_code = validate_porttuple_data(data)
     if error_response:
         return jsonify(error_response), error_code
 
-    pt.protocol = data.get("protocol")
-    pt.port = data.get("port")
+    pt.protocol = data.get("tcp_or_udp")
+    pt.port = data.get("number")
     db.session.commit()
     return '', 204
 
 
-@configuration_assoc_bp.route('/port_tuple/<int:id>', methods=['DELETE'])
+@configuration_assoc_bp.route('/port_tuples/<int:id>', methods=['DELETE'])
 def delete_port_tuple(id):
     pt = PortTuple.query.get(id)
     if not pt:
@@ -92,14 +83,14 @@ def delete_port_tuple(id):
     impacted = impacted_parsers_for_configuration_id(pt.configuration_id)
     db.session.delete(pt)
     db.session.commit()
-    return jsonify({"impacted_parsers": impacted}), 200
+    return jsonify({"impacted_parser_names": impacted}), 200
 
 
 @configuration_assoc_bp.route('/scopes', methods=['GET'])
 def list_scopes():
     scopes = Scope.query.all()
     return jsonify({
-        "number_of_objects": len(scopes),
+        "num_scopes": len(scopes),
         "scopes": [scope_docx_dict(scope) for scope in scopes],
     }), 200
 
@@ -122,7 +113,7 @@ def get_scope(id):
     scope = Scope.query.get(id)
     if not scope:
         return jsonify({"error": "Scope not found"}), 404
-    return jsonify(scope_docx_dict(scope, include_id=False)), 200
+    return jsonify(scope_docx_dict(scope, include_id=True)), 200
 
 
 @configuration_assoc_bp.route('/scopes/<int:id>', methods=['PUT'])
@@ -148,14 +139,14 @@ def delete_scope(id):
     impacted = impacted_parsers_for_configuration_id(scope.configuration_id)
     db.session.delete(scope)
     db.session.commit()
-    return jsonify({"impacted_parsers": impacted}), 200
+    return jsonify({"impacted_parser_names": impacted}), 200
 
 
 @configuration_assoc_bp.route('/user_types', methods=['GET'])
 def list_user_types():
     user_types = UserType.query.all()
     return jsonify({
-        "number_of_objects": len(user_types),
+        "num_user_types": len(user_types),
         "user_types": [user_type_docx_dict(ut) for ut in user_types],
     }), 200
 
@@ -163,8 +154,6 @@ def list_user_types():
 @configuration_assoc_bp.route('/user_types', methods=['POST'])
 def create_user_type():
     data = request.get_json() or {}
-    if "function_name" in data and "func_name" not in data:
-        data["func_name"] = data.get("function_name")
 
     error_response, error_code = validate_usertype_data(data)
     if error_response:
@@ -172,7 +161,7 @@ def create_user_type():
 
     ut = UserType(
         type_name=data.get("type_name"),
-        func_name=data.get("func_name"),
+        func_name=data.get("function_name"),
         return_type=data.get("return_type"),
         configuration_id=data.get("configuration_id"),
     )
@@ -186,7 +175,7 @@ def get_user_type(id):
     user_type = UserType.query.get(id)
     if not user_type:
         return jsonify({"error": "User type not found"}), 404
-    return jsonify(user_type_docx_dict(user_type, include_id=False)), 200
+    return jsonify(user_type_docx_dict(user_type, include_id=True)), 200
 
 
 @configuration_assoc_bp.route('/user_types/<int:id>', methods=['PUT'])
@@ -196,16 +185,14 @@ def update_user_type(id):
         return jsonify({"error": "User type not found"}), 404
 
     data = request.get_json() or {}
-    if "function_name" in data and "func_name" not in data:
-        data["func_name"] = data.get("function_name")
 
     error_response, error_code = validate_usertype_data(data)
     if error_response:
         return jsonify(error_response), error_code
 
     user_type.type_name = data.get("type_name", user_type.type_name)
-    if "func_name" in data:
-        user_type.func_name = data.get("func_name")
+    if "function_name" in data:
+        user_type.func_name = data.get("function_name")
     if "return_type" in data:
         user_type.return_type = data.get("return_type")
     db.session.commit()
@@ -220,19 +207,19 @@ def delete_user_type(id):
     impacted = impacted_parsers_for_configuration_id(user_type.configuration_id)
     db.session.delete(user_type)
     db.session.commit()
-    return jsonify({"impacted_parsers": impacted}), 200
+    return jsonify({"impacted_parser_names": impacted}), 200
 
 
-@configuration_assoc_bp.route('/copyright', methods=['GET'])
+@configuration_assoc_bp.route('/copyright_entries', methods=['GET'])
 def list_copyright():
     entries = Copyright.query.all()
     return jsonify({
-        "number_of_objects": len(entries),
-        "copyright_values": [copyright_docx_dict(entry) for entry in entries],
+        "num_copyright_entries": len(entries),
+        "copyright_entries": [copyright_docx_dict(entry) for entry in entries],
     }), 200
 
 
-@configuration_assoc_bp.route('/copyright', methods=['POST'])
+@configuration_assoc_bp.route('/copyright_entries', methods=['POST'])
 def create_copyright():
     data = request.get_json() or {}
     required = ["copyright_holder_name", "copyright_contact_email", "license"]
@@ -251,7 +238,7 @@ def create_copyright():
     return jsonify({"copyright_id": entry.id}), 201
 
 
-@configuration_assoc_bp.route('/copyright/<int:id>', methods=['GET'])
+@configuration_assoc_bp.route('/copyright_entries/<int:id>', methods=['GET'])
 def get_copyright(id):
     entry = Copyright.query.get(id)
     if not entry:
@@ -259,7 +246,7 @@ def get_copyright(id):
     return jsonify(copyright_docx_dict(entry)), 200
 
 
-@configuration_assoc_bp.route('/copyright/<int:id>', methods=['PUT'])
+@configuration_assoc_bp.route('/copyright_entries/<int:id>', methods=['PUT'])
 def update_copyright(id):
     entry = Copyright.query.get(id)
     if not entry:
@@ -278,7 +265,7 @@ def update_copyright(id):
     return '', 204
 
 
-@configuration_assoc_bp.route('/copyright/<int:id>', methods=['DELETE'])
+@configuration_assoc_bp.route('/copyright_entries/<int:id>', methods=['DELETE'])
 def delete_copyright(id):
     entry = Copyright.query.get(id)
     if not entry:
@@ -287,10 +274,10 @@ def delete_copyright(id):
     impacted = impacted_parsers_for_configuration_id(entry.configuration_id)
     db.session.delete(entry)
     db.session.commit()
-    return jsonify({"impacted_parsers": impacted}), 200
+    return jsonify({"impacted_parser_names": impacted}), 200
 
 
-@configuration_assoc_bp.route('/configuration/<int:configuration_id>/port_tuple', methods=['GET'])
+@configuration_assoc_bp.route('/configurations/<int:configuration_id>/port_tuples', methods=['GET'])
 def list_configuration_port_tuples(configuration_id):
     config, error = _get_configuration(configuration_id)
     if error:
@@ -298,30 +285,26 @@ def list_configuration_port_tuples(configuration_id):
 
     port_tuples = config.port_tuples
     return jsonify({
-        "number_of_objects": len(port_tuples),
+        "num_port_tuples": len(port_tuples),
         "port_tuples": [port_tuple_docx_dict(pt) for pt in port_tuples],
     }), 200
 
 
-@configuration_assoc_bp.route('/configuration/<int:configuration_id>/port_tuple', methods=['POST'])
+@configuration_assoc_bp.route('/configurations/<int:configuration_id>/port_tuples', methods=['POST'])
 def add_configuration_port_tuple(configuration_id):
     config, error = _get_configuration(configuration_id)
     if error:
         return error
 
     data = request.get_json() or {}
-    if "tcp_or_udp" in data and "protocol" not in data:
-        data["protocol"] = data.get("tcp_or_udp")
-    if "number" in data and "port" not in data:
-        data["port"] = data.get("number")
 
     error_response, error_code = validate_porttuple_data(data)
     if error_response:
         return jsonify(error_response), error_code
 
     pt = PortTuple(
-        protocol=data.get("protocol"),
-        port=data.get("port"),
+        protocol=data.get("tcp_or_udp"),
+        port=data.get("number"),
         configuration_id=config.id,
     )
     db.session.add(pt)
@@ -329,7 +312,7 @@ def add_configuration_port_tuple(configuration_id):
     return jsonify({"port_tuple_id": pt.id}), 201
 
 
-@configuration_assoc_bp.route('/configuration/<int:configuration_id>/port_tuple', methods=['PUT'])
+@configuration_assoc_bp.route('/configurations/<int:configuration_id>/port_tuples', methods=['PUT'])
 def associate_configuration_port_tuple(configuration_id):
     config, error = _get_configuration(configuration_id)
     if error:
@@ -349,7 +332,7 @@ def associate_configuration_port_tuple(configuration_id):
     return '', 204
 
 
-@configuration_assoc_bp.route('/configuration/<int:configuration_id>/port_tuple', methods=['DELETE'])
+@configuration_assoc_bp.route('/configurations/<int:configuration_id>/port_tuples', methods=['DELETE'])
 def disassociate_configuration_port_tuple(configuration_id):
     config, error = _get_configuration(configuration_id)
     if error:
@@ -369,7 +352,7 @@ def disassociate_configuration_port_tuple(configuration_id):
     return '', 204
 
 
-@configuration_assoc_bp.route('/configuration/<int:configuration_id>/scope', methods=['GET'])
+@configuration_assoc_bp.route('/configurations/<int:configuration_id>/scopes', methods=['GET'])
 def list_configuration_scopes(configuration_id):
     config, error = _get_configuration(configuration_id)
     if error:
@@ -377,12 +360,12 @@ def list_configuration_scopes(configuration_id):
 
     scopes = config.scopes
     return jsonify({
-        "number_of_objects": len(scopes),
+        "num_scopes": len(scopes),
         "scopes": [scope_docx_dict(scope) for scope in scopes],
     }), 200
 
 
-@configuration_assoc_bp.route('/configuration/<int:configuration_id>/scope', methods=['POST'])
+@configuration_assoc_bp.route('/configurations/<int:configuration_id>/scopes', methods=['POST'])
 def add_configuration_scope(configuration_id):
     config, error = _get_configuration(configuration_id)
     if error:
@@ -399,7 +382,7 @@ def add_configuration_scope(configuration_id):
     return jsonify({"scope_id": scope.id}), 201
 
 
-@configuration_assoc_bp.route('/configuration/<int:configuration_id>/scope', methods=['PUT'])
+@configuration_assoc_bp.route('/configurations/<int:configuration_id>/scopes', methods=['PUT'])
 def associate_configuration_scope(configuration_id):
     config, error = _get_configuration(configuration_id)
     if error:
@@ -419,7 +402,7 @@ def associate_configuration_scope(configuration_id):
     return '', 204
 
 
-@configuration_assoc_bp.route('/configuration/<int:configuration_id>/scope', methods=['DELETE'])
+@configuration_assoc_bp.route('/configurations/<int:configuration_id>/scopes', methods=['DELETE'])
 def disassociate_configuration_scope(configuration_id):
     config, error = _get_configuration(configuration_id)
     if error:
@@ -439,7 +422,7 @@ def disassociate_configuration_scope(configuration_id):
     return '', 204
 
 
-@configuration_assoc_bp.route('/configuration/<int:configuration_id>/user_types', methods=['GET'])
+@configuration_assoc_bp.route('/configurations/<int:configuration_id>/user_types', methods=['GET'])
 def list_configuration_user_types(configuration_id):
     config, error = _get_configuration(configuration_id)
     if error:
@@ -447,20 +430,18 @@ def list_configuration_user_types(configuration_id):
 
     user_types = config.user_types
     return jsonify({
-        "number_of_objects": len(user_types),
+        "num_user_types": len(user_types),
         "user_types": [user_type_docx_dict(ut) for ut in user_types],
     }), 200
 
 
-@configuration_assoc_bp.route('/configuration/<int:configuration_id>/user_types', methods=['POST'])
+@configuration_assoc_bp.route('/configurations/<int:configuration_id>/user_types', methods=['POST'])
 def add_configuration_user_type(configuration_id):
     config, error = _get_configuration(configuration_id)
     if error:
         return error
 
     data = request.get_json() or {}
-    if "function_name" in data and "func_name" not in data:
-        data["func_name"] = data.get("function_name")
 
     error_response, error_code = validate_usertype_data(data)
     if error_response:
@@ -468,7 +449,7 @@ def add_configuration_user_type(configuration_id):
 
     ut = UserType(
         type_name=data.get("type_name"),
-        func_name=data.get("func_name"),
+        func_name=data.get("function_name"),
         return_type=data.get("return_type"),
         configuration_id=config.id,
     )
@@ -477,7 +458,7 @@ def add_configuration_user_type(configuration_id):
     return jsonify({"user_type_id": ut.id}), 201
 
 
-@configuration_assoc_bp.route('/configuration/<int:configuration_id>/user_types', methods=['PUT'])
+@configuration_assoc_bp.route('/configurations/<int:configuration_id>/user_types', methods=['PUT'])
 def associate_configuration_user_type(configuration_id):
     config, error = _get_configuration(configuration_id)
     if error:
@@ -497,7 +478,7 @@ def associate_configuration_user_type(configuration_id):
     return '', 204
 
 
-@configuration_assoc_bp.route('/configuration/<int:configuration_id>/user_types', methods=['DELETE'])
+@configuration_assoc_bp.route('/configurations/<int:configuration_id>/user_types', methods=['DELETE'])
 def disassociate_configuration_user_type(configuration_id):
     config, error = _get_configuration(configuration_id)
     if error:
@@ -517,19 +498,20 @@ def disassociate_configuration_user_type(configuration_id):
     return '', 204
 
 
-@configuration_assoc_bp.route('/configuration/<int:configuration_id>/copyright', methods=['GET'])
+@configuration_assoc_bp.route('/configurations/<int:configuration_id>/copyright_entries', methods=['GET'])
 def list_configuration_copyright(configuration_id):
     config, error = _get_configuration(configuration_id)
     if error:
         return error
 
-    if not config.copyright:
-        return jsonify({"error": "Configuration has no copyright"}), 404
-    entry = config.copyright[0]
-    return jsonify(copyright_docx_dict(entry)), 200
+    entries = config.copyright
+    return jsonify({
+        "num_copyright_entries": len(entries),
+        "copyright_entries": [copyright_docx_dict(entry) for entry in entries],
+    }), 200
 
 
-@configuration_assoc_bp.route('/configuration/<int:configuration_id>/copyright', methods=['POST'])
+@configuration_assoc_bp.route('/configurations/<int:configuration_id>/copyright_entries', methods=['POST'])
 def add_configuration_copyright(configuration_id):
     config, error = _get_configuration(configuration_id)
     if error:
@@ -552,7 +534,7 @@ def add_configuration_copyright(configuration_id):
     return jsonify({"copyright_id": entry.id}), 201
 
 
-@configuration_assoc_bp.route('/configuration/<int:configuration_id>/copyright', methods=['PUT'])
+@configuration_assoc_bp.route('/configurations/<int:configuration_id>/copyright_entries', methods=['PUT'])
 def associate_configuration_copyright(configuration_id):
     config, error = _get_configuration(configuration_id)
     if error:
@@ -572,7 +554,7 @@ def associate_configuration_copyright(configuration_id):
     return '', 204
 
 
-@configuration_assoc_bp.route('/configuration/<int:configuration_id>/copyright', methods=['DELETE'])
+@configuration_assoc_bp.route('/configurations/<int:configuration_id>/copyright_entries', methods=['DELETE'])
 def disassociate_configuration_copyright(configuration_id):
     config, error = _get_configuration(configuration_id)
     if error:

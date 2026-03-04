@@ -1,10 +1,7 @@
 from models import VALID_FIELD_TYPES, VALID_UINT_SIZES, VALID_ENDIANNESS, COMPLEX_TYPES
 
 def validate_configuration_data(data):
-    if 'uses_tcp' in data and 'uses_tcp_ip' not in data:
-        data['uses_tcp_ip'] = data.get('uses_tcp')
-
-    required_fields = ['parser_name', 'entry_point', 'uses_tcp_ip', 'uses_layer_2']
+    required_fields = ['parser_name', 'entry_point', 'uses_tcp', 'uses_layer_2', 'uses_udp']
     missing_fields = [field for field in required_fields if field not in data]
 
     if missing_fields:
@@ -14,57 +11,39 @@ def validate_configuration_data(data):
         return {"error": "'parser_name' must be a string"}, 400
     if not isinstance(data.get('entry_point'), str):
         return {"error": "'entry_point' must be a string"}, 400
-    if not isinstance(data.get('uses_tcp_ip'), bool):
-        return {"error": "'uses_tcp_ip' must be a boolean"}, 400
+    if not isinstance(data.get('uses_tcp'), bool):
+        return {"error": "'uses_tcp' must be a boolean"}, 400
     if not isinstance(data.get('uses_layer_2'), bool):
         return {"error": "'uses_layer_2' must be a boolean"}, 400
-    if data['uses_tcp_ip'] and data['uses_layer_2']:
-        return {"error": "'uses_layer_2' must be False if 'uses_tcp_ip' is True"}, 400
+    if not isinstance(data.get('uses_udp'), bool):
+        return {"error": "'uses_udp' must be a boolean"}, 400
+
+    if data['uses_tcp'] and data['uses_layer_2']:
+        return {"error": "'uses_layer_2' must be False if 'uses_tcp' is True"}, 400
     if data['uses_layer_2'] and 'ethernet_protocol_number' not in data:
         return {"error": "'ethernet_protocol_number' is required if 'uses_layer_2' is True"}, 400
-    if data['uses_tcp_ip'] and data.get('port_tuples'):
-        # Convert port_tuples to a hashable format for duplicate checking
-        port_tuple_set = set((pt.get('protocol'), pt.get('port')) for pt in data['port_tuples'])
-        if len(port_tuple_set) != len(data['port_tuples']):
-            return {"error": "'port_tuples' must contain unique entries"}, 400
-    if data.get('ethernet_protocol_number') and not isinstance(data.get('ethernet_protocol_number'), int):
+
+    if data.get('ethernet_protocol_number') is not None and not isinstance(data.get('ethernet_protocol_number'), int):
         return {"error": "'ethernet_protocol_number' must be an integer"}, 400
-    if data.get('port_tuples') and not isinstance(data.get('port_tuples'), list):
-        return {"error": "'port_tuples' must be a list"}, 400
-    if data.get('scope') and not isinstance(data.get('scope'), list):
-        return {"error": "'scope' must be a list of strings"}, 400
-    if data.get('short_description') and not isinstance(data.get('short_description'), str):
+
+    if 'short_description' in data and data.get('short_description') is not None and not isinstance(data.get('short_description'), str):
         return {"error": "'short description must be a string"}, 400
-    if data.get('long_description') and not isinstance(data.get('long_description'), str):
+    if 'long_description' in data and data.get('long_description') is not None and not isinstance(data.get('long_description'), str):
         return {"error": "'long description must be a string"}, 400
-    if not isinstance(data.get('uses_udp'), bool):
-        return {"error": "'uses_udp must be a boolean"}, 400
 
-    # Default scope if not provided
-    if 'scope' not in data:
-        data['scope'] = ["general"]
+    user_type_ids = data.get('user_type_ids', [])
+    if not isinstance(user_type_ids, list):
+        return {"error": "'user_type_ids' must be a list"}, 400
+    if any(not isinstance(user_type_id, int) for user_type_id in user_type_ids):
+        return {"error": "'user_type_ids' must be a list of integers"}, 400
 
-    # Validate user_types structure
-    user_types = data.get('user_types', [])
-    if not isinstance(user_types, list):
-        return {"error": "'user_types' must be a list"}, 400
-
-    if user_types and isinstance(user_types[0], dict):
-        valid_types = {"uint", "int", "float", "bytes", "void", "bool"}
-        for ut in user_types:
-            if not all(k in ut for k in ("type_name", "interpretation_function_name", "function_return_type")):
-                return {"error": "Each user_type must include 'type_name', 'interpretation_function_name', and 'function_return_type'"}, 400
-            if ut["function_return_type"] not in valid_types:
-                return {"error": f"Invalid function return type: {ut['function_return_type']}"}, 400
-
-    port_tuples = data.get('port_tuples', [])
-    if not isinstance(port_tuples, list):
-        return {"error": "'port_tuples' must be a list"}, 400
-
-    if port_tuples and isinstance(port_tuples[0], dict):
-        for ut in port_tuples:
-            if not all(k in ut for k in ("protocol", "port")):
-                return {"error": "Each port_tuple must include 'protocol' and 'port'"}, 400
+    port_tuple_ids = data.get('port_tuple_ids', [])
+    if not isinstance(port_tuple_ids, list):
+        return {"error": "'port_tuple_ids' must be a list"}, 400
+    if any(not isinstance(port_tuple_id, int) for port_tuple_id in port_tuple_ids):
+        return {"error": "'port_tuple_ids' must be a list of integers"}, 400
+    if len(port_tuple_ids) != len(set(port_tuple_ids)):
+        return {"error": "'port_tuple_ids' must contain unique entries"}, 400
 
     return None, None
 
@@ -81,8 +60,8 @@ def validate_bitfield_data(data):
     if not isinstance(data['bitfield_size'], int) or data['bitfield_size'] not in VALID_UINT_SIZES:
         return {"error": f"'bitfield_size' must be one of: {VALID_UINT_SIZES}"}, 400
 
-    if 'endianness' in data and data['endianness'] not in VALID_ENDIANNESS:
-        return {"error": "'endianness' must be either 'big' or 'little'"}, 400
+    if 'bitfield_endianness' in data and data['bitfield_endianness'] not in VALID_ENDIANNESS:
+        return {"error": "'bitfield_endianness' must be either 'big' or 'little'"}, 400
 
     if 'bitfield_reference' in data and not isinstance(data['bitfield_reference'], str):
         return {"error": "'bitfield_reference' must be a string"}, 400
@@ -259,8 +238,8 @@ def validate_conditional_field_data(data, is_update=False):
     if "conditional_or" in data and not isinstance(data.get("conditional_or"), bool):
         return {"error": "'conditional_or' must be a boolean"}, 400
 
-    if "conditional_tuples" in data and not isinstance(data.get("conditional_tuples"), list):
-        return {"error": "'conditional_tuples' must be a list"}, 400
+    if "conditional_tuple_ids" in data and not isinstance(data.get("conditional_tuple_ids"), list):
+        return {"error": "'conditional_tuple_ids' must be a list"}, 400
 
     return None, None
 
@@ -288,37 +267,29 @@ def validate_usertype_data(data):
     if missing_fields:
         return {"error": f"Missing required fields: {', '.join(missing_fields)}"}, 400
 
-    if 'function_name' in data and 'func_name' not in data:
-        data['func_name'] = data.get('function_name')
-
     if not isinstance(data.get('type_name'), str):
         return {"error": "'type_name' must be a string"}, 400
 
-    if data.get('func_name') and not isinstance(data.get('func_name'), str):
-        return {"error": "'func_name' must be a string if provided"}, 400
+    if 'function_name' in data and data.get('function_name') is not None and not isinstance(data.get('function_name'), str):
+        return {"error": "'function_name' must be a string if provided"}, 400
 
-    if data.get('return_type') and not isinstance(data.get('return_type'), str):
+    if 'return_type' in data and data.get('return_type') is not None and not isinstance(data.get('return_type'), str):
         return {"error": "'return_type' must be a string if provided"}, 400
 
     return None, None
 
 def validate_porttuple_data(data):
-    if 'tcp_or_udp' in data and 'protocol' not in data:
-        data['protocol'] = data.get('tcp_or_udp')
-    if 'number' in data and 'port' not in data:
-        data['port'] = data.get('number')
-
-    required_fields = ["protocol", "port"]
+    required_fields = ["tcp_or_udp", "number"]
     missing_fields = [field for field in required_fields if field not in data]
 
     if missing_fields:
         return {"error": f"Missing required fields: {', '.join(missing_fields)}"}, 400
 
-    if not isinstance(data.get('protocol'), str):
-        return {"error": "'protocol' must be a string"}, 400
+    if not isinstance(data.get('tcp_or_udp'), str):
+        return {"error": "'tcp_or_udp' must be a string"}, 400
 
-    if not isinstance(data.get('port'), int):
-        return {"error": "'port' must be an integer"}, 400
+    if not isinstance(data.get('number'), int):
+        return {"error": "'number' must be an integer"}, 400
 
     return None, None
 
@@ -349,51 +320,58 @@ def validate_switch_dependency_data(data):
 
 def validate_switch_data(data, require_fields=False):
     if require_fields:
-        required_fields = ["name", "switch_options"]
+        required_fields = ["switch_name", "switch_option_ids"]
         missing = [field for field in required_fields if field not in data]
         if missing:
             return {"error": f"Missing required fields: {', '.join(missing)}"}, 400
 
-    if "name" in data and not isinstance(data.get("name"), str):
-        return {"error": "'name' must be a string"}, 400
+    if "switch_name" in data and not isinstance(data.get("switch_name"), str):
+        return {"error": "'switch_name' must be a string"}, 400
 
-    if "switch_options" in data:
-        if not isinstance(data.get("switch_options"), list):
-            return {"error": "'switch_options' must be a list"}, 400
-        for opt_id in data.get("switch_options"):
+    if "switch_option_ids" in data:
+        if not isinstance(data.get("switch_option_ids"), list):
+            return {"error": "'switch_option_ids' must be a list"}, 400
+        for opt_id in data.get("switch_option_ids"):
             if not isinstance(opt_id, int):
-                return {"error": "'switch_options' must be a list of integers"}, 400
+                return {"error": "'switch_option_ids' must be a list of integers"}, 400
 
     return None, None
 
 
 def validate_switch_option_data(data, require_fields=False):
-    if "action_id" in data and "action" not in data:
-        data["action"] = data.get("action_id")
-
     if require_fields:
-        required_fields = ["value", "action"]
+        required_fields = ["switch_option_value", "action_id"]
         missing = [field for field in required_fields if field not in data]
         if missing:
             return {"error": f"Missing required fields: {', '.join(missing)}"}, 400
 
-    if "value" in data and not isinstance(data.get("value"), str):
-        return {"error": "'value' must be a string"}, 400
+    if "switch_option_value" in data and not isinstance(data.get("switch_option_value"), str):
+        return {"error": "'switch_option_value' must be a string"}, 400
 
-    if "action" in data and not isinstance(data.get("action"), int):
-        return {"error": "'action' must be an integer"}, 400
+    if "action_id" in data and not isinstance(data.get("action_id"), int):
+        return {"error": "'action_id' must be an integer"}, 400
 
     return None, None
 
 
 def validate_switch_action_data(data, require_fields=False):
     if require_fields:
-        required_fields = ["action_name", "action_type", "reference_type", "scope"]
+        required_fields = [
+            "switch_action_name",
+            "switch_action_type",
+            "switch_action_reference_type",
+            "switch_action_scope",
+        ]
         missing = [field for field in required_fields if field not in data]
         if missing:
             return {"error": f"Missing required fields: {', '.join(missing)}"}, 400
 
-    for field in ["action_name", "action_type", "reference_type", "scope"]:
+    for field in [
+        "switch_action_name",
+        "switch_action_type",
+        "switch_action_reference_type",
+        "switch_action_scope",
+    ]:
         if field in data and not isinstance(data.get(field), str):
             return {"error": f"'{field}' must be a string"}, 400
 

@@ -46,6 +46,7 @@ def configuration_docx_dict(config: Configuration) -> dict:
         copyright_id = config.copyright[0].id
 
     return {
+        "configuration_id": config.id,
         "entry_point": config.entry_point,
         "uses_tcp": config.uses_tcp_ip,
         "uses_udp": config.uses_udp,
@@ -58,8 +59,8 @@ def configuration_docx_dict(config: Configuration) -> dict:
         "signature_file": config.signature_file,
         "gitignore": config.gitignore,
         "copyright_id": copyright_id,
-        "user_types": [ut.id for ut in config.user_types],
-        "port_tuples": [pt.id for pt in config.port_tuples],
+        "user_type_ids": [ut.id for ut in config.user_types],
+        "port_tuple_ids": [pt.id for pt in config.port_tuples],
     }
 
 
@@ -106,17 +107,17 @@ def enum_docx_dict(enum: Enum) -> dict:
         "enum_notes": enum.note,
         "enum_size": enum.size,
         "enum_endianness": enum.endianness,
-        "enum_fields": [val.id for val in enum.values],
+        "enum_value_ids": [val.id for val in enum.values],
     }
 
 
 def enum_value_docx_dict(value: EnumValue) -> dict:
     return {
-        "enum_field_id": value.id,
-        "enum_field_name": value.field_name,
-        "enum_field_value": value.field_value,
+        "enum_value_id": value.id,
+        "enum_value_name": value.field_name,
+        "enum_value": value.field_value,
         "enum_log_value": value.log_value,
-        "enum_field_note": value.field_note,
+        "enum_value_note": value.field_note,
     }
 
 
@@ -127,7 +128,7 @@ def bitfield_docx_dict(bitfield: Bitfield, include_id: bool = True) -> dict:
         "bitfield_note": bitfield.bitfield_note,
         "bitfield_size": bitfield.bitfield_size,
         "bitfield_endianness": bitfield.endianness,
-        "bitfield_fields": [field.id for field in bitfield.fields],
+        "bitfield_field_ids": [field.id for field in bitfield.fields],
     }
     if include_id:
         data["bitfield_id"] = bitfield.id
@@ -156,7 +157,7 @@ def object_docx_dict(obj: Object, include_id: bool = True) -> dict:
         "object_note": obj.note,
         "log_independently": obj.log_independently,
         "log_with_parent": obj.log_with_parent,
-        "object_fields": [field.id for field in obj.fields],
+        "object_field_ids": [field.id for field in obj.fields],
     }
     if include_id:
         data["object_id"] = obj.id
@@ -175,9 +176,9 @@ def object_field_docx_dict(field: ObjectField, include_id: bool = True) -> dict:
         "object_field_element_type": field.element_type,
         "object_field_reference_scope": field.reference_scope,
         "object_field_endianness": field.endianness,
-        "field_inputs": [inp.id for inp in getattr(field, "input_items", [])],
-        "conditional_field": [cond.id for cond in getattr(field, "conditional_fields", [])],
-        "field_until_conditional": [until.id for until in getattr(field, "until_conditionals", [])],
+        "input_ids": [inp.id for inp in getattr(field, "input_items", [])],
+        "conditional_field_ids": [cond.id for cond in getattr(field, "conditional_fields", [])],
+        "until_conditional_ids": [until.id for until in getattr(field, "until_conditionals", [])],
     }
     if include_id:
         data["object_field_id"] = field.id
@@ -186,25 +187,26 @@ def object_field_docx_dict(field: ObjectField, include_id: bool = True) -> dict:
 
 def object_field_detail_docx_dict(field: ObjectField) -> dict:
     data = {
-        "object_offset": field.offset,
-        "object_name": field.name,
-        "object_description": field.description,
-        "object_type": field.type,
-        "object_size": field.size,
-        "object_notes": field.notes,
-        "object_reference_type": field.reference_type,
-        "object_element_type": field.element_type,
-        "object_reference_scope": field.reference_scope,
-        "object_endianness": field.endianness,
-        "inputs": [inp.id for inp in getattr(field, "input_items", [])],
-        "conditional_field": [cond.id for cond in getattr(field, "conditional_fields", [])],
-        "until_conditional": [until.id for until in getattr(field, "until_conditionals", [])],
-        "dependency": [],
+        "object_field_id": field.id,
+        "object_field_offset": field.offset,
+        "object_field_name": field.name,
+        "object_field_description": field.description,
+        "object_field_type": field.type,
+        "object_field_size": field.size,
+        "object_field_notes": field.notes,
+        "object_field_reference_type": field.reference_type,
+        "object_field_element_type": field.element_type,
+        "object_field_reference_scope": field.reference_scope,
+        "object_field_endianness": field.endianness,
+        "input_ids": [inp.id for inp in getattr(field, "input_items", [])],
+        "conditional_field_ids": [cond.id for cond in getattr(field, "conditional_fields", [])],
+        "until_conditional_ids": [until.id for until in getattr(field, "until_conditionals", [])],
+        "dependency_ids": [],
     }
 
     if field.object_id is not None:
         deps = Dependency.query.filter_by(object_id=field.object_id).all()
-        data["dependency"] = [dep.id for dep in deps]
+        data["dependency_ids"] = [dep.id for dep in deps]
 
     return data
 
@@ -232,7 +234,7 @@ def conditional_field_docx_dict(field: ConditionalField, include_id: bool = True
     data = {
         "conditional_and": field.conditional_and,
         "conditional_or": field.conditional_or,
-        "conditional_tuples": [t.id for t in field.conditional_tuples],
+        "conditional_tuple_ids": [t.id for t in field.conditional_tuples],
     }
     if include_id:
         data["conditional_field_id"] = field.id
@@ -246,14 +248,14 @@ def conditional_tuple_docx_dict(entry: ConditionalTuple, include_id: bool = True
         "value": entry.value,
     }
     if include_id:
-        data["tuple_id"] = entry.id
+        data["conditional_tuple_id"] = entry.id
     return data
 
 
 def switch_docx_dict(switch: Switch, include_id: bool = True) -> dict:
     data = {
-        "name": switch.name,
-        "switch_options": [opt.id for opt in switch.options],
+        "switch_name": switch.name,
+        "switch_option_ids": [opt.id for opt in switch.options],
     }
     if include_id:
         data["switch_id"] = switch.id
@@ -262,23 +264,23 @@ def switch_docx_dict(switch: Switch, include_id: bool = True) -> dict:
 
 def switch_option_docx_dict(option: SwitchOption, include_id: bool = True) -> dict:
     data = {
-        "value": option.value,
-        "action": option.action_id,
+        "switch_option_value": option.value,
+        "action_id": option.action_id,
     }
     if include_id:
-        data["option_id"] = option.id
+        data["switch_option_id"] = option.id
     return data
 
 
 def switch_action_docx_dict(action: SwitchAction, include_id: bool = True) -> dict:
     data = {
-        "action_name": action.action_name,
-        "action_type": action.action_type,
-        "reference_type": action.reference_type,
-        "scope": action.scope,
+        "switch_action_name": action.action_name,
+        "switch_action_type": action.action_type,
+        "switch_action_reference_type": action.reference_type,
+        "switch_action_scope": action.scope,
     }
     if include_id:
-        data["action_id"] = action.id
+        data["switch_action_id"] = action.id
     return data
 
 

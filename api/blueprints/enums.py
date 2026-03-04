@@ -11,11 +11,11 @@ def _normalize_enum_payload(data):
     if not isinstance(data, dict):
         return {}
     return {
-        "name": data.get("enum_name") if "enum_name" in data else data.get("name"),
-        "reference": data.get("enum_reference") if "enum_reference" in data else data.get("reference"),
-        "note": data.get("enum_notes") if "enum_notes" in data else data.get("note"),
-        "size": data.get("enum_size") if "enum_size" in data else data.get("size"),
-        "endianness": data.get("enum_endianness") if "enum_endianness" in data else data.get("endianness"),
+        "name": data.get("enum_name"),
+        "reference": data.get("enum_reference"),
+        "note": data.get("enum_notes"),
+        "size": data.get("enum_size"),
+        "endianness": data.get("enum_endianness"),
     }
 
 
@@ -23,10 +23,10 @@ def _normalize_enum_value_payload(data):
     if not isinstance(data, dict):
         return {}
     return {
-        "field_name": data.get("enum_field_name") if "enum_field_name" in data else data.get("field_name"),
-        "field_value": data.get("enum_field_value") if "enum_field_value" in data else data.get("field_value"),
-        "log_value": data.get("enum_log_value") if "enum_log_value" in data else data.get("log_value"),
-        "field_note": data.get("enum_field_note") if "enum_field_note" in data else data.get("field_note"),
+        "field_name": data.get("enum_value_name"),
+        "field_value": data.get("enum_value"),
+        "log_value": data.get("enum_log_value"),
+        "field_note": data.get("enum_value_note"),
         "enum_id": data.get("enum_id"),
     }
 
@@ -123,21 +123,21 @@ def _build_enum_value_payload(payload, enum_id=None, require_enum_id=False):
     return payload, None
 
 
-def _apply_enum_fields(enum, enum_field_ids):
-    if not isinstance(enum_field_ids, list):
-        return jsonify({"error": "enum_fields must be a list"}), 400
+def _apply_enum_values(enum, enum_value_ids):
+    if not isinstance(enum_value_ids, list):
+        return jsonify({"error": "enum_value_ids must be a list"}), 400
 
-    if not enum_field_ids:
+    if not enum_value_ids:
         EnumValue.query.filter(EnumValue.enum_id == enum.id).update(
             {"enum_id": None}, synchronize_session=False
         )
         return None
 
-    values = EnumValue.query.filter(EnumValue.id.in_(enum_field_ids)).all() if enum_field_ids else []
-    if len(values) != len(enum_field_ids):
+    values = EnumValue.query.filter(EnumValue.id.in_(enum_value_ids)).all() if enum_value_ids else []
+    if len(values) != len(enum_value_ids):
         return jsonify({"error": "One or more enum values not found"}), 404
 
-    EnumValue.query.filter(EnumValue.enum_id == enum.id, ~EnumValue.id.in_(enum_field_ids)).update(
+    EnumValue.query.filter(EnumValue.enum_id == enum.id, ~EnumValue.id.in_(enum_value_ids)).update(
         {"enum_id": None}, synchronize_session=False
     )
     for value in values:
@@ -149,7 +149,7 @@ def _apply_enum_fields(enum, enum_field_ids):
 def get_enums():
     enums = Enum.query.all()
     return jsonify({
-        "number_of_enums": len(enums),
+        "num_enums": len(enums),
         "enums": [enum_docx_dict(enum) for enum in enums],
     }), 200
 
@@ -162,8 +162,8 @@ def add_enum():
     enum, error = _create_enum_from_payload(payload)
     if error:
         return error
-    if "enum_fields" in data:
-        error = _apply_enum_fields(enum, data.get("enum_fields") or [])
+    if "enum_value_ids" in data:
+        error = _apply_enum_values(enum, data.get("enum_value_ids") or [])
         if error:
             db.session.rollback()
             return error
@@ -191,8 +191,8 @@ def update_enum(enum_id):
     enum, error = _build_enum_update(enum, payload)
     if error:
         return error
-    if "enum_fields" in data:
-        error = _apply_enum_fields(enum, data.get("enum_fields") or [])
+    if "enum_value_ids" in data:
+        error = _apply_enum_values(enum, data.get("enum_value_ids") or [])
         if error:
             db.session.rollback()
             return error
@@ -209,7 +209,7 @@ def delete_enum(enum_id):
     impacted = impacted_parsers_for_parser_id(enum.parser_id)
     db.session.delete(enum)
     db.session.commit()
-    return jsonify({"impacted_parsers": impacted}), 200
+    return jsonify({"impacted_parser_names": impacted}), 200
 
 
 @enums_bp.route('/parsers/<string:parser_name>/enums', methods=['GET'])
@@ -220,7 +220,7 @@ def get_enums_for_parser(parser_name):
 
     enums = Enum.query.filter_by(parser_id=parser.id).all()
     return jsonify({
-        "number_of_enums": len(enums),
+        "num_enums": len(enums),
         "enums": [enum_docx_dict(enum) for enum in enums],
     }), 200
 
@@ -237,8 +237,8 @@ def add_enum_to_parser(parser_name):
     enum, error = _create_enum_from_payload(payload, parser_id=parser.id)
     if error:
         return error
-    if "enum_fields" in data:
-        error = _apply_enum_fields(enum, data.get("enum_fields") or [])
+    if "enum_value_ids" in data:
+        error = _apply_enum_values(enum, data.get("enum_value_ids") or [])
         if error:
             db.session.rollback()
             return error
@@ -290,7 +290,7 @@ def disassociate_enum_from_parser(parser_name):
     return '', 204
 
 
-@enums_bp.route('/enums/<int:enum_id>/enumvalues', methods=['GET'])
+@enums_bp.route('/enums/<int:enum_id>/enum_values', methods=['GET'])
 def get_enum_values(enum_id):
     enum, error = _get_enum(enum_id)
     if error:
@@ -298,12 +298,12 @@ def get_enum_values(enum_id):
 
     values = EnumValue.query.filter_by(enum_id=enum.id).all()
     return jsonify({
-        "number_of_values": len(values),
-        "enums": [enum_value_docx_dict(val) for val in values],
+        "num_enum_values": len(values),
+        "enum_values": [enum_value_docx_dict(val) for val in values],
     }), 200
 
 
-@enums_bp.route('/enums/<int:enum_id>/enumvalues', methods=['POST'])
+@enums_bp.route('/enums/<int:enum_id>/enum_values', methods=['POST'])
 def add_enum_value(enum_id):
     enum, error = _get_enum(enum_id)
     if error:
@@ -324,19 +324,19 @@ def add_enum_value(enum_id):
     )
     db.session.add(new_value)
     db.session.commit()
-    return jsonify({"enum_field_id": new_value.id}), 201
+    return jsonify({"enum_value_id": new_value.id}), 201
 
 
-@enums_bp.route('/enums/<int:enum_id>/enumvalues', methods=['PUT'])
+@enums_bp.route('/enums/<int:enum_id>/enum_values', methods=['PUT'])
 def associate_enum_value(enum_id):
     enum, error = _get_enum(enum_id)
     if error:
         return error
 
     data = request.get_json() or {}
-    value_id = data.get("enum_field_id")
+    value_id = data.get("enum_value_id")
     if value_id is None:
-        return jsonify({"error": "enum_field_id is required"}), 400
+        return jsonify({"error": "enum_value_id is required"}), 400
 
     val, error = _get_enum_value(value_id)
     if error:
@@ -347,16 +347,16 @@ def associate_enum_value(enum_id):
     return '', 204
 
 
-@enums_bp.route('/enums/<int:enum_id>/enumvalues', methods=['DELETE'])
+@enums_bp.route('/enums/<int:enum_id>/enum_values', methods=['DELETE'])
 def disassociate_enum_value(enum_id):
     enum, error = _get_enum(enum_id)
     if error:
         return error
 
     data = request.get_json() or {}
-    value_id = data.get("enum_field_id")
+    value_id = data.get("enum_value_id")
     if value_id is None:
-        return jsonify({"error": "enum_field_id is required"}), 400
+        return jsonify({"error": "enum_value_id is required"}), 400
 
     val, error = _get_enum_value(value_id)
     if error:
@@ -370,16 +370,16 @@ def disassociate_enum_value(enum_id):
     return '', 204
 
 
-@enums_bp.route('/enumvalues', methods=['GET'])
+@enums_bp.route('/enum_values', methods=['GET'])
 def list_enum_values():
     values = EnumValue.query.all()
     return jsonify({
-        "number_of_values": len(values),
-        "enums": [enum_value_docx_dict(val) for val in values],
+        "num_enum_values": len(values),
+        "enum_values": [enum_value_docx_dict(val) for val in values],
     }), 200
 
 
-@enums_bp.route('/enumvalues', methods=['POST'])
+@enums_bp.route('/enum_values', methods=['POST'])
 def create_enum_value():
     data = request.get_json() or {}
     payload = _normalize_enum_value_payload(data)
@@ -396,10 +396,10 @@ def create_enum_value():
     )
     db.session.add(new_value)
     db.session.commit()
-    return jsonify({"enum_field_id": new_value.id}), 201
+    return jsonify({"enum_value_id": new_value.id}), 201
 
 
-@enums_bp.route('/enumvalues/<int:value_id>', methods=['GET'])
+@enums_bp.route('/enum_values/<int:value_id>', methods=['GET'])
 def get_enum_value(value_id):
     val, error = _get_enum_value(value_id)
     if error:
@@ -407,7 +407,7 @@ def get_enum_value(value_id):
     return jsonify(enum_value_docx_dict(val)), 200
 
 
-@enums_bp.route('/enumvalues/<int:value_id>', methods=['PUT'])
+@enums_bp.route('/enum_values/<int:value_id>', methods=['PUT'])
 def update_enum_value(value_id):
     val, error = _get_enum_value(value_id)
     if error:
@@ -434,7 +434,7 @@ def update_enum_value(value_id):
     return '', 204
 
 
-@enums_bp.route('/enumvalues/<int:value_id>', methods=['DELETE'])
+@enums_bp.route('/enum_values/<int:value_id>', methods=['DELETE'])
 def delete_enum_value(value_id):
     val, error = _get_enum_value(value_id)
     if error:
@@ -442,4 +442,4 @@ def delete_enum_value(value_id):
     impacted = [val.enum_id] if val.enum_id is not None else []
     db.session.delete(val)
     db.session.commit()
-    return jsonify({"enums_impacted": impacted}), 200
+    return jsonify({"impacted_enum_ids": impacted}), 200

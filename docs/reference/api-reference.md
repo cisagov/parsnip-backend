@@ -1,8 +1,10 @@
-# Official API Reference
+# API Contract Notes
 
 Last updated: 2026-03-04
 
 Base URL: `http://localhost:5000`
+
+Scalar is the primary rendered reference. This document remains the detailed field-level contract notes.
 
 For copy-ready JSON payload examples, see [Request/Response Forms](request-response-forms.md).
 

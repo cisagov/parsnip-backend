@@ -1,14 +1,10 @@
-# Testing And Demo Runs
+# Testing and Demo Workflows
 
-## Unified Entry Point
-
-Use the single command launcher:
+## Unified Launcher
 
 ```bash
 ./scripts/parsnip.sh
 ```
-
-Or call specific commands directly.
 
 ## Full Test Suite
 
@@ -16,92 +12,79 @@ Or call specific commands directly.
 ./scripts/parsnip.sh test
 ```
 
-This:
+Behavior:
 - starts Docker services
 - ensures `.venv` exists
-- installs test requirements
-- runs full pytest
-- shuts down Docker (unless `KEEP_DOCKER=1`)
+- installs test dependencies
+- runs full `pytest`
+- shuts down Docker unless `KEEP_DOCKER=1`
 
-Keep Docker up after tests:
+Keep Docker running:
 
 ```bash
 KEEP_DOCKER=1 ./scripts/parsnip.sh test
 ```
 
-## Specific Test Node
+## Single Test
 
-List collected node IDs:
+List all node IDs:
 
 ```bash
 ./scripts/parsnip.sh test-list
 ```
 
-Run one node:
+Run one:
 
 ```bash
-./scripts/parsnip.sh test-one test/schema/test_core_schema.py::test_api_contract
+./scripts/parsnip.sh test-one test/schema/test_core_schema.py::test_core_schema_tables_and_columns
 ```
 
-## Demo Transcripts
+## Demo Outputs
 
-Classic output (`docs/demo-results.md`):
+Classic transcript:
 
 ```bash
 ./scripts/parsnip.sh demo
 ```
 
-Markdown-formatted full output (`docs/demo-results-formatted.md`):
+Markdown-formatted full transcript:
 
 ```bash
 ./scripts/parsnip.sh demo-markdown
 ```
 
-## Docs Workbench
+Artifacts:
+- `docs/demo-results.md`
+- `docs/demo-results-formatted.md`
 
-Start API + docs runner + MkDocs with one command:
+## Scalar Docs Workbench
 
 ```bash
 ./scripts/parsnip.sh docs
 ```
 
-Then open:
-- `http://127.0.0.1:8000/demo-workbench/`
-
-The selector includes:
-- full demo suite
-- every endpoint demo
-- smoke checks
-- markdown-formatted full demo output
+Includes:
+- full endpoint demo suite
+- every individual endpoint demo
+- read-only smoke checks
+- create/delete smoke checks
+- docs-formatted full markdown demo report
 - full pytest run
-- every collected pytest case
+- every collected pytest node
 
-## Build Docs
+Open:
+- `http://127.0.0.1:8000/workbench`
+
+## Static Docs Build
 
 ```bash
 ./scripts/parsnip.sh docs-build
 ```
 
-## Backend Lifecycle
+Output:
+- `site/`
 
-Start backend dev mode:
+## Latest Recorded Test Artifact
 
-```bash
-./scripts/parsnip.sh backend-dev
-```
+- `docs/test-results.md`
 
-Start backend production-style mode:
-
-```bash
-./scripts/parsnip.sh backend-prod
-```
-
-Stop backend:
-
-```bash
-./scripts/parsnip.sh backend-stop
-```
-
-## Latest Test Result Artifact
-
-See `docs/test-results.md` for latest recorded full-suite output.

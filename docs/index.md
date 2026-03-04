@@ -1,77 +1,63 @@
 # Parsnip Backend API
 
-Parsnip is a Flask + PostgreSQL backend for protocol parser configurations and related metadata.
+Parsnip is a Flask + PostgreSQL backend for parser metadata and parser generation configuration.
 
-## Quickstart (One Command)
+## Quickstart
 
-Run the unified launcher:
+Unified launcher:
 
 ```bash
 ./scripts/parsnip.sh
 ```
 
-This opens a menu where you can choose exactly what to run (backend, tests, demos, docs, specific test nodes, production-style mode).
+Direct commands:
 
-## Common Commands
-
-Start backend (dev):
 ```bash
 ./scripts/parsnip.sh backend-dev
-```
-
-Start backend (production-style):
-```bash
 ./scripts/parsnip.sh backend-prod
-```
-
-Run full test suite:
-```bash
+./scripts/parsnip.sh backend-stop
 ./scripts/parsnip.sh test
-```
-
-Run one test node:
-```bash
-./scripts/parsnip.sh test-one test/schema/test_core_schema.py::test_api_contract
-```
-
-Run classic demo transcript:
-```bash
+./scripts/parsnip.sh test-list
+./scripts/parsnip.sh test-one <pytest_node_id>
 ./scripts/parsnip.sh demo
-```
-
-Run markdown-formatted full demo transcript:
-```bash
 ./scripts/parsnip.sh demo-markdown
+./scripts/parsnip.sh docs
+./scripts/parsnip.sh docs-build
 ```
 
-Start docs workbench:
+## Scalar Docs
+
+Start local Scalar docs + workbench:
+
 ```bash
 ./scripts/parsnip.sh docs
 ```
 
-Build static docs:
+Open:
+- `http://127.0.0.1:8000/`
+- `http://127.0.0.1:8000/reference`
+- `http://127.0.0.1:8000/workbench`
+
+Build static snapshot:
+
 ```bash
 ./scripts/parsnip.sh docs-build
 ```
 
-Stop backend:
-```bash
-./scripts/parsnip.sh backend-stop
-```
-
 ## API Basics
 
-Base URL:
-- `http://localhost:5000`
+- Base URL: `http://localhost:5000`
+- Health check: `GET /health`
 
-Health check:
 ```bash
 curl http://localhost:5000/health
 ```
 
 ## Canonical References
 
-- Official API contract: `docs/reference/api-reference.md`
 - Request/response forms: `docs/reference/request-response-forms.md`
-- Interactive docs workbench: `docs/demo-workbench.md`
-- Markdown demo output artifact: `docs/demo-results-formatted.md`
+- API contract notes: `docs/reference/api-reference.md`
+- Route index: `docs/reference/blueprints.md`
+- Data model: `docs/reference/models.md`
+- Validation: `docs/reference/validators.md`
+

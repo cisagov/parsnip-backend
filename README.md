@@ -1,116 +1,86 @@
 # Parsnip Backend API
 
-Parsnip is a Flask + PostgreSQL backend for protocol parser configurations, with a full REST API, pytest suite, and MkDocs site.
+Parsnip is a Flask + PostgreSQL backend for protocol parser configuration data, with:
+- a full REST API
+- a full pytest suite
+- Scalar API documentation with an integrated test/demo workbench
 
 ## One Command Entry Point
-
-After cloning the repo, run:
 
 ```bash
 ./scripts/parsnip.sh
 ```
 
-This opens an interactive menu so you can choose exactly what to run:
-- backend (dev)
-- backend (production-style)
-- full tests
-- one specific pytest test
-- demo transcript (plain)
-- demo transcript (markdown-formatted)
-- docs workbench (API + runner + docs site)
-- docs build
+This opens an interactive menu that lets you run backend, tests, demos, and docs workflows.
 
-## Fast Start Paths
+## Common Commands
 
-### Start backend for development
 ```bash
+./scripts/parsnip.sh setup
 ./scripts/parsnip.sh backend-dev
-```
-
-### Start backend for production-style deployment
-```bash
 ./scripts/parsnip.sh backend-prod
-```
-
-### Run all tests
-```bash
+./scripts/parsnip.sh backend-stop
 ./scripts/parsnip.sh test
-```
-
-### Run one specific test
-```bash
-./scripts/parsnip.sh test-one test/schema/test_core_schema.py::test_api_contract
-```
-
-### Run demo output (classic transcript)
-```bash
+./scripts/parsnip.sh test-list
+./scripts/parsnip.sh test-one test/schema/test_core_schema.py::test_core_schema_tables_and_columns
 ./scripts/parsnip.sh demo
-```
-
-### Run demo output (markdown-formatted full report)
-```bash
 ./scripts/parsnip.sh demo-markdown
+./scripts/parsnip.sh docs
+./scripts/parsnip.sh docs-build
 ```
 
-### Start docs workbench (recommended docs mode)
+## Scalar Docs (Primary Docs System)
+
+Start full docs workbench stack (recommended):
+
 ```bash
 ./scripts/parsnip.sh docs
 ```
 
-Open:
-- `http://127.0.0.1:8000/demo-workbench/`
+This command:
+- starts Docker services (`api` + `db`) with docs-safe CORS
+- waits for API health
+- installs/updates Python dependencies in `.venv`
+- generates `docs/openapi.json`
+- starts the workbench runner service
+- serves Scalar docs locally
+- shuts down everything cleanly on `Ctrl+C`
 
-### Build static docs
+Then open:
+- `http://127.0.0.1:8000/` (docs home)
+- `http://127.0.0.1:8000/reference` (Scalar API reference)
+- `http://127.0.0.1:8000/workbench` (integrated demos + pytest)
+
+Build static docs snapshot:
+
 ```bash
 ./scripts/parsnip.sh docs-build
 ```
 
-### Stop backend
+Output is written to `site/`.
+
+## Testing and Demo Artifacts
+
+- Classic demo transcript: `docs/demo-results.md`
+- Markdown-formatted full demo report: `docs/demo-results-formatted.md`
+- Latest test output artifact: `docs/test-results.md`
+
+Regenerate artifacts:
+
 ```bash
-./scripts/parsnip.sh backend-stop
+./scripts/parsnip.sh demo
+./scripts/parsnip.sh demo-markdown
+./scripts/parsnip.sh test
 ```
 
-## Command Reference
+## Production Notes
 
-Print help:
+- `backend-prod` uses `docker-compose.yml` + `docker-compose.prod.yml`.
+- Production override removes API source bind mounts and enables restart policies.
+- Set environment values explicitly for production deployments (`DB_*`, `CORS_ORIGINS`, and related secrets/config).
 
-```bash
-./scripts/parsnip.sh --help
-```
+## Repo Requirements
 
-Supported commands:
-- `menu`
-- `setup`
-- `backend-dev`
-- `backend-prod`
-- `backend-stop`
-- `test`
-- `test-list`
-- `test-one <pytest_node_id>`
-- `demo`
-- `demo-markdown`
-- `docs`
-- `docs-build`
-
-## Production-Style Notes
-
-`backend-prod` uses:
-- `docker-compose.yml`
-- `docker-compose.prod.yml`
-
-The production override removes source bind mounts from the API container and enables container restart policies.
-
-For deployment environments, set environment values explicitly (for example DB credentials and allowed CORS origins) before running production commands.
-
-## Key Documentation
-
-- Main docs page: `docs/index.md`
-- Official API contract: `docs/reference/api-reference.md`
-- Request/response forms: `docs/reference/request-response-forms.md`
-- Interactive workbench: `docs/demo-workbench.md`
-- Markdown demo results artifact: `docs/demo-results-formatted.md`
-
-## Requirements
-
-- Docker + Docker Compose
+- Docker + Docker Compose (`docker compose` or `docker-compose`)
 - Python 3.9+
+

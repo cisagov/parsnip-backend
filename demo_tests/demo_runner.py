@@ -244,20 +244,20 @@ def demo_parsers_switches(base_url: str) -> None:
 
 def demo_configuration_port_tuple(base_url: str) -> None:
     client = DemoClient(base_url)
-    section("GET/POST/PUT/DELETE /configuration/<id>/port_tuple")
+    section("GET/POST/PUT/DELETE /configurations/<id>/port_tuples")
     parser_name, _, config_id = create_parser_with_configuration(client)
 
-    before = client.get_json(f"/configuration/{config_id}/port_tuple")
+    before = client.get_json(f"/configurations/{config_id}/port_tuples")
     show("Before", before)
 
     port_tuple_id, _ = create_configuration_port_tuple(client, config_id)
-    after = client.get_json(f"/configuration/{config_id}/port_tuple")
+    after = client.get_json(f"/configurations/{config_id}/port_tuples")
     show("After", after)
 
     global_port_id, _ = create_port_tuple(client)
-    client.put_json(f"/configuration/{config_id}/port_tuple", {"port_tuple_id": global_port_id}, expected=204)
+    client.put_json(f"/configurations/{config_id}/port_tuples", {"port_tuple_id": global_port_id}, expected=204)
 
-    client.request("DELETE", f"/configuration/{config_id}/port_tuple", json_body={"port_tuple_id": port_tuple_id}, expected=204)
+    client.request("DELETE", f"/configurations/{config_id}/port_tuples", json_body={"port_tuple_id": port_tuple_id}, expected=204)
 
     delete_port_tuple(client, port_tuple_id)
     delete_port_tuple(client, global_port_id)
@@ -267,20 +267,20 @@ def demo_configuration_port_tuple(base_url: str) -> None:
 
 def demo_configuration_scope(base_url: str) -> None:
     client = DemoClient(base_url)
-    section("GET/POST/PUT/DELETE /configuration/<id>/scope")
+    section("GET/POST/PUT/DELETE /configurations/<id>/scope")
     parser_name, _, config_id = create_parser_with_configuration(client)
 
-    before = client.get_json(f"/configuration/{config_id}/scope")
+    before = client.get_json(f"/configurations/{config_id}/scopes")
     show("Before", before)
 
     scope_id, _ = create_configuration_scope(client, config_id)
-    after = client.get_json(f"/configuration/{config_id}/scope")
+    after = client.get_json(f"/configurations/{config_id}/scopes")
     show("After", after)
 
     global_scope_id, _ = create_scope(client)
-    client.put_json(f"/configuration/{config_id}/scope", {"scope_id": global_scope_id}, expected=204)
+    client.put_json(f"/configurations/{config_id}/scopes", {"scope_id": global_scope_id}, expected=204)
 
-    client.request("DELETE", f"/configuration/{config_id}/scope", json_body={"scope_id": scope_id}, expected=204)
+    client.request("DELETE", f"/configurations/{config_id}/scopes", json_body={"scope_id": scope_id}, expected=204)
 
     delete_scope(client, scope_id)
     delete_scope(client, global_scope_id)
@@ -290,20 +290,20 @@ def demo_configuration_scope(base_url: str) -> None:
 
 def demo_configuration_user_types(base_url: str) -> None:
     client = DemoClient(base_url)
-    section("GET/POST/PUT/DELETE /configuration/<id>/user_types")
+    section("GET/POST/PUT/DELETE /configurations/<id>/user_types")
     parser_name, _, config_id = create_parser_with_configuration(client)
 
-    before = client.get_json(f"/configuration/{config_id}/user_types")
+    before = client.get_json(f"/configurations/{config_id}/user_types")
     show("Before", before)
 
     user_type_id, _ = create_configuration_user_type(client, config_id)
-    after = client.get_json(f"/configuration/{config_id}/user_types")
+    after = client.get_json(f"/configurations/{config_id}/user_types")
     show("After", after)
 
     global_user_type_id, _ = create_user_type(client)
-    client.put_json(f"/configuration/{config_id}/user_types", {"user_type_id": global_user_type_id}, expected=204)
+    client.put_json(f"/configurations/{config_id}/user_types", {"user_type_id": global_user_type_id}, expected=204)
 
-    client.request("DELETE", f"/configuration/{config_id}/user_types", json_body={"user_type_id": user_type_id}, expected=204)
+    client.request("DELETE", f"/configurations/{config_id}/user_types", json_body={"user_type_id": user_type_id}, expected=204)
 
     delete_user_type(client, user_type_id)
     delete_user_type(client, global_user_type_id)
@@ -313,26 +313,26 @@ def demo_configuration_user_types(base_url: str) -> None:
 
 def demo_configuration_copyright(base_url: str) -> None:
     client = DemoClient(base_url)
-    section("GET/POST/PUT/DELETE /configuration/<id>/copyright")
+    section("GET/POST/PUT/DELETE /configurations/<id>/copyright_entries")
     parser_name, _, config_id = create_parser_with_configuration(client)
 
-    missing = client.request("GET", f"/configuration/{config_id}/copyright", expected=404)
-    show("Before", missing.json())
+    before = client.get_json(f"/configurations/{config_id}/copyright_entries")
+    show("Before", before)
 
     copyright_id, _ = create_configuration_copyright(client, config_id)
-    retrieved = client.get_json(f"/configuration/{config_id}/copyright")
+    retrieved = client.get_json(f"/configurations/{config_id}/copyright_entries")
     show("After", retrieved)
 
     global_copyright_id, _ = create_copyright(client)
     client.put_json(
-        f"/configuration/{config_id}/copyright",
+        f"/configurations/{config_id}/copyright_entries",
         {"copyright_id": global_copyright_id},
         expected=204,
     )
 
     client.request(
         "DELETE",
-        f"/configuration/{config_id}/copyright",
+        f"/configurations/{config_id}/copyright_entries",
         json_body={"copyright_id": global_copyright_id},
         expected=204,
     )
@@ -345,15 +345,15 @@ def demo_configuration_copyright(base_url: str) -> None:
 
 def demo_port_tuple_root(base_url: str) -> None:
     client = DemoClient(base_url)
-    section("GET/POST/PUT/DELETE /port_tuple")
-    before = client.get_json("/port_tuple")
+    section("GET/POST/PUT/DELETE /port_tuples")
+    before = client.get_json("/port_tuples")
     show("Before", before)
 
     port_tuple_id, _ = create_port_tuple(client)
-    retrieved = client.get_json(f"/port_tuple/{port_tuple_id}")
+    retrieved = client.get_json(f"/port_tuples/{port_tuple_id}")
     show("GET", retrieved)
 
-    client.put_json(f"/port_tuple/{port_tuple_id}", {"tcp_or_udp": "udp", "number": 53}, expected=204)
+    client.put_json(f"/port_tuples/{port_tuple_id}", {"tcp_or_udp": "udp", "number": 53}, expected=204)
     delete_port_tuple(client, port_tuple_id)
 
 
@@ -391,16 +391,16 @@ def demo_user_types_root(base_url: str) -> None:
 
 def demo_copyright_root(base_url: str) -> None:
     client = DemoClient(base_url)
-    section("GET/POST/PUT/DELETE /copyright")
-    before = client.get_json("/copyright")
+    section("GET/POST/PUT/DELETE /copyright_entries")
+    before = client.get_json("/copyright_entries")
     show("Before", before)
 
     copyright_id, _ = create_copyright(client)
-    retrieved = client.get_json(f"/copyright/{copyright_id}")
+    retrieved = client.get_json(f"/copyright_entries/{copyright_id}")
     show("GET", retrieved)
 
     client.put_json(
-        f"/copyright/{copyright_id}",
+        f"/copyright_entries/{copyright_id}",
         {
             "copyright_holder_name": "Updated Holder",
             "copyright_contact_email": "updated@example.com",
@@ -424,9 +424,9 @@ def demo_enums_root(base_url: str) -> None:
     client.put_json(
         f"/enums/{enum_id}",
         {
-            "name": "UpdatedEnum",
-            "size": 8,
-            "endianness": "little",
+            "enum_name": "UpdatedEnum",
+            "enum_size": 8,
+            "enum_endianness": "little",
         },
         expected=204,
     )
@@ -435,7 +435,7 @@ def demo_enums_root(base_url: str) -> None:
     value_id_one, _ = create_enum_value(client)
     value_id_two, _ = create_enum_value(client)
     full_payload = create_enum_payload()
-    full_payload["enum_fields"] = [value_id_one, value_id_two]
+    full_payload["enum_value_ids"] = [value_id_one, value_id_two]
     full_create = client.post_json("/enums", full_payload, expected=201)
     full_enum_id = full_create["enum_id"]
     full_retrieved = client.get_json(f"/enums/{full_enum_id}")
@@ -459,19 +459,19 @@ def demo_enums_root(base_url: str) -> None:
 
 def demo_enumvalues_root(base_url: str) -> None:
     client = DemoClient(base_url)
-    section("GET/POST/PUT/DELETE /enumvalues")
-    before = client.get_json("/enumvalues")
+    section("GET/POST/PUT/DELETE /enum_values")
+    before = client.get_json("/enum_values")
     show("Before", before)
 
     value_id, _ = create_enum_value(client)
-    retrieved = client.get_json(f"/enumvalues/{value_id}")
+    retrieved = client.get_json(f"/enum_values/{value_id}")
     show("GET", retrieved)
 
     client.put_json(
-        f"/enumvalues/{value_id}",
+        f"/enum_values/{value_id}",
         {
-            "enum_field_name": "UpdatedValue",
-            "enum_field_value": "2",
+            "enum_value_name": "UpdatedValue",
+            "enum_value": "2",
             "enum_log_value": "ENUM_TWO",
         },
         expected=204,
@@ -481,20 +481,20 @@ def demo_enumvalues_root(base_url: str) -> None:
 
 def demo_enums_enumvalues(base_url: str) -> None:
     client = DemoClient(base_url)
-    section("GET/POST/PUT/DELETE /enums/<id>/enumvalues")
+    section("GET/POST/PUT/DELETE /enums/<id>/enum_values")
     enum_id, _ = create_enum(client)
 
-    before = client.get_json(f"/enums/{enum_id}/enumvalues")
+    before = client.get_json(f"/enums/{enum_id}/enum_values")
     show("Before", before)
 
     value_id, _ = create_enum_value(client, enum_id)
-    after = client.get_json(f"/enums/{enum_id}/enumvalues")
+    after = client.get_json(f"/enums/{enum_id}/enum_values")
     show("After", after)
 
     global_value_id, _ = create_enum_value(client)
-    client.put_json(f"/enums/{enum_id}/enumvalues", {"enum_field_id": global_value_id}, expected=204)
+    client.put_json(f"/enums/{enum_id}/enum_values", {"enum_value_id": global_value_id}, expected=204)
 
-    client.request("DELETE", f"/enums/{enum_id}/enumvalues", json_body={"enum_field_id": value_id}, expected=204)
+    client.request("DELETE", f"/enums/{enum_id}/enum_values", json_body={"enum_value_id": value_id}, expected=204)
 
     delete_enum_value(client, value_id)
     delete_enum_value(client, global_value_id)
@@ -584,22 +584,22 @@ def demo_object_fields_root(base_url: str) -> None:
     section("Object field endpoints")
     object_id, _ = create_object(client)
 
-    before = client.get_json(f"/objects/{object_id}/fields")
+    before = client.get_json(f"/objects/{object_id}/object_fields")
     show("Before", before)
 
     field_id, _ = create_object_field(client)
     client.put_json(
-        f"/objects/{object_id}/fields",
+        f"/objects/{object_id}/object_fields",
         {"object_field_id": field_id},
         expected=204,
     )
 
-    after = client.get_json(f"/objects/{object_id}/fields")
+    after = client.get_json(f"/objects/{object_id}/object_fields")
     show("After", after)
 
     client.request(
         "DELETE",
-        f"/objects/{object_id}/fields",
+        f"/objects/{object_id}/object_fields",
         json_body={"object_field_id": field_id},
         expected=204,
     )
@@ -734,7 +734,7 @@ def demo_conditional_tuples_root(base_url: str) -> None:
     tuple_id, _ = create_conditional_tuple(client)
     client.put_json(
         f"/conditional_fields/{conditional_id}/conditional_tuples",
-        {"tuple_id": tuple_id},
+        {"conditional_tuple_id": tuple_id},
         expected=204,
     )
 
@@ -744,7 +744,7 @@ def demo_conditional_tuples_root(base_url: str) -> None:
     client.request(
         "DELETE",
         f"/conditional_fields/{conditional_id}/conditional_tuples",
-        json_body={"tuple_id": tuple_id},
+        json_body={"conditional_tuple_id": tuple_id},
         expected=204,
     )
 
@@ -774,7 +774,7 @@ def demo_switches_root(base_url: str) -> None:
 
     client.put_json(
         f"/switches/{switch_id}",
-        {"name": "UpdatedSwitch", "switch_options": [option_id]},
+        {"switch_name": "UpdatedSwitch", "switch_option_ids": [option_id]},
         expected=204,
     )
 
@@ -795,7 +795,7 @@ def demo_switch_options_root(base_url: str) -> None:
     retrieved = client.get_json(f"/switch_options/{option_id}")
     show("GET", retrieved)
 
-    client.put_json(f"/switch_options/{option_id}", {"value": "2"}, expected=204)
+    client.put_json(f"/switch_options/{option_id}", {"switch_option_value": "2"}, expected=204)
     delete_switch_option(client, option_id)
     delete_switch_action(client, action_id)
 
@@ -813,10 +813,10 @@ def demo_switch_actions_root(base_url: str) -> None:
     client.put_json(
         f"/switch_actions/{action_id}",
         {
-            "action_name": "UpdatedAction",
-            "action_type": "uint",
-            "reference_type": "uint",
-            "scope": "general",
+            "switch_action_name": "UpdatedAction",
+            "switch_action_type": "uint",
+            "switch_action_reference_type": "uint",
+            "switch_action_scope": "general",
         },
         expected=204,
     )
@@ -855,17 +855,17 @@ def demo_dependencies_switch(base_url: str) -> None:
     dependency_id, _ = create_dependency(client)
 
     client.put_json(
-        f"/dependencies/switch/{switch_id}",
+        f"/switches/{switch_id}/dependencies",
         {"dependency_id": dependency_id},
         expected=204,
     )
 
-    associated = client.get_json(f"/dependencies/switch/{switch_id}")
+    associated = client.get_json(f"/switches/{switch_id}/dependencies")
     show("Associated", associated)
 
     client.request(
         "DELETE",
-        f"/dependencies/switch/{switch_id}",
+        f"/switches/{switch_id}/dependencies",
         json_body={"dependency_id": dependency_id},
         expected=204,
     )
@@ -881,17 +881,17 @@ def demo_dependencies_object(base_url: str) -> None:
     dependency_id, _ = create_dependency(client)
 
     client.put_json(
-        f"/dependencies/object/{object_id}",
+        f"/objects/{object_id}/dependencies",
         {"dependency_id": dependency_id},
         expected=204,
     )
 
-    associated = client.get_json(f"/dependencies/object/{object_id}")
+    associated = client.get_json(f"/objects/{object_id}/dependencies")
     show("Associated", associated)
 
     client.request(
         "DELETE",
-        f"/dependencies/object/{object_id}",
+        f"/objects/{object_id}/dependencies",
         json_body={"dependency_id": dependency_id},
         expected=204,
     )

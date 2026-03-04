@@ -23,20 +23,18 @@
     withDefaultFonts: true,
     searchHotKey: "k",
     defaultOpenAllTags: false,
-    pathRouting: {
-      basePath: "/"
-    },
     agent: {
       disabled: true
     },
     servers: [
       {
         url: apiBaseUrl,
-        description: "Parsnip API"
+        description: "Parsnip Backend API"
       }
     ],
     metaData: {
-      title: "Parsnip Backend API"
+      title: "Parsnip Backend API",
+      description: "Protocol parser configuration API with prefilled Try-It examples."
     }
   });
 })();

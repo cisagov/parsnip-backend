@@ -32,7 +32,6 @@ def build_static_site(
     *,
     output_dir: Path,
     openapi_file: Path,
-    runner_url: str,
     api_base_url: str,
 ) -> None:
     if output_dir.exists():
@@ -41,7 +40,6 @@ def build_static_site(
 
     app = create_app(
         openapi_file=openapi_file,
-        runner_url=runner_url,
         api_base_url=api_base_url,
     )
 
@@ -67,7 +65,6 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Build static Scalar docs snapshot")
     parser.add_argument("--output", default=str(DEFAULT_OUTPUT_DIR))
     parser.add_argument("--openapi", default=str(DEFAULT_OPENAPI_FILE))
-    parser.add_argument("--runner-url", default="http://127.0.0.1:8765")
     parser.add_argument("--api-base-url", default="http://localhost:5000")
     return parser.parse_args()
 
@@ -77,7 +74,6 @@ def main() -> int:
     build_static_site(
         output_dir=Path(args.output),
         openapi_file=Path(args.openapi),
-        runner_url=args.runner_url,
         api_base_url=args.api_base_url,
     )
     print(f"Built Scalar docs site: {args.output}")

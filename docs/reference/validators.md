@@ -1,131 +1,68 @@
 # Validation Rules
 
-This section summarizes the rules enforced in `api/validators.py` for docx endpoints. When the API accepts aliases, the docx name is listed first.
+Canonical source of truth for payload field names and endpoint contracts: [Official API Reference](api-reference.md).
 
-## Configuration
-Required fields: `parser_name` (injected by parser routes), `entry_point`, `uses_tcp`, `uses_layer_2`, `uses_udp`.
+Validation logic lives in `api/validators.py`.
 
-Aliases:
-- `uses_tcp` -> `uses_tcp_ip` (internal storage)
-- `port_tuple` -> `port_tuples`
+## Key Required Field Rules
 
-Rules:
-- `parser_name` and `entry_point` must be strings.
-- `uses_tcp`, `uses_layer_2`, and `uses_udp` must be booleans.
-- `uses_tcp` and `uses_layer_2` cannot both be true.
-- `ethernet_protocol_number` is required when `uses_layer_2` is true.
-- `port_tuples` must be unique when provided.
+- Configuration create (`POST /parsers/<parser_name>/configuration`):
+  - Required: `entry_point`, `uses_tcp`, `uses_layer_2`, `uses_udp`
+  - Conditional required: `ethernet_protocol_number` when `uses_layer_2=true`
 
-## Enum
-Required fields: `enum_name`, `enum_size`.
+- Enum create:
+  - Required: `enum_name`, `enum_size`
 
-Rules:
-- `enum_name` must be a string.
-- `enum_size` must be one of `8`, `16`, `32`, or `64`.
-- `enum_reference` is an optional string.
-- `enun_notes` is an optional string (docx spelling).
-- `enum_endianness` is optional and must be `big` or `little` when provided.
+- Enum value create:
+  - Required: `enum_value_name`, `enum_value`, `enum_log_value`
 
-## EnumValue
-Required fields: `enum_field_name`, `enum_field_value`, `enum_log_value`.
+- Bitfield create/update:
+  - Required: `bitfield_name`, `bitfield_size`
 
-Rules:
-- All required fields must be strings.
-- `enum_field_note` is optional and must be a string when provided.
+- Bitfield field create/update:
+  - Required: `bitfield_field_name`, `bitfield_field_type`, `bitfield_field_starting_bit`
+  - Conditional required: `bitfield_field_reference_type` when type is `enum`
 
-## Bitfield
-Required fields: `bitfield_name`, `bitfield_size`.
+- Object field create:
+  - Required: `object_field_offset`, `object_field_name`, `object_field_type`
+  - Conditional required: `object_field_reference_type` when type is one of `enum`, `object`, `bitfield`, `switch`
 
-Rules:
-- `bitfield_name` must be a string.
-- `bitfield_size` must be one of `8`, `16`, `32`, or `64`.
-- `bitfield_endianness` is optional and must be `big` or `little` when provided.
+- Until conditional create:
+  - Required: `condition_type`, `indicator`, `minus`
 
-## BitfieldField
-Required fields: `bitfield_field_name`, `bitfield_field_type`, `bitfield_field_starting_bit`.
+- Conditional field create:
+  - Required: `conditional_and`, `conditional_or`
 
-Rules:
-- `bitfield_field_type` must be in `VALID_FIELD_TYPES`.
-- `bitfield_field_starting_bit` must be an integer.
-- `bitfield_field_ending_bit` is optional; when provided it must be an integer and not less than `bitfield_field_starting_bit`.
-- `bitfield_field_reference_type` is required when `bitfield_field_type` is `enum`.
-- `endianness` must be `big` or `little` when provided.
+- Conditional tuple create:
+  - Required: `indicator`, `operator`, `value`
 
-## ObjectField
-Required fields for create: `object_offset`, `object_name`, `object_type`.
+- Switch create:
+  - Required: `switch_name`, `switch_option_ids`
 
-Notes:
-- The API normalizes both `object_*` (docx request/detail shape) and `object_field_*` (list shape) field names.
+- Switch option create:
+  - Required: `switch_option_value`, `action_id`
 
-Rules:
-- `object_offset` must be an integer.
-- `object_name` must be a string.
-- `object_type` must be in `VALID_FIELD_TYPES`.
-- `object_reference_type` is required when `object_type` is `enum`, `object`, `bitfield`, or `switch`.
-- `object_endianness` must be `big` or `little` when provided.
+- Switch action create:
+  - Required: `switch_action_name`, `switch_action_type`, `switch_action_reference_type`, `switch_action_scope`
 
-## UntilConditional
-Required fields for create: `condition_type`, `indicator`, `minus`.
+- Dependency create:
+  - Required: `name`, `type`
+  - Conditional required for complex types (`enum`, `object`, `bitfield`, `switch`): `reference_type`, `scope`
 
-Rules:
-- `condition_type` and `indicator` must be strings.
-- `minus` must be an integer.
+- User type create/update:
+  - Required: `type_name`
 
-## ConditionalField
-Required fields for create: `conditional_and`, `conditional_or`.
+- Port tuple create/update:
+  - Required: `tcp_or_udp`, `number`
 
-Rules:
-- `conditional_and` and `conditional_or` must be booleans.
-- `conditional_tuples` must be a list when provided.
+## Type/Constraint Highlights
 
-## ConditionalTuple
-Required fields for create: `indicator`, `operator`, `value`.
+- `enum_size` and `bitfield_size` must be one of: `8`, `16`, `32`, `64`.
+- Endianness fields must be `big` or `little` when provided.
+- Association ID lists (for example `*_ids`) must be arrays of integers.
+- ID arrays with uniqueness constraints (for example `port_tuple_ids`) must not contain duplicates.
 
-Rules:
-- `indicator` and `operator` must be strings.
-- `value` must be an integer.
+## Test Coverage
 
-## Switch
-Required fields for create: `name`.
-
-Rules:
-- `name` must be a string.
-- `switch_options` must be a list of integers when provided.
-
-## SwitchOption
-Required fields for create: `value`, `action`.
-
-Rules:
-- `value` must be a string.
-- `action` must be an integer (switch action id).
-- Updates accept `value` only; use `/switch_options/<id>/switch_action` to change the action.
-
-## SwitchAction
-Required fields for create: `action_name`, `action_type`, `reference_type`, `scope`.
-
-Rules:
-- All action fields must be strings when provided.
-
-## Dependency
-Required fields for create: `name`, `type`.
-
-Rules:
-- `name` and `type` must be strings.
-- `size` must be an integer when provided; for `uint`/`int` types, `size` must be in `VALID_UINT_SIZES`.
-- `reference_type` and `scope` must be strings when provided.
-- For complex types (`enum`, `object`, `bitfield`, `switch`), `reference_type` and `scope` are required.
-- `endianness` must be `big` or `little` when provided.
-
-## UserType
-Required fields: `type_name`.
-
-Rules:
-- `type_name` must be a string.
-- `function_name` and `return_type` must be strings when provided.
-
-## PortTuple
-Required fields: `number`, `tcp_or_udp`.
-
-Rules:
-- `tcp_or_udp` must be a string.
-- `number` must be an integer.
+Required/optional behavior is explicitly tested in:
+- `test/validation/test_required_optional_fields.py`

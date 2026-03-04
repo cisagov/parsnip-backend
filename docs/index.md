@@ -52,7 +52,7 @@ alembic -c alembic.ini upgrade head
 - Health: `GET /health`
 
 **API Reference**
-See `docs/reference/blueprints.md` for a full endpoint list and `docs/reference/models.md` for field definitions.
+See `docs/reference/api-reference.md` for the full canonical route, request, and response contract.
 
 **Docs Site**
 ```bash

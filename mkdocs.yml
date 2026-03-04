@@ -27,7 +27,8 @@ plugins:
 nav:
   - Home: index.md
   - Testing: testing.md
-  - API Reference: reference/blueprints.md
+  - API Reference: reference/api-reference.md
+  - Route Index: reference/blueprints.md
   - Data Model: reference/models.md
   - Validation: reference/validators.md
   - Test Results: test-results.md

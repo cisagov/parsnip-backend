@@ -8,4 +8,4 @@ from demo_tests.demo_runner import run_endpoint
 
 
 if __name__ == '__main__':
-    run_endpoint('enums_enumvalues')
+    run_endpoint('enums_enum_values')

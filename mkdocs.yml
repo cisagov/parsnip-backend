@@ -10,6 +10,16 @@ theme:
     - navigation.expand
     - toc.integrate
 
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.highlight
+
 plugins:
   - search
   - mkdocstrings:
@@ -24,10 +34,18 @@ plugins:
             docstring_section_style: list
             line_length: 88
 
+extra_css:
+  - assets/styles/demo-workbench.css
+
+extra_javascript:
+  - assets/js/demo-workbench.js
+
 nav:
   - Home: index.md
   - Testing: testing.md
+  - Demo Workbench: demo-workbench.md
   - API Reference: reference/api-reference.md
+  - Request/Response Forms: reference/request-response-forms.md
   - Route Index: reference/blueprints.md
   - Data Model: reference/models.md
   - Validation: reference/validators.md

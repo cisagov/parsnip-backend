@@ -46,6 +46,7 @@ Bring all API routes, request fields, response fields, and naming conventions in
 - Automated tests: `59 passed`.
 - Docs build: `mkdocs build` succeeds.
 - Demo runner output regenerated in `docs/demo-results.md` against current routes.
+- Browser smoke-test page available at `docs/demo-workbench.md`.
 
 ## Follow-up Guidance
 

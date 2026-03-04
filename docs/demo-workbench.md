@@ -105,4 +105,4 @@ Regenerate markdown-formatted transcript:
 python3 -m demo_tests.run_all_markdown > docs/demo-results-formatted.md
 ```
 
-See [Markdown Demo Results](demo-results-formatted.md) and [Classic Demo Results](demo-results.md).
+See [Markdown Demo Results](demo-results-formatted.md). The classic transcript is kept as `docs/demo-results.md`.

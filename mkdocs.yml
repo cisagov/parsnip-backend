@@ -40,6 +40,10 @@ extra_css:
 extra_javascript:
   - assets/js/demo-workbench.js
 
+validation:
+  nav:
+    omitted_files: ignore
+
 nav:
   - Home: index.md
   - Testing: testing.md
@@ -50,6 +54,4 @@ nav:
   - Data Model: reference/models.md
   - Validation: reference/validators.md
   - Demo Results (Markdown): demo-results-formatted.md
-  - Demo Results: demo-results.md
-  - Plan Status: plan-internal.md
   - Test Results: test-results.md

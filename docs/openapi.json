@@ -695,7 +695,7 @@
                 ]
               },
               "example": {
-                "bitfield_name": "ScalarTryBitfield_1772664409",
+                "bitfield_name": "ScalarTryBitfield_1772664623",
                 "bitfield_size": 32
               }
             }
@@ -4328,7 +4328,7 @@
                 ]
               },
               "example": {
-                "name": "ScalarTryDependency_1772664409",
+                "name": "ScalarTryDependency_1772664623",
                 "type": "uint",
                 "size": 8
               }
@@ -5092,7 +5092,7 @@
                 ]
               },
               "example": {
-                "enum_name": "ScalarTryEnum_1772664409",
+                "enum_name": "ScalarTryEnum_1772664623",
                 "enum_size": 8
               }
             }
@@ -7690,7 +7690,7 @@
                 ]
               },
               "example": {
-                "object_name": "ScalarTryObject_1772664409"
+                "object_name": "ScalarTryObject_1772664623"
               }
             }
           }
@@ -11238,7 +11238,7 @@
                 ]
               },
               "example": {
-                "name": "ScalarTryScope_1772664409"
+                "name": "ScalarTryScope_1772664623"
               }
             }
           }
@@ -11618,7 +11618,7 @@
                 ]
               },
               "example": {
-                "switch_action_name": "ScalarTrySwitch_action_1772664409",
+                "switch_action_name": "ScalarTrySwitch_action_1772664623",
                 "switch_action_type": "uint",
                 "switch_action_reference_type": "uint",
                 "switch_action_scope": "global"
@@ -12612,7 +12612,7 @@
                 ]
               },
               "example": {
-                "switch_name": "ScalarTrySwitch_1772664409",
+                "switch_name": "ScalarTrySwitch_1772664623",
                 "switch_option_ids": [
                   1
                 ]
@@ -13960,7 +13960,7 @@
                 ]
               },
               "example": {
-                "type_name": "ScalarTryUser_type_1772664409",
+                "type_name": "ScalarTryUser_type_1772664623",
                 "function_name": "to_uint",
                 "return_type": "uint"
               }

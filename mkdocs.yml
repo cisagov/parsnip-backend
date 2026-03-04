@@ -31,4 +31,6 @@ nav:
   - Route Index: reference/blueprints.md
   - Data Model: reference/models.md
   - Validation: reference/validators.md
+  - Demo Results: demo-results.md
+  - Plan Status: plan-internal.md
   - Test Results: test-results.md

@@ -73,7 +73,7 @@ Includes:
 - every collected pytest node
 
 Open:
-- `http://127.0.0.1:8000/workbench`
+- `http://127.0.0.1:8000/#testing-workbench`
 
 ## Static Docs Build
 
@@ -87,4 +87,3 @@ Output:
 ## Latest Recorded Test Artifact
 
 - `docs/test-results.md`
-

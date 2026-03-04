@@ -24,7 +24,10 @@
     searchHotKey: "k",
     defaultOpenAllTags: false,
     pathRouting: {
-      basePath: "/reference"
+      basePath: "/"
+    },
+    agent: {
+      disabled: true
     },
     servers: [
       {
@@ -37,4 +40,3 @@
     }
   });
 })();
-

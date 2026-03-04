@@ -7,7 +7,7 @@ import argparse
 import shutil
 from pathlib import Path
 
-from scalar_docs.server import GUIDE_PAGES, create_app
+from scalar_docs.server import create_app
 
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
@@ -45,8 +45,7 @@ def build_static_site(
         api_base_url=api_base_url,
     )
 
-    routes = ["/", "/reference", "/workbench"]
-    routes.extend(f"/guides/{slug}" for slug in GUIDE_PAGES)
+    routes = ["/"]
 
     with app.test_client() as client:
         for route in routes:

@@ -8,7 +8,7 @@ import re
 from pathlib import Path
 
 import markdown
-from flask import Flask, abort, jsonify, render_template, request, send_file
+from flask import Flask, jsonify, redirect, render_template, send_file
 from markupsafe import Markup
 
 
@@ -19,26 +19,34 @@ TEMPLATES_DIR = ROOT_DIR / "scalar_docs" / "templates"
 STATIC_DIR = ROOT_DIR / "scalar_docs" / "static"
 
 
-GUIDE_PAGES: dict[str, tuple[str, Path]] = {
-    "overview": ("Overview", DOCS_DIR / "index.md"),
-    "testing": ("Testing", DOCS_DIR / "testing.md"),
-    "request-response-forms": (
-        "Request / Response Forms",
-        DOCS_DIR / "reference" / "request-response-forms.md",
-    ),
-    "route-index": ("Route Index", DOCS_DIR / "reference" / "blueprints.md"),
-    "data-model": ("Data Model", DOCS_DIR / "reference" / "models.md"),
-    "validation": ("Validation", DOCS_DIR / "reference" / "validators.md"),
-    "api-contract-notes": ("API Contract Notes", DOCS_DIR / "reference" / "api-reference.md"),
-    "test-results": ("Latest Test Results", DOCS_DIR / "test-results.md"),
-    "demo-results-markdown": ("Latest Markdown Demo Results", DOCS_DIR / "demo-results-formatted.md"),
+EMBEDDED_DOC_SECTIONS: list[tuple[str, str, Path, bool]] = [
+    ("quickstart", "Quickstart", DOCS_DIR / "index.md", False),
+    ("testing-guide", "Testing Guide", DOCS_DIR / "testing.md", False),
+    ("api-contract-notes", "API Contract Notes", DOCS_DIR / "reference" / "api-reference.md", False),
+    ("request-response-forms", "Request / Response Forms", DOCS_DIR / "reference" / "request-response-forms.md", True),
+    ("route-index", "Route Index", DOCS_DIR / "reference" / "blueprints.md", False),
+    ("data-model", "Data Model", DOCS_DIR / "reference" / "models.md", False),
+    ("validation", "Validation", DOCS_DIR / "reference" / "validators.md", False),
+    ("demo-results", "Latest Demo Results (Markdown)", DOCS_DIR / "demo-results-formatted.md", False),
+    ("test-results", "Latest Test Results", DOCS_DIR / "test-results.md", False),
+]
+
+LEGACY_GUIDE_ROUTES: dict[str, str] = {
+    "api-contract-notes": "api-contract-notes",
+    "request-response-forms": "request-response-forms",
+    "testing": "testing-guide",
+    "route-index": "route-index",
+    "data-model": "data-model",
+    "validation": "validation",
+    "test-results": "test-results",
+    "demo-results-markdown": "demo-results",
 }
 
 
 def _build_markdown_route_index() -> dict[Path, str]:
     index: dict[Path, str] = {}
-    for slug, (_, path) in GUIDE_PAGES.items():
-        index[path.resolve()] = slug
+    for section_id, _, path, _ in EMBEDDED_DOC_SECTIONS:
+        index[path.resolve()] = section_id
     return index
 
 
@@ -58,10 +66,10 @@ def _rewrite_markdown_links(source_file: Path, text: str) -> str:
             return match.group(0)
 
         resolved = (source_file.parent / target).resolve()
-        slug = MD_ROUTE_INDEX.get(resolved)
-        if not slug:
+        section_id = MD_ROUTE_INDEX.get(resolved)
+        if not section_id:
             return match.group(0)
-        return f"[{label}](/guides/{slug})"
+        return f"[{label}](/#{section_id})"
 
     return re.sub(r"\[([^\]]+)\]\(([^)]+)\)", replace, text)
 
@@ -87,22 +95,6 @@ def render_markdown_file(path: Path) -> Markup:
     return Markup(html)
 
 
-def nav_items() -> list[dict[str, str]]:
-    return [
-        {"href": "/", "label": "Home"},
-        {"href": "/reference", "label": "API Reference"},
-        {"href": "/workbench", "label": "Testing Workbench"},
-        {"href": "/guides/api-contract-notes", "label": "API Contract Notes"},
-        {"href": "/guides/request-response-forms", "label": "Request / Response"},
-        {"href": "/guides/testing", "label": "Testing Guide"},
-        {"href": "/guides/route-index", "label": "Route Index"},
-        {"href": "/guides/data-model", "label": "Data Model"},
-        {"href": "/guides/validation", "label": "Validation"},
-        {"href": "/guides/test-results", "label": "Latest Test Results"},
-        {"href": "/guides/demo-results-markdown", "label": "Latest Demo Results"},
-    ]
-
-
 def create_app(
     *,
     openapi_file: Path = DEFAULT_OPENAPI_FILE,
@@ -119,41 +111,42 @@ def create_app(
     app.config["RUNNER_URL"] = runner_url.rstrip("/")
     app.config["API_BASE_URL"] = api_base_url.rstrip("/")
 
-    def _base_context() -> dict[str, object]:
-        current_path = request.path
-        return {
-            "nav_items": nav_items(),
-            "current_path": current_path,
-            "runner_url": app.config["RUNNER_URL"],
-            "api_base_url": app.config["API_BASE_URL"],
-        }
+    def _section_context() -> list[dict[str, object]]:
+        sections: list[dict[str, object]] = []
+        for section_id, title, path, default_open in EMBEDDED_DOC_SECTIONS:
+            sections.append(
+                {
+                    "id": section_id,
+                    "title": title,
+                    "html": render_markdown_file(path),
+                    "default_open": default_open,
+                }
+            )
+        return sections
 
     @app.route("/")
-    def home():
-        context = _base_context()
-        context["overview_html"] = render_markdown_file(GUIDE_PAGES["overview"][1])
-        return render_template("home.html", **context)
+    def root():
+        return render_template(
+            "scalar_site.html",
+            runner_url=app.config["RUNNER_URL"],
+            api_base_url=app.config["API_BASE_URL"],
+            embedded_sections=_section_context(),
+        )
 
     @app.route("/reference")
-    def reference():
-        context = _base_context()
-        return render_template("reference.html", **context)
+    def reference_legacy():
+        return redirect("/#api-reference", code=302)
 
     @app.route("/workbench")
-    def workbench():
-        context = _base_context()
-        return render_template("workbench.html", **context)
+    def workbench_legacy():
+        return redirect("/#testing-workbench", code=302)
 
     @app.route("/guides/<slug>")
-    def guide(slug: str):
-        page = GUIDE_PAGES.get(slug)
-        if not page:
-            abort(404)
-        title, path = page
-        context = _base_context()
-        context["page_title"] = title
-        context["page_html"] = render_markdown_file(path)
-        return render_template("markdown_page.html", **context)
+    def guide_legacy(slug: str):
+        anchor = LEGACY_GUIDE_ROUTES.get(slug)
+        if not anchor:
+            return redirect("/", code=302)
+        return redirect(f"/#{anchor}", code=302)
 
     @app.route("/openapi.json")
     def openapi_spec():

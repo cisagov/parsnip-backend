@@ -121,9 +121,9 @@ raise SystemExit(f"Runner did not become healthy within timeout: {url}")
 PY
 
 echo "[scalar-docs] Ready"
-echo "  Docs Home:       http://${DOCS_HOST}:${DOCS_PORT}/"
-echo "  API Reference:   http://${DOCS_HOST}:${DOCS_PORT}/reference"
-echo "  Workbench:       http://${DOCS_HOST}:${DOCS_PORT}/workbench"
+echo "  Docs (Scalar):   http://${DOCS_HOST}:${DOCS_PORT}/"
+echo "  API Reference:   http://${DOCS_HOST}:${DOCS_PORT}/#api-reference"
+echo "  Workbench:       http://${DOCS_HOST}:${DOCS_PORT}/#testing-workbench"
 echo "  Runner:  ${RUNNER_URL}"
 echo "  API:     ${API_BASE_URL}"
 echo "  Runner log: /tmp/parsnip-scalar-docs-runner.log"

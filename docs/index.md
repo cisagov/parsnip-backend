@@ -35,8 +35,8 @@ Start local Scalar docs + workbench:
 
 Open:
 - `http://127.0.0.1:8000/`
-- `http://127.0.0.1:8000/reference`
-- `http://127.0.0.1:8000/workbench`
+- `http://127.0.0.1:8000/#api-reference`
+- `http://127.0.0.1:8000/#testing-workbench`
 
 Build static snapshot:
 
@@ -60,4 +60,3 @@ curl http://localhost:5000/health
 - Route index: `docs/reference/blueprints.md`
 - Data model: `docs/reference/models.md`
 - Validation: `docs/reference/validators.md`
-

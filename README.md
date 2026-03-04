@@ -47,9 +47,9 @@ This command:
 - shuts down everything cleanly on `Ctrl+C`
 
 Then open:
-- `http://127.0.0.1:8000/` (docs home)
-- `http://127.0.0.1:8000/reference` (Scalar API reference)
-- `http://127.0.0.1:8000/workbench` (integrated demos + pytest)
+- `http://127.0.0.1:8000/` (full Scalar docs experience)
+- `http://127.0.0.1:8000/#api-reference`
+- `http://127.0.0.1:8000/#testing-workbench`
 
 Build static docs snapshot:
 
@@ -83,4 +83,3 @@ Regenerate artifacts:
 
 - Docker + Docker Compose (`docker compose` or `docker-compose`)
 - Python 3.9+
-

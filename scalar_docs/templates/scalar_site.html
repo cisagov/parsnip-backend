@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Parsnip API Docs</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/assets/css/docs.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-left">
+        <p class="eyebrow">Parsnip Backend</p>
+        <h1>Scalar API Documentation</h1>
+        <p class="subtitle">
+          Full API reference, embedded validation workbench, and integrated schema/contract guides in one page.
+        </p>
+      </div>
+      <div class="header-meta">
+        <p>API Base: <code>{{ api_base_url }}</code></p>
+        <p>Runner: <code>{{ runner_url }}</code></p>
+        <p>Launch: <code>./scripts/parsnip.sh docs</code></p>
+      </div>
+    </header>
+
+    <nav class="section-nav">
+      <a href="#api-reference">API Reference</a>
+      <a href="#testing-workbench">Testing Workbench</a>
+      <a href="#request-response-forms">Request / Response</a>
+      <a href="#api-contract-notes">API Contract Notes</a>
+      <a href="#testing-guide">Testing Guide</a>
+      <a href="#route-index">Route Index</a>
+      <a href="#data-model">Data Model</a>
+      <a href="#validation">Validation</a>
+    </nav>
+
+    <main class="page-content">
+      <section id="api-reference" class="scalar-section">
+        <div
+          id="scalar-reference"
+          class="scalar-container"
+          data-openapi-url="/openapi.json"
+          data-api-base-url="{{ api_base_url }}"
+        ></div>
+      </section>
+
+      <section id="testing-workbench" class="embedded-section">
+        <div class="section-heading">
+          <p class="eyebrow">Integrated Validation</p>
+          <h2>Testing Workbench</h2>
+          <p>Run endpoint demos and pytest directly from this docs page.</p>
+        </div>
+
+        <section
+          id="demo-workbench"
+          class="workbench-shell"
+          data-default-runner-url="{{ runner_url }}"
+          data-default-api-base-url="{{ api_base_url }}"
+        >
+          <div class="controls">
+            <div class="field">
+              <label for="demo-runner-url">Runner URL</label>
+              <input id="demo-runner-url" type="text" />
+            </div>
+            <div class="field">
+              <label for="demo-api-base-url">API Base URL</label>
+              <input id="demo-api-base-url" type="text" />
+            </div>
+            <div class="field">
+              <label for="demo-test-filter">Filter Tests</label>
+              <input id="demo-test-filter" type="text" placeholder="Search by id or label" />
+            </div>
+            <div class="field">
+              <label for="demo-test-select">Test Selector</label>
+              <select id="demo-test-select"></select>
+            </div>
+          </div>
+
+          <div class="button-row">
+            <button id="demo-refresh-tests" type="button">Reload Tests</button>
+            <button id="demo-run-selected" type="button">Run Selected Test</button>
+            <button id="demo-clear-results" type="button" class="secondary">Clear History</button>
+          </div>
+
+          <div id="demo-summary" class="demo-summary info"></div>
+
+          <div class="workbench-grid">
+            <div class="panel history-panel">
+              <h3>Run History</h3>
+              <div class="history-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Finished At</th>
+                      <th>Test</th>
+                      <th>Status</th>
+                      <th>Duration</th>
+                      <th>Exit</th>
+                    </tr>
+                  </thead>
+                  <tbody id="demo-results-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="panel output-panel-container">
+              <h3 id="demo-output-title">Output Viewer</h3>
+              <div id="demo-output" class="output-panel output-text">No run yet.</div>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <section id="embedded-guides" class="embedded-section">
+        <div class="section-heading">
+          <p class="eyebrow">Integrated Guides</p>
+          <h2>Reference and Schema Notes</h2>
+          <p>All prior docs pages are embedded below and reformatted for single-page use.</p>
+        </div>
+
+        {% for section in embedded_sections %}
+        <details id="{{ section.id }}" class="guide-panel" {% if section.default_open %}open{% endif %}>
+          <summary>{{ section.title }}</summary>
+          <div class="guide-content doc-article">
+            {{ section.html }}
+          </div>
+        </details>
+        {% endfor %}
+      </section>
+    </main>
+
+    <script src="/assets/js/scalar-reference.js"></script>
+    <script src="/assets/js/workbench.js"></script>
+  </body>
+</html>
+

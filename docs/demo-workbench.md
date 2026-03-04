@@ -9,7 +9,7 @@ Run endpoint demos and pytest directly from the docs UI.
 ```
 
 Open:
-- `http://127.0.0.1:8000/workbench`
+- `http://127.0.0.1:8000/#testing-workbench`
 
 ## Selector Coverage
 
@@ -42,4 +42,3 @@ Markdown transcript:
 ```bash
 python3 -m demo_tests.run_all_markdown > docs/demo-results-formatted.md
 ```
-

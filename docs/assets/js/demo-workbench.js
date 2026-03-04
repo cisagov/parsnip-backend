@@ -97,6 +97,14 @@
 
       testSelect.appendChild(optgroup);
     }
+
+    const preferredId = "docs:format_output";
+    const hasPreferred = items.some(function (item) {
+      return item.id === preferredId;
+    });
+    if (hasPreferred) {
+      testSelect.value = preferredId;
+    }
   }
 
   function renderOutput(entry) {

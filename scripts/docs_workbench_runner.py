@@ -30,6 +30,7 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from demo_tests.demo_runner import ENDPOINTS, run_endpoint  # noqa: E402
+from demo_tests.markdown_demo import generate_full_demo_markdown  # noqa: E402
 
 
 MAX_OUTPUT_CHARS = 400_000
@@ -316,85 +317,13 @@ def run_create_delete_smoke(base_url: str) -> None:
             print(f"- cleanup DELETE /parsers/{parser_name}: status={cleanup_resp.status_code}")
 
 
-def _format_markdown_code_block(text: str, language: str = "text") -> str:
-    fence = "```"
-    while fence in text:
-        fence += "`"
-    return f"{fence}{language}\n{text}\n{fence}"
-
-
 def run_docs_format_output(base_url: str) -> RunResult:
-    endpoint_names = sorted(ENDPOINTS.keys())
-    total = len(endpoint_names)
-    started = iso_now()
-
-    failures: List[Tuple[str, str]] = []
-    passed = 0
-    total_duration_ms = 0
-    lines: List[str] = []
-
-    lines.append("# Docs Workbench: Full Demo Output")
-    lines.append("")
-    lines.append("This run executes every endpoint demo and renders in markdown for in-doc reading.")
-    lines.append("")
-    lines.append("## Run Metadata")
-    lines.append("")
-    lines.append(f"- Base URL: `{base_url}`")
-    lines.append(f"- Started At: `{started}`")
-    lines.append(f"- Total Endpoint Demos: `{total}`")
-    lines.append("")
-    lines.append("## Demo Results")
-
-    for index, endpoint_name in enumerate(endpoint_names, start=1):
-        result = run_callable(lambda name=endpoint_name: run_endpoint(name, base_url=base_url))
-        total_duration_ms += result.duration_ms
-        status = "PASS" if result.ok else "FAIL"
-        endpoint_output = result.output.strip() or "(no output)"
-
-        lines.append("")
-        lines.append(f"### [{index:02d}/{total:02d}] `{endpoint_name}`")
-        lines.append("")
-        lines.append(f"- Status: **{status}**")
-        lines.append(f"- Exit Code: `{result.exit_code}`")
-        lines.append(f"- Duration: `{result.duration_ms} ms`")
-        lines.append("")
-        lines.append(_format_markdown_code_block(endpoint_output, "text"))
-
-        if not result.ok:
-            failures.append((endpoint_name, "endpoint demo failed"))
-            continue
-        passed += 1
-
-    finished = iso_now()
-    failed = len(failures)
-    lines.append("")
-    lines.append("## Summary")
-    lines.append("")
-    lines.append("| Metric | Value |")
-    lines.append("| --- | --- |")
-    lines.append(f"| Started At | `{started}` |")
-    lines.append(f"| Finished At | `{finished}` |")
-    lines.append(f"| Passed | `{passed}` |")
-    lines.append(f"| Failed | `{failed}` |")
-    lines.append(f"| Total | `{total}` |")
-    lines.append(f"| Total Duration | `{total_duration_ms} ms` |")
-
-    if failures:
-        lines.append("")
-        lines.append("## Failed Demos")
-        lines.append("")
-        for name, reason in failures:
-            lines.append(f"- `{name}`: {reason}")
-    else:
-        lines.append("")
-        lines.append("All endpoint demos completed successfully.")
-
-    output = "\n".join(lines).strip() + "\n"
+    markdown_result = generate_full_demo_markdown(base_url=base_url)
     return RunResult(
-        ok=(failed == 0),
-        exit_code=0 if failed == 0 else 1,
-        output=truncate_output(output),
-        duration_ms=total_duration_ms,
+        ok=markdown_result.ok,
+        exit_code=markdown_result.exit_code,
+        output=truncate_output(markdown_result.markdown_output),
+        duration_ms=markdown_result.duration_ms,
     )
 
 

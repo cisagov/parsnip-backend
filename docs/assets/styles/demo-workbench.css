@@ -86,17 +86,12 @@
   color: #9c1d29;
 }
 
-#demo-workbench .workbench-panels {
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.8fr);
-  gap: 0.8rem;
-}
-
 #demo-workbench .panel {
   border: 1px solid #dce8f3;
   border-radius: 10px;
   overflow: hidden;
   background: #fff;
+  margin-bottom: 0.8rem;
 }
 
 #demo-workbench .panel h3 {
@@ -110,6 +105,11 @@
   width: 100%;
   border-collapse: collapse;
   font-size: 0.84rem;
+}
+
+#demo-workbench .history-panel .history-scroll {
+  max-height: 280px;
+  overflow: auto;
 }
 
 #demo-workbench th,
@@ -140,9 +140,9 @@
 
 #demo-workbench .output-panel {
   margin: 0;
-  padding: 0.7rem;
-  min-height: 680px;
-  max-height: 82vh;
+  padding: 0.85rem;
+  min-height: 820px;
+  max-height: 86vh;
   overflow: auto;
   background: #fbfdff;
 }
@@ -222,7 +222,11 @@
 }
 
 @media (max-width: 920px) {
-  #demo-workbench .workbench-panels {
-    grid-template-columns: 1fr;
+  #demo-workbench .history-panel .history-scroll {
+    max-height: 220px;
+  }
+
+  #demo-workbench .output-panel {
+    min-height: 520px;
   }
 }

@@ -49,9 +49,9 @@ Then open:
   </div>
   <div id="demo-summary" class="demo-summary info"></div>
 
-  <div class="workbench-panels">
-    <div class="panel">
-      <h3>Run History</h3>
+  <div class="panel history-panel">
+    <h3>Run History</h3>
+    <div class="history-scroll">
       <table>
         <thead>
           <tr>
@@ -65,11 +65,11 @@ Then open:
         <tbody id="demo-results-body"></tbody>
       </table>
     </div>
+  </div>
 
-    <div class="panel">
-      <h3 id="demo-output-title">Output</h3>
-      <div id="demo-output" class="output-panel output-text">No run yet.</div>
-    </div>
+  <div class="panel output-panel-container">
+    <h3 id="demo-output-title">Output Viewer</h3>
+    <div id="demo-output" class="output-panel output-text">No run yet.</div>
   </div>
 </div>
 
@@ -86,16 +86,23 @@ Then open:
 ## Notes
 
 - The runner service executes test commands server-side and returns captured output to the page.
+- Default selected run is `docs:format_output` (markdown-formatted full demo report).
 - `docs:format_output` is emitted as markdown and rendered as markdown in the output panel.
 - Click any row in `Run History` to view its output again.
 - If pytest collection fails, the summary banner reports it and you can inspect runner output in `/tmp/parsnip-docs-workbench-runner.log`.
 
-## Full Demo Transcript
+## Full Demo Artifacts
 
-To regenerate the full markdown transcript:
+Regenerate classic transcript:
 
 ```bash
 python3 -m demo_tests.run_all > docs/demo-results.md
 ```
 
-See [Demo Results](demo-results.md).
+Regenerate markdown-formatted transcript:
+
+```bash
+python3 -m demo_tests.run_all_markdown > docs/demo-results-formatted.md
+```
+
+See [Markdown Demo Results](demo-results-formatted.md) and [Classic Demo Results](demo-results.md).

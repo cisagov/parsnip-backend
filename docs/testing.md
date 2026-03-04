@@ -1,86 +1,107 @@
-# Testing
+# Testing And Demo Runs
 
-**One-command run (recommended)**
+## Unified Entry Point
+
+Use the single command launcher:
+
 ```bash
-./scripts/run-tests.sh
+./scripts/parsnip.sh
 ```
 
-This will:
-- Build and start Docker containers
-- Create/update the shared local venv (`.venv`)
-- Install test requirements from `test/requirements.txt`
-- Run the full pytest suite
-- Shut down containers (unless `KEEP_DOCKER=1`)
+Or call specific commands directly.
 
-**Keep containers for inspection**
+## Full Test Suite
+
 ```bash
-KEEP_DOCKER=1 ./scripts/run-tests.sh
+./scripts/parsnip.sh test
 ```
 
-**Capture a proof run**
+This:
+- starts Docker services
+- ensures `.venv` exists
+- installs test requirements
+- runs full pytest
+- shuts down Docker (unless `KEEP_DOCKER=1`)
+
+Keep Docker up after tests:
+
 ```bash
-set -o pipefail
-KEEP_DOCKER=1 ./scripts/run-tests.sh | tee docs/test-results.md
+KEEP_DOCKER=1 ./scripts/parsnip.sh test
 ```
 
-**Manual run**
+## Specific Test Node
+
+List collected node IDs:
+
 ```bash
-docker compose up -d --build
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r test/requirements.txt
-pytest
+./scripts/parsnip.sh test-list
 ```
 
-**API demo run (exercise docx endpoints)**
+Run one node:
+
 ```bash
-./scripts/run-demo.sh
+./scripts/parsnip.sh test-one test/schema/test_core_schema.py::test_api_contract
 ```
 
-This script:
-- Starts Docker Compose
-- Runs a full API interaction demo across docx endpoints
-- Prints request/response pairs plus verification GETs for each call
-- Captures output to `docs/demo-results.md` by default
-- Cleans up by removing containers and volumes (unless `KEEP_DOCKER=1`)
+## Demo Transcripts
 
-Override the demo output location:
+Classic output (`docs/demo-results.md`):
+
 ```bash
-DEMO_OUTPUT_FILE=docs/demo-results.txt ./scripts/run-demo.sh
+./scripts/parsnip.sh demo
 ```
 
-Run a single endpoint demo (examples):
+Markdown-formatted full output (`docs/demo-results-formatted.md`):
+
 ```bash
-python3 -m demo_tests.endpoint_parsers_root
-BASE_URL=http://localhost:5000 python3 -m demo_tests.endpoint_enums_root
+./scripts/parsnip.sh demo-markdown
 ```
 
-Run the docs workbench (recommended):
+## Docs Workbench
+
+Start API + docs runner + MkDocs with one command:
+
 ```bash
-./scripts/run-docs-workbench.sh
+./scripts/parsnip.sh docs
 ```
 
 Then open:
 - `http://127.0.0.1:8000/demo-workbench/`
 
-This includes selectors for:
+The selector includes:
 - full demo suite
 - every endpoint demo
 - smoke checks
-- docs-formatted full demo output (all endpoints)
+- markdown-formatted full demo output
 - full pytest run
-- every collected individual pytest case
+- every collected pytest case
 
-**Inspect Docker logs**
+## Build Docs
+
 ```bash
-docker compose logs --tail=200 api
-docker compose logs --tail=200 db
+./scripts/parsnip.sh docs-build
 ```
 
-**Cleanup**
+## Backend Lifecycle
+
+Start backend dev mode:
+
 ```bash
-docker compose down -v
+./scripts/parsnip.sh backend-dev
 ```
 
-**Proof output**
-The latest full-suite output is stored in `docs/test-results.md`.
+Start backend production-style mode:
+
+```bash
+./scripts/parsnip.sh backend-prod
+```
+
+Stop backend:
+
+```bash
+./scripts/parsnip.sh backend-stop
+```
+
+## Latest Test Result Artifact
+
+See `docs/test-results.md` for latest recorded full-suite output.

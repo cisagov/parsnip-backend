@@ -1,78 +1,116 @@
 # Parsnip Backend API
 
-Flask + PostgreSQL backend for protocol parser configurations. The API is docx-aligned across parsers, configuration associations, enums, bitfields, objects, switches, and dependencies.
+Parsnip is a Flask + PostgreSQL backend for protocol parser configurations, with a full REST API, pytest suite, and MkDocs site.
 
-## Quick Start (Docker Compose)
+## One Command Entry Point
+
+After cloning the repo, run:
+
 ```bash
-docker compose up --build
+./scripts/parsnip.sh
 ```
 
-Verify:
+This opens an interactive menu so you can choose exactly what to run:
+- backend (dev)
+- backend (production-style)
+- full tests
+- one specific pytest test
+- demo transcript (plain)
+- demo transcript (markdown-formatted)
+- docs workbench (API + runner + docs site)
+- docs build
+
+## Fast Start Paths
+
+### Start backend for development
 ```bash
-curl http://localhost:5000/health
+./scripts/parsnip.sh backend-dev
 ```
 
-Stop:
+### Start backend for production-style deployment
 ```bash
-docker compose down -v
+./scripts/parsnip.sh backend-prod
 ```
 
-## Local Development
+### Run all tests
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r api/requirements.txt
+./scripts/parsnip.sh test
 ```
 
-Set `DATABASE_URL` (default points at the Docker DB), then:
+### Run one specific test
 ```bash
-cd api
-python api.py
+./scripts/parsnip.sh test-one test/schema/test_core_schema.py::test_api_contract
 ```
 
-## Testing
-Recommended one-command run:
+### Run demo output (classic transcript)
 ```bash
-./scripts/run-tests.sh
+./scripts/parsnip.sh demo
 ```
 
-Details and manual steps live in `docs/testing.md`.
-
-API demo run (docx endpoints):
+### Run demo output (markdown-formatted full report)
 ```bash
-./scripts/run-demo.sh
-```
-This prints every request/response, verifies changes with follow-up GETs, and
-captures output to `docs/demo-results.md` by default. Override the output path:
-```bash
-DEMO_OUTPUT_FILE=docs/demo-results.txt ./scripts/run-demo.sh
+./scripts/parsnip.sh demo-markdown
 ```
 
-Run a single endpoint demo (examples):
+### Start docs workbench (recommended docs mode)
 ```bash
-ls demo_tests/endpoint_*.py
-python3 -m demo_tests.endpoint_parsers_root
-BASE_URL=http://localhost:5000 python3 -m demo_tests.endpoint_enums_root
+./scripts/parsnip.sh docs
 ```
 
-## Documentation
-- Setup and usage: `docs/index.md`
-- API endpoints: `docs/reference/blueprints.md`
-- Data model: `docs/reference/models.md`
-- Validation rules: `docs/reference/validators.md`
+Open:
+- `http://127.0.0.1:8000/demo-workbench/`
 
-Serve docs locally:
+### Build static docs
 ```bash
-pip install -r docs/requirements-docs.txt
-PYTHONPATH=api mkdocs serve -f mkdocs.yml
+./scripts/parsnip.sh docs-build
 ```
 
-Run docs + API + workbench runner together:
+### Stop backend
 ```bash
-./scripts/run-docs-workbench.sh
+./scripts/parsnip.sh backend-stop
 ```
+
+## Command Reference
+
+Print help:
+
+```bash
+./scripts/parsnip.sh --help
+```
+
+Supported commands:
+- `menu`
+- `setup`
+- `backend-dev`
+- `backend-prod`
+- `backend-stop`
+- `test`
+- `test-list`
+- `test-one <pytest_node_id>`
+- `demo`
+- `demo-markdown`
+- `docs`
+- `docs-build`
+
+## Production-Style Notes
+
+`backend-prod` uses:
+- `docker-compose.yml`
+- `docker-compose.prod.yml`
+
+The production override removes source bind mounts from the API container and enables container restart policies.
+
+For deployment environments, set environment values explicitly (for example DB credentials and allowed CORS origins) before running production commands.
+
+## Key Documentation
+
+- Main docs page: `docs/index.md`
+- Official API contract: `docs/reference/api-reference.md`
+- Request/response forms: `docs/reference/request-response-forms.md`
+- Interactive workbench: `docs/demo-workbench.md`
+- Markdown demo results artifact: `docs/demo-results-formatted.md`
 
 ## Requirements
+
+- Docker + Docker Compose
 - Python 3.9+
-- PostgreSQL 16
-- Docker + Docker Compose for containerized runs

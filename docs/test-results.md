@@ -5,13 +5,13 @@ Last updated: 2026-03-04
 ## Command
 
 ```bash
-.venv-verify/bin/pytest -q
+.venv/bin/pytest -q
 ```
 
 ## Result
 
 ```text
-59 passed in 2.18s
+59 passed in 2.72s
 ```
 
 ## Notes

@@ -7,7 +7,7 @@
 
 This will:
 - Build and start Docker containers
-- Create a local test venv (`.venv-test` or `.venv-test-local`)
+- Create/update the shared local venv (`.venv`)
 - Install test requirements from `test/requirements.txt`
 - Run the full pytest suite
 - Shut down containers (unless `KEEP_DOCKER=1`)
@@ -26,8 +26,8 @@ KEEP_DOCKER=1 ./scripts/run-tests.sh | tee docs/test-results.md
 **Manual run**
 ```bash
 docker compose up -d --build
-python3 -m venv .venv-test
-source .venv-test/bin/activate
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r test/requirements.txt
 pytest
 ```
@@ -67,7 +67,7 @@ This includes selectors for:
 - full demo suite
 - every endpoint demo
 - smoke checks
-- docs-formatting demo output
+- docs-formatted full demo output (all endpoints)
 - full pytest run
 - every collected individual pytest case
 

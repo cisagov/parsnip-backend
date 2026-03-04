@@ -25,7 +25,7 @@ DOCS_ORIGIN_2="http://localhost:${DOCS_PORT}"
 EXTRA_CORS_ORIGINS="${EXTRA_CORS_ORIGINS:-http://localhost:4200}"
 CORS_ORIGINS="${DOCS_ORIGIN_1},${DOCS_ORIGIN_2},${EXTRA_CORS_ORIGINS}"
 
-VENV="${DOCS_WORKBENCH_VENV:-$ROOT_DIR/.venv-docs-workbench}"
+VENV="${DOCS_WORKBENCH_VENV:-$ROOT_DIR/.venv}"
 COMPOSE_OVERRIDE=$(mktemp "$ROOT_DIR/.docs-workbench.compose.override.XXXXXX.yml")
 RUNNER_PID=""
 
@@ -73,11 +73,6 @@ for _ in range(90):
         time.sleep(1)
 raise SystemExit(f"API did not become healthy within timeout: {url}")
 PY
-
-if [ -d "$VENV" ] && [ ! -w "$VENV" ]; then
-  echo "[docs-workbench] Venv $VENV is not writable; using $ROOT_DIR/.venv-docs-workbench-local"
-  VENV="$ROOT_DIR/.venv-docs-workbench-local"
-fi
 
 if [ ! -d "$VENV" ]; then
   echo "[docs-workbench] Creating venv: $VENV"

@@ -16,11 +16,7 @@ fi
 "${COMPOSE[@]}" -f docker-compose.yml down -v >/dev/null 2>&1 || true
 "${COMPOSE[@]}" -f docker-compose.yml up -d --build
 
-VENV="$ROOT_DIR/.venv-test"
-if [ -d "$VENV" ] && [ ! -w "$VENV" ]; then
-  echo "Venv $VENV is not writable; using $ROOT_DIR/.venv-test-local instead"
-  VENV="$ROOT_DIR/.venv-test-local"
-fi
+VENV="$ROOT_DIR/.venv"
 
 if [ ! -d "$VENV" ]; then
   python3 -m venv "$VENV"

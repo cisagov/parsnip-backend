@@ -79,7 +79,7 @@ Then open:
 - Every endpoint demo from `demo_tests.demo_runner.ENDPOINTS`
 - Read-only smoke checks
 - Create/delete smoke checks
-- Docs-formatting-specific output demo
+- Docs-formatted full demo output run (all endpoint demos, formatted for in-doc viewing)
 - Full pytest run (`pytest -q`)
 - Every collected individual pytest test node (`pytest --collect-only`)
 

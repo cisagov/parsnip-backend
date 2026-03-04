@@ -88,7 +88,7 @@
 
 #demo-workbench .workbench-panels {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.8fr);
   gap: 0.8rem;
 }
 
@@ -141,7 +141,8 @@
 #demo-workbench .output-panel {
   margin: 0;
   padding: 0.7rem;
-  max-height: 520px;
+  min-height: 680px;
+  max-height: 82vh;
   overflow: auto;
   font-size: 0.83rem;
   line-height: 1.4;

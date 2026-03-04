@@ -153,7 +153,7 @@ def build_demo_catalog() -> Tuple[List[Dict[str, str]], PytestCollection]:
         },
         {
             "id": "docs:format_output",
-            "label": "Docs Formatting Output Demo",
+            "label": "Docs: formatted full demo output (all endpoints)",
             "group": "Docs",
         },
         {
@@ -303,26 +303,62 @@ def run_create_delete_smoke(base_url: str) -> None:
             print(f"- cleanup DELETE /parsers/{parser_name}: status={cleanup_resp.status_code}")
 
 
-def run_docs_format_output() -> None:
-    print("Docs Formatting Output Demo")
-    print("=" * 80)
-    print("This output is designed for readability in the workbench output panel.")
-    print()
-    print("Summary:")
-    print("- Request/response blocks are pretty-printed JSON.")
-    print("- Section separators and labels are stable for screenshot comparisons.")
-    print("- This test does not modify API state.")
-    print()
-    print("Sample Request JSON:")
-    print(json.dumps({"method": "GET", "path": "/health"}, indent=2))
-    print()
-    print("Sample Response JSON:")
-    print(json.dumps({"status": "ok"}, indent=2))
-    print()
-    print("Rendering checklist:")
-    print("[x] Multiline content")
-    print("[x] UTF-8 plain text")
-    print("[x] Stable separators")
+def run_docs_format_output(base_url: str) -> None:
+    endpoint_names = sorted(ENDPOINTS.keys())
+    total = len(endpoint_names)
+    started = iso_now()
+
+    print("Docs Formatted Full Demo Output")
+    print("=" * 100)
+    print(f"Base URL: {base_url}")
+    print(f"Started at: {started}")
+    print(f"Total endpoint demos: {total}")
+    print("Format goal: readable in the docs workbench output panel with clear section boundaries.")
+
+    failures: List[Tuple[str, str]] = []
+    passed = 0
+
+    for index, endpoint_name in enumerate(endpoint_names, start=1):
+        result = run_callable(lambda name=endpoint_name: run_endpoint(name, base_url=base_url))
+
+        section_prefix = f"[{index:02d}/{total:02d}] {endpoint_name}"
+        print("\n" + "#" * 100)
+        print(section_prefix)
+        print("#" * 100)
+        print(
+            f"Status: {'PASS' if result.ok else 'FAIL'} | Exit Code: {result.exit_code} | Duration: {result.duration_ms} ms"
+        )
+        print("-" * 100)
+
+        endpoint_output = result.output.strip()
+        if endpoint_output:
+            print(endpoint_output)
+        else:
+            print("(no output)")
+
+        if result.ok:
+            passed += 1
+        else:
+            failures.append((endpoint_name, "endpoint demo failed"))
+
+    finished = iso_now()
+    failed = len(failures)
+    print("\n" + "=" * 100)
+    print("Docs Full Demo Summary")
+    print("=" * 100)
+    print(f"Started at: {started}")
+    print(f"Finished at: {finished}")
+    print(f"Passed: {passed}")
+    print(f"Failed: {failed}")
+    print(f"Total:  {total}")
+
+    if failures:
+        print("\nFailed demos:")
+        for name, reason in failures:
+            print(f"- {name}: {reason}")
+        raise RuntimeError("One or more endpoint demos failed in docs formatted full demo run")
+
+    print("\nAll endpoint demos completed successfully.")
 
 
 def run_pytest(args: List[str]) -> None:
@@ -435,7 +471,7 @@ class RunnerHandler(BaseHTTPRequestHandler):
                 return
 
             if test_id == "docs:format_output":
-                run_docs_format_output()
+                run_docs_format_output(base_url)
                 return
 
             if test_id == "pytest:full":

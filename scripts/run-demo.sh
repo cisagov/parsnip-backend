@@ -32,11 +32,7 @@ for _ in range(60):
 raise SystemExit("API did not become healthy within 60 seconds")
 PY
 
-VENV="$ROOT_DIR/.venv-demo"
-if [ -d "$VENV" ] && [ ! -w "$VENV" ]; then
-  echo "Venv $VENV is not writable; using $ROOT_DIR/.venv-demo-local instead"
-  VENV="$ROOT_DIR/.venv-demo-local"
-fi
+VENV="$ROOT_DIR/.venv"
 
 if [ ! -d "$VENV" ]; then
   python3 -m venv "$VENV"

@@ -4,6 +4,8 @@ Last updated: 2026-03-04
 
 Base URL: `http://localhost:5000`
 
+For copy-ready JSON payload examples, see [Request/Response Forms](request-response-forms.md).
+
 ## Conventions
 
 - Content type: JSON for all request/response bodies unless response is `204 No Content`.

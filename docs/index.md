@@ -54,6 +54,12 @@ alembic -c alembic.ini upgrade head
 **API Reference**
 See `docs/reference/api-reference.md` for the full canonical route, request, and response contract.
 
+**Request/Response Forms**
+See `docs/reference/request-response-forms.md` for copy-friendly JSON request/response payload forms.
+
+**Interactive Demo**
+See `docs/demo-workbench.md` for the browser-based smoke-test runner inside the docs.
+
 **Docs Site**
 ```bash
 pip install -r docs/requirements-docs.txt

@@ -19,6 +19,7 @@ RUNNER_HOST="${RUNNER_HOST:-127.0.0.1}"
 RUNNER_PORT="${RUNNER_PORT:-8765}"
 API_BASE_URL="${API_BASE_URL:-http://localhost:5000}"
 export API_BASE_URL
+OPENAPI_FILE="${OPENAPI_FILE:-$ROOT_DIR/docs/openapi.json}"
 
 DOCS_ORIGIN_1="http://127.0.0.1:${DOCS_PORT}"
 DOCS_ORIGIN_2="http://localhost:${DOCS_PORT}"
@@ -54,10 +55,10 @@ services:
       CORS_ORIGINS: "${CORS_ORIGINS}"
 EOF
 
-echo "[docs-workbench] Starting Docker services..."
+echo "[scalar-docs] Starting Docker services..."
 "${COMPOSE[@]}" -f docker-compose.yml -f "$COMPOSE_OVERRIDE" up -d --build
 
-echo "[docs-workbench] Waiting for API health: ${API_BASE_URL}/health"
+echo "[scalar-docs] Waiting for API health: ${API_BASE_URL}/health"
 python3 - <<'PY'
 import os
 import time
@@ -82,22 +83,27 @@ fi
 # shellcheck disable=SC1091
 source "$VENV/bin/activate"
 
-echo "[docs-workbench] Installing docs/demo/test dependencies..."
+echo "[scalar-docs] Installing docs/demo/test dependencies..."
 pip install --upgrade pip
-pip install -r docs/requirements-docs.txt -r demo_tests/requirements.txt -r test/requirements.txt
+pip install -r api/requirements.txt -r docs/requirements-docs.txt -r demo_tests/requirements.txt -r test/requirements.txt
 
-echo "[docs-workbench] Starting local runner at http://${RUNNER_HOST}:${RUNNER_PORT}"
+echo "[scalar-docs] Generating OpenAPI spec: ${OPENAPI_FILE}"
+PYTHONPATH=api "$VENV/bin/python" scripts/generate_openapi.py \
+  --output "$OPENAPI_FILE" \
+  --api-base-url "$API_BASE_URL"
+
+echo "[scalar-docs] Starting local runner at http://${RUNNER_HOST}:${RUNNER_PORT}"
 PYTHONPATH=api "$VENV/bin/python" scripts/docs_workbench_runner.py \
   --host "$RUNNER_HOST" \
   --port "$RUNNER_PORT" \
   --base-url "$API_BASE_URL" \
-  > /tmp/parsnip-docs-workbench-runner.log 2>&1 &
+  > /tmp/parsnip-scalar-docs-runner.log 2>&1 &
 RUNNER_PID=$!
 
 RUNNER_URL="http://${RUNNER_HOST}:${RUNNER_PORT}"
 export RUNNER_URL
 
-echo "[docs-workbench] Waiting for runner health: ${RUNNER_URL}/health"
+echo "[scalar-docs] Waiting for runner health: ${RUNNER_URL}/health"
 python3 - <<'PY'
 import os
 import time
@@ -114,12 +120,18 @@ for _ in range(60):
 raise SystemExit(f"Runner did not become healthy within timeout: {url}")
 PY
 
-echo "[docs-workbench] Ready"
-echo "  Docs:    http://${DOCS_HOST}:${DOCS_PORT}/"
-echo "  Workbench: http://${DOCS_HOST}:${DOCS_PORT}/demo-workbench/"
+echo "[scalar-docs] Ready"
+echo "  Docs Home:       http://${DOCS_HOST}:${DOCS_PORT}/"
+echo "  API Reference:   http://${DOCS_HOST}:${DOCS_PORT}/reference"
+echo "  Workbench:       http://${DOCS_HOST}:${DOCS_PORT}/workbench"
 echo "  Runner:  ${RUNNER_URL}"
 echo "  API:     ${API_BASE_URL}"
-echo "  Runner log: /tmp/parsnip-docs-workbench-runner.log"
-echo "[docs-workbench] Press Ctrl+C to stop everything."
+echo "  Runner log: /tmp/parsnip-scalar-docs-runner.log"
+echo "[scalar-docs] Press Ctrl+C to stop everything."
 
-PYTHONPATH=api "$VENV/bin/mkdocs" serve -f mkdocs.yml -a "${DOCS_HOST}:${DOCS_PORT}"
+PYTHONPATH=api "$VENV/bin/python" -m scalar_docs.server \
+  --host "$DOCS_HOST" \
+  --port "$DOCS_PORT" \
+  --runner-url "$RUNNER_URL" \
+  --api-base-url "$API_BASE_URL" \
+  --openapi "$OPENAPI_FILE"

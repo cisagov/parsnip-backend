@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">Production Documentation</p>
+  <h2>Scalar-first API docs with integrated test execution.</h2>
+  <p>
+    Use the Scalar reference for endpoint discovery, then validate behavior from the in-doc workbench against
+    the live backend.
+  </p>
+  <div class="hero-actions">
+    <a class="button primary" href="/reference">Open API Reference</a>
+    <a class="button secondary" href="/workbench">Open Testing Workbench</a>
+  </div>
+</section>
+
+<section class="card">
+  <h3>Quick Run</h3>
+  <pre><code>./scripts/parsnip.sh docs</code></pre>
+  <p>This starts API + DB + docs runner + Scalar docs with one command.</p>
+</section>
+
+<section class="doc-article">
+  {{ overview_html }}
+</section>
+{% endblock %}
+

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local runner service for the MkDocs demo workbench.
+"""Local runner service for the Scalar docs workbench.
 
 Exposes HTTP endpoints to list and execute demo/tests with captured output.
 This is intended for local development only.
@@ -167,7 +167,7 @@ def build_demo_catalog() -> Tuple[List[Dict[str, str]], PytestCollection]:
         },
         {
             "id": "docs:format_output",
-            "label": "Docs: formatted full demo output (all endpoints)",
+            "label": "Docs: markdown full demo output (all endpoints)",
             "group": "Docs",
         },
         {
@@ -477,7 +477,7 @@ class RunnerHandler(BaseHTTPRequestHandler):
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Run demo/tests for MkDocs workbench")
+    parser = argparse.ArgumentParser(description="Run demo/tests for Scalar docs workbench")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--base-url", default="http://localhost:5000")
@@ -490,7 +490,7 @@ def main() -> int:
     server = ThreadingHTTPServer((args.host, args.port), RunnerHandler)
     server.base_url = args.base_url  # type: ignore[attr-defined]
 
-    print(f"Docs workbench runner listening on http://{args.host}:{args.port}")
+    print(f"Scalar docs workbench runner listening on http://{args.host}:{args.port}")
     print(f"Default API base URL: {args.base_url}")
 
     try:

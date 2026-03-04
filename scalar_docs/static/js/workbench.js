@@ -6,6 +6,7 @@
 
   const runnerUrlInput = document.getElementById("demo-runner-url");
   const apiBaseUrlInput = document.getElementById("demo-api-base-url");
+  const testFilterInput = document.getElementById("demo-test-filter");
   const testSelect = document.getElementById("demo-test-select");
   const refreshBtn = document.getElementById("demo-refresh-tests");
   const runBtn = document.getElementById("demo-run-selected");
@@ -22,6 +23,7 @@
   apiBaseUrlInput.value = defaultApiBaseUrl;
 
   const history = [];
+  let allCatalogItems = [];
 
   function nowIso() {
     return new Date().toISOString();
@@ -56,8 +58,27 @@
     }
   }
 
+  function activeFilter() {
+    return (testFilterInput.value || "").trim().toLowerCase();
+  }
+
+  function filteredItems() {
+    const needle = activeFilter();
+    if (!needle) {
+      return allCatalogItems.slice();
+    }
+    return allCatalogItems.filter(function (item) {
+      const id = String(item.id || "").toLowerCase();
+      const label = String(item.label || "").toLowerCase();
+      const group = String(item.group || "").toLowerCase();
+      return id.includes(needle) || label.includes(needle) || group.includes(needle);
+    });
+  }
+
   function renderSelectOptions(items) {
+    const previousSelection = testSelect.value;
     clearChildren(testSelect);
+
     if (!items.length) {
       const option = document.createElement("option");
       option.value = "";
@@ -99,10 +120,16 @@
     }
 
     const preferredId = "docs:format_output";
+    const hasPrevious = items.some(function (item) {
+      return item.id === previousSelection;
+    });
     const hasPreferred = items.some(function (item) {
       return item.id === preferredId;
     });
-    if (hasPreferred) {
+
+    if (hasPrevious) {
+      testSelect.value = previousSelection;
+    } else if (hasPreferred) {
       testSelect.value = preferredId;
     }
   }
@@ -201,18 +228,23 @@
     try {
       const data = await fetchJson(runnerUrl + "/endpoints");
       const endpoints = Array.isArray(data.endpoints) ? data.endpoints : [];
-      renderSelectOptions(endpoints);
+      allCatalogItems = endpoints;
+      renderSelectOptions(filteredItems());
 
       const count = typeof data.num_endpoints === "number" ? data.num_endpoints : endpoints.length;
       const pytestCount = typeof data.num_pytest_cases === "number" ? data.num_pytest_cases : 0;
 
       if (data.pytest_collect_error) {
         setSummary(
-          "Loaded " + count + " selectable runs (pytest cases: " + pytestCount + "). Pytest collection reported an issue; details are in runner output.",
+          "Loaded " +
+            count +
+            " runs (pytest cases: " +
+            pytestCount +
+            "). Pytest collection reported an issue; inspect the runner log.",
           "warn"
         );
       } else {
-        setSummary("Loaded " + count + " selectable runs (pytest cases: " + pytestCount + ").", "ok");
+        setSummary("Loaded " + count + " runs (pytest cases: " + pytestCount + ").", "ok");
       }
     } catch (err) {
       runBtn.disabled = true;
@@ -300,7 +332,12 @@
     clearHistory();
   });
 
+  testFilterInput.addEventListener("input", function () {
+    renderSelectOptions(filteredItems());
+  });
+
   setSummary("No test run yet.", "info");
   renderOutput(null);
   loadTests();
 })();
+

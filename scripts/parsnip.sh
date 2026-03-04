@@ -47,7 +47,7 @@ ensure_venv() {
 
 install_requirements() {
   ensure_venv
-  pip install -r docs/requirements-docs.txt -r demo_tests/requirements.txt -r test/requirements.txt
+  pip install -r api/requirements.txt -r docs/requirements-docs.txt -r demo_tests/requirements.txt -r test/requirements.txt
 }
 
 start_backend_dev() {
@@ -101,10 +101,7 @@ run_docs_workbench() {
 }
 
 build_docs() {
-  install_requirements
-  # shellcheck disable=SC1091
-  source "$VENV/bin/activate"
-  mkdocs build -f mkdocs.yml
+  ./scripts/build-scalar-docs.sh
 }
 
 list_tests() {
@@ -124,7 +121,7 @@ Usage:
 
 Commands:
   menu                  Open interactive menu
-  setup                 Install docs/demo/test dependencies into .venv
+  setup                 Install API/docs/demo/test dependencies into .venv
   backend-dev           Start backend using docker-compose.yml
   backend-prod          Start backend using docker-compose.yml + docker-compose.prod.yml
   backend-stop          Stop backend and remove containers/volumes
@@ -133,13 +130,14 @@ Commands:
   test-list             List collected pytest node IDs
   demo                  Run classic demo transcript -> docs/demo-results.md
   demo-markdown         Run markdown-formatted full demo -> docs/demo-results-formatted.md
-  docs                  Start docs workbench (API + runner + MkDocs)
-  docs-build            Build static docs site
+  docs                  Start docs workbench (API + runner + Scalar docs)
+  docs-build            Build static Scalar docs site
 
 Examples:
   ./scripts/parsnip.sh backend-prod
   ./scripts/parsnip.sh test-one test/schema/test_core_schema.py::test_api_contract
   ./scripts/parsnip.sh demo-markdown
+  ./scripts/parsnip.sh docs
 EOF
 }
 
@@ -157,8 +155,8 @@ Parsnip Command Menu
   7) Run one specific pytest test node
   8) Run demo transcript (plain)
   9) Run demo transcript (markdown-formatted)
- 10) Start docs workbench
- 11) Build docs
+ 10) Start docs workbench (Scalar)
+ 11) Build static docs (Scalar)
  12) Exit
 EOF
 

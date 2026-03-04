@@ -4,6 +4,8 @@ __pycache__/
 # Virtualenvs
 .venv/
 .venv*/
+# Static docs build output
+site/
 # Internal planning docs
 docs/plan-internal.md
 # Export artifacts

@@ -3,17 +3,19 @@
   "info": {
     "title": "Parsnip Backend API",
     "version": "2026.03",
-    "description": "Scalar API reference generated from Flask routes.\n\nThis page is the full docs surface, including:\n- embedded test workbench\n- API contract notes\n- request/response forms\n- route, model, and validation references\n\nAll write-capable endpoints include prefilled request examples for faster Try-It testing.",
+    "description": "Parsnip Backend API documentation rendered directly in Scalar.\n\n- All routes are generated from live Flask blueprint registration.\n- Write operations include prefilled request examples with required fields set.\n- Values are seeded for docs mode to reduce manual setup for Try-It calls.\n\n## Embedded Documentation\n<details><summary>Testing Workbench</summary>\n\nScalar Try-It is now the primary test surface for API validation.\n\n## Start Docs\n\n```bash\n./scripts/parsnip.sh docs\n```\n\nThis startup flow:\n- starts API + DB\n- seeds example records for valid path/body defaults\n- generates `docs/openapi.json` with seeded defaults\n- serves Scalar docs\n\nOpen:\n- `http://127.0.0.1:8000/`\n\n## How To Test In Scalar\n\n1. Open any endpoint.\n2. Click `Try it`.\n3. Use the prefilled path parameters/body.\n4. Execute.\n\nDefaults are generated with:\n- required fields populated\n- optional fields omitted unless useful for clarity\n- seeded IDs for association/path endpoints\n\n## Notes\n\n- Create endpoints use generated names to reduce collision risk.\n- If you delete seeded records during testing, regenerate state by restarting docs.\n- The full pytest/demo workflows remain available via `./scripts/parsnip.sh test`, `demo`, and `demo-markdown`.\n\n</details>\n\n<details><summary>Testing Guide</summary>\n\n## Unified Launcher\n\n```bash\n./scripts/parsnip.sh\n```\n\n## Full Test Suite\n\n```bash\n./scripts/parsnip.sh test\n```\n\nBehavior:\n- starts Docker services\n- ensures `.venv` exists\n- installs test dependencies\n- runs full `pytest`\n- shuts down Docker unless `KEEP_DOCKER=1`\n\nKeep Docker running:\n\n```bash\nKEEP_DOCKER=1 ./scripts/parsnip.sh test\n```\n\n## Single Test\n\nList all node IDs:\n\n```bash\n./scripts/parsnip.sh test-list\n```\n\nRun one:\n\n```bash\n./scripts/parsnip.sh test-one test/schema/test_core_schema.py::test_core_schema_tables_and_columns\n```\n\n## Demo Outputs\n\nClassic transcript:\n\n```bash\n./scripts/parsnip.sh demo\n```\n\nMarkdown-formatted full transcript:\n\n```bash\n./scripts/parsnip.sh demo-markdown\n```\n\nArtifacts:\n- `docs/demo-results.md`\n- `docs/demo-results-formatted.md`\n\n## Scalar Try-It Testing\n\n```bash\n./scripts/parsnip.sh docs\n```\n\nIncludes:\n- prefilled path/body examples aligned to required fields\n- seeded IDs and parser names for scoped/association endpoints\n- request/response testing directly inside Scalar UI\n\nOpen:\n- `http://127.0.0.1:8000/`\n\n## Static Docs Build\n\n```bash\n./scripts/parsnip.sh docs-build\n```\n\nOutput:\n- `site/`\n\n## Latest Recorded Test Artifact\n\n- `docs/test-results.md`\n\n</details>\n\n<details><summary>API Contract Notes</summary>\n\nLast updated: 2026-03-04\n\nBase URL: `http://localhost:5000`\n\nScalar is the primary rendered reference. This document remains the detailed field-level contract notes.\n\nFor copy-ready JSON payload examples, see Request/Response Forms.\n\n## Conventions\n\n- Content type: JSON for all request/response bodies unless response is `204 No Content`.\n- List endpoints use envelope keys in the form:\n  - `num_<resource_plural>` (integer)\n  - `<resource_plural>` (array)\n- Singular `GET` endpoints return a single object and include its `<resource>_id` field.\n- Association `PUT` and disassociation `DELETE` endpoints usually require an ID in the request body.\n- Delete endpoints that remove a core resource return impacted IDs/names when relevant.\n\n## Primitive Types\n\n- `int`: integer\n- `string`: UTF-8 string\n- `bool`: boolean\n- `array[int]`: array of integers\n\n## Response Object Schemas\n\n### Parser\n| Field | Type | Required |\n| --- | --- | --- |\n| `parser_id` | int | yes |\n| `parser_name` | string | yes |\n| `configuration_id` | int | no |\n| `object_ids` | array[int] | yes |\n| `enum_ids` | array[int] | yes |\n| `switch_ids` | array[int] | yes |\n| `bitfield_ids` | array[int] | yes |\n\n### Configuration\n| Field | Type | Required |\n| --- | --- | --- |\n| `configuration_id` | int | yes |\n| `entry_point` | string | yes |\n| `uses_tcp` | bool | yes |\n| `uses_udp` | bool | yes |\n| `uses_layer_2` | bool | yes |\n| `ethernet_protocol_number` | int | no |\n| `version` | string | no |\n| `short_description` | string | no |\n| `long_description` | string | no |\n| `conversion_file` | string | no |\n| `signature_file` | string | no |\n| `gitignore` | string | no |\n| `copyright_id` | int | no |\n| `user_type_ids` | array[int] | yes |\n| `port_tuple_ids` | array[int] | yes |\n\n### PortTuple\n| Field | Type | Required |\n| --- | --- | --- |\n| `port_tuple_id` | int | yes |\n| `number` | int | yes |\n| `tcp_or_udp` | string | yes |\n\n### Scope\n| Field | Type | Required |\n| --- | --- | --- |\n| `scope_id` | int | yes |\n| `name` | string | yes |\n\n### UserType\n| Field | Type | Required |\n| --- | --- | --- |\n| `user_type_id` | int | yes |\n| `type_name` | string | yes |\n| `function_name` | string | no |\n| `return_type` | string | no |\n\n### CopyrightEntry\n| Field | Type | Required |\n| --- | --- | --- |\n| `copyright_id` | int | yes |\n| `copyright_holder_name` | string | yes |\n| `copyright_contact_email` | string | yes |\n| `license` | string | yes |\n\n### Enum\n| Field | Type | Required |\n| --- | --- | --- |\n| `enum_id` | int | yes |\n| `enum_name` | string | yes |\n| `enum_reference` | string | no |\n| `enum_notes` | string | no |\n| `enum_size` | int | yes |\n| `enum_endianness` | string | no |\n| `enum_value_ids` | array[int] | yes |\n\n### EnumValue\n| Field | Type | Required |\n| --- | --- | --- |\n| `enum_value_id` | int | yes |\n| `enum_value_name` | string | yes |\n| `enum_value` | string | yes |\n| `enum_log_value` | string | yes |\n| `enum_value_note` | string | no |\n\n### Bitfield\n| Field | Type | Required |\n| --- | --- | --- |\n| `bitfield_id` | int | yes |\n| `bitfield_name` | string | yes |\n| `bitfield_reference` | string | no |\n| `bitfield_note` | string | no |\n| `bitfield_size` | int | yes |\n| `bitfield_endianness` | string | no |\n| `bitfield_field_ids` | array[int] | yes |\n\n### BitfieldField\n| Field | Type | Required |\n| --- | --- | --- |\n| `bitfield_field_id` | int | yes |\n| `bitfield_field_name` | string | yes |\n| `bitfield_field_description` | string | no |\n| `bitfield_field_note` | string | no |\n| `bitfield_field_type` | string | yes |\n| `bitfield_field_reference_type` | string | no |\n| `bitfield_field_starting_bit` | int | yes |\n| `bitfield_field_ending_bit` | int | no |\n\n### Object\n| Field | Type | Required |\n| --- | --- | --- |\n| `object_id` | int | yes |\n| `object_name` | string | yes |\n| `object_reference` | string | no |\n| `object_note` | string | no |\n| `log_independently` | bool | yes |\n| `log_with_parent` | bool | yes |\n| `object_field_ids` | array[int] | yes |\n\n### ObjectField (list shape)\n| Field | Type | Required |\n| --- | --- | --- |\n| `object_field_id` | int | yes |\n| `object_field_offset` | int | yes |\n| `object_field_name` | string | yes |\n| `object_field_description` | string | no |\n| `object_field_type` | string | yes |\n| `object_field_size` | int | no |\n| `object_field_notes` | string | no |\n| `object_field_reference_type` | string | no |\n| `object_field_element_type` | string | no |\n| `object_field_reference_scope` | string | no |\n| `object_field_endianness` | string | no |\n| `input_ids` | array[int] | yes |\n| `conditional_field_ids` | array[int] | yes |\n| `until_conditional_ids` | array[int] | yes |\n\n### ObjectFieldDetail (singular `GET /object_fields/<id>`)\n| Field | Type | Required |\n| --- | --- | --- |\n| `object_field_id` | int | yes |\n| `object_field_offset` | int | yes |\n| `object_field_name` | string | yes |\n| `object_field_description` | string | no |\n| `object_field_type` | string | yes |\n| `object_field_size` | int | no |\n| `object_field_notes` | string | no |\n| `object_field_reference_type` | string | no |\n| `object_field_element_type` | string | no |\n| `object_field_reference_scope` | string | no |\n| `object_field_endianness` | string | no |\n| `input_ids` | array[int] | yes |\n| `conditional_field_ids` | array[int] | yes |\n| `until_conditional_ids` | array[int] | yes |\n| `dependency_ids` | array[int] | yes |\n\n### Input\n| Field | Type | Required |\n| --- | --- | --- |\n| `input_id` | int | yes |\n| `source` | string | yes |\n| `is_additional` | bool | yes |\n\n### UntilConditional\n| Field | Type | Required |\n| --- | --- | --- |\n| `until_conditional_id` | int | yes |\n| `condition_type` | string | yes |\n| `indicator` | string | yes |\n| `minus` | int | yes |\n\n### ConditionalField\n| Field | Type | Required |\n| --- | --- | --- |\n| `conditional_field_id` | int | yes |\n| `conditional_and` | bool | yes |\n| `conditional_or` | bool | yes |\n| `conditional_tuple_ids` | array[int] | yes |\n\n### ConditionalTuple\n| Field | Type | Required |\n| --- | --- | --- |\n| `conditional_tuple_id` | int | yes |\n| `indicator` | string | yes |\n| `operator` | string | yes |\n| `value` | int | yes |\n\n### Switch\n| Field | Type | Required |\n| --- | --- | --- |\n| `switch_id` | int | yes |\n| `switch_name` | string | yes |\n| `switch_option_ids` | array[int] | yes |\n\n### SwitchOption\n| Field | Type | Required |\n| --- | --- | --- |\n| `switch_option_id` | int | yes |\n| `switch_option_value` | string | yes |\n| `action_id` | int | no |\n\n### SwitchAction\n| Field | Type | Required |\n| --- | --- | --- |\n| `switch_action_id` | int | yes |\n| `switch_action_name` | string | yes |\n| `switch_action_type` | string | yes |\n| `switch_action_reference_type` | string | yes |\n| `switch_action_scope` | string | yes |\n\n### Dependency\n| Field | Type | Required |\n| --- | --- | --- |\n| `dependency_id` | int | yes |\n| `name` | string | yes |\n| `type` | string | yes |\n| `size` | int | no |\n| `reference_type` | string | no |\n| `scope` | string | no |\n| `description` | string | no |\n| `notes` | string | no |\n| `endianness` | string | no |\n\n## Canonical Request Schemas\n\n### ParserCreateBody\n| Field | Type | Required |\n| --- | --- | --- |\n| `parser_name` | string | yes |\n| `configuration_id` | int | no |\n| `object_ids` | array[int] | no |\n| `enum_ids` | array[int] | no |\n| `switch_ids` | array[int] | no |\n| `bitfield_ids` | array[int] | no |\n\n### ParserByPathCreateBody\n| Field | Type | Required |\n| --- | --- | --- |\n| `parser_name` | string | no (if provided, must match URL) |\n| `configuration_id` | int | no |\n| `object_ids` | array[int] | no |\n| `enum_ids` | array[int] | no |\n| `switch_ids` | array[int] | no |\n| `bitfield_ids` | array[int] | no |\n\n### ParserUpdateBody\n| Field | Type | Required |\n| --- | --- | --- |\n| `configuration_id` | int | no |\n| `object_ids` | array[int] | no |\n| `enum_ids` | array[int] | no |\n| `switch_ids` | array[int] | no |\n| `bitfield_ids` | array[int] | no |\n\n### ConfigurationCreateBody\n| Field | Type | Required |\n| --- | --- | --- |\n| `entry_point` | string | yes |\n| `uses_tcp` | bool | yes |\n| `uses_layer_2` | bool | yes |\n| `uses_udp` | bool | yes |\n| `ethernet_protocol_number` | int | conditionally required when `uses_layer_2=true` |\n| `version` | string | no |\n| `short_description` | string | no |\n| `long_description` | string | no |\n| `conversion_file` | string | no |\n| `signature_file` | string | no |\n| `gitignore` | string | no |\n| `copyright_id` | int | no |\n| `user_type_ids` | array[int] | no |\n| `port_tuple_ids` | array[int] | no |\n\n### ConfigurationUpdateBody\nSame fields as `ConfigurationCreateBody`, all optional.\n\n### PortTupleCreateUpdateBody\n| Field | Type | Required |\n| --- | --- | --- |\n| `tcp_or_udp` | string | yes |\n| `number` | int | yes |\n| `configuration_id` | int | no (create only) |\n\n### ScopeCreateUpdateBody\n| Field | Type | Required |\n| --- | --- | --- |\n| `name` | string | yes |\n| `configuration_id` | int | no (create only) |\n\n### UserTypeCreateUpdateBody\n| Field | Type | Required |\n| --- | --- | --- |\n| `type_name` | string | yes |\n| `function_name` | string | no |\n| `return_type` | string | no |\n| `configuration_id` | int | no (create only) |\n\n### CopyrightCreateUpdateBody\n| Field | Type | Required |\n| --- | --- | --- |\n| `copyright_holder_name` | string | yes |\n| `copyright_contact_email` | string | yes |\n| `license` | string | yes |\n| `configuration_id` | int | no (create only) |\n\n### EnumCreateBody\n| Field | Type | Required |\n| --- | --- | --- |\n| `enum_name` | string | yes |\n| `enum_size` | int | yes |\n| `enum_reference` | string | no |\n| `enum_notes` | string | no |\n| `enum_endianness` | string | no |\n| `enum_value_ids` | array[int] | no |\n\n### EnumUpdateBody\nSame fields as `EnumCreateBody`, all optional.\n\n### EnumValueCreateBody\n| Field | Type | Required |\n| --- | --- | --- |\n| `enum_value_name` | string | yes |\n| `enum_value` | string | yes |\n| `enum_log_value` | string | yes |\n| `enum_value_note` | string | no |\n| `enum_id` | int | no (`POST /enum_values` only) |\n\n### EnumValueUpdateBody\nSame fields as `EnumValueCreateBody`, all optional.\n\n### BitfieldCreateUpdateBody\n| Field | Type | Required |\n| --- | --- | --- |\n| `bitfield_name` | string | yes |\n| `bitfield_size` | int | yes |\n| `bitfield_reference` | string | no |\n| `bitfield_note` | string | no |\n| `bitfield_endianness` | string | no |\n| `bitfield_field_ids` | array[int] | no |\n\n### BitfieldFieldCreateUpdateBody\n| Field | Type | Required |\n| --- | --- | --- |\n| `bitfield_field_name` | string | yes |\n| `bitfield_field_type` | string | yes |\n| `bitfield_field_starting_bit` | int | yes |\n| `bitfield_field_ending_bit` | int | no |\n| `bitfield_field_description` | string | no |\n| `bitfield_field_note` | string | no |\n| `bitfield_field_reference_type` | string | conditionally required when type is `enum` |\n| `bitfield_id` | int | no (`POST /bitfield_fields` only) |\n\n### ObjectCreateBody\n| Field | Type | Required |\n| --- | --- | --- |\n| `object_name` | string | yes |\n| `object_reference` | string | no |\n| `object_note` | string | no |\n| `log_independently` | bool | no |\n| `log_with_parent` | bool | no |\n| `object_field_ids` | array[int] | no |\n| `dependency_ids` | array[int] | no (`POST /objects` only) |\n\n### ObjectUpdateBody\n| Field | Type | Required |\n| --- | --- | --- |\n| `object_name` | string | no |\n| `object_reference` | string | no |\n| `object_note` | string | no |\n| `log_independently` | bool | no |\n| `log_with_parent` | bool | no |\n| `object_field_ids` | array[int] | no |\n| `dependency_ids` | array[int] | no |\n\n### ObjectFieldCreateBody\n| Field | Type | Required |\n| --- | --- | --- |\n| `object_field_offset` | int | yes |\n| `object_field_name` | string | yes |\n| `object_field_type` | string | yes |\n| `object_field_description` | string | no |\n| `object_field_size` | int | no |\n| `object_field_notes` | string | no |\n| `object_field_reference_type` | string | conditionally required for `enum/object/bitfield/switch` types |\n| `object_field_element_type` | string | no |\n| `object_field_reference_scope` | string | no |\n| `object_field_endianness` | string | no |\n| `input_ids` | array[int] | no |\n| `conditional_field_ids` | array[int] | no |\n| `until_conditional_ids` | array[int] | no |\n| `dependency_ids` | array[int] | no |\n\n### ObjectFieldUpdateBody\nSame fields as `ObjectFieldCreateBody`, all optional.\n\n### InputCreateUpdateBody\n| Field | Type | Required |\n| --- | --- | --- |\n| `source` | string | yes |\n| `is_additional` | bool | yes |\n| `object_field_id` | int | no (`POST /inputs` only) |\n\n### UntilConditionalCreateBody\n| Field | Type | Required |\n| --- | --- | --- |\n| `condition_type` | string | yes |\n| `indicator` | string | yes |\n| `minus` | int | yes |\n| `object_field_id` | int | no (`POST /until_conditionals` only) |\n\n### UntilConditionalUpdateBody\n| Field | Type | Required |\n| --- | --- | --- |\n| `condition_type` | string | no |\n| `indicator` | string | no |\n| `minus` | int | no |\n\n### ConditionalFieldCreateBody\n| Field | Type | Required |\n| --- | --- | --- |\n| `conditional_and` | bool | yes |\n| `conditional_or` | bool | yes |\n| `conditional_tuple_ids` | array[int] | no |\n| `object_field_id` | int | no (`POST /conditional_fields` only) |\n\n### ConditionalFieldUpdateBody\n| Field | Type | Required |\n| --- | --- | --- |\n| `conditional_and` | bool | no |\n| `conditional_or` | bool | no |\n| `conditional_tuple_ids` | array[int] | no |\n\n### ConditionalTupleCreateBody\n| Field | Type | Required |\n| --- | --- | --- |\n| `indicator` | string | yes |\n| `operator` | string | yes |\n| `value` | int | yes |\n| `conditional_field_id` | int | no (`POST /conditional_tuples` only) |\n\n### ConditionalTupleUpdateBody\n| Field | Type | Required |\n| --- | --- | --- |\n| `indicator` | string | no |\n| `operator` | string | no |\n| `value` | int | no |\n\n### SwitchCreateBody\n| Field | Type | Required |\n| --- | --- | --- |\n| `switch_name` | string | yes |\n| `switch_option_ids` | array[int] | yes |\n\n### SwitchUpdateBody\n| Field | Type | Required |\n| --- | --- | --- |\n| `switch_name` | string | no |\n| `switch_option_ids` | array[int] | no |\n\n### SwitchOptionCreateBody\n| Field | Type | Required |\n| --- | --- | --- |\n| `switch_option_value` | string | yes |\n| `action_id` | int | yes |\n\n### SwitchOptionUpdateBody\n| Field | Type | Required |\n| --- | --- | --- |\n| `switch_option_value` | string | yes |\n\n### SwitchActionCreateBody\n| Field | Type | Required |\n| --- | --- | --- |\n| `switch_action_name` | string | yes |\n| `switch_action_type` | string | yes |\n| `switch_action_reference_type` | string | yes |\n| `switch_action_scope` | string | yes |\n\n### SwitchActionUpdateBody\n| Field | Type | Required |\n| --- | --- | --- |\n| `switch_action_name` | string | no |\n| `switch_action_type` | string | no |\n| `switch_action_reference_type` | string | no |\n| `switch_action_scope` | string | no |\n\n### DependencyCreateBody\n| Field | Type | Required |\n| --- | --- | --- |\n| `name` | string | yes |\n| `type` | string | yes |\n| `size` | int | no |\n| `reference_type` | string | conditionally required for `enum/object/bitfield/switch` types |\n| `scope` | string | conditionally required for `enum/object/bitfield/switch` types |\n| `description` | string | no |\n| `notes` | string | no |\n| `endianness` | string | no |\n| `switch_id` | int | no |\n| `object_id` | int | no |\n\n### DependencyUpdateBody\nSame fields as `DependencyCreateBody`, all optional.\n\n### Association Body Schemas\n\n- `{ \"enum_id\": int }`\n- `{ \"object_id\": int }`\n- `{ \"bitfield_id\": int }`\n- `{ \"switch_id\": int }`\n- `{ \"enum_value_id\": int }`\n- `{ \"bitfield_field_id\": int }`\n- `{ \"object_field_id\": int }`\n- `{ \"input_id\": int }`\n- `{ \"until_conditional_id\": int }`\n- `{ \"conditional_field_id\": int }`\n- `{ \"conditional_tuple_id\": int }`\n- `{ \"switch_option_id\": int }`\n- `{ \"action_id\": int }`\n- `{ \"dependency_id\": int }`\n- `{ \"port_tuple_id\": int }`\n- `{ \"scope_id\": int }`\n- `{ \"user_type_id\": int }`\n- `{ \"copyright_id\": int }`\n\n## Route Matrix\n\n### Operational\n| Method | Path | Description | Request Body | Success Response |\n| --- | --- | --- | --- | --- |\n| `GET` | `/` | API index | none | `200` object with `message`, `try` |\n| `GET` | `/health` | Health check | none | `200` `{ \"status\": \"ok\" }` |\n\n### Parsers\n| Method | Path | Description | Request Body | Success Response |\n| --- | --- | --- | --- | --- |\n| `GET` | `/parsers` | List parsers | none | `200` `{ num_parsers, parsers: Parser[] }` |\n| `POST` | `/parsers` | Create parser | `ParserCreateBody` | `201` `{ parser_id }` |\n| `GET` | `/parsers/<parser_name>` | Get parser by name | none | `200` `Parser` |\n| `PUT` | `/parsers/<parser_name>` | Update parser associations | `ParserUpdateBody` | `200` `{ parser_id }` |\n| `POST` | `/parsers/<parser_name>` | Create parser by URL name | `ParserByPathCreateBody` | `201` `{ parser_id }` |\n| `DELETE` | `/parsers/<parser_name>` | Delete parser | none | `204` no body |\n| `GET` | `/parsers/<parser_name>/configuration` | Get linked configuration | none | `200` `Configuration` |\n| `POST` | `/parsers/<parser_name>/configuration` | Create linked configuration | `ConfigurationCreateBody` | `201` `{ configuration_id }` |\n| `PUT` | `/parsers/<parser_name>/configuration` | Update linked configuration | `ConfigurationUpdateBody` | `200` `{ configuration_id }` |\n| `DELETE` | `/parsers/<parser_name>/configuration` | Delete linked configuration | none | `204` no body |\n\n### Parser \u2194 Enums\n| Method | Path | Description | Request Body | Success Response |\n| --- | --- | --- | --- | --- |\n| `GET` | `/parsers/<parser_name>/enums` | List parser enums | none | `200` `{ num_enums, enums: Enum[] }` |\n| `POST` | `/parsers/<parser_name>/enums` | Create parser enum | `EnumCreateBody` | `201` `{ enum_id }` |\n| `PUT` | `/parsers/<parser_name>/enums` | Associate existing enum | `{ enum_id }` | `204` no body |\n| `DELETE` | `/parsers/<parser_name>/enums` | Disassociate enum | `{ enum_id }` | `204` no body |\n\n### Parser \u2194 Bitfields\n| Method | Path | Description | Request Body | Success Response |\n| --- | --- | --- | --- | --- |\n| `GET` | `/parsers/<parser_name>/bitfields` | List parser bitfields | none | `200` `{ num_bitfields, bitfields: Bitfield[] }` |\n| `POST` | `/parsers/<parser_name>/bitfields` | Create parser bitfield | `BitfieldCreateUpdateBody` | `201` `{ bitfield_id }` |\n| `PUT` | `/parsers/<parser_name>/bitfields` | Associate existing bitfield | `{ bitfield_id }` | `204` no body |\n| `DELETE` | `/parsers/<parser_name>/bitfields` | Disassociate bitfield | `{ bitfield_id }` | `204` no body |\n\n### Parser \u2194 Objects\n| Method | Path | Description | Request Body | Success Response |\n| --- | --- | --- | --- | --- |\n| `GET` | `/parsers/<parser_name>/objects` | List parser objects | none | `200` `{ num_objects, objects: Object[] }` |\n| `POST` | `/parsers/<parser_name>/objects` | Create parser object | `ObjectCreateBody` | `201` `{ object_id }` |\n| `PUT` | `/parsers/<parser_name>/objects` | Associate existing object | `{ object_id }` | `204` no body |\n| `DELETE` | `/parsers/<parser_name>/objects` | Disassociate object | `{ object_id }` | `204` no body |\n\n### Parser \u2194 Switches\n| Method | Path | Description | Request Body | Success Response |\n| --- | --- | --- | --- | --- |\n| `GET` | `/parsers/<parser_name>/switches` | List parser switches | none | `200` `{ num_switches, switches: Switch[] }` |\n| `POST` | `/parsers/<parser_name>/switches` | Create parser switch | `SwitchCreateBody` | `201` `{ switch_id }` |\n| `PUT` | `/parsers/<parser_name>/switches` | Associate existing switch | `{ switch_id }` | `204` no body |\n| `DELETE` | `/parsers/<parser_name>/switches` | Disassociate switch | `{ switch_id }` | `204` no body |\n\n### Core Configuration Resources\n| Method | Path | Description | Request Body | Success Response |\n| --- | --- | --- | --- | --- |\n| `GET` | `/port_tuples` | List port tuples | none | `200` `{ num_port_tuples, port_tuples: PortTuple[] }` |\n| `POST` | `/port_tuples` | Create port tuple | `PortTupleCreateUpdateBody` | `201` `{ port_tuple_id }` |\n| `GET` | `/port_tuples/<id>` | Get port tuple | none | `200` `PortTuple` |\n| `PUT` | `/port_tuples/<id>` | Update port tuple | `PortTupleCreateUpdateBody` | `204` no body |\n| `DELETE` | `/port_tuples/<id>` | Delete port tuple | none | `200` `{ impacted_parser_names: string[] }` |\n| `GET` | `/scopes` | List scopes | none | `200` `{ num_scopes, scopes: Scope[] }` |\n| `POST` | `/scopes` | Create scope | `ScopeCreateUpdateBody` | `201` `{ scope_id }` |\n| `GET` | `/scopes/<id>` | Get scope | none | `200` `Scope` |\n| `PUT` | `/scopes/<id>` | Update scope | `ScopeCreateUpdateBody` | `204` no body |\n| `DELETE` | `/scopes/<id>` | Delete scope | none | `200` `{ impacted_parser_names: string[] }` |\n| `GET` | `/user_types` | List user types | none | `200` `{ num_user_types, user_types: UserType[] }` |\n| `POST` | `/user_types` | Create user type | `UserTypeCreateUpdateBody` | `201` `{ user_type_id }` |\n| `GET` | `/user_types/<id>` | Get user type | none | `200` `UserType` |\n| `PUT` | `/user_types/<id>` | Update user type | `UserTypeCreateUpdateBody` | `204` no body |\n| `DELETE` | `/user_types/<id>` | Delete user type | none | `200` `{ impacted_parser_names: string[] }` |\n| `GET` | `/copyright_entries` | List copyright entries | none | `200` `{ num_copyright_entries, copyright_entries: CopyrightEntry[] }` |\n| `POST` | `/copyright_entries` | Create copyright entry | `CopyrightCreateUpdateBody` | `201` `{ copyright_id }` |\n| `GET` | `/copyright_entries/<id>` | Get copyright entry | none | `200` `CopyrightEntry` |\n| `PUT` | `/copyright_entries/<id>` | Update copyright entry | `CopyrightCreateUpdateBody` | `204` no body |\n| `DELETE` | `/copyright_entries/<id>` | Delete copyright entry | none | `200` `{ impacted_parser_names: string[] }` |\n\n### Configuration Associations\n| Method | Path | Description | Request Body | Success Response |\n| --- | --- | --- | --- | --- |\n| `GET` | `/configurations/<configuration_id>/port_tuples` | List configuration port tuples | none | `200` `{ num_port_tuples, port_tuples: PortTuple[] }` |\n| `POST` | `/configurations/<configuration_id>/port_tuples` | Create configuration port tuple | `PortTupleCreateUpdateBody` | `201` `{ port_tuple_id }` |\n| `PUT` | `/configurations/<configuration_id>/port_tuples` | Associate port tuple | `{ port_tuple_id }` | `204` no body |\n| `DELETE` | `/configurations/<configuration_id>/port_tuples` | Disassociate port tuple | `{ port_tuple_id }` | `204` no body |\n| `GET` | `/configurations/<configuration_id>/scopes` | List configuration scopes | none | `200` `{ num_scopes, scopes: Scope[] }` |\n| `POST` | `/configurations/<configuration_id>/scopes` | Create configuration scope | `ScopeCreateUpdateBody` | `201` `{ scope_id }` |\n| `PUT` | `/configurations/<configuration_id>/scopes` | Associate scope | `{ scope_id }` | `204` no body |\n| `DELETE` | `/configurations/<configuration_id>/scopes` | Disassociate scope | `{ scope_id }` | `204` no body |\n| `GET` | `/configurations/<configuration_id>/user_types` | List configuration user types | none | `200` `{ num_user_types, user_types: UserType[] }` |\n| `POST` | `/configurations/<configuration_id>/user_types` | Create configuration user type | `UserTypeCreateUpdateBody` | `201` `{ user_type_id }` |\n| `PUT` | `/configurations/<configuration_id>/user_types` | Associate user type | `{ user_type_id }` | `204` no body |\n| `DELETE` | `/configurations/<configuration_id>/user_types` | Disassociate user type | `{ user_type_id }` | `204` no body |\n| `GET` | `/configurations/<configuration_id>/copyright_entries` | List configuration copyright entries | none | `200` `{ num_copyright_entries, copyright_entries: CopyrightEntry[] }` |\n| `POST` | `/configurations/<configuration_id>/copyright_entries` | Create configuration copyright | `CopyrightCreateUpdateBody` | `201` `{ copyright_id }` |\n| `PUT` | `/configurations/<configuration_id>/copyright_entries` | Associate copyright | `{ copyright_id }` | `204` no body |\n| `DELETE` | `/configurations/<configuration_id>/copyright_entries` | Disassociate copyright | `{ copyright_id }` | `204` no body |\n\n### Enums\n| Method | Path | Description | Request Body | Success Response |\n| --- | --- | --- | --- | --- |\n| `GET` | `/enums` | List enums | none | `200` `{ num_enums, enums: Enum[] }` |\n| `POST` | `/enums` | Create enum | `EnumCreateBody` | `201` `{ enum_id }` |\n| `GET` | `/enums/<enum_id>` | Get enum | none | `200` `Enum` |\n| `PUT` | `/enums/<enum_id>` | Update enum | `EnumUpdateBody` | `204` no body |\n| `DELETE` | `/enums/<enum_id>` | Delete enum | none | `200` `{ impacted_parser_names: string[] }` |\n| `GET` | `/enums/<enum_id>/enum_values` | List enum values for enum | none | `200` `{ num_enum_values, enum_values: EnumValue[] }` |\n| `POST` | `/enums/<enum_id>/enum_values` | Create enum value under enum | `EnumValueCreateBody` | `201` `{ enum_value_id }` |\n| `PUT` | `/enums/<enum_id>/enum_values` | Associate enum value | `{ enum_value_id }` | `204` no body |\n| `DELETE` | `/enums/<enum_id>/enum_values` | Disassociate enum value | `{ enum_value_id }` | `204` no body |\n| `GET` | `/enum_values` | List enum values | none | `200` `{ num_enum_values, enum_values: EnumValue[] }` |\n| `POST` | `/enum_values` | Create enum value | `EnumValueCreateBody` | `201` `{ enum_value_id }` |\n| `GET` | `/enum_values/<value_id>` | Get enum value | none | `200` `EnumValue` |\n| `PUT` | `/enum_values/<value_id>` | Update enum value | `EnumValueUpdateBody` | `204` no body |\n| `DELETE` | `/enum_values/<value_id>` | Delete enum value | none | `200` `{ impacted_enum_ids: int[] }` |\n\n### Bitfields\n| Method | Path | Description | Request Body | Success Response |\n| --- | --- | --- | --- | --- |\n| `GET` | `/bitfields` | List bitfields | none | `200` `{ num_bitfields, bitfields: Bitfield[] }` |\n| `POST` | `/bitfields` | Create bitfield | `BitfieldCreateUpdateBody` | `201` `{ bitfield_id }` |\n| `GET` | `/bitfields/<bitfield_id>` | Get bitfield | none | `200` `Bitfield` |\n| `PUT` | `/bitfields/<bitfield_id>` | Update bitfield | `BitfieldCreateUpdateBody` | `204` no body |\n| `DELETE` | `/bitfields/<bitfield_id>` | Delete bitfield | none | `200` `{ impacted_parser_names: string[] }` |\n| `GET` | `/bitfields/<bitfield_id>/bitfield_fields` | List bitfield fields for bitfield | none | `200` `{ num_bitfield_fields, bitfield_fields: BitfieldField[] }` |\n| `POST` | `/bitfields/<bitfield_id>/bitfield_fields` | Create bitfield field under bitfield | `BitfieldFieldCreateUpdateBody` | `201` `{ bitfield_field_id }` |\n| `PUT` | `/bitfields/<bitfield_id>/bitfield_fields` | Associate bitfield field | `{ bitfield_field_id }` | `204` no body |\n| `DELETE` | `/bitfields/<bitfield_id>/bitfield_fields` | Disassociate bitfield field | `{ bitfield_field_id }` | `204` no body |\n| `GET` | `/bitfield_fields` | List bitfield fields | none | `200` `{ num_bitfield_fields, bitfield_fields: BitfieldField[] }` |\n| `POST` | `/bitfield_fields` | Create bitfield field | `BitfieldFieldCreateUpdateBody` | `201` `{ bitfield_field_id }` |\n| `GET` | `/bitfield_fields/<field_id>` | Get bitfield field | none | `200` `BitfieldField` |\n| `PUT` | `/bitfield_fields/<field_id>` | Update bitfield field | `BitfieldFieldCreateUpdateBody` | `204` no body |\n| `DELETE` | `/bitfield_fields/<field_id>` | Delete bitfield field | none | `200` `{ impacted_bitfield_ids: int[] }` |\n\n### Objects and Object Fields\n| Method | Path | Description | Request Body | Success Response |\n| --- | --- | --- | --- | --- |\n| `GET` | `/objects` | List objects | none | `200` `{ num_objects, objects: Object[] }` |\n| `POST` | `/objects` | Create object | `ObjectCreateBody` | `201` `{ object_id }` |\n| `GET` | `/objects/<object_id>` | Get object | none | `200` `Object` |\n| `PUT` | `/objects/<object_id>` | Update object | `ObjectUpdateBody` | `204` no body |\n| `DELETE` | `/objects/<object_id>` | Delete object | none | `200` `{ impacted_parser_names: string[] }` |\n| `GET` | `/objects/<object_id>/object_fields` | List object fields for object | none | `200` `{ num_object_fields, object_fields: ObjectField[] }` |\n| `POST` | `/objects/<object_id>/object_fields` | Create object field under object | `ObjectFieldCreateBody` | `201` `{ object_field_id }` |\n| `PUT` | `/objects/<object_id>/object_fields` | Associate object field | `{ object_field_id }` | `204` no body |\n| `DELETE` | `/objects/<object_id>/object_fields` | Disassociate object field | `{ object_field_id }` | `204` no body |\n| `GET` | `/object_fields` | List object fields | none | `200` `{ num_object_fields, object_fields: ObjectField[] }` |\n| `POST` | `/object_fields` | Create object field | `ObjectFieldCreateBody` | `201` `{ object_field_id }` |\n| `GET` | `/object_fields/<field_id>` | Get object field detail | none | `200` `ObjectFieldDetail` |\n| `PUT` | `/object_fields/<field_id>` | Update object field | `ObjectFieldUpdateBody` | `204` no body |\n| `DELETE` | `/object_fields/<field_id>` | Delete object field | none | `200` `{ impacted_object_ids: int[] }` |\n\n### Inputs\n| Method | Path | Description | Request Body | Success Response |\n| --- | --- | --- | --- | --- |\n| `GET` | `/object_fields/<field_id>/inputs` | List inputs for object field | none | `200` `{ num_inputs, inputs: Input[] }` |\n| `POST` | `/object_fields/<field_id>/inputs` | Create input under object field | `InputCreateUpdateBody` | `201` `{ input_id }` |\n| `PUT` | `/object_fields/<field_id>/inputs` | Associate input | `{ input_id }` | `204` no body |\n| `DELETE` | `/object_fields/<field_id>/inputs` | Disassociate input | `{ input_id }` | `204` no body |\n| `GET` | `/inputs` | List inputs | none | `200` `{ num_inputs, inputs: Input[] }` |\n| `POST` | `/inputs` | Create input | `InputCreateUpdateBody` | `201` `{ input_id }` |\n| `GET` | `/inputs/<input_id>` | Get input | none | `200` `Input` |\n| `PUT` | `/inputs/<input_id>` | Update input | `InputCreateUpdateBody` | `204` no body |\n| `DELETE` | `/inputs/<input_id>` | Delete input | none | `200` `{ impacted_object_field_ids: int[] }` |\n\n### Until Conditionals\n| Method | Path | Description | Request Body | Success Response |\n| --- | --- | --- | --- | --- |\n| `GET` | `/object_fields/<field_id>/until_conditionals` | List until conditionals for object field | none | `200` `{ num_until_conditionals, until_conditionals: UntilConditional[] }` |\n| `POST` | `/object_fields/<field_id>/until_conditionals` | Create until conditional under object field | `UntilConditionalCreateBody` | `201` `{ until_conditional_id }` |\n| `PUT` | `/object_fields/<field_id>/until_conditionals` | Associate until conditional | `{ until_conditional_id }` | `204` no body |\n| `DELETE` | `/object_fields/<field_id>/until_conditionals` | Disassociate until conditional | `{ until_conditional_id }` | `204` no body |\n| `GET` | `/until_conditionals` | List until conditionals | none | `200` `{ num_until_conditionals, until_conditionals: UntilConditional[] }` |\n| `POST` | `/until_conditionals` | Create until conditional | `UntilConditionalCreateBody` | `201` `{ until_conditional_id }` |\n| `GET` | `/until_conditionals/<until_id>` | Get until conditional | none | `200` `UntilConditional` |\n| `PUT` | `/until_conditionals/<until_id>` | Update until conditional | `UntilConditionalUpdateBody` | `204` no body |\n| `DELETE` | `/until_conditionals/<until_id>` | Delete until conditional | none | `200` `{ impacted_object_field_ids: int[] }` |\n\n### Conditional Fields and Tuples\n| Method | Path | Description | Request Body | Success Response |\n| --- | --- | --- | --- | --- |\n| `GET` | `/object_fields/<field_id>/conditional_fields` | List conditional fields for object field | none | `200` `{ num_conditional_fields, conditional_fields: ConditionalField[] }` |\n| `POST` | `/object_fields/<field_id>/conditional_fields` | Create conditional field under object field | `ConditionalFieldCreateBody` | `201` `{ conditional_field_id }` |\n| `PUT` | `/object_fields/<field_id>/conditional_fields` | Associate conditional field | `{ conditional_field_id }` | `204` no body |\n| `DELETE` | `/object_fields/<field_id>/conditional_fields` | Disassociate conditional field | `{ conditional_field_id }` | `204` no body |\n| `GET` | `/conditional_fields` | List conditional fields | none | `200` `{ num_conditional_fields, conditional_fields: ConditionalField[] }` |\n| `POST` | `/conditional_fields` | Create conditional field | `ConditionalFieldCreateBody` | `201` `{ conditional_field_id }` |\n| `GET` | `/conditional_fields/<conditional_id>` | Get conditional field | none | `200` `ConditionalField` |\n| `PUT` | `/conditional_fields/<conditional_id>` | Update conditional field | `ConditionalFieldUpdateBody` | `204` no body |\n| `DELETE` | `/conditional_fields/<conditional_id>` | Delete conditional field | none | `200` `{ impacted_object_field_ids: int[] }` |\n| `GET` | `/conditional_fields/<conditional_id>/conditional_tuples` | List conditional tuples for conditional field | none | `200` `{ num_conditional_tuples, conditional_tuples: ConditionalTuple[] }` |\n| `POST` | `/conditional_fields/<conditional_id>/conditional_tuples` | Create conditional tuple under conditional field | `ConditionalTupleCreateBody` | `201` `{ conditional_tuple_id }` |\n| `PUT` | `/conditional_fields/<conditional_id>/conditional_tuples` | Associate conditional tuple | `{ conditional_tuple_id }` | `204` no body |\n| `DELETE` | `/conditional_fields/<conditional_id>/conditional_tuples` | Disassociate conditional tuple | `{ conditional_tuple_id }` | `204` no body |\n| `GET` | `/conditional_tuples` | List conditional tuples | none | `200` `{ num_conditional_tuples, conditional_tuples: ConditionalTuple[] }` |\n| `POST` | `/conditional_tuples` | Create conditional tuple | `ConditionalTupleCreateBody` | `201` `{ conditional_tuple_id }` |\n| `GET` | `/conditional_tuples/<tuple_id>` | Get conditional tuple | none | `200` `ConditionalTuple` |\n| `PUT` | `/conditional_tuples/<tuple_id>` | Update conditional tuple | `ConditionalTupleUpdateBody` | `204` no body |\n| `DELETE` | `/conditional_tuples/<tuple_id>` | Delete conditional tuple | none | `200` `{ impacted_conditional_field_ids: int[] }` |\n\n### Switches, Options, Actions\n| Method | Path | Description | Request Body | Success Response |\n| --- | --- | --- | --- | --- |\n| `GET` | `/switches` | List switches | none | `200` `{ num_switches, switches: Switch[] }` |\n| `POST` | `/switches` | Create switch | `SwitchCreateBody` | `201` `{ switch_id }` |\n| `GET` | `/switches/<switch_id>` | Get switch | none | `200` `Switch` |\n| `PUT` | `/switches/<switch_id>` | Update switch | `SwitchUpdateBody` | `204` no body |\n| `DELETE` | `/switches/<switch_id>` | Delete switch | none | `200` `{ impacted_parser_names: string[] }` |\n| `GET` | `/switches/<switch_id>/switch_options` | List switch options for switch | none | `200` `{ num_switch_options, switch_options: SwitchOption[] }` |\n| `POST` | `/switches/<switch_id>/switch_options` | Create switch option under switch | `SwitchOptionCreateBody` | `201` `{ switch_option_id }` |\n| `PUT` | `/switches/<switch_id>/switch_options` | Associate switch option | `{ switch_option_id }` | `204` no body |\n| `DELETE` | `/switches/<switch_id>/switch_options` | Disassociate switch option | `{ switch_option_id }` | `204` no body |\n| `GET` | `/switch_options` | List switch options | none | `200` `{ num_switch_options, switch_options: SwitchOption[] }` |\n| `POST` | `/switch_options` | Create switch option | `SwitchOptionCreateBody` | `201` `{ switch_option_id }` |\n| `GET` | `/switch_options/<option_id>` | Get switch option | none | `200` `SwitchOption` |\n| `PUT` | `/switch_options/<option_id>` | Update switch option value | `SwitchOptionUpdateBody` | `204` no body |\n| `DELETE` | `/switch_options/<option_id>` | Delete switch option | none | `200` `{ impacted_switch_ids: int[] }` |\n| `GET` | `/switch_options/<option_id>/switch_action` | Get action for option | none | `200` `SwitchAction` |\n| `PUT` | `/switch_options/<option_id>/switch_action` | Associate action to option | `{ action_id }` | `204` no body |\n| `DELETE` | `/switch_options/<option_id>/switch_action` | Disassociate action from option | `{ action_id }` | `204` no body |\n| `GET` | `/switch_actions` | List switch actions | none | `200` `{ num_switch_actions, switch_actions: SwitchAction[] }` |\n| `POST` | `/switch_actions` | Create switch action | `SwitchActionCreateBody` | `201` `{ switch_action_id }` |\n| `GET` | `/switch_actions/<action_id>` | Get switch action | none | `200` `SwitchAction` |\n| `PUT` | `/switch_actions/<action_id>` | Update switch action | `SwitchActionUpdateBody` | `204` no body |\n| `DELETE` | `/switch_actions/<action_id>` | Delete switch action | none | `200` `{ impacted_switch_option_ids: int[] }` |\n\n### Dependencies\n| Method | Path | Description | Request Body | Success Response |\n| --- | --- | --- | --- | --- |\n| `GET` | `/dependencies` | List dependencies | none | `200` `{ num_dependencies, dependencies: Dependency[] }` |\n| `POST` | `/dependencies` | Create dependency | `DependencyCreateBody` | `201` `{ dependency_id }` |\n| `GET` | `/dependencies/<dependency_id>` | Get dependency | none | `200` `Dependency` |\n| `PUT` | `/dependencies/<dependency_id>` | Update dependency | `DependencyUpdateBody` | `204` no body |\n| `DELETE` | `/dependencies/<dependency_id>` | Delete dependency | none | `200` `{ impacted_object_ids: int[], impacted_switch_ids: int[] }` |\n| `GET` | `/switches/<switch_id>/dependencies` | List switch dependencies | none | `200` `{ num_dependencies, dependencies: Dependency[] }` |\n| `PUT` | `/switches/<switch_id>/dependencies` | Associate dependency to switch | `{ dependency_id }` | `204` no body |\n| `DELETE` | `/switches/<switch_id>/dependencies` | Disassociate dependency from switch | `{ dependency_id }` | `204` no body |\n| `GET` | `/objects/<object_id>/dependencies` | List object dependencies | none | `200` `{ num_dependencies, dependencies: Dependency[] }` |\n| `PUT` | `/objects/<object_id>/dependencies` | Associate dependency to object | `{ dependency_id }` | `204` no body |\n| `DELETE` | `/objects/<object_id>/dependencies` | Disassociate dependency from object | `{ dependency_id }` | `204` no body |\n\n## Notes on Required vs Optional\n\n- Some `PUT` routes are full-update style and still require all create-required fields (for example, `/port_tuples/<id>`, `/user_types/<id>`, `/bitfields/<id>`, `/bitfield_fields/<id>`).\n- Some `PUT` routes are partial-update style and accept any subset (for example, `/objects/<id>`, `/object_fields/<id>`, `/switches/<id>`, `/switch_actions/<id>`, `/dependencies/<id>`).\n- Validation is enforced in `api/validators.py`; tests for required/optional fields are in `test/validation/test_required_optional_fields.py`.\n\n</details>\n\n<details><summary>Request / Response Forms</summary>\n\nThis page gives copy-friendly JSON forms for the current API implementation.\n\nCanonical method/path list is still in Official API Reference.\n\n## Usage Notes\n\n- `*_id` fields are single IDs.\n- `*_ids` fields are arrays of IDs.\n- `num_*` fields are list counts.\n- Fields shown in `Optional` blocks are optional unless explicitly required by endpoint validation.\n\n## Parsers\n\n### `POST /parsers`\n\nRequired:\n- `parser_name`\n\n```json\n{\n  \"parser_name\": \"MyParser\"\n}\n```\n\nOptional:\n\n```json\n{\n  \"parser_name\": \"MyParser\",\n  \"configuration_id\": 1,\n  \"object_ids\": [1, 2],\n  \"enum_ids\": [1, 2],\n  \"switch_ids\": [1],\n  \"bitfield_ids\": [1]\n}\n```\n\nResponse:\n\n```json\n{\n  \"parser_id\": 1\n}\n```\n\n### `GET /parsers`\n\n```json\n{\n  \"num_parsers\": 1,\n  \"parsers\": [\n    {\n      \"parser_id\": 1,\n      \"parser_name\": \"MyParser\",\n      \"configuration_id\": 1,\n      \"object_ids\": [1],\n      \"enum_ids\": [1],\n      \"switch_ids\": [1],\n      \"bitfield_ids\": [1]\n    }\n  ]\n}\n```\n\n### `GET /parsers/<parser_name>`\n\n```json\n{\n  \"parser_id\": 1,\n  \"parser_name\": \"MyParser\",\n  \"configuration_id\": 1,\n  \"object_ids\": [1],\n  \"enum_ids\": [1],\n  \"switch_ids\": [1],\n  \"bitfield_ids\": [1]\n}\n```\n\n## Parser Configuration\n\n### `POST /parsers/<parser_name>/configuration`\n\nRequired:\n- `entry_point`\n- `uses_tcp`\n- `uses_layer_2`\n- `uses_udp`\n\nConditionally required:\n- `ethernet_protocol_number` when `uses_layer_2=true`\n\n```json\n{\n  \"entry_point\": \"parse\",\n  \"uses_tcp\": true,\n  \"uses_layer_2\": false,\n  \"uses_udp\": false\n}\n```\n\nOptional:\n\n```json\n{\n  \"entry_point\": \"parse\",\n  \"uses_tcp\": true,\n  \"uses_layer_2\": false,\n  \"uses_udp\": false,\n  \"ethernet_protocol_number\": 2048,\n  \"version\": \"1.0.0\",\n  \"short_description\": \"Short\",\n  \"long_description\": \"Long\",\n  \"conversion_file\": \"convert.py\",\n  \"signature_file\": \"sig.json\",\n  \"gitignore\": \"*.tmp\",\n  \"copyright_id\": 1,\n  \"user_type_ids\": [1],\n  \"port_tuple_ids\": [1]\n}\n```\n\nResponse (`POST`/`PUT`):\n\n```json\n{\n  \"configuration_id\": 1\n}\n```\n\nResponse (`GET /parsers/<parser_name>/configuration`):\n\n```json\n{\n  \"configuration_id\": 1,\n  \"entry_point\": \"parse\",\n  \"uses_tcp\": true,\n  \"uses_udp\": false,\n  \"uses_layer_2\": false,\n  \"ethernet_protocol_number\": 2048,\n  \"version\": \"1.0.0\",\n  \"short_description\": \"Short\",\n  \"long_description\": \"Long\",\n  \"conversion_file\": \"convert.py\",\n  \"signature_file\": \"sig.json\",\n  \"gitignore\": \"*.tmp\",\n  \"copyright_id\": 1,\n  \"user_type_ids\": [1],\n  \"port_tuple_ids\": [1]\n}\n```\n\n## Enums and Enum Values\n\n### `POST /enums`\n\nRequired:\n- `enum_name`\n- `enum_size`\n\n```json\n{\n  \"enum_name\": \"Status\",\n  \"enum_size\": 8\n}\n```\n\nOptional:\n\n```json\n{\n  \"enum_name\": \"Status\",\n  \"enum_size\": 8,\n  \"enum_reference\": \"RFC-123\",\n  \"enum_notes\": \"Meaning of values\",\n  \"enum_endianness\": \"little\",\n  \"enum_value_ids\": [1, 2]\n}\n```\n\nEnum object response:\n\n```json\n{\n  \"enum_id\": 1,\n  \"enum_name\": \"Status\",\n  \"enum_reference\": \"RFC-123\",\n  \"enum_notes\": \"Meaning of values\",\n  \"enum_size\": 8,\n  \"enum_endianness\": \"little\",\n  \"enum_value_ids\": [1, 2]\n}\n```\n\n### `POST /enum_values` or `POST /enums/<enum_id>/enum_values`\n\nRequired:\n- `enum_value_name`\n- `enum_value`\n- `enum_log_value`\n\n```json\n{\n  \"enum_value_name\": \"OK\",\n  \"enum_value\": \"1\",\n  \"enum_log_value\": \"OK\"\n}\n```\n\nOptional:\n\n```json\n{\n  \"enum_value_name\": \"OK\",\n  \"enum_value\": \"1\",\n  \"enum_log_value\": \"OK\",\n  \"enum_value_note\": \"Everything good\",\n  \"enum_id\": 1\n}\n```\n\nEnum value object response:\n\n```json\n{\n  \"enum_value_id\": 1,\n  \"enum_value_name\": \"OK\",\n  \"enum_value\": \"1\",\n  \"enum_log_value\": \"OK\",\n  \"enum_value_note\": \"Everything good\"\n}\n```\n\n## Bitfields and Bitfield Fields\n\n### `POST /bitfields`\n\nRequired:\n- `bitfield_name`\n- `bitfield_size`\n\n```json\n{\n  \"bitfield_name\": \"Flags\",\n  \"bitfield_size\": 32\n}\n```\n\nOptional:\n\n```json\n{\n  \"bitfield_name\": \"Flags\",\n  \"bitfield_size\": 32,\n  \"bitfield_reference\": \"Spec\",\n  \"bitfield_note\": \"Header flags\",\n  \"bitfield_endianness\": \"little\",\n  \"bitfield_field_ids\": [1, 2]\n}\n```\n\nBitfield object response:\n\n```json\n{\n  \"bitfield_id\": 1,\n  \"bitfield_name\": \"Flags\",\n  \"bitfield_reference\": \"Spec\",\n  \"bitfield_note\": \"Header flags\",\n  \"bitfield_size\": 32,\n  \"bitfield_endianness\": \"little\",\n  \"bitfield_field_ids\": [1, 2]\n}\n```\n\n### `POST /bitfield_fields` or `POST /bitfields/<bitfield_id>/bitfield_fields`\n\nRequired:\n- `bitfield_field_name`\n- `bitfield_field_type`\n- `bitfield_field_starting_bit`\n\n```json\n{\n  \"bitfield_field_name\": \"ACK\",\n  \"bitfield_field_type\": \"uint\",\n  \"bitfield_field_starting_bit\": 0\n}\n```\n\nOptional:\n\n```json\n{\n  \"bitfield_field_name\": \"ACK\",\n  \"bitfield_field_type\": \"uint\",\n  \"bitfield_field_starting_bit\": 0,\n  \"bitfield_field_ending_bit\": 0,\n  \"bitfield_field_description\": \"Ack bit\",\n  \"bitfield_field_note\": \"Bit note\",\n  \"bitfield_field_reference_type\": \"Status\",\n  \"bitfield_id\": 1\n}\n```\n\nBitfield field object response:\n\n```json\n{\n  \"bitfield_field_id\": 1,\n  \"bitfield_field_name\": \"ACK\",\n  \"bitfield_field_description\": \"Ack bit\",\n  \"bitfield_field_note\": \"Bit note\",\n  \"bitfield_field_type\": \"uint\",\n  \"bitfield_field_reference_type\": \"Status\",\n  \"bitfield_field_starting_bit\": 0,\n  \"bitfield_field_ending_bit\": 0\n}\n```\n\n## Objects and Object Fields\n\n### `POST /objects`\n\nRequired:\n- `object_name`\n\n```json\n{\n  \"object_name\": \"Header\"\n}\n```\n\nOptional:\n\n```json\n{\n  \"object_name\": \"Header\",\n  \"object_reference\": \"Spec\",\n  \"object_note\": \"Top-level object\",\n  \"log_independently\": true,\n  \"log_with_parent\": false,\n  \"object_field_ids\": [1, 2],\n  \"dependency_ids\": [1]\n}\n```\n\nObject response:\n\n```json\n{\n  \"object_id\": 1,\n  \"object_name\": \"Header\",\n  \"object_reference\": \"Spec\",\n  \"object_note\": \"Top-level object\",\n  \"log_independently\": true,\n  \"log_with_parent\": false,\n  \"object_field_ids\": [1, 2]\n}\n```\n\n### `POST /object_fields` or `POST /objects/<object_id>/object_fields`\n\nRequired:\n- `object_field_offset`\n- `object_field_name`\n- `object_field_type`\n\n```json\n{\n  \"object_field_offset\": 0,\n  \"object_field_name\": \"version\",\n  \"object_field_type\": \"uint\"\n}\n```\n\nOptional:\n\n```json\n{\n  \"object_field_offset\": 0,\n  \"object_field_name\": \"version\",\n  \"object_field_type\": \"uint\",\n  \"object_field_size\": 8,\n  \"object_field_description\": \"Version field\",\n  \"object_field_notes\": \"Notes\",\n  \"object_field_reference_type\": \"Status\",\n  \"object_field_element_type\": \"byte\",\n  \"object_field_reference_scope\": \"general\",\n  \"object_field_endianness\": \"little\",\n  \"input_ids\": [1],\n  \"conditional_field_ids\": [1],\n  \"until_conditional_ids\": [1],\n  \"dependency_ids\": [1]\n}\n```\n\nObject field detail response (`GET /object_fields/<field_id>`):\n\n```json\n{\n  \"object_field_id\": 1,\n  \"object_field_offset\": 0,\n  \"object_field_name\": \"version\",\n  \"object_field_description\": \"Version field\",\n  \"object_field_type\": \"uint\",\n  \"object_field_size\": 8,\n  \"object_field_notes\": \"Notes\",\n  \"object_field_reference_type\": \"Status\",\n  \"object_field_element_type\": \"byte\",\n  \"object_field_reference_scope\": \"general\",\n  \"object_field_endianness\": \"little\",\n  \"input_ids\": [1],\n  \"conditional_field_ids\": [1],\n  \"until_conditional_ids\": [1],\n  \"dependency_ids\": [1]\n}\n```\n\n## Inputs and Conditionals\n\n### `POST /inputs` (or nested on `/object_fields/<field_id>/inputs`)\n\n```json\n{\n  \"source\": \"field_name\",\n  \"is_additional\": false,\n  \"object_field_id\": 1\n}\n```\n\nResponse object:\n\n```json\n{\n  \"input_id\": 1,\n  \"source\": \"field_name\",\n  \"is_additional\": false\n}\n```\n\n### `POST /until_conditionals` (or nested)\n\n```json\n{\n  \"condition_type\": \"size\",\n  \"indicator\": \"length\",\n  \"minus\": 1,\n  \"object_field_id\": 1\n}\n```\n\nResponse object:\n\n```json\n{\n  \"until_conditional_id\": 1,\n  \"condition_type\": \"size\",\n  \"indicator\": \"length\",\n  \"minus\": 1\n}\n```\n\n### `POST /conditional_fields` (or nested)\n\n```json\n{\n  \"conditional_and\": true,\n  \"conditional_or\": false,\n  \"conditional_tuple_ids\": [1],\n  \"object_field_id\": 1\n}\n```\n\nResponse object:\n\n```json\n{\n  \"conditional_field_id\": 1,\n  \"conditional_and\": true,\n  \"conditional_or\": false,\n  \"conditional_tuple_ids\": [1]\n}\n```\n\n### `POST /conditional_tuples` (or nested)\n\n```json\n{\n  \"indicator\": \"flag\",\n  \"operator\": \"==\",\n  \"value\": 1,\n  \"conditional_field_id\": 1\n}\n```\n\nResponse object:\n\n```json\n{\n  \"conditional_tuple_id\": 1,\n  \"indicator\": \"flag\",\n  \"operator\": \"==\",\n  \"value\": 1\n}\n```\n\n## Switches, Switch Options, Switch Actions\n\n### `POST /switches`\n\nRequired:\n- `switch_name`\n- `switch_option_ids`\n\n```json\n{\n  \"switch_name\": \"DispatchByType\",\n  \"switch_option_ids\": []\n}\n```\n\nSwitch object response:\n\n```json\n{\n  \"switch_id\": 1,\n  \"switch_name\": \"DispatchByType\",\n  \"switch_option_ids\": [1]\n}\n```\n\n### `POST /switch_actions`\n\nRequired:\n- `switch_action_name`\n- `switch_action_type`\n- `switch_action_reference_type`\n- `switch_action_scope`\n\n```json\n{\n  \"switch_action_name\": \"ParseHeader\",\n  \"switch_action_type\": \"object\",\n  \"switch_action_reference_type\": \"Header\",\n  \"switch_action_scope\": \"general\"\n}\n```\n\nSwitch action response:\n\n```json\n{\n  \"switch_action_id\": 1,\n  \"switch_action_name\": \"ParseHeader\",\n  \"switch_action_type\": \"object\",\n  \"switch_action_reference_type\": \"Header\",\n  \"switch_action_scope\": \"general\"\n}\n```\n\n### `POST /switch_options` (or nested)\n\nRequired:\n- `switch_option_value`\n- `action_id`\n\n```json\n{\n  \"switch_option_value\": \"1\",\n  \"action_id\": 1\n}\n```\n\nSwitch option response:\n\n```json\n{\n  \"switch_option_id\": 1,\n  \"switch_option_value\": \"1\",\n  \"action_id\": 1\n}\n```\n\n## Dependencies\n\n### `POST /dependencies`\n\nRequired:\n- `name`\n- `type`\n\n```json\n{\n  \"name\": \"context_field\",\n  \"type\": \"uint\"\n}\n```\n\nOptional:\n\n```json\n{\n  \"name\": \"context_field\",\n  \"type\": \"uint\",\n  \"size\": 8,\n  \"reference_type\": \"Status\",\n  \"scope\": \"general\",\n  \"description\": \"Used in object parsing\",\n  \"notes\": \"Optional notes\",\n  \"endianness\": \"little\",\n  \"object_id\": 1,\n  \"switch_id\": 1\n}\n```\n\nDependency response:\n\n```json\n{\n  \"dependency_id\": 1,\n  \"name\": \"context_field\",\n  \"type\": \"uint\",\n  \"size\": 8,\n  \"reference_type\": \"Status\",\n  \"scope\": \"general\",\n  \"description\": \"Used in object parsing\",\n  \"notes\": \"Optional notes\",\n  \"endianness\": \"little\"\n}\n```\n\n## Common Association Request Forms\n\n```json\n{\n  \"enum_id\": 1\n}\n```\n\n```json\n{\n  \"enum_value_id\": 1\n}\n```\n\n```json\n{\n  \"bitfield_id\": 1\n}\n```\n\n```json\n{\n  \"bitfield_field_id\": 1\n}\n```\n\n```json\n{\n  \"object_id\": 1\n}\n```\n\n```json\n{\n  \"object_field_id\": 1\n}\n```\n\n```json\n{\n  \"input_id\": 1\n}\n```\n\n```json\n{\n  \"until_conditional_id\": 1\n}\n```\n\n```json\n{\n  \"conditional_field_id\": 1\n}\n```\n\n```json\n{\n  \"conditional_tuple_id\": 1\n}\n```\n\n```json\n{\n  \"switch_id\": 1\n}\n```\n\n```json\n{\n  \"switch_option_id\": 1\n}\n```\n\n```json\n{\n  \"action_id\": 1\n}\n```\n\n```json\n{\n  \"dependency_id\": 1\n}\n```\n\n```json\n{\n  \"port_tuple_id\": 1\n}\n```\n\n```json\n{\n  \"scope_id\": 1\n}\n```\n\n```json\n{\n  \"user_type_id\": 1\n}\n```\n\n```json\n{\n  \"copyright_id\": 1\n}\n```\n\n</details>",
+    "contact": {
+      "name": "Parsnip Backend"
+    },
+    "license": {
+      "name": "Apache-2.0"
+    },
     "x-generated-on": "2026-03-04"
   },
   "servers": [
     {
       "url": "http://localhost:5000",
       "description": "Configured API base URL"
-    },
-    {
-      "url": "http://localhost:5000",
-      "description": "Default local development API"
     }
   ],
   "tags": [
@@ -158,7 +160,7 @@
     "/": {
       "get": {
         "summary": "GET root",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_root",
         "tags": [
           "root"
@@ -214,7 +216,7 @@
     "/bitfield_fields": {
       "post": {
         "summary": "POST bitfield_fields",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "post_bitfield_fields",
         "tags": [
           "bitfield_fields"
@@ -294,15 +296,6 @@
                   },
                   "bitfield_field_ending_bit": {
                     "type": "integer"
-                  },
-                  "bitfield_field_description": {
-                    "type": "string"
-                  },
-                  "bitfield_field_note": {
-                    "type": "string"
-                  },
-                  "bitfield_field_reference_type": {
-                    "type": "string"
                   }
                 },
                 "additionalProperties": false,
@@ -316,10 +309,7 @@
                 "bitfield_field_name": "ACK",
                 "bitfield_field_type": "uint",
                 "bitfield_field_starting_bit": 0,
-                "bitfield_field_ending_bit": 0,
-                "bitfield_field_description": "Acknowledgement bit",
-                "bitfield_field_note": "Set when acked",
-                "bitfield_field_reference_type": "StatusEnum"
+                "bitfield_field_ending_bit": 0
               }
             }
           }
@@ -327,7 +317,7 @@
       },
       "get": {
         "summary": "GET bitfield_fields",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_bitfield_fields",
         "tags": [
           "bitfield_fields"
@@ -383,7 +373,7 @@
     "/bitfield_fields/{field_id}": {
       "delete": {
         "summary": "DELETE bitfield_fields field_id",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "delete_bitfield_fields_field_id",
         "tags": [
           "bitfield_fields"
@@ -451,7 +441,7 @@
       },
       "get": {
         "summary": "GET bitfield_fields field_id",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_bitfield_fields_field_id",
         "tags": [
           "bitfield_fields"
@@ -516,7 +506,7 @@
       },
       "put": {
         "summary": "PUT bitfield_fields field_id",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "put_bitfield_fields_field_id",
         "tags": [
           "bitfield_fields"
@@ -599,28 +589,20 @@
                   },
                   "bitfield_field_ending_bit": {
                     "type": "integer"
-                  },
-                  "bitfield_field_description": {
-                    "type": "string"
-                  },
-                  "bitfield_field_note": {
-                    "type": "string"
-                  },
-                  "bitfield_field_reference_type": {
-                    "type": "string"
                   }
                 },
                 "additionalProperties": false,
-                "required": []
+                "required": [
+                  "bitfield_field_name",
+                  "bitfield_field_type",
+                  "bitfield_field_starting_bit"
+                ]
               },
               "example": {
                 "bitfield_field_name": "ACK_UPDATED",
                 "bitfield_field_type": "uint",
                 "bitfield_field_starting_bit": 0,
-                "bitfield_field_ending_bit": 1,
-                "bitfield_field_description": "Updated field description",
-                "bitfield_field_note": "Updated note",
-                "bitfield_field_reference_type": "StatusEnum"
+                "bitfield_field_ending_bit": 1
               }
             }
           }
@@ -630,7 +612,7 @@
     "/bitfields": {
       "post": {
         "summary": "POST bitfields",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "post_bitfields",
         "tags": [
           "bitfields"
@@ -704,21 +686,6 @@
                   },
                   "bitfield_size": {
                     "type": "integer"
-                  },
-                  "bitfield_reference": {
-                    "type": "string"
-                  },
-                  "bitfield_note": {
-                    "type": "string"
-                  },
-                  "bitfield_endianness": {
-                    "type": "string"
-                  },
-                  "bitfield_field_ids": {
-                    "type": "array",
-                    "items": {
-                      "type": "integer"
-                    }
                   }
                 },
                 "additionalProperties": false,
@@ -728,14 +695,8 @@
                 ]
               },
               "example": {
-                "bitfield_name": "HeaderFlags",
-                "bitfield_size": 32,
-                "bitfield_reference": "CoreSpec",
-                "bitfield_note": "Header status flags",
-                "bitfield_endianness": "little",
-                "bitfield_field_ids": [
-                  1
-                ]
+                "bitfield_name": "ScalarTryBitfield_1772664409",
+                "bitfield_size": 32
               }
             }
           }
@@ -743,7 +704,7 @@
       },
       "get": {
         "summary": "GET bitfields",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_bitfields",
         "tags": [
           "bitfields"
@@ -799,7 +760,7 @@
     "/bitfields/{bitfield_id}": {
       "delete": {
         "summary": "DELETE bitfields bitfield_id",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "delete_bitfields_bitfield_id",
         "tags": [
           "bitfields"
@@ -867,7 +828,7 @@
       },
       "get": {
         "summary": "GET bitfields bitfield_id",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_bitfields_bitfield_id",
         "tags": [
           "bitfields"
@@ -932,7 +893,7 @@
       },
       "put": {
         "summary": "PUT bitfields bitfield_id",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "put_bitfields_bitfield_id",
         "tags": [
           "bitfields"
@@ -1009,36 +970,17 @@
                   },
                   "bitfield_size": {
                     "type": "integer"
-                  },
-                  "bitfield_reference": {
-                    "type": "string"
-                  },
-                  "bitfield_note": {
-                    "type": "string"
-                  },
-                  "bitfield_endianness": {
-                    "type": "string"
-                  },
-                  "bitfield_field_ids": {
-                    "type": "array",
-                    "items": {
-                      "type": "integer"
-                    }
                   }
                 },
                 "additionalProperties": false,
-                "required": []
+                "required": [
+                  "bitfield_name",
+                  "bitfield_size"
+                ]
               },
               "example": {
-                "bitfield_name": "HeaderFlagsUpdated",
-                "bitfield_size": 32,
-                "bitfield_reference": "CoreSpecV2",
-                "bitfield_note": "Updated note",
-                "bitfield_endianness": "little",
-                "bitfield_field_ids": [
-                  1,
-                  2
-                ]
+                "bitfield_name": "ScalarBitfieldUpdated",
+                "bitfield_size": 32
               }
             }
           }
@@ -1048,7 +990,7 @@
     "/bitfields/{bitfield_id}/bitfield_fields": {
       "post": {
         "summary": "POST bitfields bitfield_id bitfield_fields",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "post_bitfields_bitfield_id_bitfield_fields",
         "tags": [
           "bitfields"
@@ -1139,15 +1081,6 @@
                   },
                   "bitfield_field_ending_bit": {
                     "type": "integer"
-                  },
-                  "bitfield_field_description": {
-                    "type": "string"
-                  },
-                  "bitfield_field_note": {
-                    "type": "string"
-                  },
-                  "bitfield_field_reference_type": {
-                    "type": "string"
                   }
                 },
                 "additionalProperties": false,
@@ -1158,13 +1091,10 @@
                 ]
               },
               "example": {
-                "bitfield_field_name": "ACK",
+                "bitfield_field_name": "SCOPED_FLAG",
                 "bitfield_field_type": "uint",
                 "bitfield_field_starting_bit": 0,
-                "bitfield_field_ending_bit": 0,
-                "bitfield_field_description": "Acknowledgement bit",
-                "bitfield_field_note": "Set when acked",
-                "bitfield_field_reference_type": "StatusEnum"
+                "bitfield_field_ending_bit": 0
               }
             }
           }
@@ -1172,7 +1102,7 @@
       },
       "put": {
         "summary": "PUT bitfields bitfield_id bitfield_fields",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "put_bitfields_bitfield_id_bitfield_fields",
         "tags": [
           "bitfields"
@@ -1262,7 +1192,7 @@
       },
       "delete": {
         "summary": "DELETE bitfields bitfield_id bitfield_fields",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "delete_bitfields_bitfield_id_bitfield_fields",
         "tags": [
           "bitfields"
@@ -1352,7 +1282,7 @@
       },
       "get": {
         "summary": "GET bitfields bitfield_id bitfield_fields",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_bitfields_bitfield_id_bitfield_fields",
         "tags": [
           "bitfields"
@@ -1419,7 +1349,7 @@
     "/conditional_fields": {
       "post": {
         "summary": "POST conditional_fields",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "post_conditional_fields",
         "tags": [
           "conditional_fields"
@@ -1493,23 +1423,17 @@
                   },
                   "conditional_or": {
                     "type": "boolean"
-                  },
-                  "conditional_tuple_ids": {
-                    "type": "array",
-                    "items": {
-                      "type": "integer"
-                    }
                   }
                 },
                 "additionalProperties": false,
-                "required": []
+                "required": [
+                  "conditional_and",
+                  "conditional_or"
+                ]
               },
               "example": {
                 "conditional_and": true,
-                "conditional_or": false,
-                "conditional_tuple_ids": [
-                  1
-                ]
+                "conditional_or": false
               }
             }
           }
@@ -1517,7 +1441,7 @@
       },
       "get": {
         "summary": "GET conditional_fields",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_conditional_fields",
         "tags": [
           "conditional_fields"
@@ -1573,7 +1497,7 @@
     "/conditional_fields/{conditional_id}": {
       "delete": {
         "summary": "DELETE conditional_fields conditional_id",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "delete_conditional_fields_conditional_id",
         "tags": [
           "conditional_fields"
@@ -1641,7 +1565,7 @@
       },
       "get": {
         "summary": "GET conditional_fields conditional_id",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_conditional_fields_conditional_id",
         "tags": [
           "conditional_fields"
@@ -1706,7 +1630,7 @@
       },
       "put": {
         "summary": "PUT conditional_fields conditional_id",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "put_conditional_fields_conditional_id",
         "tags": [
           "conditional_fields"
@@ -1772,7 +1696,7 @@
           }
         ],
         "requestBody": {
-          "required": true,
+          "required": false,
           "content": {
             "application/json": {
               "schema": {
@@ -1780,27 +1704,13 @@
                 "properties": {
                   "conditional_and": {
                     "type": "boolean"
-                  },
-                  "conditional_or": {
-                    "type": "boolean"
-                  },
-                  "conditional_tuple_ids": {
-                    "type": "array",
-                    "items": {
-                      "type": "integer"
-                    }
                   }
                 },
                 "additionalProperties": false,
                 "required": []
               },
               "example": {
-                "conditional_and": false,
-                "conditional_or": true,
-                "conditional_tuple_ids": [
-                  1,
-                  2
-                ]
+                "conditional_and": false
               }
             }
           }
@@ -1810,7 +1720,7 @@
     "/conditional_fields/{conditional_id}/conditional_tuples": {
       "post": {
         "summary": "POST conditional_fields conditional_id conditional_tuples",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "post_conditional_fields_conditional_id_conditional_tuples",
         "tags": [
           "conditional_fields"
@@ -1908,7 +1818,7 @@
                 ]
               },
               "example": {
-                "indicator": "flags",
+                "indicator": "flag",
                 "operator": "==",
                 "value": 1
               }
@@ -1918,7 +1828,7 @@
       },
       "put": {
         "summary": "PUT conditional_fields conditional_id conditional_tuples",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "put_conditional_fields_conditional_id_conditional_tuples",
         "tags": [
           "conditional_fields"
@@ -2008,7 +1918,7 @@
       },
       "delete": {
         "summary": "DELETE conditional_fields conditional_id conditional_tuples",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "delete_conditional_fields_conditional_id_conditional_tuples",
         "tags": [
           "conditional_fields"
@@ -2098,7 +2008,7 @@
       },
       "get": {
         "summary": "GET conditional_fields conditional_id conditional_tuples",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_conditional_fields_conditional_id_conditional_tuples",
         "tags": [
           "conditional_fields"
@@ -2165,7 +2075,7 @@
     "/conditional_tuples": {
       "post": {
         "summary": "POST conditional_tuples",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "post_conditional_tuples",
         "tags": [
           "conditional_tuples"
@@ -2252,7 +2162,7 @@
                 ]
               },
               "example": {
-                "indicator": "flags",
+                "indicator": "flag",
                 "operator": "==",
                 "value": 1
               }
@@ -2262,7 +2172,7 @@
       },
       "get": {
         "summary": "GET conditional_tuples",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_conditional_tuples",
         "tags": [
           "conditional_tuples"
@@ -2318,7 +2228,7 @@
     "/conditional_tuples/{tuple_id}": {
       "delete": {
         "summary": "DELETE conditional_tuples tuple_id",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "delete_conditional_tuples_tuple_id",
         "tags": [
           "conditional_tuples"
@@ -2386,7 +2296,7 @@
       },
       "get": {
         "summary": "GET conditional_tuples tuple_id",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_conditional_tuples_tuple_id",
         "tags": [
           "conditional_tuples"
@@ -2451,7 +2361,7 @@
       },
       "put": {
         "summary": "PUT conditional_tuples tuple_id",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "put_conditional_tuples_tuple_id",
         "tags": [
           "conditional_tuples"
@@ -2517,18 +2427,12 @@
           }
         ],
         "requestBody": {
-          "required": true,
+          "required": false,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
                 "properties": {
-                  "indicator": {
-                    "type": "string"
-                  },
-                  "operator": {
-                    "type": "string"
-                  },
                   "value": {
                     "type": "integer"
                   }
@@ -2537,8 +2441,6 @@
                 "required": []
               },
               "example": {
-                "indicator": "flags",
-                "operator": "!=",
                 "value": 2
               }
             }
@@ -2549,7 +2451,7 @@
     "/configurations/{configuration_id}/copyright_entries": {
       "post": {
         "summary": "POST configurations configuration_id copyright_entries",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "post_configurations_configuration_id_copyright_entries",
         "tags": [
           "configurations"
@@ -2637,9 +2539,6 @@
                   },
                   "license": {
                     "type": "string"
-                  },
-                  "configuration_id": {
-                    "type": "integer"
                   }
                 },
                 "additionalProperties": false,
@@ -2650,10 +2549,9 @@
                 ]
               },
               "example": {
-                "copyright_holder_name": "Parsnip Maintainers",
-                "copyright_contact_email": "maintainers@example.com",
-                "license": "Apache-2.0",
-                "configuration_id": 1
+                "copyright_holder_name": "Parsnip Config",
+                "copyright_contact_email": "parsnip@example.com",
+                "license": "Apache-2.0"
               }
             }
           }
@@ -2661,7 +2559,7 @@
       },
       "put": {
         "summary": "PUT configurations configuration_id copyright_entries",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "put_configurations_configuration_id_copyright_entries",
         "tags": [
           "configurations"
@@ -2751,7 +2649,7 @@
       },
       "delete": {
         "summary": "DELETE configurations configuration_id copyright_entries",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "delete_configurations_configuration_id_copyright_entries",
         "tags": [
           "configurations"
@@ -2841,7 +2739,7 @@
       },
       "get": {
         "summary": "GET configurations configuration_id copyright_entries",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_configurations_configuration_id_copyright_entries",
         "tags": [
           "configurations"
@@ -2908,7 +2806,7 @@
     "/configurations/{configuration_id}/port_tuples": {
       "post": {
         "summary": "POST configurations configuration_id port_tuples",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "post_configurations_configuration_id_port_tuples",
         "tags": [
           "configurations"
@@ -2993,9 +2891,6 @@
                   },
                   "number": {
                     "type": "integer"
-                  },
-                  "configuration_id": {
-                    "type": "integer"
                   }
                 },
                 "additionalProperties": false,
@@ -3006,8 +2901,7 @@
               },
               "example": {
                 "tcp_or_udp": "tcp",
-                "number": 443,
-                "configuration_id": 1
+                "number": 8443
               }
             }
           }
@@ -3015,7 +2909,7 @@
       },
       "put": {
         "summary": "PUT configurations configuration_id port_tuples",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "put_configurations_configuration_id_port_tuples",
         "tags": [
           "configurations"
@@ -3105,7 +2999,7 @@
       },
       "delete": {
         "summary": "DELETE configurations configuration_id port_tuples",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "delete_configurations_configuration_id_port_tuples",
         "tags": [
           "configurations"
@@ -3195,7 +3089,7 @@
       },
       "get": {
         "summary": "GET configurations configuration_id port_tuples",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_configurations_configuration_id_port_tuples",
         "tags": [
           "configurations"
@@ -3262,7 +3156,7 @@
     "/configurations/{configuration_id}/scopes": {
       "post": {
         "summary": "POST configurations configuration_id scopes",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "post_configurations_configuration_id_scopes",
         "tags": [
           "configurations"
@@ -3344,9 +3238,6 @@
                 "properties": {
                   "name": {
                     "type": "string"
-                  },
-                  "configuration_id": {
-                    "type": "integer"
                   }
                 },
                 "additionalProperties": false,
@@ -3355,8 +3246,7 @@
                 ]
               },
               "example": {
-                "name": "packet_scope",
-                "configuration_id": 1
+                "name": "configuration_scope"
               }
             }
           }
@@ -3364,7 +3254,7 @@
       },
       "put": {
         "summary": "PUT configurations configuration_id scopes",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "put_configurations_configuration_id_scopes",
         "tags": [
           "configurations"
@@ -3454,7 +3344,7 @@
       },
       "delete": {
         "summary": "DELETE configurations configuration_id scopes",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "delete_configurations_configuration_id_scopes",
         "tags": [
           "configurations"
@@ -3544,7 +3434,7 @@
       },
       "get": {
         "summary": "GET configurations configuration_id scopes",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_configurations_configuration_id_scopes",
         "tags": [
           "configurations"
@@ -3611,7 +3501,7 @@
     "/configurations/{configuration_id}/user_types": {
       "post": {
         "summary": "POST configurations configuration_id user_types",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "post_configurations_configuration_id_user_types",
         "tags": [
           "configurations"
@@ -3699,9 +3589,6 @@
                   },
                   "return_type": {
                     "type": "string"
-                  },
-                  "configuration_id": {
-                    "type": "integer"
                   }
                 },
                 "additionalProperties": false,
@@ -3710,10 +3597,9 @@
                 ]
               },
               "example": {
-                "type_name": "user_uint",
+                "type_name": "configuration_user_type",
                 "function_name": "to_uint",
-                "return_type": "uint",
-                "configuration_id": 1
+                "return_type": "uint"
               }
             }
           }
@@ -3721,7 +3607,7 @@
       },
       "put": {
         "summary": "PUT configurations configuration_id user_types",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "put_configurations_configuration_id_user_types",
         "tags": [
           "configurations"
@@ -3811,7 +3697,7 @@
       },
       "delete": {
         "summary": "DELETE configurations configuration_id user_types",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "delete_configurations_configuration_id_user_types",
         "tags": [
           "configurations"
@@ -3901,7 +3787,7 @@
       },
       "get": {
         "summary": "GET configurations configuration_id user_types",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_configurations_configuration_id_user_types",
         "tags": [
           "configurations"
@@ -3968,7 +3854,7 @@
     "/copyright_entries": {
       "post": {
         "summary": "POST copyright_entries",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "post_copyright_entries",
         "tags": [
           "copyright_entries"
@@ -4045,9 +3931,6 @@
                   },
                   "license": {
                     "type": "string"
-                  },
-                  "configuration_id": {
-                    "type": "integer"
                   }
                 },
                 "additionalProperties": false,
@@ -4058,10 +3941,9 @@
                 ]
               },
               "example": {
-                "copyright_holder_name": "Parsnip Maintainers",
-                "copyright_contact_email": "maintainers@example.com",
-                "license": "Apache-2.0",
-                "configuration_id": 1
+                "copyright_holder_name": "Parsnip",
+                "copyright_contact_email": "parsnip@example.com",
+                "license": "Apache-2.0"
               }
             }
           }
@@ -4069,7 +3951,7 @@
       },
       "get": {
         "summary": "GET copyright_entries",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_copyright_entries",
         "tags": [
           "copyright_entries"
@@ -4125,7 +4007,7 @@
     "/copyright_entries/{id}": {
       "delete": {
         "summary": "DELETE copyright_entries id",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "delete_copyright_entries_id",
         "tags": [
           "copyright_entries"
@@ -4193,7 +4075,7 @@
       },
       "get": {
         "summary": "GET copyright_entries id",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_copyright_entries_id",
         "tags": [
           "copyright_entries"
@@ -4258,7 +4140,7 @@
       },
       "put": {
         "summary": "PUT copyright_entries id",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "put_copyright_entries_id",
         "tags": [
           "copyright_entries"
@@ -4341,11 +4223,15 @@
                   }
                 },
                 "additionalProperties": false,
-                "required": []
+                "required": [
+                  "copyright_holder_name",
+                  "copyright_contact_email",
+                  "license"
+                ]
               },
               "example": {
-                "copyright_holder_name": "Parsnip Team",
-                "copyright_contact_email": "team@example.com",
+                "copyright_holder_name": "Parsnip Updated",
+                "copyright_contact_email": "parsnip@example.com",
                 "license": "Apache-2.0"
               }
             }
@@ -4356,7 +4242,7 @@
     "/dependencies": {
       "post": {
         "summary": "POST dependencies",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "post_dependencies",
         "tags": [
           "dependencies"
@@ -4433,21 +4319,6 @@
                   },
                   "size": {
                     "type": "integer"
-                  },
-                  "reference_type": {
-                    "type": "string"
-                  },
-                  "scope": {
-                    "type": "string"
-                  },
-                  "description": {
-                    "type": "string"
-                  },
-                  "notes": {
-                    "type": "string"
-                  },
-                  "endianness": {
-                    "type": "string"
                   }
                 },
                 "additionalProperties": false,
@@ -4457,14 +4328,9 @@
                 ]
               },
               "example": {
-                "name": "payload_len",
+                "name": "ScalarTryDependency_1772664409",
                 "type": "uint",
-                "size": 16,
-                "reference_type": "LengthType",
-                "scope": "global",
-                "description": "Length dependency",
-                "notes": "Used by switch/object logic",
-                "endianness": "little"
+                "size": 8
               }
             }
           }
@@ -4472,7 +4338,7 @@
       },
       "get": {
         "summary": "GET dependencies",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_dependencies",
         "tags": [
           "dependencies"
@@ -4528,7 +4394,7 @@
     "/dependencies/{dependency_id}": {
       "delete": {
         "summary": "DELETE dependencies dependency_id",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "delete_dependencies_dependency_id",
         "tags": [
           "dependencies"
@@ -4596,7 +4462,7 @@
       },
       "get": {
         "summary": "GET dependencies dependency_id",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_dependencies_dependency_id",
         "tags": [
           "dependencies"
@@ -4661,7 +4527,7 @@
       },
       "put": {
         "summary": "PUT dependencies dependency_id",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "put_dependencies_dependency_id",
         "tags": [
           "dependencies"
@@ -4727,7 +4593,7 @@
           }
         ],
         "requestBody": {
-          "required": true,
+          "required": false,
           "content": {
             "application/json": {
               "schema": {
@@ -4735,41 +4601,13 @@
                 "properties": {
                   "name": {
                     "type": "string"
-                  },
-                  "type": {
-                    "type": "string"
-                  },
-                  "size": {
-                    "type": "integer"
-                  },
-                  "reference_type": {
-                    "type": "string"
-                  },
-                  "scope": {
-                    "type": "string"
-                  },
-                  "description": {
-                    "type": "string"
-                  },
-                  "notes": {
-                    "type": "string"
-                  },
-                  "endianness": {
-                    "type": "string"
                   }
                 },
                 "additionalProperties": false,
                 "required": []
               },
               "example": {
-                "name": "payload_len_updated",
-                "type": "uint",
-                "size": 32,
-                "reference_type": "LengthType",
-                "scope": "global",
-                "description": "Updated dependency",
-                "notes": "Updated notes",
-                "endianness": "little"
+                "name": "scalar_dependency_updated"
               }
             }
           }
@@ -4779,7 +4617,7 @@
     "/enum_values": {
       "post": {
         "summary": "POST enum_values",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "post_enum_values",
         "tags": [
           "enum_values"
@@ -4857,8 +4695,8 @@
                   "enum_log_value": {
                     "type": "string"
                   },
-                  "enum_value_note": {
-                    "type": "string"
+                  "enum_id": {
+                    "type": "integer"
                   }
                 },
                 "additionalProperties": false,
@@ -4871,8 +4709,8 @@
               "example": {
                 "enum_value_name": "OK",
                 "enum_value": "1",
-                "enum_log_value": "Status OK",
-                "enum_value_note": "Success state"
+                "enum_log_value": "OK",
+                "enum_id": 1
               }
             }
           }
@@ -4880,7 +4718,7 @@
       },
       "get": {
         "summary": "GET enum_values",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_enum_values",
         "tags": [
           "enum_values"
@@ -4936,7 +4774,7 @@
     "/enum_values/{value_id}": {
       "delete": {
         "summary": "DELETE enum_values value_id",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "delete_enum_values_value_id",
         "tags": [
           "enum_values"
@@ -5004,7 +4842,7 @@
       },
       "get": {
         "summary": "GET enum_values value_id",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_enum_values_value_id",
         "tags": [
           "enum_values"
@@ -5069,7 +4907,7 @@
       },
       "put": {
         "summary": "PUT enum_values value_id",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "put_enum_values_value_id",
         "tags": [
           "enum_values"
@@ -5149,19 +4987,19 @@
                   },
                   "enum_log_value": {
                     "type": "string"
-                  },
-                  "enum_value_note": {
-                    "type": "string"
                   }
                 },
                 "additionalProperties": false,
-                "required": []
+                "required": [
+                  "enum_value_name",
+                  "enum_value",
+                  "enum_log_value"
+                ]
               },
               "example": {
-                "enum_value_name": "UPDATED_OK",
+                "enum_value_name": "OK_UPDATED",
                 "enum_value": "2",
-                "enum_log_value": "Updated status",
-                "enum_value_note": "Updated note"
+                "enum_log_value": "OK_UPDATED"
               }
             }
           }
@@ -5171,7 +5009,7 @@
     "/enums": {
       "post": {
         "summary": "POST enums",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "post_enums",
         "tags": [
           "enums"
@@ -5245,21 +5083,6 @@
                   },
                   "enum_size": {
                     "type": "integer"
-                  },
-                  "enum_reference": {
-                    "type": "string"
-                  },
-                  "enum_notes": {
-                    "type": "string"
-                  },
-                  "enum_endianness": {
-                    "type": "string"
-                  },
-                  "enum_value_ids": {
-                    "type": "array",
-                    "items": {
-                      "type": "integer"
-                    }
                   }
                 },
                 "additionalProperties": false,
@@ -5269,14 +5092,8 @@
                 ]
               },
               "example": {
-                "enum_name": "StatusEnum",
-                "enum_size": 8,
-                "enum_reference": "RFC-XYZ",
-                "enum_notes": "Status mapping",
-                "enum_endianness": "little",
-                "enum_value_ids": [
-                  1
-                ]
+                "enum_name": "ScalarTryEnum_1772664409",
+                "enum_size": 8
               }
             }
           }
@@ -5284,7 +5101,7 @@
       },
       "get": {
         "summary": "GET enums",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_enums",
         "tags": [
           "enums"
@@ -5340,7 +5157,7 @@
     "/enums/{enum_id}": {
       "delete": {
         "summary": "DELETE enums enum_id",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "delete_enums_enum_id",
         "tags": [
           "enums"
@@ -5408,7 +5225,7 @@
       },
       "get": {
         "summary": "GET enums enum_id",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_enums_enum_id",
         "tags": [
           "enums"
@@ -5473,7 +5290,7 @@
       },
       "put": {
         "summary": "PUT enums enum_id",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "put_enums_enum_id",
         "tags": [
           "enums"
@@ -5550,36 +5367,17 @@
                   },
                   "enum_size": {
                     "type": "integer"
-                  },
-                  "enum_reference": {
-                    "type": "string"
-                  },
-                  "enum_notes": {
-                    "type": "string"
-                  },
-                  "enum_endianness": {
-                    "type": "string"
-                  },
-                  "enum_value_ids": {
-                    "type": "array",
-                    "items": {
-                      "type": "integer"
-                    }
                   }
                 },
                 "additionalProperties": false,
-                "required": []
+                "required": [
+                  "enum_name",
+                  "enum_size"
+                ]
               },
               "example": {
-                "enum_name": "StatusEnumUpdated",
-                "enum_size": 16,
-                "enum_reference": "RFC-XYZ-2",
-                "enum_notes": "Updated mapping",
-                "enum_endianness": "little",
-                "enum_value_ids": [
-                  1,
-                  2
-                ]
+                "enum_name": "ScalarEnumUpdated",
+                "enum_size": 8
               }
             }
           }
@@ -5589,7 +5387,7 @@
     "/enums/{enum_id}/enum_values": {
       "post": {
         "summary": "POST enums enum_id enum_values",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "post_enums_enum_id_enum_values",
         "tags": [
           "enums"
@@ -5677,9 +5475,6 @@
                   },
                   "enum_log_value": {
                     "type": "string"
-                  },
-                  "enum_value_note": {
-                    "type": "string"
                   }
                 },
                 "additionalProperties": false,
@@ -5690,10 +5485,9 @@
                 ]
               },
               "example": {
-                "enum_value_name": "OK",
-                "enum_value": "1",
-                "enum_log_value": "Status OK",
-                "enum_value_note": "Success state"
+                "enum_value_name": "E_SCOPED",
+                "enum_value": "3",
+                "enum_log_value": "Scoped value"
               }
             }
           }
@@ -5701,7 +5495,7 @@
       },
       "put": {
         "summary": "PUT enums enum_id enum_values",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "put_enums_enum_id_enum_values",
         "tags": [
           "enums"
@@ -5791,7 +5585,7 @@
       },
       "delete": {
         "summary": "DELETE enums enum_id enum_values",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "delete_enums_enum_id_enum_values",
         "tags": [
           "enums"
@@ -5881,7 +5675,7 @@
       },
       "get": {
         "summary": "GET enums enum_id enum_values",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_enums_enum_id_enum_values",
         "tags": [
           "enums"
@@ -5948,7 +5742,7 @@
     "/health": {
       "get": {
         "summary": "GET health",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_health",
         "tags": [
           "health"
@@ -6004,7 +5798,7 @@
     "/inputs": {
       "post": {
         "summary": "POST inputs",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "post_inputs",
         "tags": [
           "inputs"
@@ -6087,7 +5881,7 @@
                 ]
               },
               "example": {
-                "source": "header.length",
+                "source": "packet.length",
                 "is_additional": false
               }
             }
@@ -6096,7 +5890,7 @@
       },
       "get": {
         "summary": "GET inputs",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_inputs",
         "tags": [
           "inputs"
@@ -6152,7 +5946,7 @@
     "/inputs/{input_id}": {
       "delete": {
         "summary": "DELETE inputs input_id",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "delete_inputs_input_id",
         "tags": [
           "inputs"
@@ -6220,7 +6014,7 @@
       },
       "get": {
         "summary": "GET inputs input_id",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_inputs_input_id",
         "tags": [
           "inputs"
@@ -6285,7 +6079,7 @@
       },
       "put": {
         "summary": "PUT inputs input_id",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "put_inputs_input_id",
         "tags": [
           "inputs"
@@ -6365,10 +6159,13 @@
                   }
                 },
                 "additionalProperties": false,
-                "required": []
+                "required": [
+                  "source",
+                  "is_additional"
+                ]
               },
               "example": {
-                "source": "header.updated_length",
+                "source": "packet.length_updated",
                 "is_additional": true
               }
             }
@@ -6379,7 +6176,7 @@
     "/object_fields": {
       "post": {
         "summary": "POST object_fields",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "post_object_fields",
         "tags": [
           "object_fields"
@@ -6459,42 +6256,6 @@
                   },
                   "object_field_size": {
                     "type": "integer"
-                  },
-                  "object_field_description": {
-                    "type": "string"
-                  },
-                  "object_field_notes": {
-                    "type": "string"
-                  },
-                  "object_field_reference_type": {
-                    "type": "string"
-                  },
-                  "object_field_element_type": {
-                    "type": "string"
-                  },
-                  "object_field_reference_scope": {
-                    "type": "string"
-                  },
-                  "object_field_endianness": {
-                    "type": "string"
-                  },
-                  "input_ids": {
-                    "type": "array",
-                    "items": {
-                      "type": "integer"
-                    }
-                  },
-                  "conditional_field_ids": {
-                    "type": "array",
-                    "items": {
-                      "type": "integer"
-                    }
-                  },
-                  "until_conditional_ids": {
-                    "type": "array",
-                    "items": {
-                      "type": "integer"
-                    }
                   }
                 },
                 "additionalProperties": false,
@@ -6506,24 +6267,9 @@
               },
               "example": {
                 "object_field_offset": 0,
-                "object_field_name": "flags",
+                "object_field_name": "field_a",
                 "object_field_type": "uint",
-                "object_field_size": 8,
-                "object_field_description": "Field description",
-                "object_field_notes": "Field notes",
-                "object_field_reference_type": "StatusEnum",
-                "object_field_element_type": "uint8",
-                "object_field_reference_scope": "general",
-                "object_field_endianness": "little",
-                "input_ids": [
-                  1
-                ],
-                "conditional_field_ids": [
-                  1
-                ],
-                "until_conditional_ids": [
-                  1
-                ]
+                "object_field_size": 8
               }
             }
           }
@@ -6531,7 +6277,7 @@
       },
       "get": {
         "summary": "GET object_fields",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_object_fields",
         "tags": [
           "object_fields"
@@ -6587,7 +6333,7 @@
     "/object_fields/{field_id}": {
       "delete": {
         "summary": "DELETE object_fields field_id",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "delete_object_fields_field_id",
         "tags": [
           "object_fields"
@@ -6655,7 +6401,7 @@
       },
       "get": {
         "summary": "GET object_fields field_id",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_object_fields_field_id",
         "tags": [
           "object_fields"
@@ -6720,7 +6466,7 @@
       },
       "put": {
         "summary": "PUT object_fields field_id",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "put_object_fields_field_id",
         "tags": [
           "object_fields"
@@ -6786,84 +6532,21 @@
           }
         ],
         "requestBody": {
-          "required": true,
+          "required": false,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
                 "properties": {
-                  "object_field_offset": {
-                    "type": "integer"
-                  },
                   "object_field_name": {
                     "type": "string"
-                  },
-                  "object_field_type": {
-                    "type": "string"
-                  },
-                  "object_field_size": {
-                    "type": "integer"
-                  },
-                  "object_field_description": {
-                    "type": "string"
-                  },
-                  "object_field_notes": {
-                    "type": "string"
-                  },
-                  "object_field_reference_type": {
-                    "type": "string"
-                  },
-                  "object_field_element_type": {
-                    "type": "string"
-                  },
-                  "object_field_reference_scope": {
-                    "type": "string"
-                  },
-                  "object_field_endianness": {
-                    "type": "string"
-                  },
-                  "input_ids": {
-                    "type": "array",
-                    "items": {
-                      "type": "integer"
-                    }
-                  },
-                  "conditional_field_ids": {
-                    "type": "array",
-                    "items": {
-                      "type": "integer"
-                    }
-                  },
-                  "until_conditional_ids": {
-                    "type": "array",
-                    "items": {
-                      "type": "integer"
-                    }
                   }
                 },
                 "additionalProperties": false,
                 "required": []
               },
               "example": {
-                "object_field_offset": 4,
-                "object_field_name": "flags_updated",
-                "object_field_type": "uint",
-                "object_field_size": 16,
-                "object_field_description": "Updated description",
-                "object_field_notes": "Updated notes",
-                "object_field_reference_type": "StatusEnum",
-                "object_field_element_type": "uint16",
-                "object_field_reference_scope": "general",
-                "object_field_endianness": "little",
-                "input_ids": [
-                  1
-                ],
-                "conditional_field_ids": [
-                  1
-                ],
-                "until_conditional_ids": [
-                  1
-                ]
+                "object_field_name": "field_a_updated"
               }
             }
           }
@@ -6873,7 +6556,7 @@
     "/object_fields/{field_id}/conditional_fields": {
       "post": {
         "summary": "POST object_fields field_id conditional_fields",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "post_object_fields_field_id_conditional_fields",
         "tags": [
           "object_fields"
@@ -6958,23 +6641,17 @@
                   },
                   "conditional_or": {
                     "type": "boolean"
-                  },
-                  "conditional_tuple_ids": {
-                    "type": "array",
-                    "items": {
-                      "type": "integer"
-                    }
                   }
                 },
                 "additionalProperties": false,
-                "required": []
+                "required": [
+                  "conditional_and",
+                  "conditional_or"
+                ]
               },
               "example": {
                 "conditional_and": true,
-                "conditional_or": false,
-                "conditional_tuple_ids": [
-                  1
-                ]
+                "conditional_or": false
               }
             }
           }
@@ -6982,7 +6659,7 @@
       },
       "put": {
         "summary": "PUT object_fields field_id conditional_fields",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "put_object_fields_field_id_conditional_fields",
         "tags": [
           "object_fields"
@@ -7072,7 +6749,7 @@
       },
       "delete": {
         "summary": "DELETE object_fields field_id conditional_fields",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "delete_object_fields_field_id_conditional_fields",
         "tags": [
           "object_fields"
@@ -7162,7 +6839,7 @@
       },
       "get": {
         "summary": "GET object_fields field_id conditional_fields",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_object_fields_field_id_conditional_fields",
         "tags": [
           "object_fields"
@@ -7229,7 +6906,7 @@
     "/object_fields/{field_id}/inputs": {
       "post": {
         "summary": "POST object_fields field_id inputs",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "post_object_fields_field_id_inputs",
         "tags": [
           "object_fields"
@@ -7323,7 +7000,7 @@
                 ]
               },
               "example": {
-                "source": "header.length",
+                "source": "field.length",
                 "is_additional": false
               }
             }
@@ -7332,7 +7009,7 @@
       },
       "put": {
         "summary": "PUT object_fields field_id inputs",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "put_object_fields_field_id_inputs",
         "tags": [
           "object_fields"
@@ -7422,7 +7099,7 @@
       },
       "delete": {
         "summary": "DELETE object_fields field_id inputs",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "delete_object_fields_field_id_inputs",
         "tags": [
           "object_fields"
@@ -7512,7 +7189,7 @@
       },
       "get": {
         "summary": "GET object_fields field_id inputs",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_object_fields_field_id_inputs",
         "tags": [
           "object_fields"
@@ -7579,7 +7256,7 @@
     "/object_fields/{field_id}/until_conditionals": {
       "post": {
         "summary": "POST object_fields field_id until_conditionals",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "post_object_fields_field_id_until_conditionals",
         "tags": [
           "object_fields"
@@ -7687,7 +7364,7 @@
       },
       "put": {
         "summary": "PUT object_fields field_id until_conditionals",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "put_object_fields_field_id_until_conditionals",
         "tags": [
           "object_fields"
@@ -7777,7 +7454,7 @@
       },
       "delete": {
         "summary": "DELETE object_fields field_id until_conditionals",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "delete_object_fields_field_id_until_conditionals",
         "tags": [
           "object_fields"
@@ -7867,7 +7544,7 @@
       },
       "get": {
         "summary": "GET object_fields field_id until_conditionals",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_object_fields_field_id_until_conditionals",
         "tags": [
           "object_fields"
@@ -7934,7 +7611,7 @@
     "/objects": {
       "post": {
         "summary": "POST objects",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "post_objects",
         "tags": [
           "objects"
@@ -8005,24 +7682,6 @@
                 "properties": {
                   "object_name": {
                     "type": "string"
-                  },
-                  "object_reference": {
-                    "type": "string"
-                  },
-                  "object_note": {
-                    "type": "string"
-                  },
-                  "log_independently": {
-                    "type": "boolean"
-                  },
-                  "log_with_parent": {
-                    "type": "boolean"
-                  },
-                  "object_field_ids": {
-                    "type": "array",
-                    "items": {
-                      "type": "integer"
-                    }
                   }
                 },
                 "additionalProperties": false,
@@ -8031,14 +7690,7 @@
                 ]
               },
               "example": {
-                "object_name": "PacketHeader",
-                "object_reference": "ObjSpec",
-                "object_note": "Object note",
-                "log_independently": true,
-                "log_with_parent": false,
-                "object_field_ids": [
-                  1
-                ]
+                "object_name": "ScalarTryObject_1772664409"
               }
             }
           }
@@ -8046,7 +7698,7 @@
       },
       "get": {
         "summary": "GET objects",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_objects",
         "tags": [
           "objects"
@@ -8102,7 +7754,7 @@
     "/objects/{object_id}": {
       "delete": {
         "summary": "DELETE objects object_id",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "delete_objects_object_id",
         "tags": [
           "objects"
@@ -8170,7 +7822,7 @@
       },
       "get": {
         "summary": "GET objects object_id",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_objects_object_id",
         "tags": [
           "objects"
@@ -8235,7 +7887,7 @@
       },
       "put": {
         "summary": "PUT objects object_id",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "put_objects_object_id",
         "tags": [
           "objects"
@@ -8301,7 +7953,7 @@
           }
         ],
         "requestBody": {
-          "required": true,
+          "required": false,
           "content": {
             "application/json": {
               "schema": {
@@ -8309,39 +7961,13 @@
                 "properties": {
                   "object_name": {
                     "type": "string"
-                  },
-                  "object_reference": {
-                    "type": "string"
-                  },
-                  "object_note": {
-                    "type": "string"
-                  },
-                  "log_independently": {
-                    "type": "boolean"
-                  },
-                  "log_with_parent": {
-                    "type": "boolean"
-                  },
-                  "object_field_ids": {
-                    "type": "array",
-                    "items": {
-                      "type": "integer"
-                    }
                   }
                 },
                 "additionalProperties": false,
                 "required": []
               },
               "example": {
-                "object_name": "PacketHeaderUpdated",
-                "object_reference": "ObjSpecV2",
-                "object_note": "Updated object note",
-                "log_independently": true,
-                "log_with_parent": false,
-                "object_field_ids": [
-                  1,
-                  2
-                ]
+                "object_name": "ScalarObjectUpdated"
               }
             }
           }
@@ -8351,7 +7977,7 @@
     "/objects/{object_id}/dependencies": {
       "put": {
         "summary": "PUT objects object_id dependencies",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "put_objects_object_id_dependencies",
         "tags": [
           "objects"
@@ -8441,7 +8067,7 @@
       },
       "delete": {
         "summary": "DELETE objects object_id dependencies",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "delete_objects_object_id_dependencies",
         "tags": [
           "objects"
@@ -8531,7 +8157,7 @@
       },
       "get": {
         "summary": "GET objects object_id dependencies",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_objects_object_id_dependencies",
         "tags": [
           "objects"
@@ -8598,7 +8224,7 @@
     "/objects/{object_id}/object_fields": {
       "post": {
         "summary": "POST objects object_id object_fields",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "post_objects_object_id_object_fields",
         "tags": [
           "objects"
@@ -8689,42 +8315,6 @@
                   },
                   "object_field_size": {
                     "type": "integer"
-                  },
-                  "object_field_description": {
-                    "type": "string"
-                  },
-                  "object_field_notes": {
-                    "type": "string"
-                  },
-                  "object_field_reference_type": {
-                    "type": "string"
-                  },
-                  "object_field_element_type": {
-                    "type": "string"
-                  },
-                  "object_field_reference_scope": {
-                    "type": "string"
-                  },
-                  "object_field_endianness": {
-                    "type": "string"
-                  },
-                  "input_ids": {
-                    "type": "array",
-                    "items": {
-                      "type": "integer"
-                    }
-                  },
-                  "conditional_field_ids": {
-                    "type": "array",
-                    "items": {
-                      "type": "integer"
-                    }
-                  },
-                  "until_conditional_ids": {
-                    "type": "array",
-                    "items": {
-                      "type": "integer"
-                    }
                   }
                 },
                 "additionalProperties": false,
@@ -8736,24 +8326,9 @@
               },
               "example": {
                 "object_field_offset": 0,
-                "object_field_name": "flags",
+                "object_field_name": "obj_field",
                 "object_field_type": "uint",
-                "object_field_size": 8,
-                "object_field_description": "Field description",
-                "object_field_notes": "Field notes",
-                "object_field_reference_type": "StatusEnum",
-                "object_field_element_type": "uint8",
-                "object_field_reference_scope": "general",
-                "object_field_endianness": "little",
-                "input_ids": [
-                  1
-                ],
-                "conditional_field_ids": [
-                  1
-                ],
-                "until_conditional_ids": [
-                  1
-                ]
+                "object_field_size": 8
               }
             }
           }
@@ -8761,7 +8336,7 @@
       },
       "put": {
         "summary": "PUT objects object_id object_fields",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "put_objects_object_id_object_fields",
         "tags": [
           "objects"
@@ -8851,7 +8426,7 @@
       },
       "delete": {
         "summary": "DELETE objects object_id object_fields",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "delete_objects_object_id_object_fields",
         "tags": [
           "objects"
@@ -8941,7 +8516,7 @@
       },
       "get": {
         "summary": "GET objects object_id object_fields",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_objects_object_id_object_fields",
         "tags": [
           "objects"
@@ -9008,7 +8583,7 @@
     "/parsers": {
       "post": {
         "summary": "POST parsers",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "post_parsers",
         "tags": [
           "parsers"
@@ -9079,33 +8654,6 @@
                 "properties": {
                   "parser_name": {
                     "type": "string"
-                  },
-                  "configuration_id": {
-                    "type": "integer"
-                  },
-                  "object_ids": {
-                    "type": "array",
-                    "items": {
-                      "type": "integer"
-                    }
-                  },
-                  "enum_ids": {
-                    "type": "array",
-                    "items": {
-                      "type": "integer"
-                    }
-                  },
-                  "switch_ids": {
-                    "type": "array",
-                    "items": {
-                      "type": "integer"
-                    }
-                  },
-                  "bitfield_ids": {
-                    "type": "array",
-                    "items": {
-                      "type": "integer"
-                    }
                   }
                 },
                 "additionalProperties": false,
@@ -9114,20 +8662,7 @@
                 ]
               },
               "example": {
-                "parser_name": "ExampleParser",
-                "configuration_id": 1,
-                "object_ids": [
-                  1
-                ],
-                "enum_ids": [
-                  1
-                ],
-                "switch_ids": [
-                  1
-                ],
-                "bitfield_ids": [
-                  1
-                ]
+                "parser_name": "ScalarCreateParser"
               }
             }
           }
@@ -9135,7 +8670,7 @@
       },
       "get": {
         "summary": "GET parsers",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_parsers",
         "tags": [
           "parsers"
@@ -9191,7 +8726,7 @@
     "/parsers/{parser_name}": {
       "post": {
         "summary": "POST parsers parser_name",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "post_parsers_parser_name",
         "tags": [
           "parsers"
@@ -9261,69 +8796,27 @@
             "schema": {
               "type": "string"
             },
-            "example": "ExampleParser"
+            "example": "ScalarPathParser"
           }
         ],
         "requestBody": {
-          "required": true,
+          "required": false,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "properties": {
-                  "configuration_id": {
-                    "type": "integer"
-                  },
-                  "object_ids": {
-                    "type": "array",
-                    "items": {
-                      "type": "integer"
-                    }
-                  },
-                  "enum_ids": {
-                    "type": "array",
-                    "items": {
-                      "type": "integer"
-                    }
-                  },
-                  "switch_ids": {
-                    "type": "array",
-                    "items": {
-                      "type": "integer"
-                    }
-                  },
-                  "bitfield_ids": {
-                    "type": "array",
-                    "items": {
-                      "type": "integer"
-                    }
-                  }
-                },
+                "properties": {},
                 "additionalProperties": false,
                 "required": []
               },
-              "example": {
-                "configuration_id": 1,
-                "object_ids": [
-                  1
-                ],
-                "enum_ids": [
-                  1
-                ],
-                "switch_ids": [
-                  1
-                ],
-                "bitfield_ids": [
-                  1
-                ]
-              }
+              "example": {}
             }
           }
         }
       },
       "delete": {
         "summary": "DELETE parsers parser_name",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "delete_parsers_parser_name",
         "tags": [
           "parsers"
@@ -9385,13 +8878,13 @@
             "schema": {
               "type": "string"
             },
-            "example": "ExampleParser"
+            "example": "ScalarSeedParser"
           }
         ]
       },
       "get": {
         "summary": "GET parsers parser_name",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_parsers_parser_name",
         "tags": [
           "parsers"
@@ -9450,13 +8943,13 @@
             "schema": {
               "type": "string"
             },
-            "example": "ExampleParser"
+            "example": "ScalarSeedParser"
           }
         ]
       },
       "put": {
         "summary": "PUT parsers parser_name",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "put_parsers_parser_name",
         "tags": [
           "parsers"
@@ -9518,64 +9011,20 @@
             "schema": {
               "type": "string"
             },
-            "example": "ExampleParser"
+            "example": "ScalarSeedParser"
           }
         ],
         "requestBody": {
-          "required": true,
+          "required": false,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "properties": {
-                  "configuration_id": {
-                    "type": "integer"
-                  },
-                  "object_ids": {
-                    "type": "array",
-                    "items": {
-                      "type": "integer"
-                    }
-                  },
-                  "enum_ids": {
-                    "type": "array",
-                    "items": {
-                      "type": "integer"
-                    }
-                  },
-                  "switch_ids": {
-                    "type": "array",
-                    "items": {
-                      "type": "integer"
-                    }
-                  },
-                  "bitfield_ids": {
-                    "type": "array",
-                    "items": {
-                      "type": "integer"
-                    }
-                  }
-                },
+                "properties": {},
                 "additionalProperties": false,
                 "required": []
               },
-              "example": {
-                "configuration_id": 1,
-                "object_ids": [
-                  1,
-                  2
-                ],
-                "enum_ids": [
-                  1,
-                  2
-                ],
-                "switch_ids": [
-                  1
-                ],
-                "bitfield_ids": [
-                  1
-                ]
-              }
+              "example": {}
             }
           }
         }
@@ -9584,7 +9033,7 @@
     "/parsers/{parser_name}/bitfields": {
       "post": {
         "summary": "POST parsers parser_name bitfields",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "post_parsers_parser_name_bitfields",
         "tags": [
           "parsers"
@@ -9654,7 +9103,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ExampleParser"
+            "example": "ScalarSeedParser"
           }
         ],
         "requestBody": {
@@ -9669,21 +9118,6 @@
                   },
                   "bitfield_size": {
                     "type": "integer"
-                  },
-                  "bitfield_reference": {
-                    "type": "string"
-                  },
-                  "bitfield_note": {
-                    "type": "string"
-                  },
-                  "bitfield_endianness": {
-                    "type": "string"
-                  },
-                  "bitfield_field_ids": {
-                    "type": "array",
-                    "items": {
-                      "type": "integer"
-                    }
                   }
                 },
                 "additionalProperties": false,
@@ -9693,14 +9127,8 @@
                 ]
               },
               "example": {
-                "bitfield_name": "HeaderFlags",
-                "bitfield_size": 32,
-                "bitfield_reference": "CoreSpec",
-                "bitfield_note": "Header status flags",
-                "bitfield_endianness": "little",
-                "bitfield_field_ids": [
-                  1
-                ]
+                "bitfield_name": "ScalarSeedParser_ScopedBitfield",
+                "bitfield_size": 32
               }
             }
           }
@@ -9708,7 +9136,7 @@
       },
       "put": {
         "summary": "PUT parsers parser_name bitfields",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "put_parsers_parser_name_bitfields",
         "tags": [
           "parsers"
@@ -9770,7 +9198,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ExampleParser"
+            "example": "ScalarSeedParser"
           }
         ],
         "requestBody": {
@@ -9798,7 +9226,7 @@
       },
       "delete": {
         "summary": "DELETE parsers parser_name bitfields",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "delete_parsers_parser_name_bitfields",
         "tags": [
           "parsers"
@@ -9860,7 +9288,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ExampleParser"
+            "example": "ScalarSeedParser"
           }
         ],
         "requestBody": {
@@ -9888,7 +9316,7 @@
       },
       "get": {
         "summary": "GET parsers parser_name bitfields",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_parsers_parser_name_bitfields",
         "tags": [
           "parsers"
@@ -9947,7 +9375,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ExampleParser"
+            "example": "ScalarSeedParser"
           }
         ]
       }
@@ -9955,7 +9383,7 @@
     "/parsers/{parser_name}/configuration": {
       "post": {
         "summary": "POST parsers parser_name configuration",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "post_parsers_parser_name_configuration",
         "tags": [
           "parsers"
@@ -10025,7 +9453,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ExampleParser"
+            "example": "ScalarConfigCreateParser"
           }
         ],
         "requestBody": {
@@ -10046,36 +9474,6 @@
                   },
                   "uses_udp": {
                     "type": "boolean"
-                  },
-                  "version": {
-                    "type": "string"
-                  },
-                  "short_description": {
-                    "type": "string"
-                  },
-                  "long_description": {
-                    "type": "string"
-                  },
-                  "conversion_file": {
-                    "type": "string"
-                  },
-                  "signature_file": {
-                    "type": "string"
-                  },
-                  "gitignore": {
-                    "type": "string"
-                  },
-                  "user_type_ids": {
-                    "type": "array",
-                    "items": {
-                      "type": "integer"
-                    }
-                  },
-                  "port_tuple_ids": {
-                    "type": "array",
-                    "items": {
-                      "type": "integer"
-                    }
                   }
                 },
                 "additionalProperties": false,
@@ -10090,19 +9488,7 @@
                 "entry_point": "parse",
                 "uses_tcp": true,
                 "uses_layer_2": false,
-                "uses_udp": false,
-                "version": "1.0.0",
-                "short_description": "Sample parser configuration",
-                "long_description": "Sample parser configuration with docs defaults",
-                "conversion_file": "convert.py",
-                "signature_file": "signature.json",
-                "gitignore": "*.tmp",
-                "user_type_ids": [
-                  1
-                ],
-                "port_tuple_ids": [
-                  1
-                ]
+                "uses_udp": false
               }
             }
           }
@@ -10110,7 +9496,7 @@
       },
       "delete": {
         "summary": "DELETE parsers parser_name configuration",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "delete_parsers_parser_name_configuration",
         "tags": [
           "parsers"
@@ -10172,13 +9558,13 @@
             "schema": {
               "type": "string"
             },
-            "example": "ExampleParser"
+            "example": "ScalarSeedParser"
           }
         ]
       },
       "get": {
         "summary": "GET parsers parser_name configuration",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_parsers_parser_name_configuration",
         "tags": [
           "parsers"
@@ -10237,13 +9623,13 @@
             "schema": {
               "type": "string"
             },
-            "example": "ExampleParser"
+            "example": "ScalarSeedParser"
           }
         ]
       },
       "put": {
         "summary": "PUT parsers parser_name configuration",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "put_parsers_parser_name_configuration",
         "tags": [
           "parsers"
@@ -10305,11 +9691,11 @@
             "schema": {
               "type": "string"
             },
-            "example": "ExampleParser"
+            "example": "ScalarSeedParser"
           }
         ],
         "requestBody": {
-          "required": true,
+          "required": false,
           "content": {
             "application/json": {
               "schema": {
@@ -10326,40 +9712,16 @@
                   },
                   "uses_udp": {
                     "type": "boolean"
-                  },
-                  "version": {
-                    "type": "string"
-                  },
-                  "short_description": {
-                    "type": "string"
-                  },
-                  "long_description": {
-                    "type": "string"
-                  },
-                  "conversion_file": {
-                    "type": "string"
-                  },
-                  "signature_file": {
-                    "type": "string"
-                  },
-                  "gitignore": {
-                    "type": "string"
                   }
                 },
                 "additionalProperties": false,
                 "required": []
               },
               "example": {
-                "entry_point": "parse_message",
+                "entry_point": "parse_updated",
                 "uses_tcp": true,
                 "uses_layer_2": false,
-                "uses_udp": false,
-                "version": "1.0.1",
-                "short_description": "Updated parser configuration",
-                "long_description": "Updated parser configuration",
-                "conversion_file": "convert_v2.py",
-                "signature_file": "signature_v2.json",
-                "gitignore": "*.tmp"
+                "uses_udp": false
               }
             }
           }
@@ -10369,7 +9731,7 @@
     "/parsers/{parser_name}/enums": {
       "post": {
         "summary": "POST parsers parser_name enums",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "post_parsers_parser_name_enums",
         "tags": [
           "parsers"
@@ -10439,7 +9801,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ExampleParser"
+            "example": "ScalarSeedParser"
           }
         ],
         "requestBody": {
@@ -10454,21 +9816,6 @@
                   },
                   "enum_size": {
                     "type": "integer"
-                  },
-                  "enum_reference": {
-                    "type": "string"
-                  },
-                  "enum_notes": {
-                    "type": "string"
-                  },
-                  "enum_endianness": {
-                    "type": "string"
-                  },
-                  "enum_value_ids": {
-                    "type": "array",
-                    "items": {
-                      "type": "integer"
-                    }
                   }
                 },
                 "additionalProperties": false,
@@ -10478,14 +9825,8 @@
                 ]
               },
               "example": {
-                "enum_name": "StatusEnum",
-                "enum_size": 8,
-                "enum_reference": "RFC-XYZ",
-                "enum_notes": "Status mapping",
-                "enum_endianness": "little",
-                "enum_value_ids": [
-                  1
-                ]
+                "enum_name": "ScalarSeedParser_ScopedEnum",
+                "enum_size": 8
               }
             }
           }
@@ -10493,7 +9834,7 @@
       },
       "put": {
         "summary": "PUT parsers parser_name enums",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "put_parsers_parser_name_enums",
         "tags": [
           "parsers"
@@ -10555,7 +9896,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ExampleParser"
+            "example": "ScalarSeedParser"
           }
         ],
         "requestBody": {
@@ -10583,7 +9924,7 @@
       },
       "delete": {
         "summary": "DELETE parsers parser_name enums",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "delete_parsers_parser_name_enums",
         "tags": [
           "parsers"
@@ -10645,7 +9986,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ExampleParser"
+            "example": "ScalarSeedParser"
           }
         ],
         "requestBody": {
@@ -10673,7 +10014,7 @@
       },
       "get": {
         "summary": "GET parsers parser_name enums",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_parsers_parser_name_enums",
         "tags": [
           "parsers"
@@ -10732,7 +10073,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ExampleParser"
+            "example": "ScalarSeedParser"
           }
         ]
       }
@@ -10740,7 +10081,7 @@
     "/parsers/{parser_name}/objects": {
       "post": {
         "summary": "POST parsers parser_name objects",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "post_parsers_parser_name_objects",
         "tags": [
           "parsers"
@@ -10810,7 +10151,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ExampleParser"
+            "example": "ScalarSeedParser"
           }
         ],
         "requestBody": {
@@ -10822,24 +10163,6 @@
                 "properties": {
                   "object_name": {
                     "type": "string"
-                  },
-                  "object_reference": {
-                    "type": "string"
-                  },
-                  "object_note": {
-                    "type": "string"
-                  },
-                  "log_independently": {
-                    "type": "boolean"
-                  },
-                  "log_with_parent": {
-                    "type": "boolean"
-                  },
-                  "object_field_ids": {
-                    "type": "array",
-                    "items": {
-                      "type": "integer"
-                    }
                   }
                 },
                 "additionalProperties": false,
@@ -10848,14 +10171,7 @@
                 ]
               },
               "example": {
-                "object_name": "PacketHeader",
-                "object_reference": "ObjSpec",
-                "object_note": "Object note",
-                "log_independently": true,
-                "log_with_parent": false,
-                "object_field_ids": [
-                  1
-                ]
+                "object_name": "ScalarSeedParser_ScopedObject"
               }
             }
           }
@@ -10863,7 +10179,7 @@
       },
       "put": {
         "summary": "PUT parsers parser_name objects",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "put_parsers_parser_name_objects",
         "tags": [
           "parsers"
@@ -10925,7 +10241,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ExampleParser"
+            "example": "ScalarSeedParser"
           }
         ],
         "requestBody": {
@@ -10953,7 +10269,7 @@
       },
       "delete": {
         "summary": "DELETE parsers parser_name objects",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "delete_parsers_parser_name_objects",
         "tags": [
           "parsers"
@@ -11015,7 +10331,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ExampleParser"
+            "example": "ScalarSeedParser"
           }
         ],
         "requestBody": {
@@ -11043,7 +10359,7 @@
       },
       "get": {
         "summary": "GET parsers parser_name objects",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_parsers_parser_name_objects",
         "tags": [
           "parsers"
@@ -11102,7 +10418,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ExampleParser"
+            "example": "ScalarSeedParser"
           }
         ]
       }
@@ -11110,7 +10426,7 @@
     "/parsers/{parser_name}/switches": {
       "post": {
         "summary": "POST parsers parser_name switches",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "post_parsers_parser_name_switches",
         "tags": [
           "parsers"
@@ -11180,7 +10496,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ExampleParser"
+            "example": "ScalarSeedParser"
           }
         ],
         "requestBody": {
@@ -11207,7 +10523,7 @@
                 ]
               },
               "example": {
-                "switch_name": "ProtocolSwitch",
+                "switch_name": "ScalarSeedParser_ScopedSwitch",
                 "switch_option_ids": [
                   1
                 ]
@@ -11218,7 +10534,7 @@
       },
       "put": {
         "summary": "PUT parsers parser_name switches",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "put_parsers_parser_name_switches",
         "tags": [
           "parsers"
@@ -11280,7 +10596,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ExampleParser"
+            "example": "ScalarSeedParser"
           }
         ],
         "requestBody": {
@@ -11308,7 +10624,7 @@
       },
       "delete": {
         "summary": "DELETE parsers parser_name switches",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "delete_parsers_parser_name_switches",
         "tags": [
           "parsers"
@@ -11370,7 +10686,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ExampleParser"
+            "example": "ScalarSeedParser"
           }
         ],
         "requestBody": {
@@ -11398,7 +10714,7 @@
       },
       "get": {
         "summary": "GET parsers parser_name switches",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_parsers_parser_name_switches",
         "tags": [
           "parsers"
@@ -11457,7 +10773,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ExampleParser"
+            "example": "ScalarSeedParser"
           }
         ]
       }
@@ -11465,7 +10781,7 @@
     "/port_tuples": {
       "post": {
         "summary": "POST port_tuples",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "post_port_tuples",
         "tags": [
           "port_tuples"
@@ -11539,9 +10855,6 @@
                   },
                   "number": {
                     "type": "integer"
-                  },
-                  "configuration_id": {
-                    "type": "integer"
                   }
                 },
                 "additionalProperties": false,
@@ -11552,8 +10865,7 @@
               },
               "example": {
                 "tcp_or_udp": "tcp",
-                "number": 443,
-                "configuration_id": 1
+                "number": 443
               }
             }
           }
@@ -11561,7 +10873,7 @@
       },
       "get": {
         "summary": "GET port_tuples",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_port_tuples",
         "tags": [
           "port_tuples"
@@ -11617,7 +10929,7 @@
     "/port_tuples/{id}": {
       "delete": {
         "summary": "DELETE port_tuples id",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "delete_port_tuples_id",
         "tags": [
           "port_tuples"
@@ -11685,7 +10997,7 @@
       },
       "get": {
         "summary": "GET port_tuples id",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_port_tuples_id",
         "tags": [
           "port_tuples"
@@ -11750,7 +11062,7 @@
       },
       "put": {
         "summary": "PUT port_tuples id",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "put_port_tuples_id",
         "tags": [
           "port_tuples"
@@ -11830,7 +11142,10 @@
                   }
                 },
                 "additionalProperties": false,
-                "required": []
+                "required": [
+                  "tcp_or_udp",
+                  "number"
+                ]
               },
               "example": {
                 "tcp_or_udp": "udp",
@@ -11844,7 +11159,7 @@
     "/scopes": {
       "post": {
         "summary": "POST scopes",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "post_scopes",
         "tags": [
           "scopes"
@@ -11915,9 +11230,6 @@
                 "properties": {
                   "name": {
                     "type": "string"
-                  },
-                  "configuration_id": {
-                    "type": "integer"
                   }
                 },
                 "additionalProperties": false,
@@ -11926,8 +11238,7 @@
                 ]
               },
               "example": {
-                "name": "packet_scope",
-                "configuration_id": 1
+                "name": "ScalarTryScope_1772664409"
               }
             }
           }
@@ -11935,7 +11246,7 @@
       },
       "get": {
         "summary": "GET scopes",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_scopes",
         "tags": [
           "scopes"
@@ -11991,7 +11302,7 @@
     "/scopes/{id}": {
       "delete": {
         "summary": "DELETE scopes id",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "delete_scopes_id",
         "tags": [
           "scopes"
@@ -12059,7 +11370,7 @@
       },
       "get": {
         "summary": "GET scopes id",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_scopes_id",
         "tags": [
           "scopes"
@@ -12124,7 +11435,7 @@
       },
       "put": {
         "summary": "PUT scopes id",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "put_scopes_id",
         "tags": [
           "scopes"
@@ -12201,10 +11512,12 @@
                   }
                 },
                 "additionalProperties": false,
-                "required": []
+                "required": [
+                  "name"
+                ]
               },
               "example": {
-                "name": "packet_scope_updated"
+                "name": "scalar_scope_updated"
               }
             }
           }
@@ -12214,7 +11527,7 @@
     "/switch_actions": {
       "post": {
         "summary": "POST switch_actions",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "post_switch_actions",
         "tags": [
           "switch_actions"
@@ -12305,9 +11618,9 @@
                 ]
               },
               "example": {
-                "switch_action_name": "DecodePayload",
-                "switch_action_type": "object",
-                "switch_action_reference_type": "PacketHeader",
+                "switch_action_name": "ScalarTrySwitch_action_1772664409",
+                "switch_action_type": "uint",
+                "switch_action_reference_type": "uint",
                 "switch_action_scope": "global"
               }
             }
@@ -12316,7 +11629,7 @@
       },
       "get": {
         "summary": "GET switch_actions",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_switch_actions",
         "tags": [
           "switch_actions"
@@ -12372,7 +11685,7 @@
     "/switch_actions/{action_id}": {
       "delete": {
         "summary": "DELETE switch_actions action_id",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "delete_switch_actions_action_id",
         "tags": [
           "switch_actions"
@@ -12440,7 +11753,7 @@
       },
       "get": {
         "summary": "GET switch_actions action_id",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_switch_actions_action_id",
         "tags": [
           "switch_actions"
@@ -12505,7 +11818,7 @@
       },
       "put": {
         "summary": "PUT switch_actions action_id",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "put_switch_actions_action_id",
         "tags": [
           "switch_actions"
@@ -12571,7 +11884,7 @@
           }
         ],
         "requestBody": {
-          "required": true,
+          "required": false,
           "content": {
             "application/json": {
               "schema": {
@@ -12579,25 +11892,13 @@
                 "properties": {
                   "switch_action_name": {
                     "type": "string"
-                  },
-                  "switch_action_type": {
-                    "type": "string"
-                  },
-                  "switch_action_reference_type": {
-                    "type": "string"
-                  },
-                  "switch_action_scope": {
-                    "type": "string"
                   }
                 },
                 "additionalProperties": false,
                 "required": []
               },
               "example": {
-                "switch_action_name": "DecodePayloadUpdated",
-                "switch_action_type": "object",
-                "switch_action_reference_type": "PacketHeader",
-                "switch_action_scope": "global"
+                "switch_action_name": "ScalarActionUpdated"
               }
             }
           }
@@ -12607,7 +11908,7 @@
     "/switch_options": {
       "post": {
         "summary": "POST switch_options",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "post_switch_options",
         "tags": [
           "switch_options"
@@ -12685,7 +11986,8 @@
                 },
                 "additionalProperties": false,
                 "required": [
-                  "switch_option_value"
+                  "switch_option_value",
+                  "action_id"
                 ]
               },
               "example": {
@@ -12698,7 +12000,7 @@
       },
       "get": {
         "summary": "GET switch_options",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_switch_options",
         "tags": [
           "switch_options"
@@ -12754,7 +12056,7 @@
     "/switch_options/{option_id}": {
       "delete": {
         "summary": "DELETE switch_options option_id",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "delete_switch_options_option_id",
         "tags": [
           "switch_options"
@@ -12822,7 +12124,7 @@
       },
       "get": {
         "summary": "GET switch_options option_id",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_switch_options_option_id",
         "tags": [
           "switch_options"
@@ -12887,7 +12189,7 @@
       },
       "put": {
         "summary": "PUT switch_options option_id",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "put_switch_options_option_id",
         "tags": [
           "switch_options"
@@ -12953,7 +12255,7 @@
           }
         ],
         "requestBody": {
-          "required": true,
+          "required": false,
           "content": {
             "application/json": {
               "schema": {
@@ -12961,17 +12263,13 @@
                 "properties": {
                   "switch_option_value": {
                     "type": "string"
-                  },
-                  "action_id": {
-                    "type": "integer"
                   }
                 },
                 "additionalProperties": false,
                 "required": []
               },
               "example": {
-                "switch_option_value": "2",
-                "action_id": 1
+                "switch_option_value": "2"
               }
             }
           }
@@ -12981,7 +12279,7 @@
     "/switch_options/{option_id}/switch_action": {
       "put": {
         "summary": "PUT switch_options option_id switch_action",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "put_switch_options_option_id_switch_action",
         "tags": [
           "switch_options"
@@ -13071,7 +12369,7 @@
       },
       "delete": {
         "summary": "DELETE switch_options option_id switch_action",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "delete_switch_options_option_id_switch_action",
         "tags": [
           "switch_options"
@@ -13161,7 +12459,7 @@
       },
       "get": {
         "summary": "GET switch_options option_id switch_action",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_switch_options_option_id_switch_action",
         "tags": [
           "switch_options"
@@ -13228,7 +12526,7 @@
     "/switches": {
       "post": {
         "summary": "POST switches",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "post_switches",
         "tags": [
           "switches"
@@ -13314,7 +12612,7 @@
                 ]
               },
               "example": {
-                "switch_name": "ProtocolSwitch",
+                "switch_name": "ScalarTrySwitch_1772664409",
                 "switch_option_ids": [
                   1
                 ]
@@ -13325,7 +12623,7 @@
       },
       "get": {
         "summary": "GET switches",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_switches",
         "tags": [
           "switches"
@@ -13381,7 +12679,7 @@
     "/switches/{switch_id}": {
       "delete": {
         "summary": "DELETE switches switch_id",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "delete_switches_switch_id",
         "tags": [
           "switches"
@@ -13449,7 +12747,7 @@
       },
       "get": {
         "summary": "GET switches switch_id",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_switches_switch_id",
         "tags": [
           "switches"
@@ -13514,7 +12812,7 @@
       },
       "put": {
         "summary": "PUT switches switch_id",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "put_switches_switch_id",
         "tags": [
           "switches"
@@ -13580,7 +12878,7 @@
           }
         ],
         "requestBody": {
-          "required": true,
+          "required": false,
           "content": {
             "application/json": {
               "schema": {
@@ -13588,23 +12886,13 @@
                 "properties": {
                   "switch_name": {
                     "type": "string"
-                  },
-                  "switch_option_ids": {
-                    "type": "array",
-                    "items": {
-                      "type": "integer"
-                    }
                   }
                 },
                 "additionalProperties": false,
                 "required": []
               },
               "example": {
-                "switch_name": "ProtocolSwitchUpdated",
-                "switch_option_ids": [
-                  1,
-                  2
-                ]
+                "switch_name": "ScalarSwitchUpdated"
               }
             }
           }
@@ -13614,7 +12902,7 @@
     "/switches/{switch_id}/dependencies": {
       "put": {
         "summary": "PUT switches switch_id dependencies",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "put_switches_switch_id_dependencies",
         "tags": [
           "switches"
@@ -13704,7 +12992,7 @@
       },
       "delete": {
         "summary": "DELETE switches switch_id dependencies",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "delete_switches_switch_id_dependencies",
         "tags": [
           "switches"
@@ -13794,7 +13082,7 @@
       },
       "get": {
         "summary": "GET switches switch_id dependencies",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_switches_switch_id_dependencies",
         "tags": [
           "switches"
@@ -13861,7 +13149,7 @@
     "/switches/{switch_id}/switch_options": {
       "post": {
         "summary": "POST switches switch_id switch_options",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "post_switches_switch_id_switch_options",
         "tags": [
           "switches"
@@ -13950,11 +13238,12 @@
                 },
                 "additionalProperties": false,
                 "required": [
-                  "switch_option_value"
+                  "switch_option_value",
+                  "action_id"
                 ]
               },
               "example": {
-                "switch_option_value": "1",
+                "switch_option_value": "7",
                 "action_id": 1
               }
             }
@@ -13963,7 +13252,7 @@
       },
       "put": {
         "summary": "PUT switches switch_id switch_options",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "put_switches_switch_id_switch_options",
         "tags": [
           "switches"
@@ -14053,7 +13342,7 @@
       },
       "delete": {
         "summary": "DELETE switches switch_id switch_options",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "delete_switches_switch_id_switch_options",
         "tags": [
           "switches"
@@ -14143,7 +13432,7 @@
       },
       "get": {
         "summary": "GET switches switch_id switch_options",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_switches_switch_id_switch_options",
         "tags": [
           "switches"
@@ -14210,7 +13499,7 @@
     "/until_conditionals": {
       "post": {
         "summary": "POST until_conditionals",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "post_until_conditionals",
         "tags": [
           "until_conditionals"
@@ -14307,7 +13596,7 @@
       },
       "get": {
         "summary": "GET until_conditionals",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_until_conditionals",
         "tags": [
           "until_conditionals"
@@ -14363,7 +13652,7 @@
     "/until_conditionals/{until_id}": {
       "delete": {
         "summary": "DELETE until_conditionals until_id",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "delete_until_conditionals_until_id",
         "tags": [
           "until_conditionals"
@@ -14431,7 +13720,7 @@
       },
       "get": {
         "summary": "GET until_conditionals until_id",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_until_conditionals_until_id",
         "tags": [
           "until_conditionals"
@@ -14496,7 +13785,7 @@
       },
       "put": {
         "summary": "PUT until_conditionals until_id",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "put_until_conditionals_until_id",
         "tags": [
           "until_conditionals"
@@ -14562,18 +13851,12 @@
           }
         ],
         "requestBody": {
-          "required": true,
+          "required": false,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
                 "properties": {
-                  "condition_type": {
-                    "type": "string"
-                  },
-                  "indicator": {
-                    "type": "string"
-                  },
                   "minus": {
                     "type": "integer"
                   }
@@ -14582,8 +13865,6 @@
                 "required": []
               },
               "example": {
-                "condition_type": "size",
-                "indicator": "length",
                 "minus": 0
               }
             }
@@ -14594,7 +13875,7 @@
     "/user_types": {
       "post": {
         "summary": "POST user_types",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "post_user_types",
         "tags": [
           "user_types"
@@ -14671,9 +13952,6 @@
                   },
                   "return_type": {
                     "type": "string"
-                  },
-                  "configuration_id": {
-                    "type": "integer"
                   }
                 },
                 "additionalProperties": false,
@@ -14682,10 +13960,9 @@
                 ]
               },
               "example": {
-                "type_name": "user_uint",
+                "type_name": "ScalarTryUser_type_1772664409",
                 "function_name": "to_uint",
-                "return_type": "uint",
-                "configuration_id": 1
+                "return_type": "uint"
               }
             }
           }
@@ -14693,7 +13970,7 @@
       },
       "get": {
         "summary": "GET user_types",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_user_types",
         "tags": [
           "user_types"
@@ -14749,7 +14026,7 @@
     "/user_types/{id}": {
       "delete": {
         "summary": "DELETE user_types id",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "delete_user_types_id",
         "tags": [
           "user_types"
@@ -14817,7 +14094,7 @@
       },
       "get": {
         "summary": "GET user_types id",
-        "description": "Route discovered from Flask blueprint registrations.",
+        "description": "Route discovered from Flask blueprint registration.",
         "operationId": "get_user_types_id",
         "tags": [
           "user_types"
@@ -14882,7 +14159,7 @@
       },
       "put": {
         "summary": "PUT user_types id",
-        "description": "Prefilled request examples are included for fast Try-It validation in Scalar. Adjust IDs and names to match your local data state.",
+        "description": "Prefilled request examples are validated against current API-required fields. IDs and parser names are seeded during docs startup.",
         "operationId": "put_user_types_id",
         "tags": [
           "user_types"
@@ -14965,11 +14242,13 @@
                   }
                 },
                 "additionalProperties": false,
-                "required": []
+                "required": [
+                  "type_name"
+                ]
               },
               "example": {
-                "type_name": "user_uint_updated",
-                "function_name": "to_uint_v2",
+                "type_name": "scalar_user_type_updated",
+                "function_name": "to_uint",
                 "return_type": "uint"
               }
             }

@@ -6,6 +6,8 @@ __pycache__/
 .venv*/
 # Static docs build output
 site/
+# Scalar docs runtime artifact
+docs/openapi-example-state.json
 # Internal planning docs
 docs/plan-internal.md
 # Export artifacts

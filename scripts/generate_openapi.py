@@ -7,6 +7,7 @@ import argparse
 import json
 import re
 import sys
+import time
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -14,6 +15,7 @@ from typing import Any
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 API_DIR = ROOT_DIR / "api"
+DOCS_DIR = ROOT_DIR / "docs"
 
 if str(API_DIR) not in sys.path:
     sys.path.insert(0, str(API_DIR))
@@ -24,566 +26,16 @@ from api import app  # noqa: E402
 HTTP_METHOD_ORDER = ["get", "post", "put", "patch", "delete"]
 ROUTE_METHODS = {"GET", "POST", "PUT", "PATCH", "DELETE"}
 
-
 BodySpec = dict[str, Any]
 
 
-PAYLOAD_PARSER_CREATE: BodySpec = {
-    "required": ["parser_name"],
-    "example": {
-        "parser_name": "ExampleParser",
-        "configuration_id": 1,
-        "object_ids": [1],
-        "enum_ids": [1],
-        "switch_ids": [1],
-        "bitfield_ids": [1],
-    },
-}
+DOC_SECTIONS = [
+    ("Testing Workbench", DOCS_DIR / "demo-workbench.md"),
+    ("Testing Guide", DOCS_DIR / "testing.md"),
+    ("API Contract Notes", DOCS_DIR / "reference" / "api-reference.md"),
+    ("Request / Response Forms", DOCS_DIR / "reference" / "request-response-forms.md"),
+]
 
-PAYLOAD_PARSER_CREATE_BY_PATH: BodySpec = {
-    "required": [],
-    "example": {
-        "configuration_id": 1,
-        "object_ids": [1],
-        "enum_ids": [1],
-        "switch_ids": [1],
-        "bitfield_ids": [1],
-    },
-}
-
-PAYLOAD_PARSER_UPDATE: BodySpec = {
-    "required": [],
-    "example": {
-        "configuration_id": 1,
-        "object_ids": [1, 2],
-        "enum_ids": [1, 2],
-        "switch_ids": [1],
-        "bitfield_ids": [1],
-    },
-}
-
-PAYLOAD_CONFIGURATION_CREATE: BodySpec = {
-    "required": ["entry_point", "uses_tcp", "uses_layer_2", "uses_udp"],
-    "example": {
-        "entry_point": "parse",
-        "uses_tcp": True,
-        "uses_layer_2": False,
-        "uses_udp": False,
-        "version": "1.0.0",
-        "short_description": "Sample parser configuration",
-        "long_description": "Sample parser configuration with docs defaults",
-        "conversion_file": "convert.py",
-        "signature_file": "signature.json",
-        "gitignore": "*.tmp",
-        "user_type_ids": [1],
-        "port_tuple_ids": [1],
-    },
-}
-
-PAYLOAD_CONFIGURATION_UPDATE: BodySpec = {
-    "required": [],
-    "example": {
-        "entry_point": "parse_message",
-        "uses_tcp": True,
-        "uses_layer_2": False,
-        "uses_udp": False,
-        "version": "1.0.1",
-        "short_description": "Updated parser configuration",
-        "long_description": "Updated parser configuration",
-        "conversion_file": "convert_v2.py",
-        "signature_file": "signature_v2.json",
-        "gitignore": "*.tmp",
-    },
-}
-
-PAYLOAD_ENUM_CREATE: BodySpec = {
-    "required": ["enum_name", "enum_size"],
-    "example": {
-        "enum_name": "StatusEnum",
-        "enum_size": 8,
-        "enum_reference": "RFC-XYZ",
-        "enum_notes": "Status mapping",
-        "enum_endianness": "little",
-        "enum_value_ids": [1],
-    },
-}
-
-PAYLOAD_ENUM_UPDATE: BodySpec = {
-    "required": [],
-    "example": {
-        "enum_name": "StatusEnumUpdated",
-        "enum_size": 16,
-        "enum_reference": "RFC-XYZ-2",
-        "enum_notes": "Updated mapping",
-        "enum_endianness": "little",
-        "enum_value_ids": [1, 2],
-    },
-}
-
-PAYLOAD_ENUM_VALUE_CREATE: BodySpec = {
-    "required": ["enum_value_name", "enum_value", "enum_log_value"],
-    "example": {
-        "enum_value_name": "OK",
-        "enum_value": "1",
-        "enum_log_value": "Status OK",
-        "enum_value_note": "Success state",
-    },
-}
-
-PAYLOAD_ENUM_VALUE_UPDATE: BodySpec = {
-    "required": [],
-    "example": {
-        "enum_value_name": "UPDATED_OK",
-        "enum_value": "2",
-        "enum_log_value": "Updated status",
-        "enum_value_note": "Updated note",
-    },
-}
-
-PAYLOAD_BITFIELD_CREATE: BodySpec = {
-    "required": ["bitfield_name", "bitfield_size"],
-    "example": {
-        "bitfield_name": "HeaderFlags",
-        "bitfield_size": 32,
-        "bitfield_reference": "CoreSpec",
-        "bitfield_note": "Header status flags",
-        "bitfield_endianness": "little",
-        "bitfield_field_ids": [1],
-    },
-}
-
-PAYLOAD_BITFIELD_UPDATE: BodySpec = {
-    "required": [],
-    "example": {
-        "bitfield_name": "HeaderFlagsUpdated",
-        "bitfield_size": 32,
-        "bitfield_reference": "CoreSpecV2",
-        "bitfield_note": "Updated note",
-        "bitfield_endianness": "little",
-        "bitfield_field_ids": [1, 2],
-    },
-}
-
-PAYLOAD_BITFIELD_FIELD_CREATE: BodySpec = {
-    "required": ["bitfield_field_name", "bitfield_field_type", "bitfield_field_starting_bit"],
-    "example": {
-        "bitfield_field_name": "ACK",
-        "bitfield_field_type": "uint",
-        "bitfield_field_starting_bit": 0,
-        "bitfield_field_ending_bit": 0,
-        "bitfield_field_description": "Acknowledgement bit",
-        "bitfield_field_note": "Set when acked",
-        "bitfield_field_reference_type": "StatusEnum",
-    },
-}
-
-PAYLOAD_BITFIELD_FIELD_UPDATE: BodySpec = {
-    "required": [],
-    "example": {
-        "bitfield_field_name": "ACK_UPDATED",
-        "bitfield_field_type": "uint",
-        "bitfield_field_starting_bit": 0,
-        "bitfield_field_ending_bit": 1,
-        "bitfield_field_description": "Updated field description",
-        "bitfield_field_note": "Updated note",
-        "bitfield_field_reference_type": "StatusEnum",
-    },
-}
-
-PAYLOAD_OBJECT_CREATE: BodySpec = {
-    "required": ["object_name"],
-    "example": {
-        "object_name": "PacketHeader",
-        "object_reference": "ObjSpec",
-        "object_note": "Object note",
-        "log_independently": True,
-        "log_with_parent": False,
-        "object_field_ids": [1],
-    },
-}
-
-PAYLOAD_OBJECT_UPDATE: BodySpec = {
-    "required": [],
-    "example": {
-        "object_name": "PacketHeaderUpdated",
-        "object_reference": "ObjSpecV2",
-        "object_note": "Updated object note",
-        "log_independently": True,
-        "log_with_parent": False,
-        "object_field_ids": [1, 2],
-    },
-}
-
-PAYLOAD_OBJECT_FIELD_CREATE: BodySpec = {
-    "required": ["object_field_offset", "object_field_name", "object_field_type"],
-    "example": {
-        "object_field_offset": 0,
-        "object_field_name": "flags",
-        "object_field_type": "uint",
-        "object_field_size": 8,
-        "object_field_description": "Field description",
-        "object_field_notes": "Field notes",
-        "object_field_reference_type": "StatusEnum",
-        "object_field_element_type": "uint8",
-        "object_field_reference_scope": "general",
-        "object_field_endianness": "little",
-        "input_ids": [1],
-        "conditional_field_ids": [1],
-        "until_conditional_ids": [1],
-    },
-}
-
-PAYLOAD_OBJECT_FIELD_UPDATE: BodySpec = {
-    "required": [],
-    "example": {
-        "object_field_offset": 4,
-        "object_field_name": "flags_updated",
-        "object_field_type": "uint",
-        "object_field_size": 16,
-        "object_field_description": "Updated description",
-        "object_field_notes": "Updated notes",
-        "object_field_reference_type": "StatusEnum",
-        "object_field_element_type": "uint16",
-        "object_field_reference_scope": "general",
-        "object_field_endianness": "little",
-        "input_ids": [1],
-        "conditional_field_ids": [1],
-        "until_conditional_ids": [1],
-    },
-}
-
-PAYLOAD_INPUT_CREATE: BodySpec = {
-    "required": ["source", "is_additional"],
-    "example": {
-        "source": "header.length",
-        "is_additional": False,
-    },
-}
-
-PAYLOAD_INPUT_UPDATE: BodySpec = {
-    "required": [],
-    "example": {
-        "source": "header.updated_length",
-        "is_additional": True,
-    },
-}
-
-PAYLOAD_CONDITIONAL_FIELD_CREATE: BodySpec = {
-    "required": [],
-    "example": {
-        "conditional_and": True,
-        "conditional_or": False,
-        "conditional_tuple_ids": [1],
-    },
-}
-
-PAYLOAD_CONDITIONAL_FIELD_UPDATE: BodySpec = {
-    "required": [],
-    "example": {
-        "conditional_and": False,
-        "conditional_or": True,
-        "conditional_tuple_ids": [1, 2],
-    },
-}
-
-PAYLOAD_CONDITIONAL_TUPLE_CREATE: BodySpec = {
-    "required": ["indicator", "operator", "value"],
-    "example": {
-        "indicator": "flags",
-        "operator": "==",
-        "value": 1,
-    },
-}
-
-PAYLOAD_CONDITIONAL_TUPLE_UPDATE: BodySpec = {
-    "required": [],
-    "example": {
-        "indicator": "flags",
-        "operator": "!=",
-        "value": 2,
-    },
-}
-
-PAYLOAD_UNTIL_CONDITIONAL_CREATE: BodySpec = {
-    "required": ["condition_type", "indicator", "minus"],
-    "example": {
-        "condition_type": "size",
-        "indicator": "length",
-        "minus": 1,
-    },
-}
-
-PAYLOAD_UNTIL_CONDITIONAL_UPDATE: BodySpec = {
-    "required": [],
-    "example": {
-        "condition_type": "size",
-        "indicator": "length",
-        "minus": 0,
-    },
-}
-
-PAYLOAD_SWITCH_CREATE: BodySpec = {
-    "required": ["switch_name", "switch_option_ids"],
-    "example": {
-        "switch_name": "ProtocolSwitch",
-        "switch_option_ids": [1],
-    },
-}
-
-PAYLOAD_SWITCH_UPDATE: BodySpec = {
-    "required": [],
-    "example": {
-        "switch_name": "ProtocolSwitchUpdated",
-        "switch_option_ids": [1, 2],
-    },
-}
-
-PAYLOAD_SWITCH_OPTION_CREATE: BodySpec = {
-    "required": ["switch_option_value"],
-    "example": {
-        "switch_option_value": "1",
-        "action_id": 1,
-    },
-}
-
-PAYLOAD_SWITCH_OPTION_UPDATE: BodySpec = {
-    "required": [],
-    "example": {
-        "switch_option_value": "2",
-        "action_id": 1,
-    },
-}
-
-PAYLOAD_SWITCH_ACTION_CREATE: BodySpec = {
-    "required": [
-        "switch_action_name",
-        "switch_action_type",
-        "switch_action_reference_type",
-        "switch_action_scope",
-    ],
-    "example": {
-        "switch_action_name": "DecodePayload",
-        "switch_action_type": "object",
-        "switch_action_reference_type": "PacketHeader",
-        "switch_action_scope": "global",
-    },
-}
-
-PAYLOAD_SWITCH_ACTION_UPDATE: BodySpec = {
-    "required": [],
-    "example": {
-        "switch_action_name": "DecodePayloadUpdated",
-        "switch_action_type": "object",
-        "switch_action_reference_type": "PacketHeader",
-        "switch_action_scope": "global",
-    },
-}
-
-PAYLOAD_DEPENDENCY_CREATE: BodySpec = {
-    "required": ["name", "type"],
-    "example": {
-        "name": "payload_len",
-        "type": "uint",
-        "size": 16,
-        "reference_type": "LengthType",
-        "scope": "global",
-        "description": "Length dependency",
-        "notes": "Used by switch/object logic",
-        "endianness": "little",
-    },
-}
-
-PAYLOAD_DEPENDENCY_UPDATE: BodySpec = {
-    "required": [],
-    "example": {
-        "name": "payload_len_updated",
-        "type": "uint",
-        "size": 32,
-        "reference_type": "LengthType",
-        "scope": "global",
-        "description": "Updated dependency",
-        "notes": "Updated notes",
-        "endianness": "little",
-    },
-}
-
-PAYLOAD_PORT_TUPLE_CREATE: BodySpec = {
-    "required": ["tcp_or_udp", "number"],
-    "example": {
-        "tcp_or_udp": "tcp",
-        "number": 443,
-        "configuration_id": 1,
-    },
-}
-
-PAYLOAD_PORT_TUPLE_UPDATE: BodySpec = {
-    "required": [],
-    "example": {
-        "tcp_or_udp": "udp",
-        "number": 53,
-    },
-}
-
-PAYLOAD_SCOPE_CREATE: BodySpec = {
-    "required": ["name"],
-    "example": {
-        "name": "packet_scope",
-        "configuration_id": 1,
-    },
-}
-
-PAYLOAD_SCOPE_UPDATE: BodySpec = {
-    "required": [],
-    "example": {
-        "name": "packet_scope_updated",
-    },
-}
-
-PAYLOAD_USER_TYPE_CREATE: BodySpec = {
-    "required": ["type_name"],
-    "example": {
-        "type_name": "user_uint",
-        "function_name": "to_uint",
-        "return_type": "uint",
-        "configuration_id": 1,
-    },
-}
-
-PAYLOAD_USER_TYPE_UPDATE: BodySpec = {
-    "required": [],
-    "example": {
-        "type_name": "user_uint_updated",
-        "function_name": "to_uint_v2",
-        "return_type": "uint",
-    },
-}
-
-PAYLOAD_COPYRIGHT_CREATE: BodySpec = {
-    "required": ["copyright_holder_name", "copyright_contact_email", "license"],
-    "example": {
-        "copyright_holder_name": "Parsnip Maintainers",
-        "copyright_contact_email": "maintainers@example.com",
-        "license": "Apache-2.0",
-        "configuration_id": 1,
-    },
-}
-
-PAYLOAD_COPYRIGHT_UPDATE: BodySpec = {
-    "required": [],
-    "example": {
-        "copyright_holder_name": "Parsnip Team",
-        "copyright_contact_email": "team@example.com",
-        "license": "Apache-2.0",
-    },
-}
-
-
-POST_BODY_MAP: dict[str, BodySpec] = {
-    "/parsers": PAYLOAD_PARSER_CREATE,
-    "/parsers/{parser_name}": PAYLOAD_PARSER_CREATE_BY_PATH,
-    "/parsers/{parser_name}/configuration": PAYLOAD_CONFIGURATION_CREATE,
-    "/parsers/{parser_name}/bitfields": PAYLOAD_BITFIELD_CREATE,
-    "/parsers/{parser_name}/enums": PAYLOAD_ENUM_CREATE,
-    "/parsers/{parser_name}/objects": PAYLOAD_OBJECT_CREATE,
-    "/parsers/{parser_name}/switches": PAYLOAD_SWITCH_CREATE,
-    "/enums": PAYLOAD_ENUM_CREATE,
-    "/enum_values": PAYLOAD_ENUM_VALUE_CREATE,
-    "/enums/{enum_id}/enum_values": PAYLOAD_ENUM_VALUE_CREATE,
-    "/bitfields": PAYLOAD_BITFIELD_CREATE,
-    "/bitfield_fields": PAYLOAD_BITFIELD_FIELD_CREATE,
-    "/bitfields/{bitfield_id}/bitfield_fields": PAYLOAD_BITFIELD_FIELD_CREATE,
-    "/objects": PAYLOAD_OBJECT_CREATE,
-    "/object_fields": PAYLOAD_OBJECT_FIELD_CREATE,
-    "/objects/{object_id}/object_fields": PAYLOAD_OBJECT_FIELD_CREATE,
-    "/inputs": PAYLOAD_INPUT_CREATE,
-    "/object_fields/{field_id}/inputs": PAYLOAD_INPUT_CREATE,
-    "/conditional_fields": PAYLOAD_CONDITIONAL_FIELD_CREATE,
-    "/object_fields/{field_id}/conditional_fields": PAYLOAD_CONDITIONAL_FIELD_CREATE,
-    "/conditional_tuples": PAYLOAD_CONDITIONAL_TUPLE_CREATE,
-    "/conditional_fields/{conditional_id}/conditional_tuples": PAYLOAD_CONDITIONAL_TUPLE_CREATE,
-    "/until_conditionals": PAYLOAD_UNTIL_CONDITIONAL_CREATE,
-    "/object_fields/{field_id}/until_conditionals": PAYLOAD_UNTIL_CONDITIONAL_CREATE,
-    "/switches": PAYLOAD_SWITCH_CREATE,
-    "/switch_options": PAYLOAD_SWITCH_OPTION_CREATE,
-    "/switches/{switch_id}/switch_options": PAYLOAD_SWITCH_OPTION_CREATE,
-    "/switch_actions": PAYLOAD_SWITCH_ACTION_CREATE,
-    "/dependencies": PAYLOAD_DEPENDENCY_CREATE,
-    "/port_tuples": PAYLOAD_PORT_TUPLE_CREATE,
-    "/configurations/{configuration_id}/port_tuples": PAYLOAD_PORT_TUPLE_CREATE,
-    "/scopes": PAYLOAD_SCOPE_CREATE,
-    "/configurations/{configuration_id}/scopes": PAYLOAD_SCOPE_CREATE,
-    "/user_types": PAYLOAD_USER_TYPE_CREATE,
-    "/configurations/{configuration_id}/user_types": PAYLOAD_USER_TYPE_CREATE,
-    "/copyright_entries": PAYLOAD_COPYRIGHT_CREATE,
-    "/configurations/{configuration_id}/copyright_entries": PAYLOAD_COPYRIGHT_CREATE,
-}
-
-PUT_BODY_MAP: dict[str, BodySpec] = {
-    "/parsers/{parser_name}": PAYLOAD_PARSER_UPDATE,
-    "/parsers/{parser_name}/configuration": PAYLOAD_CONFIGURATION_UPDATE,
-    "/enums/{enum_id}": PAYLOAD_ENUM_UPDATE,
-    "/enum_values/{value_id}": PAYLOAD_ENUM_VALUE_UPDATE,
-    "/bitfields/{bitfield_id}": PAYLOAD_BITFIELD_UPDATE,
-    "/bitfield_fields/{field_id}": PAYLOAD_BITFIELD_FIELD_UPDATE,
-    "/objects/{object_id}": PAYLOAD_OBJECT_UPDATE,
-    "/object_fields/{field_id}": PAYLOAD_OBJECT_FIELD_UPDATE,
-    "/inputs/{input_id}": PAYLOAD_INPUT_UPDATE,
-    "/conditional_fields/{conditional_id}": PAYLOAD_CONDITIONAL_FIELD_UPDATE,
-    "/conditional_tuples/{tuple_id}": PAYLOAD_CONDITIONAL_TUPLE_UPDATE,
-    "/until_conditionals/{until_id}": PAYLOAD_UNTIL_CONDITIONAL_UPDATE,
-    "/switches/{switch_id}": PAYLOAD_SWITCH_UPDATE,
-    "/switch_options/{option_id}": PAYLOAD_SWITCH_OPTION_UPDATE,
-    "/switch_actions/{action_id}": PAYLOAD_SWITCH_ACTION_UPDATE,
-    "/dependencies/{dependency_id}": PAYLOAD_DEPENDENCY_UPDATE,
-    "/port_tuples/{id}": PAYLOAD_PORT_TUPLE_UPDATE,
-    "/scopes/{id}": PAYLOAD_SCOPE_UPDATE,
-    "/user_types/{id}": PAYLOAD_USER_TYPE_UPDATE,
-    "/copyright_entries/{id}": PAYLOAD_COPYRIGHT_UPDATE,
-}
-
-ASSOCIATION_BODY_FIELD_MAP: dict[str, str] = {
-    "/parsers/{parser_name}/bitfields": "bitfield_id",
-    "/parsers/{parser_name}/enums": "enum_id",
-    "/parsers/{parser_name}/objects": "object_id",
-    "/parsers/{parser_name}/switches": "switch_id",
-    "/bitfields/{bitfield_id}/bitfield_fields": "bitfield_field_id",
-    "/enums/{enum_id}/enum_values": "enum_value_id",
-    "/objects/{object_id}/object_fields": "object_field_id",
-    "/objects/{object_id}/dependencies": "dependency_id",
-    "/switches/{switch_id}/switch_options": "switch_option_id",
-    "/switches/{switch_id}/dependencies": "dependency_id",
-    "/switch_options/{option_id}/switch_action": "action_id",
-    "/object_fields/{field_id}/inputs": "input_id",
-    "/object_fields/{field_id}/conditional_fields": "conditional_field_id",
-    "/object_fields/{field_id}/until_conditionals": "until_conditional_id",
-    "/conditional_fields/{conditional_id}/conditional_tuples": "conditional_tuple_id",
-    "/configurations/{configuration_id}/port_tuples": "port_tuple_id",
-    "/configurations/{configuration_id}/scopes": "scope_id",
-    "/configurations/{configuration_id}/user_types": "user_type_id",
-    "/configurations/{configuration_id}/copyright_entries": "copyright_id",
-}
-
-DELETE_BODY_REQUIRED_PATHS = {
-    "/parsers/{parser_name}/bitfields",
-    "/parsers/{parser_name}/enums",
-    "/parsers/{parser_name}/objects",
-    "/parsers/{parser_name}/switches",
-    "/bitfields/{bitfield_id}/bitfield_fields",
-    "/enums/{enum_id}/enum_values",
-    "/objects/{object_id}/object_fields",
-    "/objects/{object_id}/dependencies",
-    "/switches/{switch_id}/switch_options",
-    "/switches/{switch_id}/dependencies",
-    "/switch_options/{option_id}/switch_action",
-    "/object_fields/{field_id}/inputs",
-    "/object_fields/{field_id}/conditional_fields",
-    "/object_fields/{field_id}/until_conditionals",
-    "/conditional_fields/{conditional_id}/conditional_tuples",
-    "/configurations/{configuration_id}/port_tuples",
-    "/configurations/{configuration_id}/scopes",
-    "/configurations/{configuration_id}/user_types",
-    "/configurations/{configuration_id}/copyright_entries",
-}
 
 TAG_DESCRIPTIONS = {
     "root": "Root and health endpoints.",
@@ -610,6 +62,125 @@ TAG_DESCRIPTIONS = {
 }
 
 
+ASSOCIATION_BODY_FIELD_MAP: dict[str, str] = {
+    "/parsers/{parser_name}/bitfields": "bitfield_id",
+    "/parsers/{parser_name}/enums": "enum_id",
+    "/parsers/{parser_name}/objects": "object_id",
+    "/parsers/{parser_name}/switches": "switch_id",
+    "/bitfields/{bitfield_id}/bitfield_fields": "bitfield_field_id",
+    "/enums/{enum_id}/enum_values": "enum_value_id",
+    "/objects/{object_id}/object_fields": "object_field_id",
+    "/objects/{object_id}/dependencies": "dependency_id",
+    "/switches/{switch_id}/switch_options": "switch_option_id",
+    "/switches/{switch_id}/dependencies": "dependency_id",
+    "/switch_options/{option_id}/switch_action": "action_id",
+    "/object_fields/{field_id}/inputs": "input_id",
+    "/object_fields/{field_id}/conditional_fields": "conditional_field_id",
+    "/object_fields/{field_id}/until_conditionals": "until_conditional_id",
+    "/conditional_fields/{conditional_id}/conditional_tuples": "conditional_tuple_id",
+    "/configurations/{configuration_id}/port_tuples": "port_tuple_id",
+    "/configurations/{configuration_id}/scopes": "scope_id",
+    "/configurations/{configuration_id}/user_types": "user_type_id",
+    "/configurations/{configuration_id}/copyright_entries": "copyright_id",
+}
+
+
+DELETE_BODY_REQUIRED_PATHS = set(ASSOCIATION_BODY_FIELD_MAP.keys())
+
+
+def ts() -> int:
+    return int(time.time())
+
+
+def create_name(prefix: str, state: dict[str, Any]) -> str:
+    return str(state.get(f"create_{prefix}", f"ScalarTry{prefix.capitalize()}_{ts()}"))
+
+
+def default_state() -> dict[str, Any]:
+    return {
+        "seed_parser_name": "ScalarSeedParser",
+        "create_parser_name": "ScalarCreateParser",
+        "create_parser_name_by_path": "ScalarPathParser",
+        "config_create_parser_name": "ScalarConfigCreateParser",
+        "configuration_id": 1,
+        "enum_id": 1,
+        "enum_value_id": 1,
+        "bitfield_id": 1,
+        "bitfield_field_id": 1,
+        "object_id": 1,
+        "object_field_id": 1,
+        "input_id": 1,
+        "conditional_field_id": 1,
+        "conditional_tuple_id": 1,
+        "until_conditional_id": 1,
+        "switch_action_id": 1,
+        "switch_option_id": 1,
+        "switch_id": 1,
+        "dependency_id": 1,
+        "port_tuple_id": 1,
+        "scope_id": 1,
+        "user_type_id": 1,
+        "copyright_id": 1,
+    }
+
+
+def load_example_state(path: str | None) -> dict[str, Any]:
+    state = default_state()
+    if not path:
+        return state
+    file_path = Path(path)
+    if not file_path.exists():
+        return state
+    try:
+        loaded = json.loads(file_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return state
+    if isinstance(loaded, dict):
+        state.update(loaded)
+    return state
+
+
+def strip_title(markdown_text: str) -> str:
+    lines = markdown_text.splitlines()
+    if lines and lines[0].startswith("# "):
+        lines = lines[1:]
+    return "\n".join(lines).strip()
+
+
+def rewrite_md_links(markdown_text: str) -> str:
+    return re.sub(r"\[([^\]]+)\]\(([^)]+\.md)\)", r"\1", markdown_text)
+
+
+def load_scalar_intro_markdown() -> str:
+    intro_parts = [
+        "Parsnip Backend API documentation rendered directly in Scalar.",
+        "",
+        "- All routes are generated from live Flask blueprint registration.",
+        "- Write operations include prefilled request examples with required fields set.",
+        "- Values are seeded for docs mode to reduce manual setup for Try-It calls.",
+        "",
+        "## Embedded Documentation",
+    ]
+
+    for title, path in DOC_SECTIONS:
+        if not path.exists():
+            continue
+        content = strip_title(path.read_text(encoding="utf-8"))
+        content = rewrite_md_links(content)
+        intro_parts.extend(
+            [
+                f"<details><summary>{title}</summary>",
+                "",
+                content,
+                "",
+                "</details>",
+                "",
+            ]
+        )
+
+    return "\n".join(intro_parts).strip()
+
+
 def method_sort_key(method: str) -> int:
     lower = method.lower()
     if lower in HTTP_METHOD_ORDER:
@@ -617,33 +188,23 @@ def method_sort_key(method: str) -> int:
     return len(HTTP_METHOD_ORDER)
 
 
-def normalize_path(flask_rule: str) -> tuple[str, list[dict[str, object]]]:
-    params: list[dict[str, object]] = []
+def normalize_path(flask_rule: str) -> tuple[str, list[dict[str, Any]]]:
+    params: list[dict[str, Any]] = []
 
     def repl(match: re.Match[str]) -> str:
         converter = match.group(1)
         name = match.group(2)
         schema_type = "string"
-        example: object = "example"
         if converter == "int":
             schema_type = "integer"
-            example = 1
         elif converter == "float":
             schema_type = "number"
-            example = 1.0
-        elif name == "parser_name":
-            example = "ExampleParser"
-        elif name.endswith("_id") or name == "id":
-            schema_type = "integer"
-            example = 1
-
         params.append(
             {
                 "name": name,
                 "in": "path",
                 "required": True,
                 "schema": {"type": schema_type},
-                "example": example,
             }
         )
         return "{" + name + "}"
@@ -666,21 +227,16 @@ def summary_for_operation(method: str, path: str) -> str:
     return f"{method.upper()} {cleaned}"
 
 
-def response_block(method: str) -> dict[str, dict[str, object]]:
+def response_block(method: str) -> dict[str, dict[str, Any]]:
     object_schema = {"type": "object", "additionalProperties": True}
     json_content = {"application/json": {"schema": object_schema}}
-
     base = {
         "400": {"description": "Invalid request", "content": json_content},
         "404": {"description": "Resource not found", "content": json_content},
         "500": {"description": "Server error", "content": json_content},
     }
-
     if method == "get":
-        return {
-            "200": {"description": "Success", "content": json_content},
-            **base,
-        }
+        return {"200": {"description": "Success", "content": json_content}, **base}
     if method == "post":
         return {
             "201": {"description": "Created", "content": json_content},
@@ -716,23 +272,423 @@ def infer_schema(value: Any) -> dict[str, Any]:
             return {"type": "array", "items": infer_schema(value[0])}
         return {"type": "array", "items": {"type": "string"}}
     if isinstance(value, dict):
-        properties = {k: infer_schema(v) for k, v in value.items()}
         return {
             "type": "object",
-            "properties": properties,
+            "properties": {k: infer_schema(v) for k, v in value.items()},
             "additionalProperties": False,
         }
     return {"type": "string"}
 
 
-def build_request_body(spec: BodySpec, required: bool) -> dict[str, Any]:
+def state_value_for_id_field(field: str, state: dict[str, Any]) -> int:
+    mapping = {
+        "configuration_id": "configuration_id",
+        "enum_id": "enum_id",
+        "enum_value_id": "enum_value_id",
+        "bitfield_id": "bitfield_id",
+        "bitfield_field_id": "bitfield_field_id",
+        "object_id": "object_id",
+        "object_field_id": "object_field_id",
+        "input_id": "input_id",
+        "conditional_field_id": "conditional_field_id",
+        "conditional_tuple_id": "conditional_tuple_id",
+        "until_conditional_id": "until_conditional_id",
+        "switch_action_id": "switch_action_id",
+        "switch_option_id": "switch_option_id",
+        "switch_id": "switch_id",
+        "dependency_id": "dependency_id",
+        "port_tuple_id": "port_tuple_id",
+        "scope_id": "scope_id",
+        "user_type_id": "user_type_id",
+        "copyright_id": "copyright_id",
+        "action_id": "switch_action_id",
+        "option_id": "switch_option_id",
+        "switch_id": "switch_id",
+        "value_id": "enum_value_id",
+        "field_id": "object_field_id",
+        "tuple_id": "conditional_tuple_id",
+        "until_id": "until_conditional_id",
+        "conditional_id": "conditional_field_id",
+        "dependency_id": "dependency_id",
+        "id": "port_tuple_id",
+    }
+    key = mapping.get(field, "")
+    return int(state.get(key, 1))
+
+
+def build_body_specs(state: dict[str, Any]) -> dict[tuple[str, str], BodySpec]:
+    seeded_parser = str(state.get("seed_parser_name"))
+    return {
+        ("post", "/parsers"): {
+            "required": ["parser_name"],
+            "example": {"parser_name": str(state.get("create_parser_name"))},
+        },
+        ("post", "/parsers/{parser_name}"): {
+            "required": [],
+            "example": {},
+        },
+        ("put", "/parsers/{parser_name}"): {
+            "required": [],
+            "example": {},
+        },
+        ("post", "/parsers/{parser_name}/configuration"): {
+            "required": ["entry_point", "uses_tcp", "uses_layer_2", "uses_udp"],
+            "example": {
+                "entry_point": "parse",
+                "uses_tcp": True,
+                "uses_layer_2": False,
+                "uses_udp": False,
+            },
+        },
+        ("put", "/parsers/{parser_name}/configuration"): {
+            "required": [],
+            "example": {
+                "entry_point": "parse_updated",
+                "uses_tcp": True,
+                "uses_layer_2": False,
+                "uses_udp": False,
+            },
+        },
+        ("post", "/enums"): {
+            "required": ["enum_name", "enum_size"],
+            "example": {"enum_name": create_name("enum", state), "enum_size": 8},
+        },
+        ("put", "/enums/{enum_id}"): {
+            "required": ["enum_name", "enum_size"],
+            "example": {"enum_name": "ScalarEnumUpdated", "enum_size": 8},
+        },
+        ("post", "/parsers/{parser_name}/enums"): {
+            "required": ["enum_name", "enum_size"],
+            "example": {"enum_name": f"{seeded_parser}_ScopedEnum", "enum_size": 8},
+        },
+        ("post", "/enum_values"): {
+            "required": ["enum_value_name", "enum_value", "enum_log_value"],
+            "example": {
+                "enum_value_name": "OK",
+                "enum_value": "1",
+                "enum_log_value": "OK",
+                "enum_id": int(state.get("enum_id", 1)),
+            },
+        },
+        ("put", "/enum_values/{value_id}"): {
+            "required": ["enum_value_name", "enum_value", "enum_log_value"],
+            "example": {
+                "enum_value_name": "OK_UPDATED",
+                "enum_value": "2",
+                "enum_log_value": "OK_UPDATED",
+            },
+        },
+        ("post", "/enums/{enum_id}/enum_values"): {
+            "required": ["enum_value_name", "enum_value", "enum_log_value"],
+            "example": {
+                "enum_value_name": "E_SCOPED",
+                "enum_value": "3",
+                "enum_log_value": "Scoped value",
+            },
+        },
+        ("post", "/bitfields"): {
+            "required": ["bitfield_name", "bitfield_size"],
+            "example": {"bitfield_name": create_name("bitfield", state), "bitfield_size": 32},
+        },
+        ("put", "/bitfields/{bitfield_id}"): {
+            "required": ["bitfield_name", "bitfield_size"],
+            "example": {"bitfield_name": "ScalarBitfieldUpdated", "bitfield_size": 32},
+        },
+        ("post", "/parsers/{parser_name}/bitfields"): {
+            "required": ["bitfield_name", "bitfield_size"],
+            "example": {"bitfield_name": f"{seeded_parser}_ScopedBitfield", "bitfield_size": 32},
+        },
+        ("post", "/bitfield_fields"): {
+            "required": ["bitfield_field_name", "bitfield_field_type", "bitfield_field_starting_bit"],
+            "example": {
+                "bitfield_field_name": "ACK",
+                "bitfield_field_type": "uint",
+                "bitfield_field_starting_bit": 0,
+                "bitfield_field_ending_bit": 0,
+            },
+        },
+        ("put", "/bitfield_fields/{field_id}"): {
+            "required": ["bitfield_field_name", "bitfield_field_type", "bitfield_field_starting_bit"],
+            "example": {
+                "bitfield_field_name": "ACK_UPDATED",
+                "bitfield_field_type": "uint",
+                "bitfield_field_starting_bit": 0,
+                "bitfield_field_ending_bit": 1,
+            },
+        },
+        ("post", "/bitfields/{bitfield_id}/bitfield_fields"): {
+            "required": ["bitfield_field_name", "bitfield_field_type", "bitfield_field_starting_bit"],
+            "example": {
+                "bitfield_field_name": "SCOPED_FLAG",
+                "bitfield_field_type": "uint",
+                "bitfield_field_starting_bit": 0,
+                "bitfield_field_ending_bit": 0,
+            },
+        },
+        ("post", "/objects"): {
+            "required": ["object_name"],
+            "example": {"object_name": create_name("object", state)},
+        },
+        ("put", "/objects/{object_id}"): {
+            "required": [],
+            "example": {"object_name": "ScalarObjectUpdated"},
+        },
+        ("post", "/parsers/{parser_name}/objects"): {
+            "required": ["object_name"],
+            "example": {"object_name": f"{seeded_parser}_ScopedObject"},
+        },
+        ("post", "/object_fields"): {
+            "required": ["object_field_offset", "object_field_name", "object_field_type"],
+            "example": {
+                "object_field_offset": 0,
+                "object_field_name": "field_a",
+                "object_field_type": "uint",
+                "object_field_size": 8,
+            },
+        },
+        ("put", "/object_fields/{field_id}"): {
+            "required": [],
+            "example": {"object_field_name": "field_a_updated"},
+        },
+        ("post", "/objects/{object_id}/object_fields"): {
+            "required": ["object_field_offset", "object_field_name", "object_field_type"],
+            "example": {
+                "object_field_offset": 0,
+                "object_field_name": "obj_field",
+                "object_field_type": "uint",
+                "object_field_size": 8,
+            },
+        },
+        ("post", "/inputs"): {
+            "required": ["source", "is_additional"],
+            "example": {"source": "packet.length", "is_additional": False},
+        },
+        ("put", "/inputs/{input_id}"): {
+            "required": ["source", "is_additional"],
+            "example": {"source": "packet.length_updated", "is_additional": True},
+        },
+        ("post", "/object_fields/{field_id}/inputs"): {
+            "required": ["source", "is_additional"],
+            "example": {"source": "field.length", "is_additional": False},
+        },
+        ("post", "/conditional_fields"): {
+            "required": ["conditional_and", "conditional_or"],
+            "example": {"conditional_and": True, "conditional_or": False},
+        },
+        ("put", "/conditional_fields/{conditional_id}"): {
+            "required": [],
+            "example": {"conditional_and": False},
+        },
+        ("post", "/object_fields/{field_id}/conditional_fields"): {
+            "required": ["conditional_and", "conditional_or"],
+            "example": {"conditional_and": True, "conditional_or": False},
+        },
+        ("post", "/conditional_tuples"): {
+            "required": ["indicator", "operator", "value"],
+            "example": {"indicator": "flag", "operator": "==", "value": 1},
+        },
+        ("put", "/conditional_tuples/{tuple_id}"): {
+            "required": [],
+            "example": {"value": 2},
+        },
+        ("post", "/conditional_fields/{conditional_id}/conditional_tuples"): {
+            "required": ["indicator", "operator", "value"],
+            "example": {"indicator": "flag", "operator": "==", "value": 1},
+        },
+        ("post", "/until_conditionals"): {
+            "required": ["condition_type", "indicator", "minus"],
+            "example": {"condition_type": "size", "indicator": "length", "minus": 1},
+        },
+        ("put", "/until_conditionals/{until_id}"): {
+            "required": [],
+            "example": {"minus": 0},
+        },
+        ("post", "/object_fields/{field_id}/until_conditionals"): {
+            "required": ["condition_type", "indicator", "minus"],
+            "example": {"condition_type": "size", "indicator": "length", "minus": 1},
+        },
+        ("post", "/switch_actions"): {
+            "required": [
+                "switch_action_name",
+                "switch_action_type",
+                "switch_action_reference_type",
+                "switch_action_scope",
+            ],
+            "example": {
+                "switch_action_name": create_name("switch_action", state),
+                "switch_action_type": "uint",
+                "switch_action_reference_type": "uint",
+                "switch_action_scope": "global",
+            },
+        },
+        ("put", "/switch_actions/{action_id}"): {
+            "required": [],
+            "example": {"switch_action_name": "ScalarActionUpdated"},
+        },
+        ("post", "/switch_options"): {
+            "required": ["switch_option_value", "action_id"],
+            "example": {
+                "switch_option_value": "1",
+                "action_id": int(state.get("switch_action_id", 1)),
+            },
+        },
+        ("put", "/switch_options/{option_id}"): {
+            "required": [],
+            "example": {"switch_option_value": "2"},
+        },
+        ("post", "/switches"): {
+            "required": ["switch_name", "switch_option_ids"],
+            "example": {
+                "switch_name": create_name("switch", state),
+                "switch_option_ids": [int(state.get("switch_option_id", 1))],
+            },
+        },
+        ("put", "/switches/{switch_id}"): {
+            "required": [],
+            "example": {"switch_name": "ScalarSwitchUpdated"},
+        },
+        ("post", "/parsers/{parser_name}/switches"): {
+            "required": ["switch_name", "switch_option_ids"],
+            "example": {
+                "switch_name": f"{seeded_parser}_ScopedSwitch",
+                "switch_option_ids": [int(state.get("switch_option_id", 1))],
+            },
+        },
+        ("post", "/switches/{switch_id}/switch_options"): {
+            "required": ["switch_option_value", "action_id"],
+            "example": {
+                "switch_option_value": "7",
+                "action_id": int(state.get("switch_action_id", 1)),
+            },
+        },
+        ("post", "/dependencies"): {
+            "required": ["name", "type"],
+            "example": {"name": create_name("dependency", state), "type": "uint", "size": 8},
+        },
+        ("put", "/dependencies/{dependency_id}"): {
+            "required": [],
+            "example": {"name": "scalar_dependency_updated"},
+        },
+        ("post", "/port_tuples"): {
+            "required": ["tcp_or_udp", "number"],
+            "example": {"tcp_or_udp": "tcp", "number": 443},
+        },
+        ("put", "/port_tuples/{id}"): {
+            "required": ["tcp_or_udp", "number"],
+            "example": {"tcp_or_udp": "udp", "number": 53},
+        },
+        ("post", "/configurations/{configuration_id}/port_tuples"): {
+            "required": ["tcp_or_udp", "number"],
+            "example": {"tcp_or_udp": "tcp", "number": 8443},
+        },
+        ("post", "/scopes"): {
+            "required": ["name"],
+            "example": {"name": create_name("scope", state)},
+        },
+        ("put", "/scopes/{id}"): {
+            "required": ["name"],
+            "example": {"name": "scalar_scope_updated"},
+        },
+        ("post", "/configurations/{configuration_id}/scopes"): {
+            "required": ["name"],
+            "example": {"name": "configuration_scope"},
+        },
+        ("post", "/user_types"): {
+            "required": ["type_name"],
+            "example": {"type_name": create_name("user_type", state), "function_name": "to_uint", "return_type": "uint"},
+        },
+        ("put", "/user_types/{id}"): {
+            "required": ["type_name"],
+            "example": {"type_name": "scalar_user_type_updated", "function_name": "to_uint", "return_type": "uint"},
+        },
+        ("post", "/configurations/{configuration_id}/user_types"): {
+            "required": ["type_name"],
+            "example": {"type_name": "configuration_user_type", "function_name": "to_uint", "return_type": "uint"},
+        },
+        ("post", "/copyright_entries"): {
+            "required": ["copyright_holder_name", "copyright_contact_email", "license"],
+            "example": {
+                "copyright_holder_name": "Parsnip",
+                "copyright_contact_email": "parsnip@example.com",
+                "license": "Apache-2.0",
+            },
+        },
+        ("put", "/copyright_entries/{id}"): {
+            "required": ["copyright_holder_name", "copyright_contact_email", "license"],
+            "example": {
+                "copyright_holder_name": "Parsnip Updated",
+                "copyright_contact_email": "parsnip@example.com",
+                "license": "Apache-2.0",
+            },
+        },
+        ("post", "/configurations/{configuration_id}/copyright_entries"): {
+            "required": ["copyright_holder_name", "copyright_contact_email", "license"],
+            "example": {
+                "copyright_holder_name": "Parsnip Config",
+                "copyright_contact_email": "parsnip@example.com",
+                "license": "Apache-2.0",
+            },
+        },
+    }
+
+
+def path_param_example(name: str, path: str, method: str, state: dict[str, Any]) -> Any:
+    if name == "parser_name":
+        if method == "post" and path == "/parsers/{parser_name}":
+            return state.get("create_parser_name_by_path")
+        if method == "post" and path == "/parsers/{parser_name}/configuration":
+            return state.get("config_create_parser_name", state.get("seed_parser_name"))
+        return state.get("seed_parser_name")
+
+    if name in {
+        "enum_id",
+        "value_id",
+        "bitfield_id",
+        "object_id",
+        "input_id",
+        "conditional_id",
+        "tuple_id",
+        "until_id",
+        "switch_id",
+        "option_id",
+        "action_id",
+        "dependency_id",
+        "configuration_id",
+    }:
+        return state_value_for_id_field(name, state)
+
+    if name == "field_id":
+        if path.startswith("/bitfield_fields/"):
+            return int(state.get("bitfield_field_id", 1))
+        return int(state.get("object_field_id", 1))
+
+    if name == "id":
+        if path.startswith("/port_tuples/"):
+            return int(state.get("port_tuple_id", 1))
+        if path.startswith("/scopes/"):
+            return int(state.get("scope_id", 1))
+        if path.startswith("/user_types/"):
+            return int(state.get("user_type_id", 1))
+        if path.startswith("/copyright_entries/"):
+            return int(state.get("copyright_id", 1))
+        return 1
+
+    return "example"
+
+
+def build_request_body(spec: BodySpec) -> dict[str, Any]:
     example = spec["example"]
     schema = infer_schema(example)
+    required_fields = spec.get("required", [])
     if isinstance(example, dict) and schema.get("type") == "object":
-        required_fields = spec.get("required", [])
         schema["required"] = required_fields
+
+    body_required = spec.get("body_required")
+    if body_required is None:
+        body_required = bool(required_fields)
+
     return {
-        "required": required,
+        "required": bool(body_required),
         "content": {
             "application/json": {
                 "schema": schema,
@@ -742,46 +698,33 @@ def build_request_body(spec: BodySpec, required: bool) -> dict[str, Any]:
     }
 
 
-def body_spec_for(method: str, path: str) -> tuple[BodySpec | None, bool]:
-    if method == "post":
-        spec = POST_BODY_MAP.get(path)
-        if spec:
-            return spec, True
-        return None, False
+def body_spec_for(method: str, path: str, body_specs: dict[tuple[str, str], BodySpec], state: dict[str, Any]) -> BodySpec | None:
+    spec = body_specs.get((method, path))
+    if spec is not None:
+        return spec
 
-    if method == "put":
-        spec = PUT_BODY_MAP.get(path)
-        if spec:
-            return spec, True
-        assoc_field = ASSOCIATION_BODY_FIELD_MAP.get(path)
-        if assoc_field:
-            return {"required": [assoc_field], "example": {assoc_field: 1}}, True
-        return None, False
-
-    if method == "patch":
-        return None, False
-
-    if method == "delete":
-        if path in DELETE_BODY_REQUIRED_PATHS:
-            assoc_field = ASSOCIATION_BODY_FIELD_MAP[path]
-            return {"required": [assoc_field], "example": {assoc_field: 1}}, True
-        return None, False
-
-    return None, False
+    if method in {"put", "delete"} and path in ASSOCIATION_BODY_FIELD_MAP:
+        field = ASSOCIATION_BODY_FIELD_MAP[path]
+        return {
+            "required": [field],
+            "example": {field: state_value_for_id_field(field, state)},
+        }
+    return None
 
 
 def operation_description(method: str, path: str) -> str:
     if method in {"post", "put", "delete"}:
-        if path in POST_BODY_MAP or path in PUT_BODY_MAP or path in DELETE_BODY_REQUIRED_PATHS:
-            return (
-                "Prefilled request examples are included for fast Try-It validation in Scalar. "
-                "Adjust IDs and names to match your local data state."
-            )
-    return "Route discovered from Flask blueprint registrations."
+        return (
+            "Prefilled request examples are validated against current API-required fields. "
+            "IDs and parser names are seeded during docs startup."
+        )
+    return "Route discovered from Flask blueprint registration."
 
 
-def build_spec(api_base_url: str) -> dict[str, object]:
-    paths: dict[str, dict[str, object]] = {}
+def build_spec(api_base_url: str, example_state: dict[str, Any]) -> dict[str, Any]:
+    body_specs = build_body_specs(example_state)
+
+    paths: dict[str, dict[str, Any]] = {}
     tags_seen: dict[str, None] = {}
 
     rules = sorted(
@@ -792,59 +735,64 @@ def build_spec(api_base_url: str) -> dict[str, object]:
     for rule in rules:
         path, params = normalize_path(rule.rule)
         item = paths.setdefault(path, {})
-
         methods = sorted(
             [method.lower() for method in rule.methods if method in ROUTE_METHODS],
             key=method_sort_key,
         )
+
         for method in methods:
             tag = tag_for_path(path)
             tags_seen[tag] = None
-            operation: dict[str, object] = {
+
+            op_params = []
+            for param in params:
+                op_param = dict(param)
+                op_param["example"] = path_param_example(
+                    op_param["name"],
+                    path,
+                    method,
+                    example_state,
+                )
+                op_params.append(op_param)
+
+            operation: dict[str, Any] = {
                 "summary": summary_for_operation(method, path),
                 "description": operation_description(method, path),
                 "operationId": f"{method}_{path.strip('/').replace('/', '_').replace('{', '').replace('}', '') or 'root'}",
                 "tags": [tag],
                 "responses": response_block(method),
             }
-            if params:
-                operation["parameters"] = params
+            if op_params:
+                operation["parameters"] = op_params
 
-            spec, required = body_spec_for(method, path)
-            if spec:
-                operation["requestBody"] = build_request_body(spec, required=required)
+            spec = body_spec_for(method, path, body_specs, example_state)
+            if spec is not None:
+                operation["requestBody"] = build_request_body(spec)
 
             item[method] = operation
 
-    tags = []
-    for tag_name in sorted(tags_seen.keys()):
-        tags.append(
-            {
-                "name": tag_name,
-                "description": TAG_DESCRIPTIONS.get(tag_name, f"{tag_name} endpoints."),
-            }
-        )
+    tags = [
+        {"name": name, "description": TAG_DESCRIPTIONS.get(name, f"{name} endpoints.")}
+        for name in sorted(tags_seen.keys())
+    ]
+
+    configured_server = {"url": api_base_url, "description": "Configured API base URL"}
+    default_server = {"url": "http://localhost:5000", "description": "Default local development API"}
+    servers = [configured_server]
+    if configured_server["url"].rstrip("/") != default_server["url"].rstrip("/"):
+        servers.append(default_server)
 
     return {
         "openapi": "3.1.0",
         "info": {
             "title": "Parsnip Backend API",
             "version": "2026.03",
-            "description": (
-                "Scalar API reference generated from Flask routes.\n\n"
-                "This page is the full docs surface, including:\n"
-                "- embedded test workbench\n"
-                "- API contract notes\n"
-                "- request/response forms\n"
-                "- route, model, and validation references\n\n"
-                "All write-capable endpoints include prefilled request examples for faster Try-It testing."
-            ),
+            "description": load_scalar_intro_markdown(),
+            "contact": {"name": "Parsnip Backend"},
+            "license": {"name": "Apache-2.0"},
             "x-generated-on": str(date.today()),
         },
-        "servers": [
-            {"url": api_base_url, "description": "Configured API base URL"},
-            {"url": "http://localhost:5000", "description": "Default local development API"},
-        ],
+        "servers": servers,
         "tags": tags,
         "x-tagGroups": [
             {"name": "Core", "tags": ["root", "parsers", "configurations"]},
@@ -864,6 +812,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Generate docs/openapi.json from Flask routes")
     parser.add_argument("--output", default=str(ROOT_DIR / "docs" / "openapi.json"))
     parser.add_argument("--api-base-url", default="http://localhost:5000")
+    parser.add_argument("--examples-state", default=None)
     return parser.parse_args()
 
 
@@ -872,7 +821,8 @@ def main() -> int:
     output_path = Path(args.output)
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
-    spec = build_spec(api_base_url=args.api_base_url)
+    state = load_example_state(args.examples_state)
+    spec = build_spec(api_base_url=args.api_base_url, example_state=state)
     output_path.write_text(json.dumps(spec, indent=2, sort_keys=False) + "\n", encoding="utf-8")
     print(f"Generated OpenAPI spec: {output_path}")
     return 0
@@ -880,4 +830,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

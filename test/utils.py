@@ -28,10 +28,10 @@ class TestData:
     def get_enum_value_data():
         """Generate test data for creating an enum value"""
         return {
-            "enum_field_name": generate_unique_name("EnumValue"),
-            "enum_field_value": "1",
+            "enum_value_name": generate_unique_name("EnumValue"),
+            "enum_value": "1",
             "enum_log_value": "ENUM_ONE",
-            "enum_field_note": "Test enum value note",
+            "enum_value_note": "Test enum value note",
         }
     
     @staticmethod
@@ -72,26 +72,26 @@ class TestData:
     def get_switch_data():
         """Generate test data for creating a switch"""
         return {
-            "name": generate_unique_name("TestSwitch"),
-            "switch_options": []
+            "switch_name": generate_unique_name("TestSwitch"),
+            "switch_option_ids": []
         }
 
     @staticmethod
     def get_switch_action_data():
         """Generate test data for creating a switch action"""
         return {
-            "action_name": generate_unique_name("SwitchAction"),
-            "action_type": "uint",
-            "reference_type": "uint",
-            "scope": "general",
+            "switch_action_name": generate_unique_name("SwitchAction"),
+            "switch_action_type": "uint",
+            "switch_action_reference_type": "uint",
+            "switch_action_scope": "general",
         }
 
     @staticmethod
     def get_switch_option_data(action_id):
         """Generate test data for creating a switch option"""
         return {
-            "value": generate_unique_name("SwitchOption"),
-            "action": action_id,
+            "switch_option_value": generate_unique_name("SwitchOption"),
+            "action_id": action_id,
         }
 
     @staticmethod

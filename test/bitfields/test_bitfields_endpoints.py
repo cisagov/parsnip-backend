@@ -122,7 +122,7 @@ def test_bitfield_fields_endpoints():
 
     delete_field = requests.delete(f"{BASE_URL}/bitfield_fields/{attached_id}")
     assert delete_field.status_code == 200
-    assert delete_field.json()["bitfields_impacted"] == [bitfield_id]
+    assert delete_field.json()["impacted_bitfield_ids"] == [bitfield_id]
 
     requests.delete(f"{BASE_URL}/bitfield_fields/{field_id}")
     requests.delete(f"{BASE_URL}/bitfields/{bitfield_id}")

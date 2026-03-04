@@ -28,14 +28,14 @@ class TestDependenciesRoundtrip:
 
         # associate dependency with switch
         assoc_switch = requests.put(
-            f"{BASE_URL}/dependencies/switch/{switch_id}",
+            f"{BASE_URL}/switches/{switch_id}/dependencies",
             json={"dependency_id": dep_id},
         )
         assert assoc_switch.status_code == 204
 
         # associate dependency with object
         assoc_object = requests.put(
-            f"{BASE_URL}/dependencies/object/{object_id}",
+            f"{BASE_URL}/objects/{object_id}/dependencies",
             json={"dependency_id": dep_id},
         )
         assert assoc_object.status_code == 204
@@ -48,27 +48,27 @@ class TestDependenciesRoundtrip:
         assert dep_payload["type"] == dependency_data["type"]
 
         # verify dependency appears for switch and object
-        deps_for_switch = requests.get(f"{BASE_URL}/dependencies/switch/{switch_id}")
+        deps_for_switch = requests.get(f"{BASE_URL}/switches/{switch_id}/dependencies")
         assert deps_for_switch.status_code == 200
         assert any(dep["dependency_id"] == dep_id for dep in deps_for_switch.json()["dependencies"])
 
-        deps_for_object = requests.get(f"{BASE_URL}/dependencies/object/{object_id}")
+        deps_for_object = requests.get(f"{BASE_URL}/objects/{object_id}/dependencies")
         assert deps_for_object.status_code == 200
         assert any(dep["dependency_id"] == dep_id for dep in deps_for_object.json()["dependencies"])
 
         # disassociate from switch then re-associate
         disassoc_switch = requests.delete(
-            f"{BASE_URL}/dependencies/switch/{switch_id}",
+            f"{BASE_URL}/switches/{switch_id}/dependencies",
             json={"dependency_id": dep_id},
         )
         assert disassoc_switch.status_code == 204
 
-        deps_for_switch = requests.get(f"{BASE_URL}/dependencies/switch/{switch_id}")
+        deps_for_switch = requests.get(f"{BASE_URL}/switches/{switch_id}/dependencies")
         assert deps_for_switch.status_code == 200
         assert all(dep["dependency_id"] != dep_id for dep in deps_for_switch.json()["dependencies"])
 
         assoc_switch = requests.put(
-            f"{BASE_URL}/dependencies/switch/{switch_id}",
+            f"{BASE_URL}/switches/{switch_id}/dependencies",
             json={"dependency_id": dep_id},
         )
         assert assoc_switch.status_code == 204
@@ -77,8 +77,8 @@ class TestDependenciesRoundtrip:
         delete_dep = requests.delete(f"{BASE_URL}/dependencies/{dep_id}")
         assert delete_dep.status_code == 200
         impacted = delete_dep.json()
-        assert impacted["objects_impacted"] == [object_id]
-        assert impacted["switches_impacted"] == [switch_id]
+        assert impacted["impacted_object_ids"] == [object_id]
+        assert impacted["impacted_switch_ids"] == [switch_id]
 
         # cleanup
         requests.delete(f"{BASE_URL}/switches/{switch_id}")

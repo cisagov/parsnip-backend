@@ -18,17 +18,17 @@ class TestSwitchesRoundtrip:
         action_data = TestData.get_switch_action_data()
         action_response = requests.post(f"{BASE_URL}/switch_actions", json=action_data)
         assert action_response.status_code == 201
-        action_id = action_response.json()["action_id"]
+        action_id = action_response.json()["switch_action_id"]
 
         # create switch option (unassociated)
         option_data = TestData.get_switch_option_data(action_id)
         option_response = requests.post(f"{BASE_URL}/switch_options", json=option_data)
         assert option_response.status_code == 201
-        option_id = option_response.json()["option_id"]
+        option_id = option_response.json()["switch_option_id"]
 
         # create switch associated with parser and option
         switch_data = TestData.get_switch_data()
-        switch_data["switch_options"] = [option_id]
+        switch_data["switch_option_ids"] = [option_id]
         switch_response = requests.post(
             f"{BASE_URL}/parsers/{parser_name}/switches",
             json=switch_data,
@@ -47,21 +47,21 @@ class TestSwitchesRoundtrip:
         get_switch_response = requests.get(f"{BASE_URL}/switches/{switch_id}")
         assert get_switch_response.status_code == 200
         switch_payload = get_switch_response.json()
-        assert switch_payload["name"] == switch_data["name"]
-        assert option_id in switch_payload["switch_options"]
+        assert switch_payload["switch_name"] == switch_data["switch_name"]
+        assert option_id in switch_payload["switch_option_ids"]
 
         # verify switch options for switch
         get_options_response = requests.get(f"{BASE_URL}/switches/{switch_id}/switch_options")
         assert get_options_response.status_code == 200
         options_payload = get_options_response.json()
-        assert any(opt["option_id"] == option_id for opt in options_payload["options"])
+        assert any(opt["switch_option_id"] == option_id for opt in options_payload["switch_options"])
 
         # verify action association for option
         get_action_response = requests.get(f"{BASE_URL}/switch_options/{option_id}/switch_action")
         assert get_action_response.status_code == 200
         action_payload = get_action_response.json()
-        assert action_payload["action_id"] == action_id
-        assert action_payload["action_name"] == action_data["action_name"]
+        assert action_payload["switch_action_id"] == action_id
+        assert action_payload["switch_action_name"] == action_data["switch_action_name"]
 
         # cleanup
         delete_switch = requests.delete(f"{BASE_URL}/switches/{switch_id}")

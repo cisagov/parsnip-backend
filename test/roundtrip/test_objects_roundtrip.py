@@ -29,7 +29,7 @@ class TestObjectsRoundtrip:
         # cleanup - delete the object
         delete_response = requests.delete(f"{BASE_URL}/objects/{object_id}")
         assert delete_response.status_code == 200
-        assert delete_response.json()["impacted_parsers"] == []
+        assert delete_response.json()["impacted_parser_names"] == []
         
         # verify deletion
         get_deleted_response = requests.get(f"{BASE_URL}/objects/{object_id}")

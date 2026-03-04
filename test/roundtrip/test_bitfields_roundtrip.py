@@ -19,17 +19,15 @@ class TestBitfieldsRoundtrip:
         # verify creation by getting the bitfield back
         get_response = requests.get(f"{BASE_URL}/bitfields/{bitfield_id}")
         assert get_response.status_code == 200
-        
-        payload = get_response.json()
-        assert payload["num_bitfields"] == 1
-        retrieved_bitfield = payload["bitfields"][0]
+
+        retrieved_bitfield = get_response.json()
         assert retrieved_bitfield["bitfield_name"] == bitfield_data["bitfield_name"]
         assert retrieved_bitfield["bitfield_size"] == bitfield_data["bitfield_size"]
         
         # cleanup - delete the bitfield
         delete_response = requests.delete(f"{BASE_URL}/bitfields/{bitfield_id}")
         assert delete_response.status_code == 200
-        assert delete_response.json()["impacted_parsers"] == []
+        assert delete_response.json()["impacted_parser_names"] == []
         
         # verify deletion
         get_deleted_response = requests.get(f"{BASE_URL}/bitfields/{bitfield_id}")

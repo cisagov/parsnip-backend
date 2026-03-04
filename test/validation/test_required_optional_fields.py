@@ -1,0 +1,208 @@
+import requests
+
+from ..utils import BASE_URL, TestData, generate_unique_name
+
+
+def test_parser_configuration_required_fields():
+    parser_name = generate_unique_name("ReqCfgParser")
+    create_parser = requests.post(f"{BASE_URL}/parsers", json={"parser_name": parser_name})
+    assert create_parser.status_code == 201
+
+    missing_required = requests.post(
+        f"{BASE_URL}/parsers/{parser_name}/configuration",
+        json={
+            "entry_point": "entry",
+            "uses_tcp": True,
+            "uses_layer_2": False,
+            # uses_udp intentionally omitted
+        },
+    )
+    assert missing_required.status_code == 400
+
+    valid_minimal = requests.post(
+        f"{BASE_URL}/parsers/{parser_name}/configuration",
+        json={
+            "entry_point": "entry",
+            "uses_tcp": True,
+            "uses_layer_2": False,
+            "uses_udp": False,
+        },
+    )
+    assert valid_minimal.status_code == 201
+
+    requests.delete(f"{BASE_URL}/parsers/{parser_name}/configuration")
+    requests.delete(f"{BASE_URL}/parsers/{parser_name}")
+
+
+def test_enum_required_and_optional_fields():
+    missing_required = requests.post(
+        f"{BASE_URL}/enums",
+        json={"enum_name": generate_unique_name("ReqEnum")},
+    )
+    assert missing_required.status_code == 400
+
+    valid_minimal = requests.post(
+        f"{BASE_URL}/enums",
+        json={"enum_name": generate_unique_name("ReqEnum"), "enum_size": 8},
+    )
+    assert valid_minimal.status_code == 201
+    enum_id = valid_minimal.json()["enum_id"]
+    requests.delete(f"{BASE_URL}/enums/{enum_id}")
+
+
+def test_enum_value_required_and_optional_fields():
+    enum_create = requests.post(
+        f"{BASE_URL}/enums",
+        json={"enum_name": generate_unique_name("ReqEnum"), "enum_size": 8},
+    )
+    assert enum_create.status_code == 201
+    enum_id = enum_create.json()["enum_id"]
+
+    missing_required = requests.post(
+        f"{BASE_URL}/enums/{enum_id}/enum_values",
+        json={"enum_value": "1", "enum_log_value": "ONE"},
+    )
+    assert missing_required.status_code == 400
+
+    valid_minimal = requests.post(
+        f"{BASE_URL}/enums/{enum_id}/enum_values",
+        json={
+            "enum_value_name": generate_unique_name("EnumVal"),
+            "enum_value": "1",
+            "enum_log_value": "ONE",
+        },
+    )
+    assert valid_minimal.status_code == 201
+    value_id = valid_minimal.json()["enum_value_id"]
+
+    requests.delete(f"{BASE_URL}/enum_values/{value_id}")
+    requests.delete(f"{BASE_URL}/enums/{enum_id}")
+
+
+def test_bitfield_required_and_optional_fields():
+    missing_required = requests.post(
+        f"{BASE_URL}/bitfields",
+        json={"bitfield_name": generate_unique_name("ReqBitfield")},
+    )
+    assert missing_required.status_code == 400
+
+    valid_minimal = requests.post(
+        f"{BASE_URL}/bitfields",
+        json={"bitfield_name": generate_unique_name("ReqBitfield"), "bitfield_size": 32},
+    )
+    assert valid_minimal.status_code == 201
+    bitfield_id = valid_minimal.json()["bitfield_id"]
+    requests.delete(f"{BASE_URL}/bitfields/{bitfield_id}")
+
+
+def test_bitfield_field_required_and_optional_fields():
+    missing_required = requests.post(
+        f"{BASE_URL}/bitfield_fields",
+        json={"bitfield_field_name": generate_unique_name("ReqField")},
+    )
+    assert missing_required.status_code == 400
+
+    valid_minimal = requests.post(
+        f"{BASE_URL}/bitfield_fields",
+        json={
+            "bitfield_field_name": generate_unique_name("ReqField"),
+            "bitfield_field_type": "uint",
+            "bitfield_field_starting_bit": 0,
+        },
+    )
+    assert valid_minimal.status_code == 201
+    field_id = valid_minimal.json()["bitfield_field_id"]
+    requests.delete(f"{BASE_URL}/bitfield_fields/{field_id}")
+
+
+def test_object_field_required_and_optional_fields():
+    missing_required = requests.post(
+        f"{BASE_URL}/object_fields",
+        json={"object_field_name": generate_unique_name("ReqObjField")},
+    )
+    assert missing_required.status_code == 400
+
+    valid_minimal = requests.post(
+        f"{BASE_URL}/object_fields",
+        json={
+            "object_field_offset": 0,
+            "object_field_name": generate_unique_name("ReqObjField"),
+            "object_field_type": "uint",
+        },
+    )
+    assert valid_minimal.status_code == 201
+    field_id = valid_minimal.json()["object_field_id"]
+    requests.delete(f"{BASE_URL}/object_fields/{field_id}")
+
+
+def test_switch_required_and_optional_fields():
+    missing_required = requests.post(
+        f"{BASE_URL}/switches",
+        json={"switch_name": generate_unique_name("ReqSwitch")},
+    )
+    assert missing_required.status_code == 400
+
+    valid_minimal = requests.post(
+        f"{BASE_URL}/switches",
+        json={
+            "switch_name": generate_unique_name("ReqSwitch"),
+            "switch_option_ids": [],
+        },
+    )
+    assert valid_minimal.status_code == 201
+    switch_id = valid_minimal.json()["switch_id"]
+    requests.delete(f"{BASE_URL}/switches/{switch_id}")
+
+
+def test_switch_option_and_action_required_fields():
+    missing_action = requests.post(
+        f"{BASE_URL}/switch_options",
+        json={"switch_option_value": generate_unique_name("ReqOption")},
+    )
+    assert missing_action.status_code == 400
+
+    missing_scope_action = requests.post(
+        f"{BASE_URL}/switch_actions",
+        json={
+            "switch_action_name": generate_unique_name("ReqAction"),
+            "switch_action_type": "uint",
+            "switch_action_reference_type": "uint",
+        },
+    )
+    assert missing_scope_action.status_code == 400
+
+    action_create = requests.post(f"{BASE_URL}/switch_actions", json=TestData.get_switch_action_data())
+    assert action_create.status_code == 201
+    action_id = action_create.json()["switch_action_id"]
+
+    valid_option = requests.post(
+        f"{BASE_URL}/switch_options",
+        json={
+            "switch_option_value": generate_unique_name("ReqOption"),
+            "action_id": action_id,
+        },
+    )
+    assert valid_option.status_code == 201
+    option_id = valid_option.json()["switch_option_id"]
+
+    requests.delete(f"{BASE_URL}/switch_options/{option_id}")
+    requests.delete(f"{BASE_URL}/switch_actions/{action_id}")
+
+
+def test_dependency_required_and_optional_fields():
+    missing_required = requests.post(
+        f"{BASE_URL}/dependencies",
+        json={"name": generate_unique_name("ReqDependency")},
+    )
+    assert missing_required.status_code == 400
+
+    valid_minimal = requests.post(
+        f"{BASE_URL}/dependencies",
+        json={
+            "name": generate_unique_name("ReqDependency"),
+            "type": "uint",
+        },
+    )
+    assert valid_minimal.status_code == 201
+    dependency_id = valid_minimal.json()["dependency_id"]
+    requests.delete(f"{BASE_URL}/dependencies/{dependency_id}")

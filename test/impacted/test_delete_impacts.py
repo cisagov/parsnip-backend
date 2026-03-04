@@ -30,21 +30,21 @@ def test_delete_impacted_parsers_for_configuration_resources():
 
     # Port tuple
     create_pt = requests.post(
-        f"{BASE_URL}/port_tuple",
+        f"{BASE_URL}/port_tuples",
         json={"number": 443, "tcp_or_udp": "tcp"},
     )
     assert create_pt.status_code == 201
     port_tuple_id = create_pt.json()["port_tuple_id"]
 
     associate_pt = requests.put(
-        f"{BASE_URL}/configuration/{config_id}/port_tuple",
+        f"{BASE_URL}/configurations/{config_id}/port_tuples",
         json={"port_tuple_id": port_tuple_id},
     )
     assert associate_pt.status_code == 204
 
-    delete_pt = requests.delete(f"{BASE_URL}/port_tuple/{port_tuple_id}")
+    delete_pt = requests.delete(f"{BASE_URL}/port_tuples/{port_tuple_id}")
     assert delete_pt.status_code == 200
-    assert delete_pt.json()["impacted_parsers"] == [parser_name]
+    assert delete_pt.json()["impacted_parser_names"] == [parser_name]
 
     # Scope
     create_scope = requests.post(
@@ -55,14 +55,14 @@ def test_delete_impacted_parsers_for_configuration_resources():
     scope_id = create_scope.json()["scope_id"]
 
     associate_scope = requests.put(
-        f"{BASE_URL}/configuration/{config_id}/scope",
+        f"{BASE_URL}/configurations/{config_id}/scopes",
         json={"scope_id": scope_id},
     )
     assert associate_scope.status_code == 204
 
     delete_scope = requests.delete(f"{BASE_URL}/scopes/{scope_id}")
     assert delete_scope.status_code == 200
-    assert delete_scope.json()["impacted_parsers"] == [parser_name]
+    assert delete_scope.json()["impacted_parser_names"] == [parser_name]
 
     # User type
     create_ut = requests.post(
@@ -77,18 +77,18 @@ def test_delete_impacted_parsers_for_configuration_resources():
     user_type_id = create_ut.json()["user_type_id"]
 
     associate_ut = requests.put(
-        f"{BASE_URL}/configuration/{config_id}/user_types",
+        f"{BASE_URL}/configurations/{config_id}/user_types",
         json={"user_type_id": user_type_id},
     )
     assert associate_ut.status_code == 204
 
     delete_ut = requests.delete(f"{BASE_URL}/user_types/{user_type_id}")
     assert delete_ut.status_code == 200
-    assert delete_ut.json()["impacted_parsers"] == [parser_name]
+    assert delete_ut.json()["impacted_parser_names"] == [parser_name]
 
     # Copyright
     create_cp = requests.post(
-        f"{BASE_URL}/copyright",
+        f"{BASE_URL}/copyright_entries",
         json={
             "copyright_holder_name": "Impact Org",
             "copyright_contact_email": "impact@example.com",
@@ -99,14 +99,14 @@ def test_delete_impacted_parsers_for_configuration_resources():
     copyright_id = create_cp.json()["copyright_id"]
 
     associate_cp = requests.put(
-        f"{BASE_URL}/configuration/{config_id}/copyright",
+        f"{BASE_URL}/configurations/{config_id}/copyright_entries",
         json={"copyright_id": copyright_id},
     )
     assert associate_cp.status_code == 204
 
-    delete_cp = requests.delete(f"{BASE_URL}/copyright/{copyright_id}")
+    delete_cp = requests.delete(f"{BASE_URL}/copyright_entries/{copyright_id}")
     assert delete_cp.status_code == 200
-    assert delete_cp.json()["impacted_parsers"] == [parser_name]
+    assert delete_cp.json()["impacted_parser_names"] == [parser_name]
 
     # cleanup
     delete_config = requests.delete(f"{BASE_URL}/parsers/{parser_name}/configuration")
@@ -127,7 +127,7 @@ def test_delete_impacted_parsers_for_enums():
 
     delete_enum = requests.delete(f"{BASE_URL}/enums/{enum_id}")
     assert delete_enum.status_code == 200
-    assert delete_enum.json()["impacted_parsers"] == [parser_name]
+    assert delete_enum.json()["impacted_parser_names"] == [parser_name]
 
     delete_parser = requests.delete(f"{BASE_URL}/parsers/{parser_name}")
     assert delete_parser.status_code == 204
@@ -140,13 +140,13 @@ def test_delete_impacted_enums_for_enumvalues():
     enum_id = create_enum.json()["enum_id"]
 
     value_data = TestData.get_enum_value_data()
-    create_value = requests.post(f"{BASE_URL}/enums/{enum_id}/enumvalues", json=value_data)
+    create_value = requests.post(f"{BASE_URL}/enums/{enum_id}/enum_values", json=value_data)
     assert create_value.status_code == 201
-    value_id = create_value.json()["enum_field_id"]
+    value_id = create_value.json()["enum_value_id"]
 
-    delete_value = requests.delete(f"{BASE_URL}/enumvalues/{value_id}")
+    delete_value = requests.delete(f"{BASE_URL}/enum_values/{value_id}")
     assert delete_value.status_code == 200
-    assert delete_value.json()["enums_impacted"] == [enum_id]
+    assert delete_value.json()["impacted_enum_ids"] == [enum_id]
 
     requests.delete(f"{BASE_URL}/enums/{enum_id}")
 
@@ -163,7 +163,7 @@ def test_delete_impacted_parsers_for_bitfields():
 
     delete_bitfield = requests.delete(f"{BASE_URL}/bitfields/{bitfield_id}")
     assert delete_bitfield.status_code == 200
-    assert delete_bitfield.json()["impacted_parsers"] == [parser_name]
+    assert delete_bitfield.json()["impacted_parser_names"] == [parser_name]
 
     requests.delete(f"{BASE_URL}/parsers/{parser_name}")
 
@@ -187,7 +187,7 @@ def test_delete_impacted_bitfields_for_bitfield_fields():
 
     delete_field = requests.delete(f"{BASE_URL}/bitfield_fields/{field_id}")
     assert delete_field.status_code == 200
-    assert delete_field.json()["bitfields_impacted"] == [bitfield_id]
+    assert delete_field.json()["impacted_bitfield_ids"] == [bitfield_id]
 
     requests.delete(f"{BASE_URL}/bitfields/{bitfield_id}")
 
@@ -205,7 +205,7 @@ def test_delete_impacted_parsers_for_objects():
 
     delete_object = requests.delete(f"{BASE_URL}/objects/{object_id}")
     assert delete_object.status_code == 200
-    assert delete_object.json()["impacted_parsers"] == [parser_name]
+    assert delete_object.json()["impacted_parser_names"] == [parser_name]
 
     requests.delete(f"{BASE_URL}/parsers/{parser_name}")
 
@@ -217,12 +217,12 @@ def test_delete_impacted_objects_for_object_fields():
     object_id = create_object.json()["object_id"]
 
     create_field = requests.post(
-        f"{BASE_URL}/objects/{object_id}/fields",
+        f"{BASE_URL}/objects/{object_id}/object_fields",
         json={
-            "object_offset": 0,
-            "object_name": generate_unique_name("ImpactField"),
-            "object_type": "uint",
-            "object_size": 8,
+            "object_field_offset": 0,
+            "object_field_name": generate_unique_name("ImpactField"),
+            "object_field_type": "uint",
+            "object_field_size": 8,
         },
     )
     assert create_field.status_code == 201
@@ -230,7 +230,7 @@ def test_delete_impacted_objects_for_object_fields():
 
     delete_field = requests.delete(f"{BASE_URL}/object_fields/{field_id}")
     assert delete_field.status_code == 200
-    assert delete_field.json()["impacted_objects"] == [object_id]
+    assert delete_field.json()["impacted_object_ids"] == [object_id]
 
     requests.delete(f"{BASE_URL}/objects/{object_id}")
 
@@ -250,7 +250,7 @@ def test_delete_impacted_parsers_for_switches():
 
     delete_switch = requests.delete(f"{BASE_URL}/switches/{switch_id}")
     assert delete_switch.status_code == 200
-    assert delete_switch.json()["impacted_parsers"] == [parser_name]
+    assert delete_switch.json()["impacted_parser_names"] == [parser_name]
 
     requests.delete(f"{BASE_URL}/parsers/{parser_name}")
 
@@ -259,12 +259,12 @@ def test_delete_impacted_switches_for_switch_options():
     action_data = TestData.get_switch_action_data()
     action_response = requests.post(f"{BASE_URL}/switch_actions", json=action_data)
     assert action_response.status_code == 201
-    action_id = action_response.json()["action_id"]
+    action_id = action_response.json()["switch_action_id"]
 
     option_data = TestData.get_switch_option_data(action_id)
     option_response = requests.post(f"{BASE_URL}/switch_options", json=option_data)
     assert option_response.status_code == 201
-    option_id = option_response.json()["option_id"]
+    option_id = option_response.json()["switch_option_id"]
 
     switch_data = TestData.get_switch_data()
     switch_response = requests.post(f"{BASE_URL}/switches", json=switch_data)
@@ -273,13 +273,13 @@ def test_delete_impacted_switches_for_switch_options():
 
     associate_option = requests.put(
         f"{BASE_URL}/switches/{switch_id}/switch_options",
-        json={"option_id": option_id},
+        json={"switch_option_id": option_id},
     )
     assert associate_option.status_code == 204
 
     delete_option = requests.delete(f"{BASE_URL}/switch_options/{option_id}")
     assert delete_option.status_code == 200
-    assert delete_option.json()["impacted_switches"] == [switch_id]
+    assert delete_option.json()["impacted_switch_ids"] == [switch_id]
 
     requests.delete(f"{BASE_URL}/switches/{switch_id}")
     requests.delete(f"{BASE_URL}/switch_actions/{action_id}")
@@ -289,16 +289,16 @@ def test_delete_impacted_options_for_switch_actions():
     action_data = TestData.get_switch_action_data()
     action_response = requests.post(f"{BASE_URL}/switch_actions", json=action_data)
     assert action_response.status_code == 201
-    action_id = action_response.json()["action_id"]
+    action_id = action_response.json()["switch_action_id"]
 
     option_data = TestData.get_switch_option_data(action_id)
     option_response = requests.post(f"{BASE_URL}/switch_options", json=option_data)
     assert option_response.status_code == 201
-    option_id = option_response.json()["option_id"]
+    option_id = option_response.json()["switch_option_id"]
 
     delete_action = requests.delete(f"{BASE_URL}/switch_actions/{action_id}")
     assert delete_action.status_code == 200
-    assert delete_action.json()["impacted_options"] == [option_id]
+    assert delete_action.json()["impacted_switch_option_ids"] == [option_id]
 
     requests.delete(f"{BASE_URL}/switch_options/{option_id}")
 
@@ -310,12 +310,12 @@ def test_delete_impacted_object_fields_for_inputs():
     object_id = create_object.json()["object_id"]
 
     create_field = requests.post(
-        f"{BASE_URL}/objects/{object_id}/fields",
+        f"{BASE_URL}/objects/{object_id}/object_fields",
         json={
-            "object_offset": 0,
-            "object_name": generate_unique_name("ImpactField"),
-            "object_type": "uint",
-            "object_size": 8,
+            "object_field_offset": 0,
+            "object_field_name": generate_unique_name("ImpactField"),
+            "object_field_type": "uint",
+            "object_field_size": 8,
         },
     )
     assert create_field.status_code == 201
@@ -330,7 +330,7 @@ def test_delete_impacted_object_fields_for_inputs():
 
     delete_input = requests.delete(f"{BASE_URL}/inputs/{input_id}")
     assert delete_input.status_code == 200
-    assert delete_input.json()["impacted_object_fields"] == [field_id]
+    assert delete_input.json()["impacted_object_field_ids"] == [field_id]
 
     requests.delete(f"{BASE_URL}/object_fields/{field_id}")
     requests.delete(f"{BASE_URL}/objects/{object_id}")
@@ -343,12 +343,12 @@ def test_delete_impacted_object_fields_for_until_conditionals():
     object_id = create_object.json()["object_id"]
 
     create_field = requests.post(
-        f"{BASE_URL}/objects/{object_id}/fields",
+        f"{BASE_URL}/objects/{object_id}/object_fields",
         json={
-            "object_offset": 0,
-            "object_name": generate_unique_name("ImpactField"),
-            "object_type": "uint",
-            "object_size": 8,
+            "object_field_offset": 0,
+            "object_field_name": generate_unique_name("ImpactField"),
+            "object_field_type": "uint",
+            "object_field_size": 8,
         },
     )
     assert create_field.status_code == 201
@@ -363,7 +363,7 @@ def test_delete_impacted_object_fields_for_until_conditionals():
 
     delete_until = requests.delete(f"{BASE_URL}/until_conditionals/{until_id}")
     assert delete_until.status_code == 200
-    assert delete_until.json()["impacted_object_fields"] == [field_id]
+    assert delete_until.json()["impacted_object_field_ids"] == [field_id]
 
     requests.delete(f"{BASE_URL}/object_fields/{field_id}")
     requests.delete(f"{BASE_URL}/objects/{object_id}")
@@ -376,12 +376,12 @@ def test_delete_impacted_object_fields_for_conditional_fields():
     object_id = create_object.json()["object_id"]
 
     create_field = requests.post(
-        f"{BASE_URL}/objects/{object_id}/fields",
+        f"{BASE_URL}/objects/{object_id}/object_fields",
         json={
-            "object_offset": 0,
-            "object_name": generate_unique_name("ImpactField"),
-            "object_type": "uint",
-            "object_size": 8,
+            "object_field_offset": 0,
+            "object_field_name": generate_unique_name("ImpactField"),
+            "object_field_type": "uint",
+            "object_field_size": 8,
         },
     )
     assert create_field.status_code == 201
@@ -396,7 +396,7 @@ def test_delete_impacted_object_fields_for_conditional_fields():
 
     delete_conditional = requests.delete(f"{BASE_URL}/conditional_fields/{conditional_id}")
     assert delete_conditional.status_code == 200
-    assert delete_conditional.json()["impacted_object_fields"] == [field_id]
+    assert delete_conditional.json()["impacted_object_field_ids"] == [field_id]
 
     requests.delete(f"{BASE_URL}/object_fields/{field_id}")
     requests.delete(f"{BASE_URL}/objects/{object_id}")
@@ -409,12 +409,12 @@ def test_delete_impacted_conditionals_for_conditional_tuples():
     object_id = create_object.json()["object_id"]
 
     create_field = requests.post(
-        f"{BASE_URL}/objects/{object_id}/fields",
+        f"{BASE_URL}/objects/{object_id}/object_fields",
         json={
-            "object_offset": 0,
-            "object_name": generate_unique_name("ImpactField"),
-            "object_type": "uint",
-            "object_size": 8,
+            "object_field_offset": 0,
+            "object_field_name": generate_unique_name("ImpactField"),
+            "object_field_type": "uint",
+            "object_field_size": 8,
         },
     )
     assert create_field.status_code == 201
@@ -432,11 +432,11 @@ def test_delete_impacted_conditionals_for_conditional_tuples():
         json={"indicator": "flag", "operator": "==", "value": 1},
     )
     assert create_tuple.status_code == 201
-    tuple_id = create_tuple.json()["tuple_id"]
+    tuple_id = create_tuple.json()["conditional_tuple_id"]
 
     delete_tuple = requests.delete(f"{BASE_URL}/conditional_tuples/{tuple_id}")
     assert delete_tuple.status_code == 200
-    assert delete_tuple.json()["impacted_conditionals"] == [conditional_id]
+    assert delete_tuple.json()["impacted_conditional_field_ids"] == [conditional_id]
 
     requests.delete(f"{BASE_URL}/conditional_fields/{conditional_id}")
     requests.delete(f"{BASE_URL}/object_fields/{field_id}")

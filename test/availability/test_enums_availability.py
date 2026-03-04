@@ -13,6 +13,6 @@ class TestEnumsAvailability:
         assert response.headers.get("Content-Type") == "application/json"
         data = response.json()
         assert isinstance(data, dict)
-        assert "number_of_enums" in data
+        assert "num_enums" in data
         assert "enums" in data
         assert isinstance(data["enums"], list)

@@ -13,7 +13,7 @@ class TestSwitchesAvailability:
         assert response.headers.get("Content-Type") == "application/json"
         data = response.json()
         assert isinstance(data, dict)
-        assert "number_of_switches" in data
+        assert "num_switches" in data
         assert "switches" in data
         assert isinstance(data["switches"], list)
 
@@ -24,9 +24,9 @@ class TestSwitchesAvailability:
         assert response.headers.get("Content-Type") == "application/json"
         data = response.json()
         assert isinstance(data, dict)
-        assert "number_of_switch_options" in data
-        assert "options" in data
-        assert isinstance(data["options"], list)
+        assert "num_switch_options" in data
+        assert "switch_options" in data
+        assert isinstance(data["switch_options"], list)
 
     def test_get_switch_actions(self):
         """Test GET /switch_actions endpoint availability"""
@@ -35,9 +35,9 @@ class TestSwitchesAvailability:
         assert response.headers.get("Content-Type") == "application/json"
         data = response.json()
         assert isinstance(data, dict)
-        assert "number_of_switch_action" in data
-        assert "switch_action" in data
-        assert isinstance(data["switch_action"], list)
+        assert "num_switch_actions" in data
+        assert "switch_actions" in data
+        assert isinstance(data["switch_actions"], list)
 
     def test_get_dependencies(self):
         """Test GET /dependencies endpoint availability"""
@@ -46,6 +46,6 @@ class TestSwitchesAvailability:
         assert response.headers.get("Content-Type") == "application/json"
         data = response.json()
         assert isinstance(data, dict)
-        assert "number_of_dependencies" in data
+        assert "num_dependencies" in data
         assert "dependencies" in data
         assert isinstance(data["dependencies"], list)

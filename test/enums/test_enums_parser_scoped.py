@@ -17,12 +17,12 @@ def test_parser_scoped_enums_roundtrip():
     list_response = requests.get(f"{BASE_URL}/parsers/{parser_name}/enums")
     assert list_response.status_code == 200
     payload = list_response.json()
-    assert payload["number_of_enums"] == 1
+    assert payload["num_enums"] == 1
     assert payload["enums"][0]["enum_id"] == enum_id
 
     delete_enum = requests.delete(f"{BASE_URL}/enums/{enum_id}")
     assert delete_enum.status_code == 200
-    assert parser_name in delete_enum.json()["impacted_parsers"]
+    assert parser_name in delete_enum.json()["impacted_parser_names"]
 
     delete_parser = requests.delete(f"{BASE_URL}/parsers/{parser_name}")
     assert delete_parser.status_code == 204
@@ -53,7 +53,7 @@ def test_parser_scoped_enum_association():
     list_response = requests.get(f"{BASE_URL}/parsers/{parser_name}/enums")
     assert list_response.status_code == 200
     payload = list_response.json()
-    assert payload["number_of_enums"] == 1
+    assert payload["num_enums"] == 1
     assert payload["enums"][0]["enum_id"] == enum_id
 
     disassociate = requests.delete(
@@ -64,7 +64,7 @@ def test_parser_scoped_enum_association():
 
     list_after = requests.get(f"{BASE_URL}/parsers/{parser_name}/enums")
     assert list_after.status_code == 200
-    assert list_after.json()["number_of_enums"] == 0
+    assert list_after.json()["num_enums"] == 0
 
     requests.delete(f"{BASE_URL}/enums/{enum_id}")
     requests.delete(f"{BASE_URL}/parsers/{parser_name}")

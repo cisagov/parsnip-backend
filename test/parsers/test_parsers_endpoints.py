@@ -4,6 +4,27 @@ from ..utils import BASE_URL, TestData, generate_unique_name
 
 
 class TestParsersEndpoints:
+    def test_create_parser_with_name_url_route(self):
+        parser_name = generate_unique_name("ParserByPath")
+
+        create_resp = requests.post(f"{BASE_URL}/parsers/{parser_name}", json={})
+        assert create_resp.status_code == 201
+        parser_id = create_resp.json()["parser_id"]
+
+        get_resp = requests.get(f"{BASE_URL}/parsers/{parser_name}")
+        assert get_resp.status_code == 200
+        assert get_resp.json()["parser_id"] == parser_id
+        assert get_resp.json()["parser_name"] == parser_name
+
+        mismatch_resp = requests.post(
+            f"{BASE_URL}/parsers/{parser_name}",
+            json={"parser_name": generate_unique_name("DifferentParser")},
+        )
+        assert mismatch_resp.status_code == 400
+
+        delete_resp = requests.delete(f"{BASE_URL}/parsers/{parser_name}")
+        assert delete_resp.status_code == 204
+
     def test_parser_crud_and_configuration_link(self):
         parser_name = generate_unique_name("TestParser")
 
@@ -16,9 +37,9 @@ class TestParsersEndpoints:
         list_resp = requests.get(f"{BASE_URL}/parsers")
         assert list_resp.status_code == 200
         payload = list_resp.json()
-        assert "number_of_parsers" in payload
-        assert "parsers_config" in payload
-        assert any(p["parser_name"] == parser_name for p in payload["parsers_config"])
+        assert "num_parsers" in payload
+        assert "parsers" in payload
+        assert any(p["parser_name"] == parser_name for p in payload["parsers"])
 
         # get parser
         get_resp = requests.get(f"{BASE_URL}/parsers/{parser_name}")

@@ -799,6 +799,30 @@ def maybe_json_body(response) -> Any | None:
         return None
 
 
+def normalize_sample_value(value: Any) -> Any:
+    if isinstance(value, dict):
+        normalized: dict[str, Any] = {}
+        for key, raw in value.items():
+            if key.endswith("_id") and isinstance(raw, int):
+                normalized[key] = 1
+                continue
+            if key.endswith("_ids") and isinstance(raw, list):
+                if not raw:
+                    normalized[key] = []
+                else:
+                    normalized[key] = [1]
+                continue
+            normalized[key] = normalize_sample_value(raw)
+        return normalized
+    if isinstance(value, list):
+        return [normalize_sample_value(item) for item in value]
+    if isinstance(value, str):
+        match = re.match(r"^(Scalar[A-Za-z0-9_]+?)_\d+$", value)
+        if match:
+            return match.group(1)
+    return value
+
+
 def sample_operation_responses(
     *,
     api_base_url: str,
@@ -854,7 +878,7 @@ def sample_operation_responses(
 
         sampled[(method, path)] = {
             status: {
-                "body": maybe_json_body(response),
+                "body": normalize_sample_value(maybe_json_body(response)),
             }
         }
         if index % 20 == 0:

@@ -156,6 +156,8 @@ def load_scalar_intro_markdown() -> str:
             "",
             "- Validate all prefilled Scalar operations:",
             "  - `./scripts/parsnip.sh docs-validate`",
+            "- Audit OpenAPI route/schema completeness:",
+            "  - `./scripts/parsnip.sh docs-audit`",
             "- Run full backend tests:",
             "  - `./scripts/parsnip.sh test`",
             "",
@@ -233,7 +235,7 @@ ERROR_RESPONSE_SCHEMA = {
         "error": {"type": "string"},
     },
     "required": ["error"],
-    "additionalProperties": True,
+    "additionalProperties": False,
 }
 
 
@@ -815,7 +817,11 @@ def normalize_sample_value(value: Any) -> Any:
             normalized[key] = normalize_sample_value(raw)
         return normalized
     if isinstance(value, list):
-        return [normalize_sample_value(item) for item in value]
+        if not value:
+            return []
+        # Keep examples compact and readable in Scalar. Large arrays slow down
+        # rendering and overwhelm users when a single representative item is enough.
+        return [normalize_sample_value(value[0])]
     if isinstance(value, str):
         match = re.match(r"^(Scalar[A-Za-z0-9_]+?)_\d+$", value)
         if match:

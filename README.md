@@ -27,6 +27,7 @@ This opens an interactive menu that lets you run backend, tests, demos, and docs
 ./scripts/parsnip.sh demo-markdown
 ./scripts/parsnip.sh docs
 ./scripts/parsnip.sh docs-validate
+./scripts/parsnip.sh docs-audit
 ./scripts/parsnip.sh docs-build
 ```
 
@@ -67,6 +68,12 @@ Validate all Scalar prefilled operations against a live API:
 
 Writes:
 - `docs/scalar-prefill-validation.md`
+
+Audit OpenAPI contract completeness against the Flask route map:
+
+```bash
+./scripts/parsnip.sh docs-audit
+```
 
 ## Testing and Demo Artifacts
 

@@ -46,10 +46,14 @@ then
     --examples-state "$EXAMPLE_STATE_FILE" \
     --sample-responses
 else
-  echo "[scalar-docs-build] API not reachable; generating without sampled responses."
-  PYTHONPATH=api "$VENV/bin/python" scripts/generate_openapi.py \
-    --output "$OPENAPI_FILE" \
-    --api-base-url "$API_BASE_URL"
+  if [ -f "$OPENAPI_FILE" ]; then
+    echo "[scalar-docs-build] API not reachable; reusing existing OpenAPI spec at $OPENAPI_FILE"
+  else
+    echo "[scalar-docs-build] API not reachable and no existing spec; generating fallback OpenAPI."
+    PYTHONPATH=api "$VENV/bin/python" scripts/generate_openapi.py \
+      --output "$OPENAPI_FILE" \
+      --api-base-url "$API_BASE_URL"
+  fi
 fi
 
 echo "[scalar-docs-build] Building static site -> $OUTPUT_DIR"

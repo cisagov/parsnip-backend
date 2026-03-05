@@ -80,6 +80,17 @@ Open:
 This command executes every discovered API operation using the same prefilled path/body defaults used by Scalar and writes a report to:
 - `docs/scalar-prefill-validation.md`
 
+## OpenAPI Consistency Audit
+
+```bash
+./scripts/parsnip.sh docs-audit
+```
+
+This checks:
+- every Flask route/method exists in `docs/openapi.json`
+- every operation includes `400/404/500` error schemas
+- every non-`204` success response includes schema + example
+
 ## Static Docs Build
 
 ```bash

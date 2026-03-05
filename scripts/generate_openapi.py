@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import re
 import sys
@@ -15,7 +16,6 @@ from typing import Any
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 API_DIR = ROOT_DIR / "api"
-DOCS_DIR = ROOT_DIR / "docs"
 
 if str(API_DIR) not in sys.path:
     sys.path.insert(0, str(API_DIR))
@@ -27,14 +27,7 @@ HTTP_METHOD_ORDER = ["get", "post", "put", "patch", "delete"]
 ROUTE_METHODS = {"GET", "POST", "PUT", "PATCH", "DELETE"}
 
 BodySpec = dict[str, Any]
-
-
-DOC_SECTIONS = [
-    ("Testing Workbench", DOCS_DIR / "demo-workbench.md"),
-    ("Testing Guide", DOCS_DIR / "testing.md"),
-    ("API Contract Notes", DOCS_DIR / "reference" / "api-reference.md"),
-    ("Request / Response Forms", DOCS_DIR / "reference" / "request-response-forms.md"),
-]
+SampledResponse = dict[str, Any]
 
 
 TAG_DESCRIPTIONS = {
@@ -140,45 +133,52 @@ def load_example_state(path: str | None) -> dict[str, Any]:
     return state
 
 
-def strip_title(markdown_text: str) -> str:
-    lines = markdown_text.splitlines()
-    if lines and lines[0].startswith("# "):
-        lines = lines[1:]
-    return "\n".join(lines).strip()
-
-
-def rewrite_md_links(markdown_text: str) -> str:
-    return re.sub(r"\[([^\]]+)\]\(([^)]+\.md)\)", r"\1", markdown_text)
-
-
 def load_scalar_intro_markdown() -> str:
-    intro_parts = [
-        "Parsnip Backend API documentation rendered directly in Scalar.",
-        "",
-        "- All routes are generated from live Flask blueprint registration.",
-        "- Write operations include prefilled request examples with required fields set.",
-        "- Values are seeded for docs mode to reduce manual setup for Try-It calls.",
-        "",
-        "## Embedded Documentation",
-    ]
-
-    for title, path in DOC_SECTIONS:
-        if not path.exists():
-            continue
-        content = strip_title(path.read_text(encoding="utf-8"))
-        content = rewrite_md_links(content)
-        intro_parts.extend(
-            [
-                f"<details><summary>{title}</summary>",
-                "",
-                content,
-                "",
-                "</details>",
-                "",
-            ]
-        )
-
-    return "\n".join(intro_parts).strip()
+    return "\n".join(
+        [
+            "Parsnip Backend API reference rendered directly in Scalar.",
+            "",
+            "- Use tag groups in the sidebar for all endpoints.",
+            "- All write endpoints include prefilled request examples.",
+            "- In docs mode, IDs and parser names are seeded automatically.",
+            "",
+            "<details><summary>Quick Start</summary>",
+            "",
+            "```bash",
+            "./scripts/parsnip.sh docs",
+            "```",
+            "",
+            "Opens Scalar docs at `http://127.0.0.1:8000/` with live API + seeded defaults.",
+            "",
+            "</details>",
+            "",
+            "<details><summary>Testing And Validation</summary>",
+            "",
+            "- Validate all prefilled Scalar operations:",
+            "  - `./scripts/parsnip.sh docs-validate`",
+            "- Run full backend tests:",
+            "  - `./scripts/parsnip.sh test`",
+            "",
+            "</details>",
+            "",
+            "<details><summary>Request And Response Conventions</summary>",
+            "",
+            "- Collection responses use `num_<resource_plural>` + `<resource_plural>`.",
+            "- Singular responses include `<resource>_id`.",
+            "- Association `PUT`/`DELETE` usually require an ID in body.",
+            "- `204` responses return no content.",
+            "",
+            "</details>",
+            "",
+            "<details><summary>Reference Notes</summary>",
+            "",
+            "- Route and schema reference is generated from Flask blueprint registration.",
+            "- Error responses follow `{ \"error\": \"...\" }`.",
+            "- Endpoint-specific success response schemas/examples are included below each operation.",
+            "",
+            "</details>",
+        ]
+    ).strip()
 
 
 def method_sort_key(method: str) -> int:
@@ -227,35 +227,92 @@ def summary_for_operation(method: str, path: str) -> str:
     return f"{method.upper()} {cleaned}"
 
 
-def response_block(method: str) -> dict[str, dict[str, Any]]:
-    object_schema = {"type": "object", "additionalProperties": True}
-    json_content = {"application/json": {"schema": object_schema}}
-    base = {
-        "400": {"description": "Invalid request", "content": json_content},
-        "404": {"description": "Resource not found", "content": json_content},
-        "500": {"description": "Server error", "content": json_content},
+ERROR_RESPONSE_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "error": {"type": "string"},
+    },
+    "required": ["error"],
+    "additionalProperties": True,
+}
+
+
+def json_content(schema: dict[str, Any], example: Any | None = None) -> dict[str, Any]:
+    content = {
+        "application/json": {
+            "schema": schema,
+        }
     }
+    if example is not None:
+        content["application/json"]["example"] = example
+    return content
+
+
+def default_success_statuses(method: str) -> list[str]:
     if method == "get":
-        return {"200": {"description": "Success", "content": json_content}, **base}
+        return ["200"]
     if method == "post":
-        return {
-            "201": {"description": "Created", "content": json_content},
-            "200": {"description": "Success", "content": json_content},
-            **base,
-        }
+        return ["201", "200"]
     if method in {"put", "patch"}:
-        return {
-            "200": {"description": "Updated", "content": json_content},
-            "204": {"description": "Updated (no content)"},
-            **base,
-        }
+        return ["200", "204"]
     if method == "delete":
+        return ["204", "200"]
+    return ["200"]
+
+
+def success_description(method: str, status: str) -> str:
+    if method == "post" and status == "201":
+        return "Created"
+    if method in {"put", "patch"} and status == "204":
+        return "Updated (no content)"
+    if method == "delete" and status == "204":
+        return "Deleted"
+    if method == "delete" and status == "200":
+        return "Deleted with JSON payload"
+    if status == "200":
+        return "Success"
+    return "Success"
+
+
+def default_success_schema(method: str, status: str) -> dict[str, Any] | None:
+    if status == "204":
+        return None
+    if method == "post" and status == "201":
         return {
-            "204": {"description": "Deleted"},
-            "200": {"description": "Deleted with JSON payload", "content": json_content},
-            **base,
+            "type": "object",
+            "additionalProperties": True,
         }
-    return {"200": {"description": "Success", "content": json_content}}
+    return {
+        "type": "object",
+        "additionalProperties": True,
+    }
+
+
+def response_block(method: str, sampled: SampledResponse | None = None) -> dict[str, dict[str, Any]]:
+    sampled = sampled or {}
+    responses: dict[str, dict[str, Any]] = {}
+    success_statuses = default_success_statuses(method)
+    if sampled:
+        success_statuses = sorted(sampled.keys(), key=lambda value: int(value))
+
+    for status in success_statuses:
+        entry: dict[str, Any] = {"description": success_description(method, status)}
+        sample_for_status = sampled.get(status)
+        if sample_for_status is not None:
+            if sample_for_status.get("body") is not None:
+                sample_body = sample_for_status["body"]
+                entry["content"] = json_content(infer_schema(sample_body), sample_body)
+        else:
+            schema = default_success_schema(method, status)
+            if schema is not None:
+                entry["content"] = json_content(schema)
+        responses[status] = entry
+
+    error_content = json_content(ERROR_RESPONSE_SCHEMA, {"error": "Human-readable message"})
+    responses["400"] = {"description": "Invalid request", "content": error_content}
+    responses["404"] = {"description": "Resource not found", "content": error_content}
+    responses["500"] = {"description": "Server error", "content": error_content}
+    return responses
 
 
 def infer_schema(value: Any) -> dict[str, Any]:
@@ -712,6 +769,100 @@ def body_spec_for(method: str, path: str, body_specs: dict[tuple[str, str], Body
     return None
 
 
+def path_with_examples(path: str, method: str, state: dict[str, Any]) -> str:
+    rendered = path
+    for match in re.finditer(r"\{([^}]+)\}", path):
+        name = match.group(1)
+        rendered = rendered.replace("{" + name + "}", str(path_param_example(name, path, method, state)))
+    return rendered
+
+
+def _load_seed_module():
+    seed_script = ROOT_DIR / "scripts" / "seed_scalar_examples.py"
+    spec = importlib.util.spec_from_file_location("seed_scalar_examples", seed_script)
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"Unable to load seed script: {seed_script}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def maybe_json_body(response) -> Any | None:
+    if response.status_code == 204:
+        return None
+    content_type = response.headers.get("Content-Type", "")
+    if "application/json" not in content_type.lower():
+        return None
+    try:
+        return response.json()
+    except ValueError:
+        return None
+
+
+def sample_operation_responses(
+    *,
+    api_base_url: str,
+    operations: list[tuple[str, str]],
+) -> dict[tuple[str, str], SampledResponse]:
+    try:
+        import requests
+    except Exception as exc:  # pragma: no cover - dependency import guard
+        raise RuntimeError("Sampling responses requires `requests` to be installed.") from exc
+
+    seed_module = _load_seed_module()
+    sampled: dict[tuple[str, str], SampledResponse] = {}
+
+    for index, (method, path) in enumerate(operations, start=1):
+        try:
+            state = seed_module.create_seed_state(api_base_url)
+        except Exception as exc:
+            print(
+                f"[openapi-sample] WARN seed failed for {method.upper()} {path}: {exc}",
+                file=sys.stderr,
+            )
+            continue
+        body_specs = build_body_specs(state)
+
+        request_path = path_with_examples(path, method, state)
+        body = None
+        if method in {"post", "put", "patch", "delete"}:
+            spec = body_spec_for(method, path, body_specs, state)
+            if spec is not None:
+                body = spec.get("example")
+
+        try:
+            response = requests.request(
+                method.upper(),
+                api_base_url.rstrip("/") + request_path,
+                json=body,
+                timeout=25,
+            )
+        except Exception as exc:
+            print(
+                f"[openapi-sample] WARN request failed for {method.upper()} {path}: {exc}",
+                file=sys.stderr,
+            )
+            continue
+
+        status = str(response.status_code)
+        if response.status_code < 200 or response.status_code >= 300:
+            print(
+                f"[openapi-sample] WARN {method.upper()} {path} -> {response.status_code}",
+                file=sys.stderr,
+            )
+            continue
+
+        sampled[(method, path)] = {
+            status: {
+                "body": maybe_json_body(response),
+            }
+        }
+        if index % 20 == 0:
+            print(f"[openapi-sample] sampled {index}/{len(operations)} operations", file=sys.stderr)
+
+    return sampled
+
+
 def operation_description(method: str, path: str) -> str:
     if method in {"post", "put", "delete"}:
         return (
@@ -721,7 +872,7 @@ def operation_description(method: str, path: str) -> str:
     return "Route discovered from Flask blueprint registration."
 
 
-def build_spec(api_base_url: str, example_state: dict[str, Any]) -> dict[str, Any]:
+def build_spec(api_base_url: str, example_state: dict[str, Any], *, sample_responses: bool = False) -> dict[str, Any]:
     body_specs = build_body_specs(example_state)
 
     paths: dict[str, dict[str, Any]] = {}
@@ -731,6 +882,22 @@ def build_spec(api_base_url: str, example_state: dict[str, Any]) -> dict[str, An
         [rule for rule in app.url_map.iter_rules() if rule.endpoint != "static"],
         key=lambda r: (r.rule, r.endpoint),
     )
+    operations: list[tuple[str, str]] = []
+    for rule in rules:
+        path, _ = normalize_path(rule.rule)
+        methods = sorted(
+            [method.lower() for method in rule.methods if method in ROUTE_METHODS],
+            key=method_sort_key,
+        )
+        for method in methods:
+            operations.append((method, path))
+
+    sampled_success: dict[tuple[str, str], SampledResponse] = {}
+    if sample_responses:
+        sampled_success = sample_operation_responses(
+            api_base_url=api_base_url,
+            operations=operations,
+        )
 
     for rule in rules:
         path, params = normalize_path(rule.rule)
@@ -760,7 +927,7 @@ def build_spec(api_base_url: str, example_state: dict[str, Any]) -> dict[str, An
                 "description": operation_description(method, path),
                 "operationId": f"{method}_{path.strip('/').replace('/', '_').replace('{', '').replace('}', '') or 'root'}",
                 "tags": [tag],
-                "responses": response_block(method),
+                "responses": response_block(method, sampled_success.get((method, path))),
             }
             if op_params:
                 operation["parameters"] = op_params
@@ -813,6 +980,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--output", default=str(ROOT_DIR / "docs" / "openapi.json"))
     parser.add_argument("--api-base-url", default="http://localhost:5000")
     parser.add_argument("--examples-state", default=None)
+    parser.add_argument(
+        "--sample-responses",
+        action="store_true",
+        help="Call each endpoint with prefilled examples to infer success response schemas/examples.",
+    )
     return parser.parse_args()
 
 
@@ -822,7 +994,11 @@ def main() -> int:
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
     state = load_example_state(args.examples_state)
-    spec = build_spec(api_base_url=args.api_base_url, example_state=state)
+    spec = build_spec(
+        api_base_url=args.api_base_url,
+        example_state=state,
+        sample_responses=args.sample_responses,
+    )
     output_path.write_text(json.dumps(spec, indent=2, sort_keys=False) + "\n", encoding="utf-8")
     print(f"Generated OpenAPI spec: {output_path}")
     return 0

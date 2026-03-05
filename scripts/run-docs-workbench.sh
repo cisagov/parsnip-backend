@@ -89,7 +89,8 @@ echo "[scalar-docs] Generating OpenAPI spec: ${OPENAPI_FILE}"
 PYTHONPATH=api "$VENV/bin/python" scripts/generate_openapi.py \
   --output "$OPENAPI_FILE" \
   --api-base-url "$API_BASE_URL" \
-  --examples-state "$EXAMPLE_STATE_FILE"
+  --examples-state "$EXAMPLE_STATE_FILE" \
+  --sample-responses
 
 echo "[scalar-docs] Ready"
 echo "  Docs (Scalar):   http://${DOCS_HOST}:${DOCS_PORT}/"

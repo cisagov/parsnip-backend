@@ -3,7 +3,7 @@
   "info": {
     "title": "Parsnip Backend API",
     "version": "2026.03",
-    "description": "Parsnip Backend API reference rendered directly in Scalar.\n\n- Use tag groups in the sidebar for all endpoints.\n- All write endpoints include prefilled request examples.\n- In docs mode, IDs and parser names are seeded automatically.\n\n<details><summary>Quick Start</summary>\n\n```bash\n./scripts/parsnip.sh docs\n```\n\nOpens Scalar docs at `http://127.0.0.1:8000/` with live API + seeded defaults.\n\n</details>\n\n<details><summary>Testing And Validation</summary>\n\n- Validate all prefilled Scalar operations:\n  - `./scripts/parsnip.sh docs-validate`\n- Audit OpenAPI route/schema completeness:\n  - `./scripts/parsnip.sh docs-audit`\n- Run full backend tests:\n  - `./scripts/parsnip.sh test`\n\n</details>\n\n<details><summary>Request And Response Conventions</summary>\n\n- Collection responses use `num_<resource_plural>` + `<resource_plural>`.\n- Singular responses include `<resource>_id`.\n- Association `PUT`/`DELETE` usually require an ID in body.\n- `204` responses return no content.\n\n</details>\n\n<details><summary>Reference Notes</summary>\n\n- Route and schema reference is generated from Flask blueprint registration.\n- Error responses follow `{ \"error\": \"...\" }`.\n- Endpoint-specific success response schemas/examples are included below each operation.\n\n</details>",
+    "description": "Parsnip Backend API reference rendered directly in Scalar.\n\n- Use tag groups in the sidebar for all endpoints.\n- All write endpoints include prefilled request examples.\n- In docs mode, IDs and parser names are seeded automatically.\n\n<details><summary>Quick Start</summary>\n\n```bash\n./scripts/parsnip.sh docs\n```\n\nOpens Scalar docs at `http://127.0.0.1:8000/` with live API + seeded defaults.\n\n</details>\n\n<details><summary>API Structure At A Glance</summary>\n\n- **Parser** is the top-level aggregate keyed by `parser_name`.\n- A parser can own one **Configuration** (`/parsers/{parser_name}/configuration`).\n- Parser-scoped core resources:\n  - **Enums** (and nested **Enum Values**)\n  - **Bitfields** (and nested **Bitfield Fields**)\n  - **Objects** (and nested **Object Fields**)\n  - **Switches** (and nested **Switch Options** / **Switch Actions**)\n- **Object Fields** can own:\n  - **Inputs**\n  - **Conditional Fields** (and nested **Conditional Tuples**)\n  - **Until Conditionals**\n- **Dependencies** can attach to either **Objects** or **Switches**.\n- Configuration-scoped resources:\n  - **Port Tuples**, **Scopes**, **User Types**, **Copyright Entries**\n\n</details>\n\n<details><summary>Testing And Validation</summary>\n\n- Validate all prefilled Scalar operations:\n  - `./scripts/parsnip.sh docs-validate`\n- Audit OpenAPI route/schema completeness:\n  - `./scripts/parsnip.sh docs-audit`\n- Run full backend tests:\n  - `./scripts/parsnip.sh test`\n\n</details>\n\n<details><summary>Request And Response Conventions</summary>\n\n- Collection responses use `num_<resource_plural>` + `<resource_plural>`.\n- Singular responses include `<resource>_id`.\n- Association `PUT`/`DELETE` usually require an ID in body.\n- `204` responses return no content.\n\n</details>\n\n<details><summary>Reference Notes</summary>\n\n- Route and schema reference is generated from Flask blueprint registration.\n- Error responses follow `{ \"error\": \"...\" }`.\n- Endpoint-specific success response schemas/examples are included below each operation.\n\n</details>",
     "contact": {
       "name": "Parsnip Backend"
     },
@@ -14,8 +14,12 @@
   },
   "servers": [
     {
-      "url": "http://localhost:5000",
+      "url": "http://127.0.0.1:5000",
       "description": "Configured API base URL"
+    },
+    {
+      "url": "http://localhost:5000",
+      "description": "Default local development API"
     }
   ],
   "tags": [
@@ -183,7 +187,11 @@
                       }
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "message",
+                    "try"
+                  ]
                 },
                 "example": {
                   "message": "Parsnip Parser Backend API",
@@ -283,7 +291,10 @@
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "bitfield_field_id"
+                  ]
                 },
                 "example": {
                   "bitfield_field_id": 1
@@ -368,13 +379,28 @@
                   "bitfield_field_name": {
                     "type": "string"
                   },
+                  "bitfield_field_description": {
+                    "type": "string"
+                  },
+                  "bitfield_field_note": {
+                    "type": "string"
+                  },
                   "bitfield_field_type": {
+                    "type": "string"
+                  },
+                  "bitfield_field_reference_type": {
                     "type": "string"
                   },
                   "bitfield_field_starting_bit": {
                     "type": "integer"
                   },
                   "bitfield_field_ending_bit": {
+                    "type": "integer"
+                  },
+                  "field_scope": {
+                    "type": "string"
+                  },
+                  "bitfield_id": {
                     "type": "integer"
                   }
                 },
@@ -387,9 +413,14 @@
               },
               "example": {
                 "bitfield_field_name": "ACK",
+                "bitfield_field_description": "Ack bit",
+                "bitfield_field_note": "Set when ACK is present",
                 "bitfield_field_type": "uint",
+                "bitfield_field_reference_type": "enum_ref",
                 "bitfield_field_starting_bit": 0,
-                "bitfield_field_ending_bit": 0
+                "bitfield_field_ending_bit": 0,
+                "field_scope": "global",
+                "bitfield_id": 179
               }
             }
           }
@@ -440,29 +471,43 @@
                             "type": "string"
                           }
                         },
-                        "additionalProperties": false
+                        "additionalProperties": false,
+                        "required": [
+                          "bitfield_field_description",
+                          "bitfield_field_ending_bit",
+                          "bitfield_field_id",
+                          "bitfield_field_name",
+                          "bitfield_field_note",
+                          "bitfield_field_reference_type",
+                          "bitfield_field_starting_bit",
+                          "bitfield_field_type"
+                        ]
                       }
                     },
                     "num_bitfield_fields": {
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "bitfield_fields",
+                    "num_bitfield_fields"
+                  ]
                 },
                 "example": {
                   "bitfield_fields": [
                     {
-                      "bitfield_field_description": null,
+                      "bitfield_field_description": "Bitfield field description",
                       "bitfield_field_ending_bit": 0,
                       "bitfield_field_id": 1,
                       "bitfield_field_name": "ScalarBitfieldField",
-                      "bitfield_field_note": null,
-                      "bitfield_field_reference_type": null,
+                      "bitfield_field_note": "Bitfield field note",
+                      "bitfield_field_reference_type": "enum_ref",
                       "bitfield_field_starting_bit": 0,
                       "bitfield_field_type": "uint"
                     }
                   ],
-                  "num_bitfield_fields": 4
+                  "num_bitfield_fields": 180
                 }
               }
             }
@@ -559,7 +604,10 @@
                       }
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "impacted_bitfield_ids"
+                  ]
                 },
                 "example": {
                   "impacted_bitfield_ids": [
@@ -644,7 +692,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ]
       },
@@ -688,15 +736,25 @@
                       "type": "string"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "bitfield_field_description",
+                    "bitfield_field_ending_bit",
+                    "bitfield_field_id",
+                    "bitfield_field_name",
+                    "bitfield_field_note",
+                    "bitfield_field_reference_type",
+                    "bitfield_field_starting_bit",
+                    "bitfield_field_type"
+                  ]
                 },
                 "example": {
-                  "bitfield_field_description": null,
+                  "bitfield_field_description": "Bitfield field description",
                   "bitfield_field_ending_bit": 0,
                   "bitfield_field_id": 1,
                   "bitfield_field_name": "ScalarBitfieldField",
-                  "bitfield_field_note": null,
-                  "bitfield_field_reference_type": null,
+                  "bitfield_field_note": "Bitfield field note",
+                  "bitfield_field_reference_type": "enum_ref",
                   "bitfield_field_starting_bit": 0,
                   "bitfield_field_type": "uint"
                 }
@@ -778,7 +836,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ]
       },
@@ -868,7 +926,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ],
         "requestBody": {
@@ -881,7 +939,16 @@
                   "bitfield_field_name": {
                     "type": "string"
                   },
+                  "bitfield_field_description": {
+                    "type": "string"
+                  },
+                  "bitfield_field_note": {
+                    "type": "string"
+                  },
                   "bitfield_field_type": {
+                    "type": "string"
+                  },
+                  "bitfield_field_reference_type": {
                     "type": "string"
                   },
                   "bitfield_field_starting_bit": {
@@ -889,6 +956,9 @@
                   },
                   "bitfield_field_ending_bit": {
                     "type": "integer"
+                  },
+                  "field_scope": {
+                    "type": "string"
                   }
                 },
                 "additionalProperties": false,
@@ -900,9 +970,13 @@
               },
               "example": {
                 "bitfield_field_name": "ACK_UPDATED",
+                "bitfield_field_description": "Updated Ack bit",
+                "bitfield_field_note": "Updated note",
                 "bitfield_field_type": "uint",
+                "bitfield_field_reference_type": "enum_ref_updated",
                 "bitfield_field_starting_bit": 0,
-                "bitfield_field_ending_bit": 1
+                "bitfield_field_ending_bit": 1,
+                "field_scope": "packet"
               }
             }
           }
@@ -929,7 +1003,10 @@
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "bitfield_id"
+                  ]
                 },
                 "example": {
                   "bitfield_id": 1
@@ -1014,8 +1091,23 @@
                   "bitfield_name": {
                     "type": "string"
                   },
+                  "bitfield_reference": {
+                    "type": "string"
+                  },
+                  "bitfield_note": {
+                    "type": "string"
+                  },
                   "bitfield_size": {
                     "type": "integer"
+                  },
+                  "bitfield_endianness": {
+                    "type": "string"
+                  },
+                  "bitfield_field_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
                   }
                 },
                 "additionalProperties": false,
@@ -1025,8 +1117,14 @@
                 ]
               },
               "example": {
-                "bitfield_name": "ScalarTryBitfield_1772737576",
-                "bitfield_size": 32
+                "bitfield_name": "ScalarTryBitfield_1772753177",
+                "bitfield_reference": "BitfieldRef",
+                "bitfield_note": "Bitfield notes",
+                "bitfield_size": 32,
+                "bitfield_endianness": "big",
+                "bitfield_field_ids": [
+                  179
+                ]
               }
             }
           }
@@ -1077,30 +1175,43 @@
                             "type": "integer"
                           }
                         },
-                        "additionalProperties": false
+                        "additionalProperties": false,
+                        "required": [
+                          "bitfield_endianness",
+                          "bitfield_field_ids",
+                          "bitfield_id",
+                          "bitfield_name",
+                          "bitfield_note",
+                          "bitfield_reference",
+                          "bitfield_size"
+                        ]
                       }
                     },
                     "num_bitfields": {
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "bitfields",
+                    "num_bitfields"
+                  ]
                 },
                 "example": {
                   "bitfields": [
                     {
-                      "bitfield_endianness": null,
+                      "bitfield_endianness": "big",
                       "bitfield_field_ids": [
                         1
                       ],
                       "bitfield_id": 1,
                       "bitfield_name": "ScalarBitfield",
-                      "bitfield_note": null,
-                      "bitfield_reference": null,
+                      "bitfield_note": "Bitfield notes",
+                      "bitfield_reference": "BitfieldRef",
                       "bitfield_size": 32
                     }
                   ],
-                  "num_bitfields": 9
+                  "num_bitfields": 186
                 }
               }
             }
@@ -1197,7 +1308,10 @@
                       }
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "impacted_parser_names"
+                  ]
                 },
                 "example": {
                   "impacted_parser_names": [
@@ -1282,7 +1396,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ]
       },
@@ -1326,17 +1440,26 @@
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "bitfield_endianness",
+                    "bitfield_field_ids",
+                    "bitfield_id",
+                    "bitfield_name",
+                    "bitfield_note",
+                    "bitfield_reference",
+                    "bitfield_size"
+                  ]
                 },
                 "example": {
-                  "bitfield_endianness": null,
+                  "bitfield_endianness": "big",
                   "bitfield_field_ids": [
                     1
                   ],
                   "bitfield_id": 1,
                   "bitfield_name": "ScalarBitfield",
-                  "bitfield_note": null,
-                  "bitfield_reference": null,
+                  "bitfield_note": "Bitfield notes",
+                  "bitfield_reference": "BitfieldRef",
                   "bitfield_size": 32
                 }
               }
@@ -1417,7 +1540,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ]
       },
@@ -1507,7 +1630,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ],
         "requestBody": {
@@ -1520,8 +1643,23 @@
                   "bitfield_name": {
                     "type": "string"
                   },
+                  "bitfield_reference": {
+                    "type": "string"
+                  },
+                  "bitfield_note": {
+                    "type": "string"
+                  },
                   "bitfield_size": {
                     "type": "integer"
+                  },
+                  "bitfield_endianness": {
+                    "type": "string"
+                  },
+                  "bitfield_field_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
                   }
                 },
                 "additionalProperties": false,
@@ -1532,7 +1670,13 @@
               },
               "example": {
                 "bitfield_name": "ScalarBitfieldUpdated",
-                "bitfield_size": 32
+                "bitfield_reference": "BitfieldRefUpdated",
+                "bitfield_note": "Updated bitfield notes",
+                "bitfield_size": 32,
+                "bitfield_endianness": "little",
+                "bitfield_field_ids": [
+                  179
+                ]
               }
             }
           }
@@ -1559,7 +1703,10 @@
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "bitfield_field_id"
+                  ]
                 },
                 "example": {
                   "bitfield_field_id": 1
@@ -1642,7 +1789,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ],
         "requestBody": {
@@ -1655,7 +1802,16 @@
                   "bitfield_field_name": {
                     "type": "string"
                   },
+                  "bitfield_field_description": {
+                    "type": "string"
+                  },
+                  "bitfield_field_note": {
+                    "type": "string"
+                  },
                   "bitfield_field_type": {
+                    "type": "string"
+                  },
+                  "bitfield_field_reference_type": {
                     "type": "string"
                   },
                   "bitfield_field_starting_bit": {
@@ -1663,6 +1819,9 @@
                   },
                   "bitfield_field_ending_bit": {
                     "type": "integer"
+                  },
+                  "field_scope": {
+                    "type": "string"
                   }
                 },
                 "additionalProperties": false,
@@ -1674,9 +1833,13 @@
               },
               "example": {
                 "bitfield_field_name": "SCOPED_FLAG",
+                "bitfield_field_description": "Ack bit",
+                "bitfield_field_note": "Set when ACK is present",
                 "bitfield_field_type": "uint",
+                "bitfield_field_reference_type": "enum_ref",
                 "bitfield_field_starting_bit": 0,
-                "bitfield_field_ending_bit": 0
+                "bitfield_field_ending_bit": 0,
+                "field_scope": "global"
               }
             }
           }
@@ -1768,7 +1931,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ],
         "requestBody": {
@@ -1788,7 +1951,7 @@
                 ]
               },
               "example": {
-                "bitfield_field_id": 1
+                "bitfield_field_id": 179
               }
             }
           }
@@ -1880,7 +2043,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ],
         "requestBody": {
@@ -1900,7 +2063,7 @@
                 ]
               },
               "example": {
-                "bitfield_field_id": 1
+                "bitfield_field_id": 179
               }
             }
           }
@@ -1951,24 +2114,38 @@
                             "type": "string"
                           }
                         },
-                        "additionalProperties": false
+                        "additionalProperties": false,
+                        "required": [
+                          "bitfield_field_description",
+                          "bitfield_field_ending_bit",
+                          "bitfield_field_id",
+                          "bitfield_field_name",
+                          "bitfield_field_note",
+                          "bitfield_field_reference_type",
+                          "bitfield_field_starting_bit",
+                          "bitfield_field_type"
+                        ]
                       }
                     },
                     "num_bitfield_fields": {
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "bitfield_fields",
+                    "num_bitfield_fields"
+                  ]
                 },
                 "example": {
                   "bitfield_fields": [
                     {
-                      "bitfield_field_description": null,
+                      "bitfield_field_description": "Bitfield field description",
                       "bitfield_field_ending_bit": 0,
                       "bitfield_field_id": 1,
                       "bitfield_field_name": "ScalarBitfieldField",
-                      "bitfield_field_note": null,
-                      "bitfield_field_reference_type": null,
+                      "bitfield_field_note": "Bitfield field note",
+                      "bitfield_field_reference_type": "enum_ref",
                       "bitfield_field_starting_bit": 0,
                       "bitfield_field_type": "uint"
                     }
@@ -2053,7 +2230,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ]
       }
@@ -2078,7 +2255,10 @@
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "conditional_field_id"
+                  ]
                 },
                 "example": {
                   "conditional_field_id": 1
@@ -2165,6 +2345,15 @@
                   },
                   "conditional_or": {
                     "type": "boolean"
+                  },
+                  "conditional_tuple_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "object_field_id": {
+                    "type": "integer"
                   }
                 },
                 "additionalProperties": false,
@@ -2175,7 +2364,11 @@
               },
               "example": {
                 "conditional_and": true,
-                "conditional_or": false
+                "conditional_or": false,
+                "conditional_tuple_ids": [
+                  179
+                ],
+                "object_field_id": 179
               }
             }
           }
@@ -2217,14 +2410,24 @@
                             }
                           }
                         },
-                        "additionalProperties": false
+                        "additionalProperties": false,
+                        "required": [
+                          "conditional_and",
+                          "conditional_field_id",
+                          "conditional_or",
+                          "conditional_tuple_ids"
+                        ]
                       }
                     },
                     "num_conditional_fields": {
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "conditional_fields",
+                    "num_conditional_fields"
+                  ]
                 },
                 "example": {
                   "conditional_fields": [
@@ -2237,7 +2440,7 @@
                       ]
                     }
                   ],
-                  "num_conditional_fields": 18
+                  "num_conditional_fields": 196
                 }
               }
             }
@@ -2334,7 +2537,10 @@
                       }
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "impacted_object_field_ids"
+                  ]
                 },
                 "example": {
                   "impacted_object_field_ids": [
@@ -2419,7 +2625,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ]
       },
@@ -2454,7 +2660,13 @@
                       }
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "conditional_and",
+                    "conditional_field_id",
+                    "conditional_or",
+                    "conditional_tuple_ids"
+                  ]
                 },
                 "example": {
                   "conditional_and": true,
@@ -2542,7 +2754,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ]
       },
@@ -2632,7 +2844,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ],
         "requestBody": {
@@ -2644,13 +2856,26 @@
                 "properties": {
                   "conditional_and": {
                     "type": "boolean"
+                  },
+                  "conditional_or": {
+                    "type": "boolean"
+                  },
+                  "conditional_tuple_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
                   }
                 },
                 "additionalProperties": false,
                 "required": []
               },
               "example": {
-                "conditional_and": false
+                "conditional_and": false,
+                "conditional_or": true,
+                "conditional_tuple_ids": [
+                  179
+                ]
               }
             }
           }
@@ -2677,7 +2902,10 @@
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "conditional_tuple_id"
+                  ]
                 },
                 "example": {
                   "conditional_tuple_id": 1
@@ -2760,7 +2988,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ],
         "requestBody": {
@@ -2882,7 +3110,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ],
         "requestBody": {
@@ -2902,7 +3130,7 @@
                 ]
               },
               "example": {
-                "conditional_tuple_id": 1
+                "conditional_tuple_id": 179
               }
             }
           }
@@ -2994,7 +3222,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ],
         "requestBody": {
@@ -3014,7 +3242,7 @@
                 ]
               },
               "example": {
-                "conditional_tuple_id": 1
+                "conditional_tuple_id": 179
               }
             }
           }
@@ -3053,14 +3281,24 @@
                             "type": "integer"
                           }
                         },
-                        "additionalProperties": false
+                        "additionalProperties": false,
+                        "required": [
+                          "conditional_tuple_id",
+                          "indicator",
+                          "operator",
+                          "value"
+                        ]
                       }
                     },
                     "num_conditional_tuples": {
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "conditional_tuples",
+                    "num_conditional_tuples"
+                  ]
                 },
                 "example": {
                   "conditional_tuples": [
@@ -3151,7 +3389,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ]
       }
@@ -3176,7 +3414,10 @@
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "conditional_tuple_id"
+                  ]
                 },
                 "example": {
                   "conditional_tuple_id": 1
@@ -3266,6 +3507,9 @@
                   },
                   "value": {
                     "type": "integer"
+                  },
+                  "conditional_field_id": {
+                    "type": "integer"
                   }
                 },
                 "additionalProperties": false,
@@ -3278,7 +3522,8 @@
               "example": {
                 "indicator": "flag",
                 "operator": "==",
-                "value": 1
+                "value": 1,
+                "conditional_field_id": 179
               }
             }
           }
@@ -3317,14 +3562,24 @@
                             "type": "integer"
                           }
                         },
-                        "additionalProperties": false
+                        "additionalProperties": false,
+                        "required": [
+                          "conditional_tuple_id",
+                          "indicator",
+                          "operator",
+                          "value"
+                        ]
                       }
                     },
                     "num_conditional_tuples": {
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "conditional_tuples",
+                    "num_conditional_tuples"
+                  ]
                 },
                 "example": {
                   "conditional_tuples": [
@@ -3335,7 +3590,7 @@
                       "value": 1
                     }
                   ],
-                  "num_conditional_tuples": 28
+                  "num_conditional_tuples": 206
                 }
               }
             }
@@ -3432,7 +3687,10 @@
                       }
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "impacted_conditional_field_ids"
+                  ]
                 },
                 "example": {
                   "impacted_conditional_field_ids": [
@@ -3517,7 +3775,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ]
       },
@@ -3549,7 +3807,13 @@
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "conditional_tuple_id",
+                    "indicator",
+                    "operator",
+                    "value"
+                  ]
                 },
                 "example": {
                   "conditional_tuple_id": 1,
@@ -3635,7 +3899,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ]
       },
@@ -3725,7 +3989,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ],
         "requestBody": {
@@ -3735,6 +3999,12 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "indicator": {
+                    "type": "string"
+                  },
+                  "operator": {
+                    "type": "string"
+                  },
                   "value": {
                     "type": "integer"
                   }
@@ -3743,6 +4013,8 @@
                 "required": []
               },
               "example": {
+                "indicator": "flag_updated",
+                "operator": "!=",
                 "value": 2
               }
             }
@@ -3770,7 +4042,10 @@
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "copyright_id"
+                  ]
                 },
                 "example": {
                   "copyright_id": 1
@@ -3853,7 +4128,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 178
           }
         ],
         "requestBody": {
@@ -3975,7 +4250,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 178
           }
         ],
         "requestBody": {
@@ -3995,7 +4270,7 @@
                 ]
               },
               "example": {
-                "copyright_id": 1
+                "copyright_id": 179
               }
             }
           }
@@ -4087,7 +4362,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 178
           }
         ],
         "requestBody": {
@@ -4107,7 +4382,7 @@
                 ]
               },
               "example": {
-                "copyright_id": 1
+                "copyright_id": 179
               }
             }
           }
@@ -4146,14 +4421,24 @@
                             "type": "string"
                           }
                         },
-                        "additionalProperties": false
+                        "additionalProperties": false,
+                        "required": [
+                          "copyright_contact_email",
+                          "copyright_holder_name",
+                          "copyright_id",
+                          "license"
+                        ]
                       }
                     },
                     "num_copyright_entries": {
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "copyright_entries",
+                    "num_copyright_entries"
+                  ]
                 },
                 "example": {
                   "copyright_entries": [
@@ -4244,7 +4529,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 178
           }
         ]
       }
@@ -4269,7 +4554,10 @@
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "port_tuple_id"
+                  ]
                 },
                 "example": {
                   "port_tuple_id": 1
@@ -4352,7 +4640,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 178
           }
         ],
         "requestBody": {
@@ -4469,7 +4757,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 178
           }
         ],
         "requestBody": {
@@ -4489,7 +4777,7 @@
                 ]
               },
               "example": {
-                "port_tuple_id": 1
+                "port_tuple_id": 179
               }
             }
           }
@@ -4581,7 +4869,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 178
           }
         ],
         "requestBody": {
@@ -4601,7 +4889,7 @@
                 ]
               },
               "example": {
-                "port_tuple_id": 1
+                "port_tuple_id": 179
               }
             }
           }
@@ -4640,11 +4928,20 @@
                             "type": "string"
                           }
                         },
-                        "additionalProperties": false
+                        "additionalProperties": false,
+                        "required": [
+                          "number",
+                          "port_tuple_id",
+                          "tcp_or_udp"
+                        ]
                       }
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "num_port_tuples",
+                    "port_tuples"
+                  ]
                 },
                 "example": {
                   "num_port_tuples": 1,
@@ -4734,7 +5031,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 178
           }
         ]
       }
@@ -4759,7 +5056,10 @@
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "scope_id"
+                  ]
                 },
                 "example": {
                   "scope_id": 1
@@ -4842,7 +5142,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 178
           }
         ],
         "requestBody": {
@@ -4954,7 +5254,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 178
           }
         ],
         "requestBody": {
@@ -4974,7 +5274,7 @@
                 ]
               },
               "example": {
-                "scope_id": 1
+                "scope_id": 179
               }
             }
           }
@@ -5066,7 +5366,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 178
           }
         ],
         "requestBody": {
@@ -5086,7 +5386,7 @@
                 ]
               },
               "example": {
-                "scope_id": 1
+                "scope_id": 179
               }
             }
           }
@@ -5122,17 +5422,25 @@
                             "type": "integer"
                           }
                         },
-                        "additionalProperties": false
+                        "additionalProperties": false,
+                        "required": [
+                          "name",
+                          "scope_id"
+                        ]
                       }
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "num_scopes",
+                    "scopes"
+                  ]
                 },
                 "example": {
                   "num_scopes": 1,
                   "scopes": [
                     {
-                      "name": "scalar_scope_1772737583579",
+                      "name": "scalar_scope_1772753184679",
                       "scope_id": 1
                     }
                   ]
@@ -5215,7 +5523,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 178
           }
         ]
       }
@@ -5240,7 +5548,10 @@
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "user_type_id"
+                  ]
                 },
                 "example": {
                   "user_type_id": 1
@@ -5323,7 +5634,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 178
           }
         ],
         "requestBody": {
@@ -5443,7 +5754,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 178
           }
         ],
         "requestBody": {
@@ -5463,7 +5774,7 @@
                 ]
               },
               "example": {
-                "user_type_id": 1
+                "user_type_id": 179
               }
             }
           }
@@ -5555,7 +5866,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 178
           }
         ],
         "requestBody": {
@@ -5575,7 +5886,7 @@
                 ]
               },
               "example": {
-                "user_type_id": 1
+                "user_type_id": 179
               }
             }
           }
@@ -5617,11 +5928,21 @@
                             "type": "integer"
                           }
                         },
-                        "additionalProperties": false
+                        "additionalProperties": false,
+                        "required": [
+                          "function_name",
+                          "return_type",
+                          "type_name",
+                          "user_type_id"
+                        ]
                       }
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "num_user_types",
+                    "user_types"
+                  ]
                 },
                 "example": {
                   "num_user_types": 1,
@@ -5629,7 +5950,7 @@
                     {
                       "function_name": "to_uint",
                       "return_type": "uint",
-                      "type_name": "scalar_user_type_1772737584262",
+                      "type_name": "scalar_user_type_1772753185305",
                       "user_type_id": 1
                     }
                   ]
@@ -5712,7 +6033,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 178
           }
         ]
       }
@@ -5737,7 +6058,10 @@
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "copyright_id"
+                  ]
                 },
                 "example": {
                   "copyright_id": 1
@@ -5827,6 +6151,9 @@
                   },
                   "license": {
                     "type": "string"
+                  },
+                  "configuration_id": {
+                    "type": "integer"
                   }
                 },
                 "additionalProperties": false,
@@ -5839,7 +6166,8 @@
               "example": {
                 "copyright_holder_name": "Parsnip",
                 "copyright_contact_email": "parsnip@example.com",
-                "license": "Apache-2.0"
+                "license": "Apache-2.0",
+                "configuration_id": 178
               }
             }
           }
@@ -5878,14 +6206,24 @@
                             "type": "string"
                           }
                         },
-                        "additionalProperties": false
+                        "additionalProperties": false,
+                        "required": [
+                          "copyright_contact_email",
+                          "copyright_holder_name",
+                          "copyright_id",
+                          "license"
+                        ]
                       }
                     },
                     "num_copyright_entries": {
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "copyright_entries",
+                    "num_copyright_entries"
+                  ]
                 },
                 "example": {
                   "copyright_entries": [
@@ -5896,7 +6234,7 @@
                       "license": "Apache-2.0"
                     }
                   ],
-                  "num_copyright_entries": 49
+                  "num_copyright_entries": 226
                 }
               }
             }
@@ -5993,7 +6331,10 @@
                       }
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "impacted_parser_names"
+                  ]
                 },
                 "example": {
                   "impacted_parser_names": [
@@ -6078,7 +6419,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ]
       },
@@ -6110,7 +6451,13 @@
                       "type": "string"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "copyright_contact_email",
+                    "copyright_holder_name",
+                    "copyright_id",
+                    "license"
+                  ]
                 },
                 "example": {
                   "copyright_contact_email": "parsnip@example.com",
@@ -6196,7 +6543,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ]
       },
@@ -6286,7 +6633,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ],
         "requestBody": {
@@ -6343,7 +6690,10 @@
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "dependency_id"
+                  ]
                 },
                 "example": {
                   "dependency_id": 1
@@ -6433,6 +6783,27 @@
                   },
                   "size": {
                     "type": "integer"
+                  },
+                  "reference_type": {
+                    "type": "string"
+                  },
+                  "scope": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "notes": {
+                    "type": "string"
+                  },
+                  "endianness": {
+                    "type": "string"
+                  },
+                  "switch_id": {
+                    "type": "integer"
+                  },
+                  "object_id": {
+                    "type": "integer"
                   }
                 },
                 "additionalProperties": false,
@@ -6442,9 +6813,16 @@
                 ]
               },
               "example": {
-                "name": "ScalarTryDependency_1772737576",
+                "name": "ScalarTryDependency_1772753177",
                 "type": "uint",
-                "size": 8
+                "size": 8,
+                "reference_type": "enum_ref",
+                "scope": "global",
+                "description": "Dependency description",
+                "notes": "Dependency notes",
+                "endianness": "big",
+                "switch_id": 179,
+                "object_id": 179
               }
             }
           }
@@ -6498,30 +6876,45 @@
                             "type": "string"
                           }
                         },
-                        "additionalProperties": false
+                        "additionalProperties": false,
+                        "required": [
+                          "dependency_id",
+                          "description",
+                          "endianness",
+                          "name",
+                          "notes",
+                          "reference_type",
+                          "scope",
+                          "size",
+                          "type"
+                        ]
                       }
                     },
                     "num_dependencies": {
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "dependencies",
+                    "num_dependencies"
+                  ]
                 },
                 "example": {
                   "dependencies": [
                     {
                       "dependency_id": 1,
-                      "description": null,
-                      "endianness": null,
-                      "name": "scalar_dep_1772737576763",
-                      "notes": null,
-                      "reference_type": null,
-                      "scope": null,
+                      "description": "Dependency description",
+                      "endianness": "big",
+                      "name": "scalar_dep_1772753100098",
+                      "notes": "Dependency notes",
+                      "reference_type": "enum_ref",
+                      "scope": "global",
                       "size": 8,
                       "type": "uint"
                     }
                   ],
-                  "num_dependencies": 53
+                  "num_dependencies": 228
                 }
               }
             }
@@ -6624,7 +7017,11 @@
                       }
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "impacted_object_ids",
+                    "impacted_switch_ids"
+                  ]
                 },
                 "example": {
                   "impacted_object_ids": [
@@ -6712,7 +7109,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 178
           }
         ]
       },
@@ -6759,16 +7156,27 @@
                       "type": "string"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "dependency_id",
+                    "description",
+                    "endianness",
+                    "name",
+                    "notes",
+                    "reference_type",
+                    "scope",
+                    "size",
+                    "type"
+                  ]
                 },
                 "example": {
                   "dependency_id": 1,
-                  "description": null,
-                  "endianness": null,
-                  "name": "scalar_dep_1772737585785",
-                  "notes": null,
-                  "reference_type": null,
-                  "scope": null,
+                  "description": "Dependency description",
+                  "endianness": "big",
+                  "name": "scalar_dep_1772753186716",
+                  "notes": "Dependency notes",
+                  "reference_type": "enum_ref",
+                  "scope": "global",
                   "size": 8,
                   "type": "uint"
                 }
@@ -6850,7 +7258,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 178
           }
         ]
       },
@@ -6940,7 +7348,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 178
           }
         ],
         "requestBody": {
@@ -6952,13 +7360,41 @@
                 "properties": {
                   "name": {
                     "type": "string"
+                  },
+                  "type": {
+                    "type": "string"
+                  },
+                  "size": {
+                    "type": "integer"
+                  },
+                  "reference_type": {
+                    "type": "string"
+                  },
+                  "scope": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "notes": {
+                    "type": "string"
+                  },
+                  "endianness": {
+                    "type": "string"
                   }
                 },
                 "additionalProperties": false,
                 "required": []
               },
               "example": {
-                "name": "scalar_dependency_updated"
+                "name": "scalar_dependency_updated",
+                "type": "uint",
+                "size": 16,
+                "reference_type": "enum_ref_updated",
+                "scope": "packet",
+                "description": "Updated dependency description",
+                "notes": "Updated dependency notes",
+                "endianness": "little"
               }
             }
           }
@@ -6985,7 +7421,10 @@
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "enum_value_id"
+                  ]
                 },
                 "example": {
                   "enum_value_id": 1
@@ -7076,6 +7515,9 @@
                   "enum_log_value": {
                     "type": "string"
                   },
+                  "enum_value_note": {
+                    "type": "string"
+                  },
                   "enum_id": {
                     "type": "integer"
                   }
@@ -7091,7 +7533,8 @@
                 "enum_value_name": "OK",
                 "enum_value": "1",
                 "enum_log_value": "OK",
-                "enum_id": 1
+                "enum_value_note": "Enum value description",
+                "enum_id": 179
               }
             }
           }
@@ -7133,14 +7576,25 @@
                             "type": "string"
                           }
                         },
-                        "additionalProperties": false
+                        "additionalProperties": false,
+                        "required": [
+                          "enum_log_value",
+                          "enum_value",
+                          "enum_value_id",
+                          "enum_value_name",
+                          "enum_value_note"
+                        ]
                       }
                     },
                     "num_enum_values": {
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "enum_values",
+                    "num_enum_values"
+                  ]
                 },
                 "example": {
                   "enum_values": [
@@ -7149,10 +7603,10 @@
                       "enum_value": "1",
                       "enum_value_id": 1,
                       "enum_value_name": "ScalarEnumValue",
-                      "enum_value_note": null
+                      "enum_value_note": "Enum value note"
                     }
                   ],
-                  "num_enum_values": 58
+                  "num_enum_values": 234
                 }
               }
             }
@@ -7249,7 +7703,10 @@
                       }
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "impacted_enum_ids"
+                  ]
                 },
                 "example": {
                   "impacted_enum_ids": [
@@ -7334,7 +7791,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ]
       },
@@ -7369,14 +7826,21 @@
                       "type": "string"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "enum_log_value",
+                    "enum_value",
+                    "enum_value_id",
+                    "enum_value_name",
+                    "enum_value_note"
+                  ]
                 },
                 "example": {
                   "enum_log_value": "ok",
                   "enum_value": "1",
                   "enum_value_id": 1,
                   "enum_value_name": "ScalarEnumValue",
-                  "enum_value_note": null
+                  "enum_value_note": "Enum value note"
                 }
               }
             }
@@ -7456,7 +7920,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ]
       },
@@ -7546,7 +8010,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ],
         "requestBody": {
@@ -7564,6 +8028,9 @@
                   },
                   "enum_log_value": {
                     "type": "string"
+                  },
+                  "enum_value_note": {
+                    "type": "string"
                   }
                 },
                 "additionalProperties": false,
@@ -7576,7 +8043,8 @@
               "example": {
                 "enum_value_name": "OK_UPDATED",
                 "enum_value": "2",
-                "enum_log_value": "OK_UPDATED"
+                "enum_log_value": "OK_UPDATED",
+                "enum_value_note": "Updated enum value description"
               }
             }
           }
@@ -7603,7 +8071,10 @@
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "enum_id"
+                  ]
                 },
                 "example": {
                   "enum_id": 1
@@ -7688,8 +8159,23 @@
                   "enum_name": {
                     "type": "string"
                   },
+                  "enum_reference": {
+                    "type": "string"
+                  },
+                  "enum_notes": {
+                    "type": "string"
+                  },
                   "enum_size": {
                     "type": "integer"
+                  },
+                  "enum_endianness": {
+                    "type": "string"
+                  },
+                  "enum_value_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
                   }
                 },
                 "additionalProperties": false,
@@ -7699,8 +8185,14 @@
                 ]
               },
               "example": {
-                "enum_name": "ScalarTryEnum_1772737576",
-                "enum_size": 8
+                "enum_name": "ScalarTryEnum_1772753177",
+                "enum_reference": "RFC-TEST",
+                "enum_notes": "Enum description",
+                "enum_size": 8,
+                "enum_endianness": "big",
+                "enum_value_ids": [
+                  179
+                ]
               }
             }
           }
@@ -7751,30 +8243,43 @@
                             }
                           }
                         },
-                        "additionalProperties": false
+                        "additionalProperties": false,
+                        "required": [
+                          "enum_endianness",
+                          "enum_id",
+                          "enum_name",
+                          "enum_notes",
+                          "enum_reference",
+                          "enum_size",
+                          "enum_value_ids"
+                        ]
                       }
                     },
                     "num_enums": {
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "enums",
+                    "num_enums"
+                  ]
                 },
                 "example": {
                   "enums": [
                     {
-                      "enum_endianness": null,
+                      "enum_endianness": "big",
                       "enum_id": 1,
                       "enum_name": "ScalarEnum",
-                      "enum_notes": null,
-                      "enum_reference": null,
+                      "enum_notes": "Enum notes",
+                      "enum_reference": "RFC-TEST",
                       "enum_size": 8,
                       "enum_value_ids": [
                         1
                       ]
                     }
                   ],
-                  "num_enums": 63
+                  "num_enums": 240
                 }
               }
             }
@@ -7871,7 +8376,10 @@
                       }
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "impacted_parser_names"
+                  ]
                 },
                 "example": {
                   "impacted_parser_names": [
@@ -7956,7 +8464,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ]
       },
@@ -8000,14 +8508,23 @@
                       }
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "enum_endianness",
+                    "enum_id",
+                    "enum_name",
+                    "enum_notes",
+                    "enum_reference",
+                    "enum_size",
+                    "enum_value_ids"
+                  ]
                 },
                 "example": {
-                  "enum_endianness": null,
+                  "enum_endianness": "big",
                   "enum_id": 1,
                   "enum_name": "ScalarEnum",
-                  "enum_notes": null,
-                  "enum_reference": null,
+                  "enum_notes": "Enum notes",
+                  "enum_reference": "RFC-TEST",
                   "enum_size": 8,
                   "enum_value_ids": [
                     1
@@ -8091,7 +8608,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ]
       },
@@ -8181,7 +8698,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ],
         "requestBody": {
@@ -8194,8 +8711,23 @@
                   "enum_name": {
                     "type": "string"
                   },
+                  "enum_reference": {
+                    "type": "string"
+                  },
+                  "enum_notes": {
+                    "type": "string"
+                  },
                   "enum_size": {
                     "type": "integer"
+                  },
+                  "enum_endianness": {
+                    "type": "string"
+                  },
+                  "enum_value_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
                   }
                 },
                 "additionalProperties": false,
@@ -8206,7 +8738,13 @@
               },
               "example": {
                 "enum_name": "ScalarEnumUpdated",
-                "enum_size": 8
+                "enum_reference": "RFC-UPDATED",
+                "enum_notes": "Updated enum description",
+                "enum_size": 8,
+                "enum_endianness": "little",
+                "enum_value_ids": [
+                  179
+                ]
               }
             }
           }
@@ -8233,7 +8771,10 @@
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "enum_value_id"
+                  ]
                 },
                 "example": {
                   "enum_value_id": 1
@@ -8316,7 +8857,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ],
         "requestBody": {
@@ -8334,6 +8875,9 @@
                   },
                   "enum_log_value": {
                     "type": "string"
+                  },
+                  "enum_value_note": {
+                    "type": "string"
                   }
                 },
                 "additionalProperties": false,
@@ -8346,7 +8890,8 @@
               "example": {
                 "enum_value_name": "E_SCOPED",
                 "enum_value": "3",
-                "enum_log_value": "Scoped value"
+                "enum_log_value": "Scoped value",
+                "enum_value_note": "Enum value description"
               }
             }
           }
@@ -8438,7 +8983,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ],
         "requestBody": {
@@ -8458,7 +9003,7 @@
                 ]
               },
               "example": {
-                "enum_value_id": 1
+                "enum_value_id": 179
               }
             }
           }
@@ -8550,7 +9095,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ],
         "requestBody": {
@@ -8570,7 +9115,7 @@
                 ]
               },
               "example": {
-                "enum_value_id": 1
+                "enum_value_id": 179
               }
             }
           }
@@ -8612,14 +9157,25 @@
                             "type": "string"
                           }
                         },
-                        "additionalProperties": false
+                        "additionalProperties": false,
+                        "required": [
+                          "enum_log_value",
+                          "enum_value",
+                          "enum_value_id",
+                          "enum_value_name",
+                          "enum_value_note"
+                        ]
                       }
                     },
                     "num_enum_values": {
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "enum_values",
+                    "num_enum_values"
+                  ]
                 },
                 "example": {
                   "enum_values": [
@@ -8628,7 +9184,7 @@
                       "enum_value": "1",
                       "enum_value_id": 1,
                       "enum_value_name": "ScalarEnumValue",
-                      "enum_value_note": null
+                      "enum_value_note": "Enum value note"
                     }
                   ],
                   "num_enum_values": 1
@@ -8711,7 +9267,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ]
       }
@@ -8736,7 +9292,10 @@
                       "type": "string"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "status"
+                  ]
                 },
                 "example": {
                   "status": "ok"
@@ -8833,7 +9392,10 @@
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "input_id"
+                  ]
                 },
                 "example": {
                   "input_id": 1
@@ -8920,6 +9482,9 @@
                   },
                   "is_additional": {
                     "type": "boolean"
+                  },
+                  "object_field_id": {
+                    "type": "integer"
                   }
                 },
                 "additionalProperties": false,
@@ -8930,7 +9495,8 @@
               },
               "example": {
                 "source": "packet.length",
-                "is_additional": false
+                "is_additional": false,
+                "object_field_id": 179
               }
             }
           }
@@ -8966,14 +9532,23 @@
                             "type": "string"
                           }
                         },
-                        "additionalProperties": false
+                        "additionalProperties": false,
+                        "required": [
+                          "input_id",
+                          "is_additional",
+                          "source"
+                        ]
                       }
                     },
                     "num_inputs": {
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "inputs",
+                    "num_inputs"
+                  ]
                 },
                 "example": {
                   "inputs": [
@@ -8983,7 +9558,7 @@
                       "source": "scalar.seed.input"
                     }
                   ],
-                  "num_inputs": 73
+                  "num_inputs": 251
                 }
               }
             }
@@ -9080,7 +9655,10 @@
                       }
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "impacted_object_field_ids"
+                  ]
                 },
                 "example": {
                   "impacted_object_field_ids": [
@@ -9165,7 +9743,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ]
       },
@@ -9194,7 +9772,12 @@
                       "type": "string"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "input_id",
+                    "is_additional",
+                    "source"
+                  ]
                 },
                 "example": {
                   "input_id": 1,
@@ -9279,7 +9862,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ]
       },
@@ -9369,7 +9952,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ],
         "requestBody": {
@@ -9421,7 +10004,10 @@
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "object_field_id"
+                  ]
                 },
                 "example": {
                   "object_field_id": 1
@@ -9509,11 +10095,53 @@
                   "object_field_name": {
                     "type": "string"
                   },
+                  "object_field_description": {
+                    "type": "string"
+                  },
                   "object_field_type": {
                     "type": "string"
                   },
                   "object_field_size": {
                     "type": "integer"
+                  },
+                  "object_field_notes": {
+                    "type": "string"
+                  },
+                  "object_field_reference_type": {
+                    "type": "string"
+                  },
+                  "object_field_element_type": {
+                    "type": "string"
+                  },
+                  "object_field_reference_scope": {
+                    "type": "string"
+                  },
+                  "object_field_endianness": {
+                    "type": "string"
+                  },
+                  "input_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "conditional_field_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "until_conditional_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "dependency_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
                   }
                 },
                 "additionalProperties": false,
@@ -9526,8 +10154,26 @@
               "example": {
                 "object_field_offset": 0,
                 "object_field_name": "field_a",
+                "object_field_description": "Field description",
                 "object_field_type": "uint",
-                "object_field_size": 8
+                "object_field_size": 8,
+                "object_field_notes": "Field notes",
+                "object_field_reference_type": "enum_ref",
+                "object_field_element_type": "byte",
+                "object_field_reference_scope": "global",
+                "object_field_endianness": "big",
+                "input_ids": [
+                  179
+                ],
+                "conditional_field_ids": [
+                  179
+                ],
+                "until_conditional_ids": [
+                  179
+                ],
+                "dependency_ids": [
+                  178
+                ]
               }
             }
           }
@@ -9608,14 +10254,34 @@
                             }
                           }
                         },
-                        "additionalProperties": false
+                        "additionalProperties": false,
+                        "required": [
+                          "conditional_field_ids",
+                          "input_ids",
+                          "object_field_description",
+                          "object_field_element_type",
+                          "object_field_endianness",
+                          "object_field_id",
+                          "object_field_name",
+                          "object_field_notes",
+                          "object_field_offset",
+                          "object_field_reference_scope",
+                          "object_field_reference_type",
+                          "object_field_size",
+                          "object_field_type",
+                          "until_conditional_ids"
+                        ]
                       }
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "num_object_fields",
+                    "object_fields"
+                  ]
                 },
                 "example": {
-                  "num_object_fields": 78,
+                  "num_object_fields": 254,
                   "object_fields": [
                     {
                       "conditional_field_ids": [
@@ -9624,15 +10290,15 @@
                       "input_ids": [
                         1
                       ],
-                      "object_field_description": null,
-                      "object_field_element_type": null,
-                      "object_field_endianness": null,
+                      "object_field_description": "Object field description",
+                      "object_field_element_type": "byte",
+                      "object_field_endianness": "big",
                       "object_field_id": 1,
                       "object_field_name": "ScalarObjectField",
-                      "object_field_notes": null,
+                      "object_field_notes": "Object field notes",
                       "object_field_offset": 0,
-                      "object_field_reference_scope": null,
-                      "object_field_reference_type": null,
+                      "object_field_reference_scope": "global",
+                      "object_field_reference_type": "enum_ref",
                       "object_field_size": 8,
                       "object_field_type": "uint",
                       "until_conditional_ids": [
@@ -9736,7 +10402,10 @@
                       }
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "impacted_object_ids"
+                  ]
                 },
                 "example": {
                   "impacted_object_ids": [
@@ -9821,7 +10490,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ]
       },
@@ -9898,7 +10567,24 @@
                       }
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "conditional_field_ids",
+                    "dependency_ids",
+                    "input_ids",
+                    "object_field_description",
+                    "object_field_element_type",
+                    "object_field_endianness",
+                    "object_field_id",
+                    "object_field_name",
+                    "object_field_notes",
+                    "object_field_offset",
+                    "object_field_reference_scope",
+                    "object_field_reference_type",
+                    "object_field_size",
+                    "object_field_type",
+                    "until_conditional_ids"
+                  ]
                 },
                 "example": {
                   "conditional_field_ids": [
@@ -9910,15 +10596,15 @@
                   "input_ids": [
                     1
                   ],
-                  "object_field_description": null,
-                  "object_field_element_type": null,
-                  "object_field_endianness": null,
+                  "object_field_description": "Object field description",
+                  "object_field_element_type": "byte",
+                  "object_field_endianness": "big",
                   "object_field_id": 1,
                   "object_field_name": "ScalarObjectField",
-                  "object_field_notes": null,
+                  "object_field_notes": "Object field notes",
                   "object_field_offset": 0,
-                  "object_field_reference_scope": null,
-                  "object_field_reference_type": null,
+                  "object_field_reference_scope": "global",
+                  "object_field_reference_type": "enum_ref",
                   "object_field_size": 8,
                   "object_field_type": "uint",
                   "until_conditional_ids": [
@@ -10003,7 +10689,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ]
       },
@@ -10093,7 +10779,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ],
         "requestBody": {
@@ -10103,15 +10789,87 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "object_field_offset": {
+                    "type": "integer"
+                  },
                   "object_field_name": {
                     "type": "string"
+                  },
+                  "object_field_description": {
+                    "type": "string"
+                  },
+                  "object_field_type": {
+                    "type": "string"
+                  },
+                  "object_field_size": {
+                    "type": "integer"
+                  },
+                  "object_field_notes": {
+                    "type": "string"
+                  },
+                  "object_field_reference_type": {
+                    "type": "string"
+                  },
+                  "object_field_element_type": {
+                    "type": "string"
+                  },
+                  "object_field_reference_scope": {
+                    "type": "string"
+                  },
+                  "object_field_endianness": {
+                    "type": "string"
+                  },
+                  "input_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "conditional_field_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "until_conditional_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "dependency_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
                   }
                 },
                 "additionalProperties": false,
                 "required": []
               },
               "example": {
-                "object_field_name": "field_a_updated"
+                "object_field_offset": 1,
+                "object_field_name": "field_a_updated",
+                "object_field_description": "Updated field description",
+                "object_field_type": "uint",
+                "object_field_size": 16,
+                "object_field_notes": "Updated field notes",
+                "object_field_reference_type": "enum_ref_updated",
+                "object_field_element_type": "word",
+                "object_field_reference_scope": "packet",
+                "object_field_endianness": "little",
+                "input_ids": [
+                  179
+                ],
+                "conditional_field_ids": [
+                  179
+                ],
+                "until_conditional_ids": [
+                  179
+                ],
+                "dependency_ids": [
+                  178
+                ]
               }
             }
           }
@@ -10138,7 +10896,10 @@
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "conditional_field_id"
+                  ]
                 },
                 "example": {
                   "conditional_field_id": 1
@@ -10221,7 +10982,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ],
         "requestBody": {
@@ -10236,6 +10997,12 @@
                   },
                   "conditional_or": {
                     "type": "boolean"
+                  },
+                  "conditional_tuple_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
                   }
                 },
                 "additionalProperties": false,
@@ -10246,7 +11013,10 @@
               },
               "example": {
                 "conditional_and": true,
-                "conditional_or": false
+                "conditional_or": false,
+                "conditional_tuple_ids": [
+                  179
+                ]
               }
             }
           }
@@ -10338,7 +11108,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ],
         "requestBody": {
@@ -10358,7 +11128,7 @@
                 ]
               },
               "example": {
-                "conditional_field_id": 1
+                "conditional_field_id": 179
               }
             }
           }
@@ -10450,7 +11220,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ],
         "requestBody": {
@@ -10470,7 +11240,7 @@
                 ]
               },
               "example": {
-                "conditional_field_id": 1
+                "conditional_field_id": 179
               }
             }
           }
@@ -10512,14 +11282,24 @@
                             }
                           }
                         },
-                        "additionalProperties": false
+                        "additionalProperties": false,
+                        "required": [
+                          "conditional_and",
+                          "conditional_field_id",
+                          "conditional_or",
+                          "conditional_tuple_ids"
+                        ]
                       }
                     },
                     "num_conditional_fields": {
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "conditional_fields",
+                    "num_conditional_fields"
+                  ]
                 },
                 "example": {
                   "conditional_fields": [
@@ -10612,7 +11392,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ]
       }
@@ -10637,7 +11417,10 @@
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "input_id"
+                  ]
                 },
                 "example": {
                   "input_id": 1
@@ -10720,7 +11503,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ],
         "requestBody": {
@@ -10837,7 +11620,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ],
         "requestBody": {
@@ -10857,7 +11640,7 @@
                 ]
               },
               "example": {
-                "input_id": 1
+                "input_id": 179
               }
             }
           }
@@ -10949,7 +11732,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ],
         "requestBody": {
@@ -10969,7 +11752,7 @@
                 ]
               },
               "example": {
-                "input_id": 1
+                "input_id": 179
               }
             }
           }
@@ -11005,14 +11788,23 @@
                             "type": "string"
                           }
                         },
-                        "additionalProperties": false
+                        "additionalProperties": false,
+                        "required": [
+                          "input_id",
+                          "is_additional",
+                          "source"
+                        ]
                       }
                     },
                     "num_inputs": {
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "inputs",
+                    "num_inputs"
+                  ]
                 },
                 "example": {
                   "inputs": [
@@ -11102,7 +11894,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ]
       }
@@ -11127,7 +11919,10 @@
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "until_conditional_id"
+                  ]
                 },
                 "example": {
                   "until_conditional_id": 1
@@ -11210,7 +12005,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ],
         "requestBody": {
@@ -11332,7 +12127,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ],
         "requestBody": {
@@ -11352,7 +12147,7 @@
                 ]
               },
               "example": {
-                "until_conditional_id": 1
+                "until_conditional_id": 179
               }
             }
           }
@@ -11444,7 +12239,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ],
         "requestBody": {
@@ -11464,7 +12259,7 @@
                 ]
               },
               "example": {
-                "until_conditional_id": 1
+                "until_conditional_id": 179
               }
             }
           }
@@ -11506,11 +12301,21 @@
                             "type": "integer"
                           }
                         },
-                        "additionalProperties": false
+                        "additionalProperties": false,
+                        "required": [
+                          "condition_type",
+                          "indicator",
+                          "minus",
+                          "until_conditional_id"
+                        ]
                       }
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "num_until_conditionals",
+                    "until_conditionals"
+                  ]
                 },
                 "example": {
                   "num_until_conditionals": 1,
@@ -11601,7 +12406,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ]
       }
@@ -11626,7 +12431,10 @@
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "object_id"
+                  ]
                 },
                 "example": {
                   "object_id": 1
@@ -11710,6 +12518,36 @@
                 "properties": {
                   "object_name": {
                     "type": "string"
+                  },
+                  "object_reference": {
+                    "type": "string"
+                  },
+                  "object_note": {
+                    "type": "string"
+                  },
+                  "log_independently": {
+                    "type": "boolean"
+                  },
+                  "log_with_parent": {
+                    "type": "boolean"
+                  },
+                  "endianness": {
+                    "type": "string"
+                  },
+                  "scope": {
+                    "type": "string"
+                  },
+                  "object_field_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "dependency_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
                   }
                 },
                 "additionalProperties": false,
@@ -11718,7 +12556,19 @@
                 ]
               },
               "example": {
-                "object_name": "ScalarTryObject_1772737576"
+                "object_name": "ScalarTryObject_1772753177",
+                "object_reference": "ObjectRef",
+                "object_note": "Object notes",
+                "log_independently": false,
+                "log_with_parent": true,
+                "endianness": "big",
+                "scope": "general",
+                "object_field_ids": [
+                  179
+                ],
+                "dependency_ids": [
+                  178
+                ]
               }
             }
           }
@@ -11772,14 +12622,27 @@
                             "type": "string"
                           }
                         },
-                        "additionalProperties": false
+                        "additionalProperties": false,
+                        "required": [
+                          "log_independently",
+                          "log_with_parent",
+                          "object_field_ids",
+                          "object_id",
+                          "object_name",
+                          "object_note",
+                          "object_reference"
+                        ]
                       }
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "num_objects",
+                    "objects"
+                  ]
                 },
                 "example": {
-                  "num_objects": 95,
+                  "num_objects": 272,
                   "objects": [
                     {
                       "log_independently": false,
@@ -11789,8 +12652,8 @@
                       ],
                       "object_id": 1,
                       "object_name": "ScalarObject",
-                      "object_note": null,
-                      "object_reference": null
+                      "object_note": "Object notes",
+                      "object_reference": "ObjectRef"
                     }
                   ]
                 }
@@ -11889,7 +12752,10 @@
                       }
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "impacted_parser_names"
+                  ]
                 },
                 "example": {
                   "impacted_parser_names": [
@@ -11974,7 +12840,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ]
       },
@@ -12018,7 +12884,16 @@
                       "type": "string"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "log_independently",
+                    "log_with_parent",
+                    "object_field_ids",
+                    "object_id",
+                    "object_name",
+                    "object_note",
+                    "object_reference"
+                  ]
                 },
                 "example": {
                   "log_independently": false,
@@ -12028,8 +12903,8 @@
                   ],
                   "object_id": 1,
                   "object_name": "ScalarObject",
-                  "object_note": null,
-                  "object_reference": null
+                  "object_note": "Object notes",
+                  "object_reference": "ObjectRef"
                 }
               }
             }
@@ -12109,7 +12984,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ]
       },
@@ -12199,7 +13074,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ],
         "requestBody": {
@@ -12211,13 +13086,55 @@
                 "properties": {
                   "object_name": {
                     "type": "string"
+                  },
+                  "object_reference": {
+                    "type": "string"
+                  },
+                  "object_note": {
+                    "type": "string"
+                  },
+                  "log_independently": {
+                    "type": "boolean"
+                  },
+                  "log_with_parent": {
+                    "type": "boolean"
+                  },
+                  "endianness": {
+                    "type": "string"
+                  },
+                  "scope": {
+                    "type": "string"
+                  },
+                  "object_field_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "dependency_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
                   }
                 },
                 "additionalProperties": false,
                 "required": []
               },
               "example": {
-                "object_name": "ScalarObjectUpdated"
+                "object_name": "ScalarObjectUpdated",
+                "object_reference": "ObjectRefUpdated",
+                "object_note": "Updated object notes",
+                "log_independently": true,
+                "log_with_parent": false,
+                "endianness": "little",
+                "scope": "packet",
+                "object_field_ids": [
+                  179
+                ],
+                "dependency_ids": [
+                  178
+                ]
               }
             }
           }
@@ -12311,7 +13228,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ],
         "requestBody": {
@@ -12331,7 +13248,7 @@
                 ]
               },
               "example": {
-                "dependency_id": 1
+                "dependency_id": 178
               }
             }
           }
@@ -12423,7 +13340,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ],
         "requestBody": {
@@ -12443,7 +13360,7 @@
                 ]
               },
               "example": {
-                "dependency_id": 1
+                "dependency_id": 178
               }
             }
           }
@@ -12497,25 +13414,40 @@
                             "type": "string"
                           }
                         },
-                        "additionalProperties": false
+                        "additionalProperties": false,
+                        "required": [
+                          "dependency_id",
+                          "description",
+                          "endianness",
+                          "name",
+                          "notes",
+                          "reference_type",
+                          "scope",
+                          "size",
+                          "type"
+                        ]
                       }
                     },
                     "num_dependencies": {
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "dependencies",
+                    "num_dependencies"
+                  ]
                 },
                 "example": {
                   "dependencies": [
                     {
                       "dependency_id": 1,
-                      "description": null,
-                      "endianness": null,
-                      "name": "scalar_dep_1772737593706",
-                      "notes": null,
-                      "reference_type": null,
-                      "scope": null,
+                      "description": "Dependency description",
+                      "endianness": "big",
+                      "name": "scalar_dep_1772753194696",
+                      "notes": "Dependency notes",
+                      "reference_type": "enum_ref",
+                      "scope": "global",
                       "size": 8,
                       "type": "uint"
                     }
@@ -12600,7 +13532,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ]
       }
@@ -12625,7 +13557,10 @@
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "object_field_id"
+                  ]
                 },
                 "example": {
                   "object_field_id": 1
@@ -12708,7 +13643,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ],
         "requestBody": {
@@ -12724,11 +13659,53 @@
                   "object_field_name": {
                     "type": "string"
                   },
+                  "object_field_description": {
+                    "type": "string"
+                  },
                   "object_field_type": {
                     "type": "string"
                   },
                   "object_field_size": {
                     "type": "integer"
+                  },
+                  "object_field_notes": {
+                    "type": "string"
+                  },
+                  "object_field_reference_type": {
+                    "type": "string"
+                  },
+                  "object_field_element_type": {
+                    "type": "string"
+                  },
+                  "object_field_reference_scope": {
+                    "type": "string"
+                  },
+                  "object_field_endianness": {
+                    "type": "string"
+                  },
+                  "input_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "conditional_field_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "until_conditional_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "dependency_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
                   }
                 },
                 "additionalProperties": false,
@@ -12741,8 +13718,26 @@
               "example": {
                 "object_field_offset": 0,
                 "object_field_name": "obj_field",
+                "object_field_description": "Field description",
                 "object_field_type": "uint",
-                "object_field_size": 8
+                "object_field_size": 8,
+                "object_field_notes": "Field notes",
+                "object_field_reference_type": "enum_ref",
+                "object_field_element_type": "byte",
+                "object_field_reference_scope": "global",
+                "object_field_endianness": "big",
+                "input_ids": [
+                  179
+                ],
+                "conditional_field_ids": [
+                  179
+                ],
+                "until_conditional_ids": [
+                  179
+                ],
+                "dependency_ids": [
+                  178
+                ]
               }
             }
           }
@@ -12834,7 +13829,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ],
         "requestBody": {
@@ -12854,7 +13849,7 @@
                 ]
               },
               "example": {
-                "object_field_id": 1
+                "object_field_id": 179
               }
             }
           }
@@ -12946,7 +13941,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ],
         "requestBody": {
@@ -12966,7 +13961,7 @@
                 ]
               },
               "example": {
-                "object_field_id": 1
+                "object_field_id": 179
               }
             }
           }
@@ -13047,11 +14042,31 @@
                             }
                           }
                         },
-                        "additionalProperties": false
+                        "additionalProperties": false,
+                        "required": [
+                          "conditional_field_ids",
+                          "input_ids",
+                          "object_field_description",
+                          "object_field_element_type",
+                          "object_field_endianness",
+                          "object_field_id",
+                          "object_field_name",
+                          "object_field_notes",
+                          "object_field_offset",
+                          "object_field_reference_scope",
+                          "object_field_reference_type",
+                          "object_field_size",
+                          "object_field_type",
+                          "until_conditional_ids"
+                        ]
                       }
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "num_object_fields",
+                    "object_fields"
+                  ]
                 },
                 "example": {
                   "num_object_fields": 1,
@@ -13063,15 +14078,15 @@
                       "input_ids": [
                         1
                       ],
-                      "object_field_description": null,
-                      "object_field_element_type": null,
-                      "object_field_endianness": null,
+                      "object_field_description": "Object field description",
+                      "object_field_element_type": "byte",
+                      "object_field_endianness": "big",
                       "object_field_id": 1,
                       "object_field_name": "ScalarObjectField",
-                      "object_field_notes": null,
+                      "object_field_notes": "Object field notes",
                       "object_field_offset": 0,
-                      "object_field_reference_scope": null,
-                      "object_field_reference_type": null,
+                      "object_field_reference_scope": "global",
+                      "object_field_reference_type": "enum_ref",
                       "object_field_size": 8,
                       "object_field_type": "uint",
                       "until_conditional_ids": [
@@ -13158,7 +14173,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ]
       }
@@ -13183,7 +14198,10 @@
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "parser_id"
+                  ]
                 },
                 "example": {
                   "parser_id": 1
@@ -13267,6 +14285,33 @@
                 "properties": {
                   "parser_name": {
                     "type": "string"
+                  },
+                  "configuration_id": {
+                    "type": "integer"
+                  },
+                  "enum_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "object_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "bitfield_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "switch_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
                   }
                 },
                 "additionalProperties": false,
@@ -13275,7 +14320,20 @@
                 ]
               },
               "example": {
-                "parser_name": "ScalarCreateParser"
+                "parser_name": "ScalarCreateParser_1772753177587",
+                "configuration_id": 178,
+                "enum_ids": [
+                  179
+                ],
+                "object_ids": [
+                  179
+                ],
+                "bitfield_ids": [
+                  179
+                ],
+                "switch_ids": [
+                  179
+                ]
               }
             }
           }
@@ -13307,22 +14365,22 @@
                           "bitfield_ids": {
                             "type": "array",
                             "items": {
-                              "type": "string"
+                              "type": "integer"
                             }
                           },
                           "configuration_id": {
-                            "type": "string"
+                            "type": "integer"
                           },
                           "enum_ids": {
                             "type": "array",
                             "items": {
-                              "type": "string"
+                              "type": "integer"
                             }
                           },
                           "object_ids": {
                             "type": "array",
                             "items": {
-                              "type": "string"
+                              "type": "integer"
                             }
                           },
                           "parser_id": {
@@ -13334,27 +14392,48 @@
                           "switch_ids": {
                             "type": "array",
                             "items": {
-                              "type": "string"
+                              "type": "integer"
                             }
                           }
                         },
-                        "additionalProperties": false
+                        "additionalProperties": false,
+                        "required": [
+                          "bitfield_ids",
+                          "configuration_id",
+                          "enum_ids",
+                          "object_ids",
+                          "parser_id",
+                          "parser_name",
+                          "switch_ids"
+                        ]
                       }
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "num_parsers",
+                    "parsers"
+                  ]
                 },
                 "example": {
-                  "num_parsers": 213,
+                  "num_parsers": 568,
                   "parsers": [
                     {
-                      "bitfield_ids": [],
-                      "configuration_id": null,
-                      "enum_ids": [],
-                      "object_ids": [],
+                      "bitfield_ids": [
+                        1
+                      ],
+                      "configuration_id": 1,
+                      "enum_ids": [
+                        1
+                      ],
+                      "object_ids": [
+                        1
+                      ],
                       "parser_id": 1,
-                      "parser_name": "ScalarConfigCreateParser",
-                      "switch_ids": []
+                      "parser_name": "ScalarSeedParser",
+                      "switch_ids": [
+                        1
+                      ]
                     }
                   ]
                 }
@@ -13450,7 +14529,10 @@
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "parser_id"
+                  ]
                 },
                 "example": {
                   "parser_id": 1
@@ -13533,7 +14615,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarPathParser"
+            "example": "ScalarPathParser_1772753177587"
           }
         ],
         "requestBody": {
@@ -13542,11 +14624,57 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "properties": {},
+                "properties": {
+                  "parser_name": {
+                    "type": "string"
+                  },
+                  "configuration_id": {
+                    "type": "integer"
+                  },
+                  "enum_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "object_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "bitfield_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "switch_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  }
+                },
                 "additionalProperties": false,
                 "required": []
               },
-              "example": {}
+              "example": {
+                "parser_name": "ScalarPathParser_1772753177587",
+                "configuration_id": 178,
+                "enum_ids": [
+                  179
+                ],
+                "object_ids": [
+                  179
+                ],
+                "bitfield_ids": [
+                  179
+                ],
+                "switch_ids": [
+                  179
+                ]
+              }
             }
           }
         }
@@ -13637,7 +14765,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser"
+            "example": "ScalarSeedParser_1772753177587"
           }
         ]
       },
@@ -13690,7 +14818,16 @@
                       }
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "bitfield_ids",
+                    "configuration_id",
+                    "enum_ids",
+                    "object_ids",
+                    "parser_id",
+                    "parser_name",
+                    "switch_ids"
+                  ]
                 },
                 "example": {
                   "bitfield_ids": [
@@ -13787,7 +14924,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser"
+            "example": "ScalarSeedParser_1772753177587"
           }
         ]
       },
@@ -13810,7 +14947,10 @@
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "parser_id"
+                  ]
                 },
                 "example": {
                   "parser_id": 1
@@ -13893,7 +15033,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser"
+            "example": "ScalarSeedParser_1772753177587"
           }
         ],
         "requestBody": {
@@ -13902,11 +15042,53 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "properties": {},
+                "properties": {
+                  "configuration_id": {
+                    "type": "integer"
+                  },
+                  "enum_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "object_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "bitfield_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "switch_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  }
+                },
                 "additionalProperties": false,
                 "required": []
               },
-              "example": {}
+              "example": {
+                "configuration_id": 178,
+                "enum_ids": [
+                  179
+                ],
+                "object_ids": [
+                  179
+                ],
+                "bitfield_ids": [
+                  179
+                ],
+                "switch_ids": [
+                  179
+                ]
+              }
             }
           }
         }
@@ -13932,7 +15114,10 @@
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "bitfield_id"
+                  ]
                 },
                 "example": {
                   "bitfield_id": 1
@@ -14015,7 +15200,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser"
+            "example": "ScalarSeedParser_1772753177587"
           }
         ],
         "requestBody": {
@@ -14028,8 +15213,23 @@
                   "bitfield_name": {
                     "type": "string"
                   },
+                  "bitfield_reference": {
+                    "type": "string"
+                  },
+                  "bitfield_note": {
+                    "type": "string"
+                  },
                   "bitfield_size": {
                     "type": "integer"
+                  },
+                  "bitfield_endianness": {
+                    "type": "string"
+                  },
+                  "bitfield_field_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
                   }
                 },
                 "additionalProperties": false,
@@ -14039,8 +15239,14 @@
                 ]
               },
               "example": {
-                "bitfield_name": "ScalarSeedParser_ScopedBitfield",
-                "bitfield_size": 32
+                "bitfield_name": "ScalarSeedParser_1772753177587_ScopedBitfield",
+                "bitfield_reference": "BitfieldRef",
+                "bitfield_note": "Bitfield notes",
+                "bitfield_size": 32,
+                "bitfield_endianness": "big",
+                "bitfield_field_ids": [
+                  179
+                ]
               }
             }
           }
@@ -14132,7 +15338,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser"
+            "example": "ScalarSeedParser_1772753177587"
           }
         ],
         "requestBody": {
@@ -14152,7 +15358,7 @@
                 ]
               },
               "example": {
-                "bitfield_id": 1
+                "bitfield_id": 179
               }
             }
           }
@@ -14244,7 +15450,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser"
+            "example": "ScalarSeedParser_1772753177587"
           }
         ],
         "requestBody": {
@@ -14264,7 +15470,7 @@
                 ]
               },
               "example": {
-                "bitfield_id": 1
+                "bitfield_id": 179
               }
             }
           }
@@ -14315,26 +15521,39 @@
                             "type": "integer"
                           }
                         },
-                        "additionalProperties": false
+                        "additionalProperties": false,
+                        "required": [
+                          "bitfield_endianness",
+                          "bitfield_field_ids",
+                          "bitfield_id",
+                          "bitfield_name",
+                          "bitfield_note",
+                          "bitfield_reference",
+                          "bitfield_size"
+                        ]
                       }
                     },
                     "num_bitfields": {
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "bitfields",
+                    "num_bitfields"
+                  ]
                 },
                 "example": {
                   "bitfields": [
                     {
-                      "bitfield_endianness": null,
+                      "bitfield_endianness": "big",
                       "bitfield_field_ids": [
                         1
                       ],
                       "bitfield_id": 1,
                       "bitfield_name": "ScalarBitfield",
-                      "bitfield_note": null,
-                      "bitfield_reference": null,
+                      "bitfield_note": "Bitfield notes",
+                      "bitfield_reference": "BitfieldRef",
                       "bitfield_size": 32
                     }
                   ],
@@ -14418,7 +15637,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser"
+            "example": "ScalarSeedParser_1772753177587"
           }
         ]
       }
@@ -14443,7 +15662,10 @@
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "configuration_id"
+                  ]
                 },
                 "example": {
                   "configuration_id": 1
@@ -14526,7 +15748,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarConfigCreateParser"
+            "example": "ScalarConfigCreateParser_1772753177587"
           }
         ],
         "requestBody": {
@@ -14547,6 +15769,42 @@
                   },
                   "uses_udp": {
                     "type": "boolean"
+                  },
+                  "ethernet_protocol_number": {
+                    "type": "integer"
+                  },
+                  "version": {
+                    "type": "string"
+                  },
+                  "short_description": {
+                    "type": "string"
+                  },
+                  "long_description": {
+                    "type": "string"
+                  },
+                  "conversion_file": {
+                    "type": "string"
+                  },
+                  "signature_file": {
+                    "type": "string"
+                  },
+                  "gitignore": {
+                    "type": "string"
+                  },
+                  "user_type_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "port_tuple_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "copyright_id": {
+                    "type": "integer"
                   }
                 },
                 "additionalProperties": false,
@@ -14561,7 +15819,21 @@
                 "entry_point": "parse",
                 "uses_tcp": true,
                 "uses_layer_2": false,
-                "uses_udp": false
+                "uses_udp": false,
+                "ethernet_protocol_number": 2048,
+                "version": "1.0.0",
+                "short_description": "Seed parser short description",
+                "long_description": "Seed parser long description for Scalar docs generation.",
+                "conversion_file": "conversion.py",
+                "signature_file": "signature.py",
+                "gitignore": "*.tmp",
+                "user_type_ids": [
+                  179
+                ],
+                "port_tuple_ids": [
+                  179
+                ],
+                "copyright_id": 179
               }
             }
           }
@@ -14653,7 +15925,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser"
+            "example": "ScalarSeedParser_1772753177587"
           }
         ]
       },
@@ -14685,7 +15957,7 @@
                       "type": "string"
                     },
                     "ethernet_protocol_number": {
-                      "type": "string"
+                      "type": "integer"
                     },
                     "gitignore": {
                       "type": "string"
@@ -14724,28 +15996,45 @@
                       "type": "string"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "configuration_id",
+                    "conversion_file",
+                    "copyright_id",
+                    "entry_point",
+                    "ethernet_protocol_number",
+                    "gitignore",
+                    "long_description",
+                    "port_tuple_ids",
+                    "short_description",
+                    "signature_file",
+                    "user_type_ids",
+                    "uses_layer_2",
+                    "uses_tcp",
+                    "uses_udp",
+                    "version"
+                  ]
                 },
                 "example": {
                   "configuration_id": 1,
-                  "conversion_file": null,
+                  "conversion_file": "conversion.py",
                   "copyright_id": 1,
                   "entry_point": "parse",
-                  "ethernet_protocol_number": null,
-                  "gitignore": null,
-                  "long_description": "",
+                  "ethernet_protocol_number": 2048,
+                  "gitignore": "*.tmp",
+                  "long_description": "Seed parser long description for Scalar docs generation.",
                   "port_tuple_ids": [
                     1
                   ],
-                  "short_description": "",
-                  "signature_file": null,
+                  "short_description": "Seed parser short description",
+                  "signature_file": "signature.py",
                   "user_type_ids": [
                     1
                   ],
                   "uses_layer_2": false,
                   "uses_tcp": true,
                   "uses_udp": false,
-                  "version": null
+                  "version": "1.0.0"
                 }
               }
             }
@@ -14825,7 +16114,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser"
+            "example": "ScalarSeedParser_1772753177587"
           }
         ]
       },
@@ -14848,7 +16137,10 @@
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "configuration_id"
+                  ]
                 },
                 "example": {
                   "configuration_id": 1
@@ -14931,7 +16223,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser"
+            "example": "ScalarSeedParser_1772753177587"
           }
         ],
         "requestBody": {
@@ -14952,6 +16244,42 @@
                   },
                   "uses_udp": {
                     "type": "boolean"
+                  },
+                  "ethernet_protocol_number": {
+                    "type": "integer"
+                  },
+                  "version": {
+                    "type": "string"
+                  },
+                  "short_description": {
+                    "type": "string"
+                  },
+                  "long_description": {
+                    "type": "string"
+                  },
+                  "conversion_file": {
+                    "type": "string"
+                  },
+                  "signature_file": {
+                    "type": "string"
+                  },
+                  "gitignore": {
+                    "type": "string"
+                  },
+                  "user_type_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "port_tuple_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "copyright_id": {
+                    "type": "integer"
                   }
                 },
                 "additionalProperties": false,
@@ -14961,7 +16289,21 @@
                 "entry_point": "parse_updated",
                 "uses_tcp": true,
                 "uses_layer_2": false,
-                "uses_udp": false
+                "uses_udp": false,
+                "ethernet_protocol_number": 2048,
+                "version": "1.0.1",
+                "short_description": "Updated short description",
+                "long_description": "Updated long description for Scalar docs generation.",
+                "conversion_file": "conversion_updated.py",
+                "signature_file": "signature_updated.py",
+                "gitignore": "*.cache",
+                "user_type_ids": [
+                  179
+                ],
+                "port_tuple_ids": [
+                  179
+                ],
+                "copyright_id": 179
               }
             }
           }
@@ -14988,7 +16330,10 @@
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "enum_id"
+                  ]
                 },
                 "example": {
                   "enum_id": 1
@@ -15071,7 +16416,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser"
+            "example": "ScalarSeedParser_1772753177587"
           }
         ],
         "requestBody": {
@@ -15084,8 +16429,23 @@
                   "enum_name": {
                     "type": "string"
                   },
+                  "enum_reference": {
+                    "type": "string"
+                  },
+                  "enum_notes": {
+                    "type": "string"
+                  },
                   "enum_size": {
                     "type": "integer"
+                  },
+                  "enum_endianness": {
+                    "type": "string"
+                  },
+                  "enum_value_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
                   }
                 },
                 "additionalProperties": false,
@@ -15095,8 +16455,14 @@
                 ]
               },
               "example": {
-                "enum_name": "ScalarSeedParser_ScopedEnum",
-                "enum_size": 8
+                "enum_name": "ScalarSeedParser_1772753177587_ScopedEnum",
+                "enum_reference": "RFC-TEST",
+                "enum_notes": "Enum description",
+                "enum_size": 8,
+                "enum_endianness": "big",
+                "enum_value_ids": [
+                  179
+                ]
               }
             }
           }
@@ -15188,7 +16554,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser"
+            "example": "ScalarSeedParser_1772753177587"
           }
         ],
         "requestBody": {
@@ -15208,7 +16574,7 @@
                 ]
               },
               "example": {
-                "enum_id": 1
+                "enum_id": 179
               }
             }
           }
@@ -15300,7 +16666,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser"
+            "example": "ScalarSeedParser_1772753177587"
           }
         ],
         "requestBody": {
@@ -15320,7 +16686,7 @@
                 ]
               },
               "example": {
-                "enum_id": 1
+                "enum_id": 179
               }
             }
           }
@@ -15371,23 +16737,36 @@
                             }
                           }
                         },
-                        "additionalProperties": false
+                        "additionalProperties": false,
+                        "required": [
+                          "enum_endianness",
+                          "enum_id",
+                          "enum_name",
+                          "enum_notes",
+                          "enum_reference",
+                          "enum_size",
+                          "enum_value_ids"
+                        ]
                       }
                     },
                     "num_enums": {
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "enums",
+                    "num_enums"
+                  ]
                 },
                 "example": {
                   "enums": [
                     {
-                      "enum_endianness": null,
+                      "enum_endianness": "big",
                       "enum_id": 1,
                       "enum_name": "ScalarEnum",
-                      "enum_notes": null,
-                      "enum_reference": null,
+                      "enum_notes": "Enum notes",
+                      "enum_reference": "RFC-TEST",
                       "enum_size": 8,
                       "enum_value_ids": [
                         1
@@ -15474,7 +16853,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser"
+            "example": "ScalarSeedParser_1772753177587"
           }
         ]
       }
@@ -15499,7 +16878,10 @@
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "object_id"
+                  ]
                 },
                 "example": {
                   "object_id": 1
@@ -15582,7 +16964,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser"
+            "example": "ScalarSeedParser_1772753177587"
           }
         ],
         "requestBody": {
@@ -15594,6 +16976,36 @@
                 "properties": {
                   "object_name": {
                     "type": "string"
+                  },
+                  "object_reference": {
+                    "type": "string"
+                  },
+                  "object_note": {
+                    "type": "string"
+                  },
+                  "log_independently": {
+                    "type": "boolean"
+                  },
+                  "log_with_parent": {
+                    "type": "boolean"
+                  },
+                  "endianness": {
+                    "type": "string"
+                  },
+                  "scope": {
+                    "type": "string"
+                  },
+                  "object_field_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "dependency_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
                   }
                 },
                 "additionalProperties": false,
@@ -15602,7 +17014,19 @@
                 ]
               },
               "example": {
-                "object_name": "ScalarSeedParser_ScopedObject"
+                "object_name": "ScalarSeedParser_1772753177587_ScopedObject",
+                "object_reference": "ObjectRef",
+                "object_note": "Object notes",
+                "log_independently": false,
+                "log_with_parent": true,
+                "endianness": "big",
+                "scope": "general",
+                "object_field_ids": [
+                  179
+                ],
+                "dependency_ids": [
+                  178
+                ]
               }
             }
           }
@@ -15694,7 +17118,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser"
+            "example": "ScalarSeedParser_1772753177587"
           }
         ],
         "requestBody": {
@@ -15714,7 +17138,7 @@
                 ]
               },
               "example": {
-                "object_id": 1
+                "object_id": 179
               }
             }
           }
@@ -15806,7 +17230,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser"
+            "example": "ScalarSeedParser_1772753177587"
           }
         ],
         "requestBody": {
@@ -15826,7 +17250,7 @@
                 ]
               },
               "example": {
-                "object_id": 1
+                "object_id": 179
               }
             }
           }
@@ -15880,11 +17304,24 @@
                             "type": "string"
                           }
                         },
-                        "additionalProperties": false
+                        "additionalProperties": false,
+                        "required": [
+                          "log_independently",
+                          "log_with_parent",
+                          "object_field_ids",
+                          "object_id",
+                          "object_name",
+                          "object_note",
+                          "object_reference"
+                        ]
                       }
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "num_objects",
+                    "objects"
+                  ]
                 },
                 "example": {
                   "num_objects": 1,
@@ -15897,8 +17334,8 @@
                       ],
                       "object_id": 1,
                       "object_name": "ScalarObject",
-                      "object_note": null,
-                      "object_reference": null
+                      "object_note": "Object notes",
+                      "object_reference": "ObjectRef"
                     }
                   ]
                 }
@@ -15980,7 +17417,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser"
+            "example": "ScalarSeedParser_1772753177587"
           }
         ]
       }
@@ -16005,7 +17442,10 @@
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "switch_id"
+                  ]
                 },
                 "example": {
                   "switch_id": 1
@@ -16088,7 +17528,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser"
+            "example": "ScalarSeedParser_1772753177587"
           }
         ],
         "requestBody": {
@@ -16115,9 +17555,9 @@
                 ]
               },
               "example": {
-                "switch_name": "ScalarSeedParser_ScopedSwitch",
+                "switch_name": "ScalarSeedParser_1772753177587_ScopedSwitch",
                 "switch_option_ids": [
-                  1
+                  179
                 ]
               }
             }
@@ -16210,7 +17650,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser"
+            "example": "ScalarSeedParser_1772753177587"
           }
         ],
         "requestBody": {
@@ -16230,7 +17670,7 @@
                 ]
               },
               "example": {
-                "switch_id": 1
+                "switch_id": 179
               }
             }
           }
@@ -16322,7 +17762,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser"
+            "example": "ScalarSeedParser_1772753177587"
           }
         ],
         "requestBody": {
@@ -16342,7 +17782,7 @@
                 ]
               },
               "example": {
-                "switch_id": 1
+                "switch_id": 179
               }
             }
           }
@@ -16384,11 +17824,20 @@
                             }
                           }
                         },
-                        "additionalProperties": false
+                        "additionalProperties": false,
+                        "required": [
+                          "switch_id",
+                          "switch_name",
+                          "switch_option_ids"
+                        ]
                       }
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "num_switches",
+                    "switches"
+                  ]
                 },
                 "example": {
                   "num_switches": 1,
@@ -16480,7 +17929,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser"
+            "example": "ScalarSeedParser_1772753177587"
           }
         ]
       }
@@ -16505,7 +17954,10 @@
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "port_tuple_id"
+                  ]
                 },
                 "example": {
                   "port_tuple_id": 1
@@ -16592,6 +18044,9 @@
                   },
                   "number": {
                     "type": "integer"
+                  },
+                  "configuration_id": {
+                    "type": "integer"
                   }
                 },
                 "additionalProperties": false,
@@ -16602,7 +18057,8 @@
               },
               "example": {
                 "tcp_or_udp": "tcp",
-                "number": 443
+                "number": 443,
+                "configuration_id": 178
               }
             }
           }
@@ -16641,14 +18097,23 @@
                             "type": "string"
                           }
                         },
-                        "additionalProperties": false
+                        "additionalProperties": false,
+                        "required": [
+                          "number",
+                          "port_tuple_id",
+                          "tcp_or_udp"
+                        ]
                       }
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "num_port_tuples",
+                    "port_tuples"
+                  ]
                 },
                 "example": {
-                  "num_port_tuples": 133,
+                  "num_port_tuples": 310,
                   "port_tuples": [
                     {
                       "number": 443,
@@ -16752,7 +18217,10 @@
                       }
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "impacted_parser_names"
+                  ]
                 },
                 "example": {
                   "impacted_parser_names": [
@@ -16837,7 +18305,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ]
       },
@@ -16866,7 +18334,12 @@
                       "type": "string"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "number",
+                    "port_tuple_id",
+                    "tcp_or_udp"
+                  ]
                 },
                 "example": {
                   "number": 443,
@@ -16951,7 +18424,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ]
       },
@@ -17041,7 +18514,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ],
         "requestBody": {
@@ -17093,7 +18566,10 @@
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "scope_id"
+                  ]
                 },
                 "example": {
                   "scope_id": 1
@@ -17177,6 +18653,9 @@
                 "properties": {
                   "name": {
                     "type": "string"
+                  },
+                  "configuration_id": {
+                    "type": "integer"
                   }
                 },
                 "additionalProperties": false,
@@ -17185,7 +18664,8 @@
                 ]
               },
               "example": {
-                "name": "ScalarTryScope_1772737576"
+                "name": "ScalarTryScope_1772753177",
+                "configuration_id": 178
               }
             }
           }
@@ -17221,17 +18701,25 @@
                             "type": "integer"
                           }
                         },
-                        "additionalProperties": false
+                        "additionalProperties": false,
+                        "required": [
+                          "name",
+                          "scope_id"
+                        ]
                       }
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "num_scopes",
+                    "scopes"
+                  ]
                 },
                 "example": {
-                  "num_scopes": 138,
+                  "num_scopes": 315,
                   "scopes": [
                     {
-                      "name": "scalar_scope_1772737576779",
+                      "name": "scalar_scope_1772753097267",
                       "scope_id": 1
                     }
                   ]
@@ -17331,7 +18819,10 @@
                       }
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "impacted_parser_names"
+                  ]
                 },
                 "example": {
                   "impacted_parser_names": [
@@ -17416,7 +18907,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ]
       },
@@ -17442,10 +18933,14 @@
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "name",
+                    "scope_id"
+                  ]
                 },
                 "example": {
-                  "name": "scalar_scope_1772737601273",
+                  "name": "scalar_scope_1772753202102",
                   "scope_id": 1
                 }
               }
@@ -17526,7 +19021,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ]
       },
@@ -17616,7 +19111,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ],
         "requestBody": {
@@ -17663,7 +19158,10 @@
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "switch_action_id"
+                  ]
                 },
                 "example": {
                   "switch_action_id": 1
@@ -17767,7 +19265,7 @@
                 ]
               },
               "example": {
-                "switch_action_name": "ScalarTrySwitch_action_1772737576",
+                "switch_action_name": "ScalarTrySwitch_action_1772753177",
                 "switch_action_type": "uint",
                 "switch_action_reference_type": "uint",
                 "switch_action_scope": "global"
@@ -17815,14 +19313,25 @@
                             "type": "string"
                           }
                         },
-                        "additionalProperties": false
+                        "additionalProperties": false,
+                        "required": [
+                          "switch_action_id",
+                          "switch_action_name",
+                          "switch_action_reference_type",
+                          "switch_action_scope",
+                          "switch_action_type"
+                        ]
                       }
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "num_switch_actions",
+                    "switch_actions"
+                  ]
                 },
                 "example": {
-                  "num_switch_actions": 143,
+                  "num_switch_actions": 320,
                   "switch_actions": [
                     {
                       "switch_action_id": 1,
@@ -17928,7 +19437,10 @@
                       }
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "impacted_switch_option_ids"
+                  ]
                 },
                 "example": {
                   "impacted_switch_option_ids": [
@@ -18013,7 +19525,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 178
           }
         ]
       },
@@ -18048,7 +19560,14 @@
                       "type": "string"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "switch_action_id",
+                    "switch_action_name",
+                    "switch_action_reference_type",
+                    "switch_action_scope",
+                    "switch_action_type"
+                  ]
                 },
                 "example": {
                   "switch_action_id": 1,
@@ -18135,7 +19654,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 178
           }
         ]
       },
@@ -18225,7 +19744,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 178
           }
         ],
         "requestBody": {
@@ -18237,13 +19756,25 @@
                 "properties": {
                   "switch_action_name": {
                     "type": "string"
+                  },
+                  "switch_action_type": {
+                    "type": "string"
+                  },
+                  "switch_action_reference_type": {
+                    "type": "string"
+                  },
+                  "switch_action_scope": {
+                    "type": "string"
                   }
                 },
                 "additionalProperties": false,
                 "required": []
               },
               "example": {
-                "switch_action_name": "ScalarActionUpdated"
+                "switch_action_name": "ScalarActionUpdated",
+                "switch_action_type": "enum",
+                "switch_action_reference_type": "status_enum",
+                "switch_action_scope": "packet"
               }
             }
           }
@@ -18270,7 +19801,10 @@
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "switch_option_id"
+                  ]
                 },
                 "example": {
                   "switch_option_id": 1
@@ -18367,7 +19901,7 @@
               },
               "example": {
                 "switch_option_value": "1",
-                "action_id": 1
+                "action_id": 178
               }
             }
           }
@@ -18406,14 +19940,23 @@
                             "type": "string"
                           }
                         },
-                        "additionalProperties": false
+                        "additionalProperties": false,
+                        "required": [
+                          "action_id",
+                          "switch_option_id",
+                          "switch_option_value"
+                        ]
                       }
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "num_switch_options",
+                    "switch_options"
+                  ]
                 },
                 "example": {
-                  "num_switch_options": 148,
+                  "num_switch_options": 326,
                   "switch_options": [
                     {
                       "action_id": 1,
@@ -18517,7 +20060,10 @@
                       }
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "impacted_switch_ids"
+                  ]
                 },
                 "example": {
                   "impacted_switch_ids": [
@@ -18602,7 +20148,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ]
       },
@@ -18631,7 +20177,12 @@
                       "type": "string"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "action_id",
+                    "switch_option_id",
+                    "switch_option_value"
+                  ]
                 },
                 "example": {
                   "action_id": 1,
@@ -18716,7 +20267,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ]
       },
@@ -18806,11 +20357,11 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ],
         "requestBody": {
-          "required": false,
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
@@ -18821,7 +20372,9 @@
                   }
                 },
                 "additionalProperties": false,
-                "required": []
+                "required": [
+                  "switch_option_value"
+                ]
               },
               "example": {
                 "switch_option_value": "2"
@@ -18918,7 +20471,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ],
         "requestBody": {
@@ -18938,7 +20491,7 @@
                 ]
               },
               "example": {
-                "action_id": 1
+                "action_id": 178
               }
             }
           }
@@ -19030,7 +20583,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ],
         "requestBody": {
@@ -19050,7 +20603,7 @@
                 ]
               },
               "example": {
-                "action_id": 1
+                "action_id": 178
               }
             }
           }
@@ -19087,7 +20640,14 @@
                       "type": "string"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "switch_action_id",
+                    "switch_action_name",
+                    "switch_action_reference_type",
+                    "switch_action_scope",
+                    "switch_action_type"
+                  ]
                 },
                 "example": {
                   "switch_action_id": 1,
@@ -19174,7 +20734,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ]
       }
@@ -19199,7 +20759,10 @@
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "switch_id"
+                  ]
                 },
                 "example": {
                   "switch_id": 1
@@ -19298,9 +20861,9 @@
                 ]
               },
               "example": {
-                "switch_name": "ScalarTrySwitch_1772737576",
+                "switch_name": "ScalarTrySwitch_1772753177",
                 "switch_option_ids": [
-                  1
+                  179
                 ]
               }
             }
@@ -19343,14 +20906,23 @@
                             }
                           }
                         },
-                        "additionalProperties": false
+                        "additionalProperties": false,
+                        "required": [
+                          "switch_id",
+                          "switch_name",
+                          "switch_option_ids"
+                        ]
                       }
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "num_switches",
+                    "switches"
+                  ]
                 },
                 "example": {
-                  "num_switches": 156,
+                  "num_switches": 333,
                   "switches": [
                     {
                       "switch_id": 1,
@@ -19456,7 +21028,10 @@
                       }
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "impacted_parser_names"
+                  ]
                 },
                 "example": {
                   "impacted_parser_names": [
@@ -19541,7 +21116,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ]
       },
@@ -19573,7 +21148,12 @@
                       }
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "switch_id",
+                    "switch_name",
+                    "switch_option_ids"
+                  ]
                 },
                 "example": {
                   "switch_id": 1,
@@ -19660,7 +21240,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ]
       },
@@ -19750,7 +21330,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ],
         "requestBody": {
@@ -19762,13 +21342,22 @@
                 "properties": {
                   "switch_name": {
                     "type": "string"
+                  },
+                  "switch_option_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
                   }
                 },
                 "additionalProperties": false,
                 "required": []
               },
               "example": {
-                "switch_name": "ScalarSwitchUpdated"
+                "switch_name": "ScalarSwitchUpdated",
+                "switch_option_ids": [
+                  179
+                ]
               }
             }
           }
@@ -19862,7 +21451,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ],
         "requestBody": {
@@ -19882,7 +21471,7 @@
                 ]
               },
               "example": {
-                "dependency_id": 1
+                "dependency_id": 178
               }
             }
           }
@@ -19974,7 +21563,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ],
         "requestBody": {
@@ -19994,7 +21583,7 @@
                 ]
               },
               "example": {
-                "dependency_id": 1
+                "dependency_id": 178
               }
             }
           }
@@ -20048,25 +21637,40 @@
                             "type": "string"
                           }
                         },
-                        "additionalProperties": false
+                        "additionalProperties": false,
+                        "required": [
+                          "dependency_id",
+                          "description",
+                          "endianness",
+                          "name",
+                          "notes",
+                          "reference_type",
+                          "scope",
+                          "size",
+                          "type"
+                        ]
                       }
                     },
                     "num_dependencies": {
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "dependencies",
+                    "num_dependencies"
+                  ]
                 },
                 "example": {
                   "dependencies": [
                     {
                       "dependency_id": 1,
-                      "description": null,
-                      "endianness": null,
-                      "name": "scalar_dep_1772737605524",
-                      "notes": null,
-                      "reference_type": null,
-                      "scope": null,
+                      "description": "Dependency description",
+                      "endianness": "big",
+                      "name": "scalar_dep_1772753205740",
+                      "notes": "Dependency notes",
+                      "reference_type": "enum_ref",
+                      "scope": "global",
                       "size": 8,
                       "type": "uint"
                     }
@@ -20151,7 +21755,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ]
       }
@@ -20176,7 +21780,10 @@
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "switch_option_id"
+                  ]
                 },
                 "example": {
                   "switch_option_id": 1
@@ -20259,7 +21866,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ],
         "requestBody": {
@@ -20284,7 +21891,7 @@
               },
               "example": {
                 "switch_option_value": "7",
-                "action_id": 1
+                "action_id": 178
               }
             }
           }
@@ -20376,7 +21983,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ],
         "requestBody": {
@@ -20396,7 +22003,7 @@
                 ]
               },
               "example": {
-                "switch_option_id": 1
+                "switch_option_id": 179
               }
             }
           }
@@ -20488,7 +22095,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ],
         "requestBody": {
@@ -20508,7 +22115,7 @@
                 ]
               },
               "example": {
-                "switch_option_id": 1
+                "switch_option_id": 179
               }
             }
           }
@@ -20547,11 +22154,20 @@
                             "type": "string"
                           }
                         },
-                        "additionalProperties": false
+                        "additionalProperties": false,
+                        "required": [
+                          "action_id",
+                          "switch_option_id",
+                          "switch_option_value"
+                        ]
                       }
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "num_switch_options",
+                    "switch_options"
+                  ]
                 },
                 "example": {
                   "num_switch_options": 1,
@@ -20641,7 +22257,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ]
       }
@@ -20666,7 +22282,10 @@
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "until_conditional_id"
+                  ]
                 },
                 "example": {
                   "until_conditional_id": 1
@@ -20756,6 +22375,9 @@
                   },
                   "minus": {
                     "type": "integer"
+                  },
+                  "object_field_id": {
+                    "type": "integer"
                   }
                 },
                 "additionalProperties": false,
@@ -20768,7 +22390,8 @@
               "example": {
                 "condition_type": "size",
                 "indicator": "length",
-                "minus": 1
+                "minus": 1,
+                "object_field_id": 179
               }
             }
           }
@@ -20810,14 +22433,24 @@
                             "type": "integer"
                           }
                         },
-                        "additionalProperties": false
+                        "additionalProperties": false,
+                        "required": [
+                          "condition_type",
+                          "indicator",
+                          "minus",
+                          "until_conditional_id"
+                        ]
                       }
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "num_until_conditionals",
+                    "until_conditionals"
+                  ]
                 },
                 "example": {
-                  "num_until_conditionals": 169,
+                  "num_until_conditionals": 347,
                   "until_conditionals": [
                     {
                       "condition_type": "size",
@@ -20922,7 +22555,10 @@
                       }
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "impacted_object_field_ids"
+                  ]
                 },
                 "example": {
                   "impacted_object_field_ids": [
@@ -21007,7 +22643,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ]
       },
@@ -21039,7 +22675,13 @@
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "condition_type",
+                    "indicator",
+                    "minus",
+                    "until_conditional_id"
+                  ]
                 },
                 "example": {
                   "condition_type": "size",
@@ -21125,7 +22767,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ]
       },
@@ -21215,7 +22857,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ],
         "requestBody": {
@@ -21225,6 +22867,12 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "condition_type": {
+                    "type": "string"
+                  },
+                  "indicator": {
+                    "type": "string"
+                  },
                   "minus": {
                     "type": "integer"
                   }
@@ -21233,6 +22881,8 @@
                 "required": []
               },
               "example": {
+                "condition_type": "size",
+                "indicator": "length_updated",
                 "minus": 0
               }
             }
@@ -21260,7 +22910,10 @@
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "user_type_id"
+                  ]
                 },
                 "example": {
                   "user_type_id": 1
@@ -21350,6 +23003,9 @@
                   },
                   "return_type": {
                     "type": "string"
+                  },
+                  "configuration_id": {
+                    "type": "integer"
                   }
                 },
                 "additionalProperties": false,
@@ -21358,9 +23014,10 @@
                 ]
               },
               "example": {
-                "type_name": "ScalarTryUser_type_1772737576",
+                "type_name": "ScalarTryUser_type_1772753177",
                 "function_name": "to_uint",
-                "return_type": "uint"
+                "return_type": "uint",
+                "configuration_id": 178
               }
             }
           }
@@ -21402,19 +23059,29 @@
                             "type": "integer"
                           }
                         },
-                        "additionalProperties": false
+                        "additionalProperties": false,
+                        "required": [
+                          "function_name",
+                          "return_type",
+                          "type_name",
+                          "user_type_id"
+                        ]
                       }
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "num_user_types",
+                    "user_types"
+                  ]
                 },
                 "example": {
-                  "num_user_types": 173,
+                  "num_user_types": 350,
                   "user_types": [
                     {
                       "function_name": "to_uint",
                       "return_type": "uint",
-                      "type_name": "scalar_user_type_1772737576786",
+                      "type_name": "scalar_user_type_1772753097274",
                       "user_type_id": 1
                     }
                   ]
@@ -21514,7 +23181,10 @@
                       }
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "impacted_parser_names"
+                  ]
                 },
                 "example": {
                   "impacted_parser_names": [
@@ -21599,7 +23269,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ]
       },
@@ -21631,12 +23301,18 @@
                       "type": "integer"
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "required": [
+                    "function_name",
+                    "return_type",
+                    "type_name",
+                    "user_type_id"
+                  ]
                 },
                 "example": {
                   "function_name": "to_uint",
                   "return_type": "uint",
-                  "type_name": "scalar_user_type_1772737607883",
+                  "type_name": "scalar_user_type_1772753207809",
                   "user_type_id": 1
                 }
               }
@@ -21717,7 +23393,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ]
       },
@@ -21807,7 +23483,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 179
           }
         ],
         "requestBody": {

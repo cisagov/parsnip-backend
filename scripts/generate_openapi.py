@@ -152,6 +152,25 @@ def load_scalar_intro_markdown() -> str:
             "",
             "</details>",
             "",
+            "<details><summary>API Structure At A Glance</summary>",
+            "",
+            "- **Parser** is the top-level aggregate keyed by `parser_name`.",
+            "- A parser can own one **Configuration** (`/parsers/{parser_name}/configuration`).",
+            "- Parser-scoped core resources:",
+            "  - **Enums** (and nested **Enum Values**)",
+            "  - **Bitfields** (and nested **Bitfield Fields**)",
+            "  - **Objects** (and nested **Object Fields**)",
+            "  - **Switches** (and nested **Switch Options** / **Switch Actions**)",
+            "- **Object Fields** can own:",
+            "  - **Inputs**",
+            "  - **Conditional Fields** (and nested **Conditional Tuples**)",
+            "  - **Until Conditionals**",
+            "- **Dependencies** can attach to either **Objects** or **Switches**.",
+            "- Configuration-scoped resources:",
+            "  - **Port Tuples**, **Scopes**, **User Types**, **Copyright Entries**",
+            "",
+            "</details>",
+            "",
             "<details><summary>Testing And Validation</summary>",
             "",
             "- Validate all prefilled Scalar operations:",
@@ -318,6 +337,8 @@ def response_block(method: str, sampled: SampledResponse | None = None) -> dict[
 
 
 def infer_schema(value: Any) -> dict[str, Any]:
+    if value is None:
+        return {"type": "null"}
     if isinstance(value, bool):
         return {"type": "boolean"}
     if isinstance(value, int):
@@ -328,14 +349,18 @@ def infer_schema(value: Any) -> dict[str, Any]:
         return {"type": "string"}
     if isinstance(value, list):
         if value:
-            return {"type": "array", "items": infer_schema(value[0])}
+            exemplar = next((item for item in value if item is not None), value[0])
+            return {"type": "array", "items": infer_schema(exemplar)}
         return {"type": "array", "items": {"type": "string"}}
     if isinstance(value, dict):
-        return {
+        schema: dict[str, Any] = {
             "type": "object",
             "properties": {k: infer_schema(v) for k, v in value.items()},
             "additionalProperties": False,
         }
+        if value:
+            schema["required"] = list(value.keys())
+        return schema
     return {"type": "string"}
 
 
@@ -375,9 +400,478 @@ def state_value_for_id_field(field: str, state: dict[str, Any]) -> int:
     return int(state.get(key, 1))
 
 
+def build_full_request_examples(state: dict[str, Any]) -> dict[tuple[str, str], dict[str, Any]]:
+    seeded_parser = str(state.get("seed_parser_name", "ScalarSeedParser"))
+    create_parser_name = str(state.get("create_parser_name", f"ScalarCreateParser_{ts()}"))
+    create_parser_name_by_path = str(state.get("create_parser_name_by_path", f"ScalarPathParser_{ts()}"))
+
+    configuration_id = int(state.get("configuration_id", 1))
+    enum_id = int(state.get("enum_id", 1))
+    enum_value_id = int(state.get("enum_value_id", 1))
+    bitfield_id = int(state.get("bitfield_id", 1))
+    bitfield_field_id = int(state.get("bitfield_field_id", 1))
+    object_id = int(state.get("object_id", 1))
+    object_field_id = int(state.get("object_field_id", 1))
+    input_id = int(state.get("input_id", 1))
+    conditional_field_id = int(state.get("conditional_field_id", 1))
+    conditional_tuple_id = int(state.get("conditional_tuple_id", 1))
+    until_conditional_id = int(state.get("until_conditional_id", 1))
+    switch_action_id = int(state.get("switch_action_id", 1))
+    switch_option_id = int(state.get("switch_option_id", 1))
+    switch_id = int(state.get("switch_id", 1))
+    dependency_id = int(state.get("dependency_id", 1))
+    port_tuple_id = int(state.get("port_tuple_id", 1))
+    scope_id = int(state.get("scope_id", 1))
+    user_type_id = int(state.get("user_type_id", 1))
+    copyright_id = int(state.get("copyright_id", 1))
+
+    parser_create = {
+        "parser_name": create_parser_name,
+        "configuration_id": configuration_id,
+        "enum_ids": [enum_id],
+        "object_ids": [object_id],
+        "bitfield_ids": [bitfield_id],
+        "switch_ids": [switch_id],
+    }
+    parser_create_by_path = dict(parser_create)
+    parser_create_by_path["parser_name"] = create_parser_name_by_path
+    parser_update = {
+        "configuration_id": configuration_id,
+        "enum_ids": [enum_id],
+        "object_ids": [object_id],
+        "bitfield_ids": [bitfield_id],
+        "switch_ids": [switch_id],
+    }
+
+    parser_configuration_create = {
+        "entry_point": "parse",
+        "uses_tcp": True,
+        "uses_layer_2": False,
+        "uses_udp": False,
+        "ethernet_protocol_number": 2048,
+        "version": "1.0.0",
+        "short_description": "Seed parser short description",
+        "long_description": "Seed parser long description for Scalar docs generation.",
+        "conversion_file": "conversion.py",
+        "signature_file": "signature.py",
+        "gitignore": "*.tmp",
+        "user_type_ids": [user_type_id],
+        "port_tuple_ids": [port_tuple_id],
+        "copyright_id": copyright_id,
+    }
+    parser_configuration_update = {
+        "entry_point": "parse_updated",
+        "uses_tcp": True,
+        "uses_layer_2": False,
+        "uses_udp": False,
+        "ethernet_protocol_number": 2048,
+        "version": "1.0.1",
+        "short_description": "Updated short description",
+        "long_description": "Updated long description for Scalar docs generation.",
+        "conversion_file": "conversion_updated.py",
+        "signature_file": "signature_updated.py",
+        "gitignore": "*.cache",
+        "user_type_ids": [user_type_id],
+        "port_tuple_ids": [port_tuple_id],
+        "copyright_id": copyright_id,
+    }
+
+    enum_create = {
+        "enum_name": create_name("enum", state),
+        "enum_reference": "RFC-TEST",
+        "enum_notes": "Enum description",
+        "enum_size": 8,
+        "enum_endianness": "big",
+        "enum_value_ids": [enum_value_id],
+    }
+    enum_update = {
+        "enum_name": "ScalarEnumUpdated",
+        "enum_reference": "RFC-UPDATED",
+        "enum_notes": "Updated enum description",
+        "enum_size": 8,
+        "enum_endianness": "little",
+        "enum_value_ids": [enum_value_id],
+    }
+    scoped_enum_create = dict(enum_create)
+    scoped_enum_create["enum_name"] = f"{seeded_parser}_ScopedEnum"
+
+    enum_value_create = {
+        "enum_value_name": "OK",
+        "enum_value": "1",
+        "enum_log_value": "OK",
+        "enum_value_note": "Enum value description",
+        "enum_id": enum_id,
+    }
+    enum_value_update = {
+        "enum_value_name": "OK_UPDATED",
+        "enum_value": "2",
+        "enum_log_value": "OK_UPDATED",
+        "enum_value_note": "Updated enum value description",
+    }
+    scoped_enum_value_create = dict(enum_value_create)
+    scoped_enum_value_create.pop("enum_id", None)
+    scoped_enum_value_create["enum_value_name"] = "E_SCOPED"
+    scoped_enum_value_create["enum_log_value"] = "Scoped value"
+
+    bitfield_create = {
+        "bitfield_name": create_name("bitfield", state),
+        "bitfield_reference": "BitfieldRef",
+        "bitfield_note": "Bitfield notes",
+        "bitfield_size": 32,
+        "bitfield_endianness": "big",
+        "bitfield_field_ids": [bitfield_field_id],
+    }
+    bitfield_update = {
+        "bitfield_name": "ScalarBitfieldUpdated",
+        "bitfield_reference": "BitfieldRefUpdated",
+        "bitfield_note": "Updated bitfield notes",
+        "bitfield_size": 32,
+        "bitfield_endianness": "little",
+        "bitfield_field_ids": [bitfield_field_id],
+    }
+    scoped_bitfield_create = dict(bitfield_create)
+    scoped_bitfield_create["bitfield_name"] = f"{seeded_parser}_ScopedBitfield"
+
+    bitfield_field_create = {
+        "bitfield_field_name": "ACK",
+        "bitfield_field_description": "Ack bit",
+        "bitfield_field_note": "Set when ACK is present",
+        "bitfield_field_type": "uint",
+        "bitfield_field_reference_type": "enum_ref",
+        "bitfield_field_starting_bit": 0,
+        "bitfield_field_ending_bit": 0,
+        "field_scope": "global",
+        "bitfield_id": bitfield_id,
+    }
+    bitfield_field_update = {
+        "bitfield_field_name": "ACK_UPDATED",
+        "bitfield_field_description": "Updated Ack bit",
+        "bitfield_field_note": "Updated note",
+        "bitfield_field_type": "uint",
+        "bitfield_field_reference_type": "enum_ref_updated",
+        "bitfield_field_starting_bit": 0,
+        "bitfield_field_ending_bit": 1,
+        "field_scope": "packet",
+    }
+    scoped_bitfield_field_create = dict(bitfield_field_create)
+    scoped_bitfield_field_create["bitfield_field_name"] = "SCOPED_FLAG"
+    scoped_bitfield_field_create.pop("bitfield_id", None)
+
+    object_create = {
+        "object_name": create_name("object", state),
+        "object_reference": "ObjectRef",
+        "object_note": "Object notes",
+        "log_independently": False,
+        "log_with_parent": True,
+        "endianness": "big",
+        "scope": "general",
+        "object_field_ids": [object_field_id],
+        "dependency_ids": [dependency_id],
+    }
+    object_update = {
+        "object_name": "ScalarObjectUpdated",
+        "object_reference": "ObjectRefUpdated",
+        "object_note": "Updated object notes",
+        "log_independently": True,
+        "log_with_parent": False,
+        "endianness": "little",
+        "scope": "packet",
+        "object_field_ids": [object_field_id],
+        "dependency_ids": [dependency_id],
+    }
+    scoped_object_create = dict(object_create)
+    scoped_object_create["object_name"] = f"{seeded_parser}_ScopedObject"
+
+    object_field_create = {
+        "object_field_offset": 0,
+        "object_field_name": "field_a",
+        "object_field_description": "Field description",
+        "object_field_type": "uint",
+        "object_field_size": 8,
+        "object_field_notes": "Field notes",
+        "object_field_reference_type": "enum_ref",
+        "object_field_element_type": "byte",
+        "object_field_reference_scope": "global",
+        "object_field_endianness": "big",
+        "input_ids": [input_id],
+        "conditional_field_ids": [conditional_field_id],
+        "until_conditional_ids": [until_conditional_id],
+        "dependency_ids": [dependency_id],
+    }
+    object_field_update = {
+        "object_field_offset": 1,
+        "object_field_name": "field_a_updated",
+        "object_field_description": "Updated field description",
+        "object_field_type": "uint",
+        "object_field_size": 16,
+        "object_field_notes": "Updated field notes",
+        "object_field_reference_type": "enum_ref_updated",
+        "object_field_element_type": "word",
+        "object_field_reference_scope": "packet",
+        "object_field_endianness": "little",
+        "input_ids": [input_id],
+        "conditional_field_ids": [conditional_field_id],
+        "until_conditional_ids": [until_conditional_id],
+        "dependency_ids": [dependency_id],
+    }
+    scoped_object_field_create = dict(object_field_create)
+    scoped_object_field_create["object_field_name"] = "obj_field"
+
+    input_create = {
+        "source": "packet.length",
+        "is_additional": False,
+        "object_field_id": object_field_id,
+    }
+    input_update = {
+        "source": "packet.length_updated",
+        "is_additional": True,
+    }
+    scoped_input_create = dict(input_create)
+    scoped_input_create["source"] = "field.length"
+    scoped_input_create.pop("object_field_id", None)
+
+    conditional_field_create = {
+        "conditional_and": True,
+        "conditional_or": False,
+        "conditional_tuple_ids": [conditional_tuple_id],
+        "object_field_id": object_field_id,
+    }
+    conditional_field_update = {
+        "conditional_and": False,
+        "conditional_or": True,
+        "conditional_tuple_ids": [conditional_tuple_id],
+    }
+    scoped_conditional_field_create = dict(conditional_field_create)
+    scoped_conditional_field_create.pop("object_field_id", None)
+
+    conditional_tuple_create = {
+        "indicator": "flag",
+        "operator": "==",
+        "value": 1,
+        "conditional_field_id": conditional_field_id,
+    }
+    conditional_tuple_update = {
+        "indicator": "flag_updated",
+        "operator": "!=",
+        "value": 2,
+    }
+    scoped_conditional_tuple_create = dict(conditional_tuple_create)
+    scoped_conditional_tuple_create.pop("conditional_field_id", None)
+
+    until_conditional_create = {
+        "condition_type": "size",
+        "indicator": "length",
+        "minus": 1,
+        "object_field_id": object_field_id,
+    }
+    until_conditional_update = {
+        "condition_type": "size",
+        "indicator": "length_updated",
+        "minus": 0,
+    }
+    scoped_until_conditional_create = dict(until_conditional_create)
+    scoped_until_conditional_create.pop("object_field_id", None)
+
+    switch_action_create = {
+        "switch_action_name": create_name("switch_action", state),
+        "switch_action_type": "uint",
+        "switch_action_reference_type": "uint",
+        "switch_action_scope": "global",
+    }
+    switch_action_update = {
+        "switch_action_name": "ScalarActionUpdated",
+        "switch_action_type": "enum",
+        "switch_action_reference_type": "status_enum",
+        "switch_action_scope": "packet",
+    }
+
+    switch_option_create = {
+        "switch_option_value": "1",
+        "action_id": switch_action_id,
+    }
+    switch_option_update = {
+        "switch_option_value": "2",
+    }
+    scoped_switch_option_create = {
+        "switch_option_value": "7",
+        "action_id": switch_action_id,
+    }
+
+    switch_create = {
+        "switch_name": create_name("switch", state),
+        "switch_option_ids": [switch_option_id],
+    }
+    switch_update = {
+        "switch_name": "ScalarSwitchUpdated",
+        "switch_option_ids": [switch_option_id],
+    }
+    scoped_switch_create = dict(switch_create)
+    scoped_switch_create["switch_name"] = f"{seeded_parser}_ScopedSwitch"
+
+    dependency_create = {
+        "name": create_name("dependency", state),
+        "type": "uint",
+        "size": 8,
+        "reference_type": "enum_ref",
+        "scope": "global",
+        "description": "Dependency description",
+        "notes": "Dependency notes",
+        "endianness": "big",
+        "switch_id": switch_id,
+        "object_id": object_id,
+    }
+    dependency_update = {
+        "name": "scalar_dependency_updated",
+        "type": "uint",
+        "size": 16,
+        "reference_type": "enum_ref_updated",
+        "scope": "packet",
+        "description": "Updated dependency description",
+        "notes": "Updated dependency notes",
+        "endianness": "little",
+    }
+
+    port_tuple_create = {
+        "tcp_or_udp": "tcp",
+        "number": 443,
+        "configuration_id": configuration_id,
+    }
+    port_tuple_update = {
+        "tcp_or_udp": "udp",
+        "number": 53,
+    }
+    scoped_port_tuple_create = {
+        "tcp_or_udp": "tcp",
+        "number": 8443,
+    }
+
+    scope_create = {
+        "name": create_name("scope", state),
+        "configuration_id": configuration_id,
+    }
+    scope_update = {
+        "name": "scalar_scope_updated",
+    }
+    scoped_scope_create = {
+        "name": "configuration_scope",
+    }
+
+    user_type_create = {
+        "type_name": create_name("user_type", state),
+        "function_name": "to_uint",
+        "return_type": "uint",
+        "configuration_id": configuration_id,
+    }
+    user_type_update = {
+        "type_name": "scalar_user_type_updated",
+        "function_name": "to_uint",
+        "return_type": "uint",
+    }
+    scoped_user_type_create = {
+        "type_name": "configuration_user_type",
+        "function_name": "to_uint",
+        "return_type": "uint",
+    }
+
+    copyright_create = {
+        "copyright_holder_name": "Parsnip",
+        "copyright_contact_email": "parsnip@example.com",
+        "license": "Apache-2.0",
+        "configuration_id": configuration_id,
+    }
+    copyright_update = {
+        "copyright_holder_name": "Parsnip Updated",
+        "copyright_contact_email": "parsnip@example.com",
+        "license": "Apache-2.0",
+    }
+    scoped_copyright_create = {
+        "copyright_holder_name": "Parsnip Config",
+        "copyright_contact_email": "parsnip@example.com",
+        "license": "Apache-2.0",
+    }
+
+    return {
+        ("post", "/parsers"): parser_create,
+        ("post", "/parsers/{parser_name}"): parser_create_by_path,
+        ("put", "/parsers/{parser_name}"): parser_update,
+        ("post", "/parsers/{parser_name}/configuration"): parser_configuration_create,
+        ("put", "/parsers/{parser_name}/configuration"): parser_configuration_update,
+        ("post", "/enums"): enum_create,
+        ("put", "/enums/{enum_id}"): enum_update,
+        ("post", "/parsers/{parser_name}/enums"): scoped_enum_create,
+        ("post", "/enum_values"): enum_value_create,
+        ("put", "/enum_values/{value_id}"): enum_value_update,
+        ("post", "/enums/{enum_id}/enum_values"): scoped_enum_value_create,
+        ("post", "/bitfields"): bitfield_create,
+        ("put", "/bitfields/{bitfield_id}"): bitfield_update,
+        ("post", "/parsers/{parser_name}/bitfields"): scoped_bitfield_create,
+        ("post", "/bitfield_fields"): bitfield_field_create,
+        ("put", "/bitfield_fields/{field_id}"): bitfield_field_update,
+        ("post", "/bitfields/{bitfield_id}/bitfield_fields"): scoped_bitfield_field_create,
+        ("post", "/objects"): object_create,
+        ("put", "/objects/{object_id}"): object_update,
+        ("post", "/parsers/{parser_name}/objects"): scoped_object_create,
+        ("post", "/object_fields"): object_field_create,
+        ("put", "/object_fields/{field_id}"): object_field_update,
+        ("post", "/objects/{object_id}/object_fields"): scoped_object_field_create,
+        ("post", "/inputs"): input_create,
+        ("put", "/inputs/{input_id}"): input_update,
+        ("post", "/object_fields/{field_id}/inputs"): scoped_input_create,
+        ("post", "/conditional_fields"): conditional_field_create,
+        ("put", "/conditional_fields/{conditional_id}"): conditional_field_update,
+        ("post", "/object_fields/{field_id}/conditional_fields"): scoped_conditional_field_create,
+        ("post", "/conditional_tuples"): conditional_tuple_create,
+        ("put", "/conditional_tuples/{tuple_id}"): conditional_tuple_update,
+        ("post", "/conditional_fields/{conditional_id}/conditional_tuples"): scoped_conditional_tuple_create,
+        ("post", "/until_conditionals"): until_conditional_create,
+        ("put", "/until_conditionals/{until_id}"): until_conditional_update,
+        ("post", "/object_fields/{field_id}/until_conditionals"): scoped_until_conditional_create,
+        ("post", "/switch_actions"): switch_action_create,
+        ("put", "/switch_actions/{action_id}"): switch_action_update,
+        ("post", "/switch_options"): switch_option_create,
+        ("put", "/switch_options/{option_id}"): switch_option_update,
+        ("post", "/switches"): switch_create,
+        ("put", "/switches/{switch_id}"): switch_update,
+        ("post", "/parsers/{parser_name}/switches"): scoped_switch_create,
+        ("post", "/switches/{switch_id}/switch_options"): scoped_switch_option_create,
+        ("post", "/dependencies"): dependency_create,
+        ("put", "/dependencies/{dependency_id}"): dependency_update,
+        ("post", "/port_tuples"): port_tuple_create,
+        ("put", "/port_tuples/{id}"): port_tuple_update,
+        ("post", "/configurations/{configuration_id}/port_tuples"): scoped_port_tuple_create,
+        ("post", "/scopes"): scope_create,
+        ("put", "/scopes/{id}"): scope_update,
+        ("post", "/configurations/{configuration_id}/scopes"): scoped_scope_create,
+        ("post", "/user_types"): user_type_create,
+        ("put", "/user_types/{id}"): user_type_update,
+        ("post", "/configurations/{configuration_id}/user_types"): scoped_user_type_create,
+        ("post", "/copyright_entries"): copyright_create,
+        ("put", "/copyright_entries/{id}"): copyright_update,
+        ("post", "/configurations/{configuration_id}/copyright_entries"): scoped_copyright_create,
+    }
+
+
+def enrich_body_specs(body_specs: dict[tuple[str, str], BodySpec], state: dict[str, Any]) -> dict[tuple[str, str], BodySpec]:
+    full_examples = build_full_request_examples(state)
+    enriched: dict[tuple[str, str], BodySpec] = {}
+
+    for key, spec in body_specs.items():
+        updated = dict(spec)
+        full_example = full_examples.get(key)
+        if full_example is not None:
+            merged_example = dict(full_example)
+            current_example = updated.get("example")
+            if isinstance(current_example, dict):
+                merged_example.update(current_example)
+            updated["example"] = merged_example
+        enriched[key] = updated
+
+    return enriched
+
+
 def build_body_specs(state: dict[str, Any]) -> dict[tuple[str, str], BodySpec]:
     seeded_parser = str(state.get("seed_parser_name"))
-    return {
+    specs = {
         ("post", "/parsers"): {
             "required": ["parser_name"],
             "example": {"parser_name": str(state.get("create_parser_name"))},
@@ -592,7 +1086,7 @@ def build_body_specs(state: dict[str, Any]) -> dict[tuple[str, str], BodySpec]:
             },
         },
         ("put", "/switch_options/{option_id}"): {
-            "required": [],
+            "required": ["switch_option_value"],
             "example": {"switch_option_value": "2"},
         },
         ("post", "/switches"): {
@@ -689,6 +1183,7 @@ def build_body_specs(state: dict[str, Any]) -> dict[tuple[str, str], BodySpec]:
             },
         },
     }
+    return enrich_body_specs(specs, state)
 
 
 def path_param_example(name: str, path: str, method: str, state: dict[str, Any]) -> Any:
@@ -821,7 +1316,19 @@ def normalize_sample_value(value: Any) -> Any:
             return []
         # Keep examples compact and readable in Scalar. Large arrays slow down
         # rendering and overwhelm users when a single representative item is enough.
-        return [normalize_sample_value(value[0])]
+        normalized_items = [normalize_sample_value(item) for item in value]
+
+        def non_null_score(item: Any) -> int:
+            if item is None:
+                return 0
+            if isinstance(item, dict):
+                return sum(non_null_score(v) for v in item.values())
+            if isinstance(item, list):
+                return sum(non_null_score(v) for v in item)
+            return 1
+
+        representative = max(normalized_items, key=non_null_score)
+        return [representative]
     if isinstance(value, str):
         match = re.match(r"^(Scalar[A-Za-z0-9_]+?)_\d+$", value)
         if match:

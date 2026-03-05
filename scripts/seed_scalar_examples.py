@@ -36,7 +36,19 @@ def create_seed_state(base_url: str) -> dict:
     state["create_parser_name_by_path"] = create_parser_name_by_path
     state["config_create_parser_name"] = config_create_parser_name
 
-    parser_resp = req("POST", base_url, "/parsers", body={"parser_name": parser_name}, expected=(201, 409))
+    parser_resp = req(
+        "POST",
+        base_url,
+        "/parsers",
+        body={
+            "parser_name": parser_name,
+            "enum_ids": [],
+            "object_ids": [],
+            "bitfield_ids": [],
+            "switch_ids": [],
+        },
+        expected=(201, 409),
+    )
     if parser_resp.status_code == 201:
         state["parser_id"] = parser_resp.json()["parser_id"]
     else:
@@ -54,6 +66,13 @@ def create_seed_state(base_url: str) -> dict:
             "uses_tcp": True,
             "uses_layer_2": False,
             "uses_udp": False,
+            "ethernet_protocol_number": 2048,
+            "version": "1.0.0",
+            "short_description": "Seed parser short description",
+            "long_description": "Seed parser long description for Scalar docs generation.",
+            "conversion_file": "conversion.py",
+            "signature_file": "signature.py",
+            "gitignore": "*.tmp",
         },
         expected=(201, 409),
     )
@@ -63,7 +82,18 @@ def create_seed_state(base_url: str) -> dict:
         current = req("GET", base_url, f"/parsers/{parser_name}/configuration")
         state["configuration_id"] = current.json()["configuration_id"]
 
-    enum_id = req("POST", base_url, "/enums", body={"enum_name": uniq("ScalarEnum"), "enum_size": 8}).json()["enum_id"]
+    enum_id = req(
+        "POST",
+        base_url,
+        "/enums",
+        body={
+            "enum_name": uniq("ScalarEnum"),
+            "enum_reference": "RFC-TEST",
+            "enum_notes": "Enum notes",
+            "enum_size": 8,
+            "enum_endianness": "big",
+        },
+    ).json()["enum_id"]
     enum_value_id = req(
         "POST",
         base_url,
@@ -72,25 +102,54 @@ def create_seed_state(base_url: str) -> dict:
             "enum_value_name": uniq("ScalarEnumValue"),
             "enum_value": "1",
             "enum_log_value": "ok",
+            "enum_value_note": "Enum value note",
             "enum_id": enum_id,
         },
     ).json()["enum_value_id"]
 
-    bitfield_id = req("POST", base_url, "/bitfields", body={"bitfield_name": uniq("ScalarBitfield"), "bitfield_size": 32}).json()["bitfield_id"]
+    bitfield_id = req(
+        "POST",
+        base_url,
+        "/bitfields",
+        body={
+            "bitfield_name": uniq("ScalarBitfield"),
+            "bitfield_reference": "BitfieldRef",
+            "bitfield_note": "Bitfield notes",
+            "bitfield_size": 32,
+            "bitfield_endianness": "big",
+        },
+    ).json()["bitfield_id"]
     bitfield_field_id = req(
         "POST",
         base_url,
         "/bitfield_fields",
         body={
             "bitfield_field_name": uniq("ScalarBitfieldField"),
+            "bitfield_field_description": "Bitfield field description",
+            "bitfield_field_note": "Bitfield field note",
             "bitfield_field_type": "uint",
+            "bitfield_field_reference_type": "enum_ref",
             "bitfield_field_starting_bit": 0,
             "bitfield_field_ending_bit": 0,
+            "field_scope": "global",
             "bitfield_id": bitfield_id,
         },
     ).json()["bitfield_field_id"]
 
-    object_id = req("POST", base_url, "/objects", body={"object_name": uniq("ScalarObject")}).json()["object_id"]
+    object_id = req(
+        "POST",
+        base_url,
+        "/objects",
+        body={
+            "object_name": uniq("ScalarObject"),
+            "object_reference": "ObjectRef",
+            "object_note": "Object notes",
+            "log_independently": False,
+            "log_with_parent": True,
+            "endianness": "big",
+            "scope": "general",
+        },
+    ).json()["object_id"]
     object_field_id = req(
         "POST",
         base_url,
@@ -98,8 +157,14 @@ def create_seed_state(base_url: str) -> dict:
         body={
             "object_field_offset": 0,
             "object_field_name": uniq("ScalarObjectField"),
+            "object_field_description": "Object field description",
             "object_field_type": "uint",
             "object_field_size": 8,
+            "object_field_notes": "Object field notes",
+            "object_field_reference_type": "enum_ref",
+            "object_field_element_type": "byte",
+            "object_field_reference_scope": "global",
+            "object_field_endianness": "big",
         },
     ).json()["object_field_id"]
 
@@ -161,7 +226,16 @@ def create_seed_state(base_url: str) -> dict:
         "POST",
         base_url,
         "/dependencies",
-        body={"name": uniq("scalar_dep"), "type": "uint", "size": 8},
+        body={
+            "name": uniq("scalar_dep"),
+            "type": "uint",
+            "size": 8,
+            "reference_type": "enum_ref",
+            "scope": "global",
+            "description": "Dependency description",
+            "notes": "Dependency notes",
+            "endianness": "big",
+        },
     ).json()["dependency_id"]
 
     port_tuple_id = req(

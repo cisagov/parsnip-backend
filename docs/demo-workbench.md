@@ -34,4 +34,4 @@ Defaults are generated with:
 - Create endpoints use generated names to reduce collision risk.
 - If you delete seeded records during testing, regenerate state by restarting docs.
 - The full pytest/demo workflows remain available via `./scripts/parsnip.sh test`, `demo`, and `demo-markdown`.
-
+- To validate every prefilled operation automatically, run `./scripts/parsnip.sh docs-validate`.

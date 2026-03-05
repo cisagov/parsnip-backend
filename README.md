@@ -26,6 +26,7 @@ This opens an interactive menu that lets you run backend, tests, demos, and docs
 ./scripts/parsnip.sh demo
 ./scripts/parsnip.sh demo-markdown
 ./scripts/parsnip.sh docs
+./scripts/parsnip.sh docs-validate
 ./scripts/parsnip.sh docs-build
 ```
 
@@ -57,6 +58,15 @@ Build static docs snapshot:
 ```
 
 Output is written to `site/`.
+
+Validate all Scalar prefilled operations against a live API:
+
+```bash
+./scripts/parsnip.sh docs-validate
+```
+
+Writes:
+- `docs/scalar-prefill-validation.md`
 
 ## Testing and Demo Artifacts
 

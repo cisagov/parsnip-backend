@@ -71,6 +71,15 @@ Includes:
 Open:
 - `http://127.0.0.1:8000/`
 
+## Scalar Prefill Validation Script
+
+```bash
+./scripts/parsnip.sh docs-validate
+```
+
+This command executes every discovered API operation using the same prefilled path/body defaults used by Scalar and writes a report to:
+- `docs/scalar-prefill-validation.md`
+
 ## Static Docs Build
 
 ```bash

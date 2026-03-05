@@ -100,6 +100,10 @@ run_docs_workbench() {
   ./scripts/run-docs-workbench.sh
 }
 
+run_docs_validate() {
+  ./scripts/run-scalar-prefill-validation.sh
+}
+
 build_docs() {
   ./scripts/build-scalar-docs.sh
 }
@@ -131,6 +135,7 @@ Commands:
   demo                  Run classic demo transcript -> docs/demo-results.md
   demo-markdown         Run markdown-formatted full demo -> docs/demo-results-formatted.md
   docs                  Start docs stack (API + seeded examples + Scalar docs)
+  docs-validate         Validate all Scalar prefilled examples against live API
   docs-build            Build static Scalar docs site
 
 Examples:
@@ -154,13 +159,14 @@ Parsnip Command Menu
   6) List all pytest test node IDs
   7) Run one specific pytest test node
   8) Run demo transcript (plain)
-  9) Run demo transcript (markdown-formatted)
- 10) Start docs stack (Scalar)
- 11) Build static docs (Scalar)
- 12) Exit
+ 9) Run demo transcript (markdown-formatted)
+10) Start docs stack (Scalar)
+ 11) Validate Scalar prefilled examples
+ 12) Build static docs (Scalar)
+ 13) Exit
 EOF
 
-    read -r -p "Select an option [1-12]: " choice
+    read -r -p "Select an option [1-13]: " choice
     case "$choice" in
       1) install_requirements ;;
       2) start_backend_dev ;;
@@ -175,8 +181,9 @@ EOF
       8) run_demo_plain ;;
       9) run_demo_markdown ;;
       10) run_docs_workbench ;;
-      11) build_docs ;;
-      12) exit 0 ;;
+      11) run_docs_validate ;;
+      12) build_docs ;;
+      13) exit 0 ;;
       *) echo "Invalid choice: $choice" >&2 ;;
     esac
   done
@@ -199,6 +206,7 @@ main() {
     demo) run_demo_plain ;;
     demo-markdown) run_demo_markdown ;;
     docs) run_docs_workbench ;;
+    docs-validate) run_docs_validate ;;
     docs-build) build_docs ;;
     help|-h|--help) usage ;;
     *)

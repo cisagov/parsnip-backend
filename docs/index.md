@@ -22,6 +22,7 @@ Direct commands:
 ./scripts/parsnip.sh demo
 ./scripts/parsnip.sh demo-markdown
 ./scripts/parsnip.sh docs
+./scripts/parsnip.sh docs-validate
 ./scripts/parsnip.sh docs-build
 ```
 

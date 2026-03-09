@@ -95,6 +95,34 @@ def test_bitfield_required_and_optional_fields():
     requests.delete(f"{BASE_URL}/bitfields/{bitfield_id}")
 
 
+def test_parser_scoped_bitfield_requires_all_non_id_fields():
+    parser_name = generate_unique_name("ReqScopedBitfieldParser")
+    create_parser = requests.post(f"{BASE_URL}/parsers", json={"parser_name": parser_name})
+    assert create_parser.status_code == 201
+
+    missing_required = requests.post(
+        f"{BASE_URL}/parsers/{parser_name}/bitfields",
+        json={"bitfield_name": generate_unique_name("ReqBitfield"), "bitfield_size": 32},
+    )
+    assert missing_required.status_code == 400
+
+    valid_without_field_ids = requests.post(
+        f"{BASE_URL}/parsers/{parser_name}/bitfields",
+        json={
+            "bitfield_name": generate_unique_name("ReqBitfield"),
+            "bitfield_size": 32,
+            "bitfield_endianness": "little",
+            "bitfield_note": "Required note",
+            "bitfield_reference": "Required reference",
+        },
+    )
+    assert valid_without_field_ids.status_code == 201
+    bitfield_id = valid_without_field_ids.json()["bitfield_id"]
+
+    requests.delete(f"{BASE_URL}/bitfields/{bitfield_id}")
+    requests.delete(f"{BASE_URL}/parsers/{parser_name}")
+
+
 def test_bitfield_field_required_and_optional_fields():
     missing_required = requests.post(
         f"{BASE_URL}/bitfield_fields",

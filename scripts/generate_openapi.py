@@ -1150,7 +1150,13 @@ def build_body_specs(state: dict[str, Any]) -> dict[tuple[str, str], BodySpec]:
             "example": {"bitfield_name": "ScalarBitfieldUpdated", "bitfield_size": 32},
         },
         ("post", "/parsers/{parser_name}/bitfields"): {
-            "required": ["bitfield_name", "bitfield_size"],
+            "required": [
+                "bitfield_name",
+                "bitfield_size",
+                "bitfield_endianness",
+                "bitfield_note",
+                "bitfield_reference",
+            ],
             "example": {"bitfield_name": f"{seeded_parser}_ScopedBitfield", "bitfield_size": 32},
         },
         ("post", "/bitfield_fields"): {

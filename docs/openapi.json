@@ -16109,7 +16109,10 @@
                 "additionalProperties": false,
                 "required": [
                   "bitfield_name",
-                  "bitfield_size"
+                  "bitfield_size",
+                  "bitfield_endianness",
+                  "bitfield_note",
+                  "bitfield_reference"
                 ]
               },
               "example": {

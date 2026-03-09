@@ -87,7 +87,16 @@ def add_bitfield_to_parser(parser_name: str):
         return error
 
     data = _normalize_bitfield_payload(request.get_json() or {})
-    error_response, status = validate_bitfield_data(data)
+    error_response, status = validate_bitfield_data(
+        data,
+        required_fields=[
+            'bitfield_name',
+            'bitfield_size',
+            'bitfield_endianness',
+            'bitfield_note',
+            'bitfield_reference',
+        ],
+    )
     if error_response:
         return jsonify(error_response), status
 

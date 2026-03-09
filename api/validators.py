@@ -47,8 +47,9 @@ def validate_configuration_data(data):
 
     return None, None
 
-def validate_bitfield_data(data):
-    required_fields = ['bitfield_name', 'bitfield_size']
+def validate_bitfield_data(data, required_fields=None):
+    if required_fields is None:
+        required_fields = ['bitfield_name', 'bitfield_size']
     missing_fields = [field for field in required_fields if field not in data]
 
     if missing_fields:

@@ -187,7 +187,17 @@ def create_parser_configuration(parser_name):
     data.setdefault('port_tuple_ids', [])
     data.setdefault('user_type_ids', [])
 
-    error_response, error_code = validate_configuration_data(data)
+    error_response, error_code = validate_configuration_data(
+        data,
+        required_fields=[
+            "parser_name",
+            "entry_point",
+            "uses_tcp",
+            "uses_layer_2",
+            "uses_udp",
+            "version",
+        ],
+    )
     if error_response:
         return jsonify(error_response), error_code
 

@@ -90,6 +90,7 @@ class TestParsersEndpoints:
             "uses_tcp": True,
             "uses_layer_2": False,
             "uses_udp": False,
+            "version": "1.0.0",
             "short_description": "Parser config",
             "long_description": "Parser configuration via parser",
         }

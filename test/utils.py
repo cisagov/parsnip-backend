@@ -64,6 +64,7 @@ class TestData:
             "uses_tcp": True,
             "uses_layer_2": False,
             "uses_udp": False,
+            "version": "1.0.0",
             "short_description": "Test configuration",
             "long_description": "Test configuration for API testing"
         }

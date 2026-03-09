@@ -1087,12 +1087,13 @@ def build_body_specs(state: dict[str, Any]) -> dict[tuple[str, str], BodySpec]:
             "example": {},
         },
         ("post", "/parsers/{parser_name}/configuration"): {
-            "required": ["entry_point", "uses_tcp", "uses_layer_2", "uses_udp"],
+            "required": ["entry_point", "uses_tcp", "uses_layer_2", "uses_udp", "version"],
             "example": {
                 "entry_point": "parse",
                 "uses_tcp": True,
                 "uses_layer_2": False,
                 "uses_udp": False,
+                "version": "1.0.0",
             },
         },
         ("put", "/parsers/{parser_name}/configuration"): {

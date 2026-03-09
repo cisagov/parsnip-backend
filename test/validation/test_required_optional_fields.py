@@ -19,6 +19,17 @@ def test_parser_configuration_required_fields():
     )
     assert missing_required.status_code == 400
 
+    missing_version = requests.post(
+        f"{BASE_URL}/parsers/{parser_name}/configuration",
+        json={
+            "entry_point": "entry",
+            "uses_tcp": True,
+            "uses_layer_2": False,
+            "uses_udp": False,
+        },
+    )
+    assert missing_version.status_code == 400
+
     valid_minimal = requests.post(
         f"{BASE_URL}/parsers/{parser_name}/configuration",
         json={
@@ -26,6 +37,7 @@ def test_parser_configuration_required_fields():
             "uses_tcp": True,
             "uses_layer_2": False,
             "uses_udp": False,
+            "version": "1.0.0",
         },
     )
     assert valid_minimal.status_code == 201

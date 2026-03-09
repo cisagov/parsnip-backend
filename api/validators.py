@@ -1,7 +1,8 @@
 from models import VALID_FIELD_TYPES, VALID_UINT_SIZES, VALID_ENDIANNESS, COMPLEX_TYPES
 
-def validate_configuration_data(data):
-    required_fields = ['parser_name', 'entry_point', 'uses_tcp', 'uses_layer_2', 'uses_udp']
+def validate_configuration_data(data, required_fields=None):
+    if required_fields is None:
+        required_fields = ['parser_name', 'entry_point', 'uses_tcp', 'uses_layer_2', 'uses_udp']
     missing_fields = [field for field in required_fields if field not in data]
 
     if missing_fields:
@@ -17,6 +18,8 @@ def validate_configuration_data(data):
         return {"error": "'uses_layer_2' must be a boolean"}, 400
     if not isinstance(data.get('uses_udp'), bool):
         return {"error": "'uses_udp' must be a boolean"}, 400
+    if 'version' in data and not isinstance(data.get('version'), str):
+        return {"error": "'version' must be a string"}, 400
 
     if data['uses_tcp'] and data['uses_layer_2']:
         return {"error": "'uses_layer_2' must be False if 'uses_tcp' is True"}, 400

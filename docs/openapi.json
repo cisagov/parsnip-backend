@@ -16727,7 +16727,8 @@
                   "entry_point",
                   "uses_tcp",
                   "uses_layer_2",
-                  "uses_udp"
+                  "uses_udp",
+                  "version"
                 ]
               },
               "example": {

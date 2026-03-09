@@ -251,11 +251,210 @@ def summary_for_operation(method: str, path: str) -> str:
 ERROR_RESPONSE_SCHEMA = {
     "type": "object",
     "properties": {
-        "error": {"type": "string"},
+        "error": {
+            "type": "string",
+            "description": "Human-readable reason why the request could not be completed.",
+        },
     },
     "required": ["error"],
     "additionalProperties": False,
 }
+
+
+RESOURCE_ARRAY_FIELD_DESCRIPTIONS = {
+    "parsers": "Array of parser records.",
+    "enums": "Array of enum records.",
+    "enum_values": "Array of enum value records.",
+    "bitfields": "Array of bitfield records.",
+    "bitfield_fields": "Array of bitfield field records.",
+    "objects": "Array of object records.",
+    "object_fields": "Array of object field records.",
+    "inputs": "Array of input records.",
+    "conditional_fields": "Array of conditional field records.",
+    "conditional_tuples": "Array of conditional tuple records.",
+    "until_conditionals": "Array of until-conditional records.",
+    "switches": "Array of switch records.",
+    "switch_options": "Array of switch option records.",
+    "switch_actions": "Array of switch action records.",
+    "dependencies": "Array of dependency records.",
+    "port_tuples": "Array of port tuple records.",
+    "scopes": "Array of scope records.",
+    "user_types": "Array of user type records.",
+    "copyright_entries": "Array of copyright entry records.",
+    "try": "Suggested endpoint paths to try from the API root.",
+}
+
+
+EXPLICIT_FIELD_DESCRIPTIONS = {
+    "message": "Human-readable API banner message returned by the root endpoint.",
+    "status": "Service health status. Expected value is `ok` when healthy.",
+    "error": "Human-readable reason why the request could not be completed.",
+    "parser_id": "Unique identifier of the parser record.",
+    "parser_name": "Parser name used as the stable key in URL paths.",
+    "configuration_id": "Unique identifier of the linked parser configuration.",
+    "entry_point": "Name of the top-level parser function entry point.",
+    "uses_tcp": "Set to `true` when the parser processes TCP/IP payloads.",
+    "uses_udp": "Set to `true` when the parser processes UDP payloads.",
+    "uses_layer_2": "Set to `true` when parsing starts at a Layer-2 frame boundary.",
+    "ethernet_protocol_number": "EtherType/protocol number used for Layer-2 parsing (for example `2048`).",
+    "version": "Parser/configuration version string (for example `1.0.0`).",
+    "short_description": "Short human-readable summary of the parser/configuration.",
+    "long_description": "Detailed human-readable description of parser behavior and intent.",
+    "conversion_file": "Filename or path to the conversion helper script.",
+    "signature_file": "Filename or path to the signature definition file.",
+    "gitignore": "Gitignore pattern text associated with generated parser artifacts.",
+    "port_tuple_id": "Unique identifier of the port tuple record.",
+    "number": "Network port number as an integer (for example `53` or `443`).",
+    "tcp_or_udp": "Transport protocol label for the port tuple. Expected values: `tcp` or `udp`.",
+    "scope_id": "Unique identifier of the scope record.",
+    "name": "Dependency name used in parser logic and references.",
+    "user_type_id": "Unique identifier of the user-defined type record.",
+    "type_name": "User-defined type name used in parser field declarations.",
+    "function_name": "Function name used to convert or interpret the user-defined type.",
+    "return_type": "Declared return type for the user-defined type conversion function.",
+    "copyright_id": "Unique identifier of the copyright entry record.",
+    "copyright_holder_name": "Legal copyright holder name.",
+    "copyright_contact_email": "Contact email for copyright or licensing inquiries.",
+    "license": "License identifier text (for example `Apache-2.0`).",
+    "enum_id": "Unique identifier of the enum record.",
+    "enum_name": "Enum type name.",
+    "enum_reference": "Reference source for the enum definition (for example RFC section or spec ID).",
+    "enum_notes": "Additional notes explaining enum purpose or semantics.",
+    "enum_size": "Bit width of the enum storage type. Expected values: `8`, `16`, `32`, or `64`.",
+    "enum_endianness": "Byte order for the enum value representation (`big` or `little`).",
+    "enum_value_id": "Unique identifier of the enum value record.",
+    "enum_value_name": "Enum label/key name.",
+    "enum_value": "Raw enum value encoded as a string.",
+    "enum_log_value": "Display/log-friendly value for the enum entry.",
+    "enum_value_note": "Additional notes about the enum value.",
+    "bitfield_id": "Unique identifier of the bitfield record.",
+    "bitfield_name": "Bitfield type name.",
+    "bitfield_reference": "Reference source for the bitfield definition.",
+    "bitfield_note": "Additional notes describing the bitfield.",
+    "bitfield_size": "Total bit width of the bitfield.",
+    "bitfield_endianness": "Byte order used by the bitfield (`big` or `little`).",
+    "bitfield_field_id": "Unique identifier of the bitfield field record.",
+    "bitfield_field_name": "Bitfield member name.",
+    "bitfield_field_description": "Human-readable explanation of what this bitfield member represents.",
+    "bitfield_field_note": "Additional implementation notes for this bitfield member.",
+    "bitfield_field_type": "Declared data type of the bitfield member (for example `uint` or `enum`).",
+    "bitfield_field_reference_type": "Referenced type name when the bitfield member points to another type.",
+    "bitfield_field_starting_bit": "Zero-based inclusive starting bit position in the parent bitfield.",
+    "bitfield_field_ending_bit": "Zero-based inclusive ending bit position in the parent bitfield.",
+    "field_scope": "Scope string for field interpretation (for example `global` or `packet`).",
+    "object_id": "Unique identifier of the object record.",
+    "object_name": "Object type name.",
+    "object_reference": "Reference source for the object definition.",
+    "object_note": "Additional notes about the object.",
+    "log_independently": "If `true`, object values are logged independently.",
+    "log_with_parent": "If `true`, object values are logged alongside the parent context.",
+    "object_field_id": "Unique identifier of the object field record.",
+    "object_field_offset": "Zero-based field offset within the object structure.",
+    "object_field_name": "Object field name.",
+    "object_field_description": "Human-readable description of the object field meaning.",
+    "object_field_type": "Declared data type of the object field.",
+    "object_field_size": "Bit width for fixed-width object field types.",
+    "object_field_notes": "Additional notes for implementers about this object field.",
+    "object_field_reference_type": "Referenced enum/object/bitfield/switch name for indirect field types.",
+    "object_field_element_type": "Element type for array/list style object fields.",
+    "object_field_reference_scope": "Scope where `object_field_reference_type` should be resolved.",
+    "object_field_endianness": "Byte order for this object field (`big` or `little`).",
+    "input_id": "Unique identifier of the input record.",
+    "source": "Expression or path used as the input source (for example `packet.length`).",
+    "is_additional": "If `true`, this input is supplemental rather than primary.",
+    "conditional_field_id": "Unique identifier of the conditional field record.",
+    "conditional_and": "Set to `true` to combine conditional tuples with logical AND.",
+    "conditional_or": "Set to `true` to combine conditional tuples with logical OR.",
+    "conditional_tuple_id": "Unique identifier of the conditional tuple record.",
+    "indicator": "Field or signal name referenced by the condition.",
+    "operator": "Comparison operator used by the condition (for example `==`, `!=`, `>`, `<`).",
+    "value": "Comparison value used by the condition.",
+    "until_conditional_id": "Unique identifier of the until-conditional record.",
+    "condition_type": "Until-condition mode (for example `size`).",
+    "minus": "Integer decrement applied when evaluating the until-condition.",
+    "switch_id": "Unique identifier of the switch record.",
+    "switch_name": "Switch structure name.",
+    "switch_option_id": "Unique identifier of the switch option record.",
+    "switch_option_value": "Match/discriminant value for this switch option.",
+    "switch_action_id": "Unique identifier of the switch action record.",
+    "switch_action_name": "Switch action name.",
+    "switch_action_type": "Type produced or selected by the switch action.",
+    "switch_action_reference_type": "Referenced type name used by the switch action.",
+    "switch_action_scope": "Scope where the switch action applies.",
+    "action_id": "Identifier of the switch action linked to this switch option.",
+    "dependency_id": "Unique identifier of the dependency record.",
+    "type": "Dependency data type (for example `uint`, `enum`, `object`, `bitfield`, `switch`).",
+    "size": "Bit width for fixed-width dependency types.",
+    "reference_type": "Referenced type name for complex dependency types.",
+    "scope": "Scope where the dependency is available (for example `global` or `packet`).",
+    "description": "Human-readable explanation of what this dependency represents.",
+    "notes": "Additional technical notes for this dependency.",
+    "endianness": "Byte order for numeric interpretation (`big` or `little`).",
+    "impacted_parser_names": "Parser names impacted by this operation.",
+    "impacted_object_ids": "Object IDs impacted by this operation.",
+    "impacted_object_field_ids": "Object field IDs impacted by this operation.",
+    "impacted_conditional_field_ids": "Conditional field IDs impacted by this operation.",
+    "impacted_switch_ids": "Switch IDs impacted by this operation.",
+    "impacted_switch_option_ids": "Switch option IDs impacted by this operation.",
+    "impacted_bitfield_ids": "Bitfield IDs impacted by this operation.",
+    "impacted_enum_ids": "Enum IDs impacted by this operation.",
+}
+
+
+def field_description_for_name(field_name: str) -> str:
+    if field_name in EXPLICIT_FIELD_DESCRIPTIONS:
+        return EXPLICIT_FIELD_DESCRIPTIONS[field_name]
+
+    if field_name in RESOURCE_ARRAY_FIELD_DESCRIPTIONS:
+        return RESOURCE_ARRAY_FIELD_DESCRIPTIONS[field_name]
+
+    if field_name.startswith("num_"):
+        resource = field_name[4:].replace("_", " ")
+        return f"Total number of {resource} returned in this response."
+
+    if field_name.startswith("impacted_"):
+        affected = field_name[len("impacted_"):].replace("_", " ")
+        return f"Set of impacted {affected} reported by this operation."
+
+    if field_name.endswith("_ids"):
+        related = field_name[:-4].replace("_", " ")
+        return f"List of related {related} IDs."
+
+    if field_name.endswith("_id"):
+        related = field_name[:-3].replace("_", " ")
+        return f"ID of the related {related} record."
+
+    return f"Value for {field_name.replace('_', ' ')}."
+
+
+def annotate_schema_descriptions(schema: dict[str, Any], *, field_name: str | None = None) -> None:
+    if not isinstance(schema, dict):
+        return
+
+    if field_name and "description" not in schema:
+        schema["description"] = field_description_for_name(field_name)
+
+    schema_type = schema.get("type")
+    if isinstance(schema_type, list):
+        if "object" in schema_type:
+            schema_type = "object"
+        elif "array" in schema_type:
+            schema_type = "array"
+
+    if schema_type == "object":
+        properties = schema.get("properties", {})
+        if isinstance(properties, dict):
+            for child_name, child_schema in properties.items():
+                if isinstance(child_schema, dict):
+                    annotate_schema_descriptions(child_schema, field_name=child_name)
+        additional = schema.get("additionalProperties")
+        if isinstance(additional, dict):
+            annotate_schema_descriptions(additional)
+
+    if schema_type == "array":
+        items = schema.get("items")
+        if isinstance(items, dict):
+            annotate_schema_descriptions(items)
 
 
 def json_content(schema: dict[str, Any], example: Any | None = None) -> dict[str, Any]:
@@ -322,10 +521,13 @@ def response_block(method: str, sampled: SampledResponse | None = None) -> dict[
         if sample_for_status is not None:
             if sample_for_status.get("body") is not None:
                 sample_body = sample_for_status["body"]
-                entry["content"] = json_content(infer_schema(sample_body), sample_body)
+                sample_schema = infer_schema(sample_body)
+                annotate_schema_descriptions(sample_schema)
+                entry["content"] = json_content(sample_schema, sample_body)
         else:
             schema = default_success_schema(method, status)
             if schema is not None:
+                annotate_schema_descriptions(schema)
                 entry["content"] = json_content(schema)
         responses[status] = entry
 
@@ -1236,6 +1438,7 @@ def build_request_body(spec: BodySpec) -> dict[str, Any]:
     required_fields = spec.get("required", [])
     if isinstance(example, dict) and schema.get("type") == "object":
         schema["required"] = required_fields
+    annotate_schema_descriptions(schema)
 
     body_required = spec.get("body_required")
     if body_required is None:

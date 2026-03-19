@@ -30,6 +30,7 @@ def test_parser_bitfield_association_roundtrip():
     assert list_after.status_code == 200
     assert list_after.json()["num_bitfields"] == 1
     assert list_after.json()["bitfields"][0]["bitfield_id"] == scoped_id
+    assert list_after.json()["bitfields"][0]["scope_id"] == bitfield_data["scope_id"]
 
     global_create = requests.post(f"{BASE_URL}/bitfields", json=TestData.get_bitfield_data())
     assert global_create.status_code == 201
@@ -47,6 +48,8 @@ def test_parser_bitfield_association_roundtrip():
     ids = {bf["bitfield_id"] for bf in list_after_assoc.json()["bitfields"]}
     assert scoped_id in ids
     assert global_id in ids
+    scope_ids = {bf["scope_id"] for bf in list_after_assoc.json()["bitfields"]}
+    assert bitfield_data["scope_id"] in scope_ids
 
     disassociate = requests.delete(
         f"{BASE_URL}/parsers/{parser_name}/bitfields",
@@ -69,6 +72,9 @@ def test_bitfield_fields_endpoints():
     create_bitfield = requests.post(f"{BASE_URL}/bitfields", json=TestData.get_bitfield_data())
     assert create_bitfield.status_code == 201
     bitfield_id = create_bitfield.json()["bitfield_id"]
+    get_bitfield = requests.get(f"{BASE_URL}/bitfields/{bitfield_id}")
+    assert get_bitfield.status_code == 200
+    assert "scope_id" in get_bitfield.json()
 
     field_payload = {
         "bitfield_field_name": generate_unique_name("BitfieldField"),
@@ -119,10 +125,29 @@ def test_bitfield_fields_endpoints():
     get_field = requests.get(f"{BASE_URL}/bitfield_fields/{attached_id}")
     assert get_field.status_code == 200
     assert get_field.json()["bitfield_field_name"]
+    assert "bitfield_id" not in get_field.json()
+    assert "field_scope" not in get_field.json()
 
     delete_field = requests.delete(f"{BASE_URL}/bitfield_fields/{attached_id}")
     assert delete_field.status_code == 200
     assert delete_field.json()["impacted_bitfield_ids"] == [bitfield_id]
 
+    create_preserved = requests.post(
+        f"{BASE_URL}/bitfields/{bitfield_id}/bitfield_fields",
+        json={
+            "bitfield_field_name": generate_unique_name("PreservedField"),
+            "bitfield_field_type": "uint",
+            "bitfield_field_starting_bit": 2,
+            "bitfield_field_ending_bit": 2,
+        },
+    )
+    assert create_preserved.status_code == 201
+    preserved_id = create_preserved.json()["bitfield_field_id"]
+
     requests.delete(f"{BASE_URL}/bitfield_fields/{field_id}")
-    requests.delete(f"{BASE_URL}/bitfields/{bitfield_id}")
+    delete_bitfield = requests.delete(f"{BASE_URL}/bitfields/{bitfield_id}")
+    assert delete_bitfield.status_code == 200
+
+    preserved_field = requests.get(f"{BASE_URL}/bitfield_fields/{preserved_id}")
+    assert preserved_field.status_code == 200
+    requests.delete(f"{BASE_URL}/bitfield_fields/{preserved_id}")

@@ -2,6 +2,10 @@
 
 Parsnip is a Flask + PostgreSQL backend for parser metadata and parser generation configuration.
 
+Scope note:
+- Enums, bitfields, objects, and switches expose `scope_id`.
+- If `scope_id` is omitted on create/update, the API resolves a default `general` scope.
+
 ## Quickstart
 
 Unified launcher:
@@ -15,16 +19,7 @@ Direct commands:
 ```bash
 ./scripts/parsnip.sh backend-dev
 ./scripts/parsnip.sh backend-prod
-./scripts/parsnip.sh backend-stop
-./scripts/parsnip.sh test
-./scripts/parsnip.sh test-list
-./scripts/parsnip.sh test-one <pytest_node_id>
 ./scripts/parsnip.sh demo
-./scripts/parsnip.sh demo-markdown
-./scripts/parsnip.sh docs
-./scripts/parsnip.sh docs-validate
-./scripts/parsnip.sh docs-audit
-./scripts/parsnip.sh docs-build
 ```
 
 ## Scalar Docs
@@ -32,17 +27,27 @@ Direct commands:
 Start local Scalar docs:
 
 ```bash
-./scripts/parsnip.sh docs
+./scripts/parsnip.sh backend-dev
 ```
 
 Open:
 - `http://127.0.0.1:8000/`
 - Scalar is the full docs surface (API reference + embedded guides in intro markdown).
+- This mode starts from a clean local database and pre-seeds valid example records so `scope_id`-aware requests work in `Try it`.
 
 Build static snapshot:
 
 ```bash
-./scripts/parsnip.sh docs-build
+./scripts/build-scalar-docs.sh
+```
+
+Other verification helpers:
+
+```bash
+./scripts/run-tests.sh
+./scripts/run-scalar-prefill-validation.sh
+source .venv/bin/activate
+PYTHONPATH=api .venv/bin/python scripts/audit_openapi_consistency.py
 ```
 
 ## API Basics

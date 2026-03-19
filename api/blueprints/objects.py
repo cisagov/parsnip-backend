@@ -11,6 +11,7 @@ from models import (
     UntilConditional,
     Dependency,
 )
+from scope_utils import resolve_scope_id
 from serializers import (
     object_docx_dict,
     object_field_docx_dict,
@@ -26,6 +27,7 @@ from validators import (
     validate_until_conditional_data,
     validate_conditional_field_data,
     validate_conditional_tuple_data,
+    validate_optional_scope_id,
 )
 
 objects_bp = Blueprint('objects', __name__)
@@ -284,15 +286,23 @@ def add_object_to_parser_docx(parser_name):
     if not name or not isinstance(name, str):
         return jsonify({"error": "object_name is required"}), 400
 
+    scope_error, scope_code = validate_optional_scope_id(data)
+    if scope_error:
+        return jsonify(scope_error), scope_code
+
+    scope_id, scope_resolution_error = resolve_scope_id(data.get("scope_id"), parser=parser)
+    if scope_resolution_error:
+        return scope_resolution_error
+
     obj = Object(
         parser_id=parser.id,
+        scope_id=scope_id,
         name=name,
         reference=data.get("reference"),
         note=data.get("note"),
         log_independently=data.get("log_independently", False),
         log_with_parent=data.get("log_with_parent", True),
         endianness=data.get("endianness"),
-        scope=data.get("scope", "general"),
     )
     db.session.add(obj)
     db.session.flush()
@@ -373,7 +383,16 @@ def add_object():
     if not name or not isinstance(name, str):
         return jsonify({"error": "object_name is required"}), 400
 
+    scope_error, scope_code = validate_optional_scope_id(data)
+    if scope_error:
+        return jsonify(scope_error), scope_code
+
+    scope_id, scope_resolution_error = resolve_scope_id(data.get("scope_id"))
+    if scope_resolution_error:
+        return scope_resolution_error
+
     new_object = Object(
+        scope_id=scope_id,
         name=name,
         reference=data.get('reference'),
         note=data.get('note'),
@@ -416,6 +435,10 @@ def update_object(object_id):
         return jsonify({"error": "Object not found"}), 404
 
     data = _normalize_object_payload(request.get_json() or {})
+    scope_error, scope_code = validate_optional_scope_id(data)
+    if scope_error:
+        return jsonify(scope_error), scope_code
+
     if 'name' in data:
         obj.name = data.get('name')
     if 'reference' in data:
@@ -426,6 +449,11 @@ def update_object(object_id):
         obj.log_independently = data.get('log_independently')
     if 'log_with_parent' in data:
         obj.log_with_parent = data.get('log_with_parent')
+    if 'scope_id' in data:
+        scope_id, scope_resolution_error = resolve_scope_id(data.get('scope_id'), parser=obj.parser)
+        if scope_resolution_error:
+            return scope_resolution_error
+        obj.scope_id = scope_id
 
     apply_error = _apply_object_fields(obj, data.get("object_field_ids"))
     if apply_error:

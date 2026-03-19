@@ -1,4 +1,5 @@
 from flask import Blueprint, jsonify, request
+from sqlalchemy.exc import IntegrityError
 
 from models import db, Configuration, Copyright, PortTuple, Scope, UserType
 from serializers import (
@@ -137,8 +138,12 @@ def delete_scope(id):
     if not scope:
         return jsonify({"error": "Scope not found"}), 404
     impacted = impacted_parsers_for_configuration_id(scope.configuration_id)
-    db.session.delete(scope)
-    db.session.commit()
+    try:
+        db.session.delete(scope)
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        return jsonify({"error": "Scope is still referenced by resources"}), 409
     return jsonify({"impacted_parser_names": impacted}), 200
 
 

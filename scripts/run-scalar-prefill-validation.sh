@@ -26,6 +26,7 @@ cleanup() {
 trap cleanup EXIT INT TERM
 
 echo "[scalar-validate] Starting Docker services..."
+"${COMPOSE[@]}" -f docker-compose.yml down -v >/dev/null 2>&1 || true
 "${COMPOSE[@]}" -f docker-compose.yml up -d --build
 
 echo "[scalar-validate] Waiting for API health..."

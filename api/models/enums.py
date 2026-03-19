@@ -6,6 +6,7 @@ class Enum(db.Model):
     __tablename__ = 'enums'
     id = db.Column(db.Integer, primary_key=True)
     parser_id = db.Column(db.Integer, db.ForeignKey('parsers.parser_id', ondelete='CASCADE'), nullable=True)
+    scope_id = db.Column(db.Integer, db.ForeignKey('scopes.scope_id', ondelete='RESTRICT'), nullable=False)
     name = db.Column(db.String, nullable=False)
     reference = db.Column(db.String)
     note = db.Column(db.String)
@@ -30,6 +31,7 @@ class Enum(db.Model):
         else:
             return {
                 "enum_id": self.id,
+                "scope_id": self.scope_id,
                 "enum_name": self.name,
                 "enum_reference": self.reference,
                 "enum_notes": self.note,

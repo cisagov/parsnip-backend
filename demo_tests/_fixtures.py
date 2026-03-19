@@ -21,6 +21,7 @@ def create_parser_configuration(client: DemoClient, parser_name: str) -> int:
         "uses_tcp": True,
         "uses_layer_2": False,
         "uses_udp": False,
+        "version": "1.0.0",
         "short_description": "Demo config",
         "long_description": "Demo configuration",
     }
@@ -38,24 +39,52 @@ def create_parser_with_configuration(client: DemoClient) -> Tuple[str, int, int]
     return parser_name, parser_id, configuration_id
 
 
-def create_enum_payload() -> dict:
-    return {
+_general_scope_cache: dict[str, int] = {}
+
+
+def ensure_general_scope(client: DemoClient) -> int:
+    base_url = client.base_url
+    cached_id = _general_scope_cache.get(base_url)
+    if cached_id is not None:
+        return cached_id
+
+    scopes_payload = client.get_json("/scopes")
+    scopes = scopes_payload["scopes"] if isinstance(scopes_payload, dict) else scopes_payload
+    for scope in scopes:
+        if str(scope.get("name", "")).lower() == "general":
+            scope_id = scope["scope_id"]
+            _general_scope_cache[base_url] = scope_id
+            return scope_id
+
+    result = client.post_json("/scopes", {"name": "general"}, expected=201)
+    scope_id = result["scope_id"]
+    _general_scope_cache[base_url] = scope_id
+    return scope_id
+
+
+def create_enum_payload(scope_id: int | None = None) -> dict:
+    payload = {
         "enum_name": unique_name("Enum"),
         "enum_reference": "Demo reference",
         "enum_notes": "Demo notes",
         "enum_size": 8,
         "enum_endianness": "little",
     }
+    if scope_id is not None:
+        payload["scope_id"] = scope_id
+    return payload
 
 
 def create_enum(client: DemoClient) -> Tuple[int, dict]:
-    payload = create_enum_payload()
+    scope_id = ensure_general_scope(client)
+    payload = create_enum_payload(scope_id)
     result = client.post_json("/enums", payload, expected=201)
     return result["enum_id"], payload
 
 
 def create_parser_enum(client: DemoClient, parser_name: str) -> Tuple[int, dict]:
-    payload = create_enum_payload()
+    scope_id = ensure_general_scope(client)
+    payload = create_enum_payload(scope_id)
     result = client.post_json(f"/parsers/{parser_name}/enums", payload, expected=201)
     return result["enum_id"], payload
 
@@ -86,24 +115,29 @@ def delete_enum_value(client: DemoClient, value_id: int) -> None:
     client.delete(f"/enum_values/{value_id}", expected=200)
 
 
-def create_bitfield_payload() -> dict:
-    return {
+def create_bitfield_payload(scope_id: int | None = None) -> dict:
+    payload = {
         "bitfield_name": unique_name("Bitfield"),
         "bitfield_reference": "Demo bitfield",
         "bitfield_note": "Demo note",
         "bitfield_size": 32,
         "bitfield_endianness": "little",
     }
+    if scope_id is not None:
+        payload["scope_id"] = scope_id
+    return payload
 
 
 def create_bitfield(client: DemoClient) -> Tuple[int, dict]:
-    payload = create_bitfield_payload()
+    scope_id = ensure_general_scope(client)
+    payload = create_bitfield_payload(scope_id)
     result = client.post_json("/bitfields", payload, expected=201)
     return result["bitfield_id"], payload
 
 
 def create_parser_bitfield(client: DemoClient, parser_name: str) -> Tuple[int, dict]:
-    payload = create_bitfield_payload()
+    scope_id = ensure_general_scope(client)
+    payload = create_bitfield_payload(scope_id)
     result = client.post_json(f"/parsers/{parser_name}/bitfields", payload, expected=201)
     return result["bitfield_id"], payload
 
@@ -134,24 +168,29 @@ def delete_bitfield_field(client: DemoClient, field_id: int) -> None:
     client.delete(f"/bitfield_fields/{field_id}", expected=200)
 
 
-def create_object_payload() -> dict:
-    return {
+def create_object_payload(scope_id: int | None = None) -> dict:
+    payload = {
         "object_name": unique_name("Object"),
         "object_reference": "Demo object",
         "object_note": "Demo note",
         "log_independently": True,
         "log_with_parent": False,
     }
+    if scope_id is not None:
+        payload["scope_id"] = scope_id
+    return payload
 
 
 def create_object(client: DemoClient) -> Tuple[int, dict]:
-    payload = create_object_payload()
+    scope_id = ensure_general_scope(client)
+    payload = create_object_payload(scope_id)
     result = client.post_json("/objects", payload, expected=201)
     return result["object_id"], payload
 
 
 def create_parser_object(client: DemoClient, parser_name: str) -> Tuple[int, dict]:
-    payload = create_object_payload()
+    scope_id = ensure_general_scope(client)
+    payload = create_object_payload(scope_id)
     result = client.post_json(f"/parsers/{parser_name}/objects", payload, expected=201)
     return result["object_id"], payload
 
@@ -271,21 +310,25 @@ def delete_conditional_field(client: DemoClient, conditional_field_id: int) -> N
     client.delete(f"/conditional_fields/{conditional_field_id}", expected=200)
 
 
-def create_switch_payload(option_ids: list[int] | None = None) -> dict:
-    return {
+def create_switch_payload(option_ids: list[int] | None = None, scope_id: int | None = None) -> dict:
+    payload = {
         "switch_name": unique_name("Switch"),
         "switch_option_ids": option_ids or [],
     }
+    if scope_id is not None:
+        payload["scope_id"] = scope_id
+    return payload
 
 
 def create_switch(client: DemoClient, option_ids: list[int] | None = None) -> Tuple[int, dict]:
-    payload = create_switch_payload(option_ids)
+    scope_id = ensure_general_scope(client)
+    payload = create_switch_payload(option_ids, scope_id)
     result = client.post_json("/switches", payload, expected=201)
     return result["switch_id"], payload
 
-
 def create_parser_switch(client: DemoClient, parser_name: str, option_ids: list[int] | None = None) -> Tuple[int, dict]:
-    payload = create_switch_payload(option_ids)
+    scope_id = ensure_general_scope(client)
+    payload = create_switch_payload(option_ids, scope_id)
     result = client.post_json(f"/parsers/{parser_name}/switches", payload, expected=201)
     return result["switch_id"], payload
 

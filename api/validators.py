@@ -1,5 +1,11 @@
 from models import VALID_FIELD_TYPES, VALID_UINT_SIZES, VALID_ENDIANNESS, COMPLEX_TYPES
 
+
+def validate_optional_scope_id(data, field_name='scope_id'):
+    if field_name in data and data.get(field_name) is not None and not isinstance(data.get(field_name), int):
+        return {"error": f"'{field_name}' must be an integer"}, 400
+    return None, None
+
 def validate_configuration_data(data, required_fields=None):
     if required_fields is None:
         required_fields = ['parser_name', 'entry_point', 'uses_tcp', 'uses_layer_2', 'uses_udp']
@@ -73,10 +79,20 @@ def validate_bitfield_data(data, required_fields=None):
     if 'bitfield_note' in data and not isinstance(data['bitfield_note'], str):
         return {"error": "'bitfield_note' must be a string"}, 400
 
+    scope_error, scope_code = validate_optional_scope_id(data)
+    if scope_error:
+        return scope_error, scope_code
+
     return None, None
 
 def validate_bitfield_field_data(data):
     required_fields = ['field_name', 'field_type', 'starting_bit']
+
+    for removed_field in ['bitfield_id', 'field_scope']:
+        if removed_field in data:
+            return {
+                "error": f"'{removed_field}' is not supported on bitfield fields; associate fields from the parent bitfield"
+            }, 400
 
     missing_fields = [field for field in required_fields if field not in data]
     if missing_fields:
@@ -95,7 +111,7 @@ def validate_bitfield_field_data(data):
         if ref_type is None or (isinstance(ref_type, str) and not ref_type.strip()):
             return {"error": "'reference_type' is required when 'field_type' is 'enum'"}, 400
 
-    for optional in ['field_description', 'field_note', 'field_scope', 'reference_type']:
+    for optional in ['field_description', 'field_note', 'reference_type']:
         if optional in data and data[optional] is not None and not isinstance(data[optional], str):
             return {"error": f"'{optional}' must be a string"}, 400
 
@@ -131,6 +147,10 @@ def validate_enum_data(data):
     if 'endianness' in data and data.get('endianness') is not None:
         if data.get('endianness') not in VALID_ENDIANNESS:
             return {"error": "'endianness' must be either 'big' or 'little'"}, 400
+
+    scope_error, scope_code = validate_optional_scope_id(data)
+    if scope_error:
+        return scope_error, scope_code
 
     return None, None
 
@@ -338,6 +358,10 @@ def validate_switch_data(data, require_fields=False):
         for opt_id in data.get("switch_option_ids"):
             if not isinstance(opt_id, int):
                 return {"error": "'switch_option_ids' must be a list of integers"}, 400
+
+    scope_error, scope_code = validate_optional_scope_id(data)
+    if scope_error:
+        return scope_error, scope_code
 
     return None, None
 

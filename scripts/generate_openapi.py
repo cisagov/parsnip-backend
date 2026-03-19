@@ -145,7 +145,7 @@ def load_scalar_intro_markdown() -> str:
             "<details><summary>Quick Start</summary>",
             "",
             "```bash",
-            "./scripts/parsnip.sh docs",
+            "./scripts/parsnip.sh backend-dev",
             "```",
             "",
             "Opens Scalar docs at `http://127.0.0.1:8000/` with live API + seeded defaults.",
@@ -174,11 +174,11 @@ def load_scalar_intro_markdown() -> str:
             "<details><summary>Testing And Validation</summary>",
             "",
             "- Validate all prefilled Scalar operations:",
-            "  - `./scripts/parsnip.sh docs-validate`",
+            "  - `./scripts/run-scalar-prefill-validation.sh`",
             "- Audit OpenAPI route/schema completeness:",
-            "  - `./scripts/parsnip.sh docs-audit`",
+            "  - `source .venv/bin/activate && PYTHONPATH=api .venv/bin/python scripts/audit_openapi_consistency.py`",
             "- Run full backend tests:",
-            "  - `./scripts/parsnip.sh test`",
+            "  - `./scripts/run-tests.sh`",
             "",
             "</details>",
             "",
@@ -341,7 +341,6 @@ EXPLICIT_FIELD_DESCRIPTIONS = {
     "bitfield_field_reference_type": "Referenced type name when the bitfield member points to another type.",
     "bitfield_field_starting_bit": "Zero-based inclusive starting bit position in the parent bitfield.",
     "bitfield_field_ending_bit": "Zero-based inclusive ending bit position in the parent bitfield.",
-    "field_scope": "Scope string for field interpretation (for example `global` or `packet`).",
     "object_id": "Unique identifier of the object record.",
     "object_name": "Object type name.",
     "object_reference": "Reference source for the object definition.",
@@ -684,6 +683,7 @@ def build_full_request_examples(state: dict[str, Any]) -> dict[tuple[str, str], 
         "enum_notes": "Enum description",
         "enum_size": 8,
         "enum_endianness": "big",
+        "scope_id": scope_id,
         "enum_value_ids": [enum_value_id],
     }
     enum_update = {
@@ -692,6 +692,7 @@ def build_full_request_examples(state: dict[str, Any]) -> dict[tuple[str, str], 
         "enum_notes": "Updated enum description",
         "enum_size": 8,
         "enum_endianness": "little",
+        "scope_id": scope_id,
         "enum_value_ids": [enum_value_id],
     }
     scoped_enum_create = dict(enum_create)
@@ -721,6 +722,7 @@ def build_full_request_examples(state: dict[str, Any]) -> dict[tuple[str, str], 
         "bitfield_note": "Bitfield notes",
         "bitfield_size": 32,
         "bitfield_endianness": "big",
+        "scope_id": scope_id,
         "bitfield_field_ids": [bitfield_field_id],
     }
     bitfield_update = {
@@ -729,6 +731,7 @@ def build_full_request_examples(state: dict[str, Any]) -> dict[tuple[str, str], 
         "bitfield_note": "Updated bitfield notes",
         "bitfield_size": 32,
         "bitfield_endianness": "little",
+        "scope_id": scope_id,
         "bitfield_field_ids": [bitfield_field_id],
     }
     scoped_bitfield_create = dict(bitfield_create)
@@ -742,8 +745,6 @@ def build_full_request_examples(state: dict[str, Any]) -> dict[tuple[str, str], 
         "bitfield_field_reference_type": "enum_ref",
         "bitfield_field_starting_bit": 0,
         "bitfield_field_ending_bit": 0,
-        "field_scope": "global",
-        "bitfield_id": bitfield_id,
     }
     bitfield_field_update = {
         "bitfield_field_name": "ACK_UPDATED",
@@ -753,11 +754,9 @@ def build_full_request_examples(state: dict[str, Any]) -> dict[tuple[str, str], 
         "bitfield_field_reference_type": "enum_ref_updated",
         "bitfield_field_starting_bit": 0,
         "bitfield_field_ending_bit": 1,
-        "field_scope": "packet",
     }
     scoped_bitfield_field_create = dict(bitfield_field_create)
     scoped_bitfield_field_create["bitfield_field_name"] = "SCOPED_FLAG"
-    scoped_bitfield_field_create.pop("bitfield_id", None)
 
     object_create = {
         "object_name": create_name("object", state),
@@ -766,7 +765,7 @@ def build_full_request_examples(state: dict[str, Any]) -> dict[tuple[str, str], 
         "log_independently": False,
         "log_with_parent": True,
         "endianness": "big",
-        "scope": "general",
+        "scope_id": scope_id,
         "object_field_ids": [object_field_id],
         "dependency_ids": [dependency_id],
     }
@@ -777,7 +776,7 @@ def build_full_request_examples(state: dict[str, Any]) -> dict[tuple[str, str], 
         "log_independently": True,
         "log_with_parent": False,
         "endianness": "little",
-        "scope": "packet",
+        "scope_id": scope_id,
         "object_field_ids": [object_field_id],
         "dependency_ids": [dependency_id],
     }
@@ -901,10 +900,12 @@ def build_full_request_examples(state: dict[str, Any]) -> dict[tuple[str, str], 
 
     switch_create = {
         "switch_name": create_name("switch", state),
+        "scope_id": scope_id,
         "switch_option_ids": [switch_option_id],
     }
     switch_update = {
         "switch_name": "ScalarSwitchUpdated",
+        "scope_id": scope_id,
         "switch_option_ids": [switch_option_id],
     }
     scoped_switch_create = dict(switch_create)
@@ -1107,15 +1108,15 @@ def build_body_specs(state: dict[str, Any]) -> dict[tuple[str, str], BodySpec]:
         },
         ("post", "/enums"): {
             "required": ["enum_name", "enum_size"],
-            "example": {"enum_name": create_name("enum", state), "enum_size": 8},
+            "example": {"enum_name": create_name("enum", state), "enum_size": 8, "scope_id": int(state.get("scope_id", 1))},
         },
         ("put", "/enums/{enum_id}"): {
             "required": ["enum_name", "enum_size"],
-            "example": {"enum_name": "ScalarEnumUpdated", "enum_size": 8},
+            "example": {"enum_name": "ScalarEnumUpdated", "enum_size": 8, "scope_id": int(state.get("scope_id", 1))},
         },
         ("post", "/parsers/{parser_name}/enums"): {
             "required": ["enum_name", "enum_size"],
-            "example": {"enum_name": f"{seeded_parser}_ScopedEnum", "enum_size": 8},
+            "example": {"enum_name": f"{seeded_parser}_ScopedEnum", "enum_size": 8, "scope_id": int(state.get("scope_id", 1))},
         },
         ("post", "/enum_values"): {
             "required": ["enum_value_name", "enum_value", "enum_log_value"],
@@ -1144,11 +1145,11 @@ def build_body_specs(state: dict[str, Any]) -> dict[tuple[str, str], BodySpec]:
         },
         ("post", "/bitfields"): {
             "required": ["bitfield_name", "bitfield_size"],
-            "example": {"bitfield_name": create_name("bitfield", state), "bitfield_size": 32},
+            "example": {"bitfield_name": create_name("bitfield", state), "bitfield_size": 32, "scope_id": int(state.get("scope_id", 1))},
         },
         ("put", "/bitfields/{bitfield_id}"): {
             "required": ["bitfield_name", "bitfield_size"],
-            "example": {"bitfield_name": "ScalarBitfieldUpdated", "bitfield_size": 32},
+            "example": {"bitfield_name": "ScalarBitfieldUpdated", "bitfield_size": 32, "scope_id": int(state.get("scope_id", 1))},
         },
         ("post", "/parsers/{parser_name}/bitfields"): {
             "required": [
@@ -1158,7 +1159,7 @@ def build_body_specs(state: dict[str, Any]) -> dict[tuple[str, str], BodySpec]:
                 "bitfield_note",
                 "bitfield_reference",
             ],
-            "example": {"bitfield_name": f"{seeded_parser}_ScopedBitfield", "bitfield_size": 32},
+            "example": {"bitfield_name": f"{seeded_parser}_ScopedBitfield", "bitfield_size": 32, "scope_id": int(state.get("scope_id", 1))},
         },
         ("post", "/bitfield_fields"): {
             "required": ["bitfield_field_name", "bitfield_field_type", "bitfield_field_starting_bit"],
@@ -1189,15 +1190,15 @@ def build_body_specs(state: dict[str, Any]) -> dict[tuple[str, str], BodySpec]:
         },
         ("post", "/objects"): {
             "required": ["object_name"],
-            "example": {"object_name": create_name("object", state)},
+            "example": {"object_name": create_name("object", state), "scope_id": int(state.get("scope_id", 1))},
         },
         ("put", "/objects/{object_id}"): {
             "required": [],
-            "example": {"object_name": "ScalarObjectUpdated"},
+            "example": {"object_name": "ScalarObjectUpdated", "scope_id": int(state.get("scope_id", 1))},
         },
         ("post", "/parsers/{parser_name}/objects"): {
             "required": ["object_name"],
-            "example": {"object_name": f"{seeded_parser}_ScopedObject"},
+            "example": {"object_name": f"{seeded_parser}_ScopedObject", "scope_id": int(state.get("scope_id", 1))},
         },
         ("post", "/object_fields"): {
             "required": ["object_field_offset", "object_field_name", "object_field_type"],
@@ -1302,17 +1303,19 @@ def build_body_specs(state: dict[str, Any]) -> dict[tuple[str, str], BodySpec]:
             "required": ["switch_name", "switch_option_ids"],
             "example": {
                 "switch_name": create_name("switch", state),
+                "scope_id": int(state.get("scope_id", 1)),
                 "switch_option_ids": [int(state.get("switch_option_id", 1))],
             },
         },
         ("put", "/switches/{switch_id}"): {
             "required": [],
-            "example": {"switch_name": "ScalarSwitchUpdated"},
+            "example": {"switch_name": "ScalarSwitchUpdated", "scope_id": int(state.get("scope_id", 1))},
         },
         ("post", "/parsers/{parser_name}/switches"): {
             "required": ["switch_name", "switch_option_ids"],
             "example": {
                 "switch_name": f"{seeded_parser}_ScopedSwitch",
+                "scope_id": int(state.get("scope_id", 1)),
                 "switch_option_ids": [int(state.get("switch_option_id", 1))],
             },
         },

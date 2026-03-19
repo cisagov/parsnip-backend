@@ -3,14 +3,14 @@
   "info": {
     "title": "Parsnip Backend API",
     "version": "2026.03",
-    "description": "Parsnip Backend API reference rendered directly in Scalar.\n\n- Use tag groups in the sidebar for all endpoints.\n- All write endpoints include prefilled request examples.\n- In docs mode, IDs and parser names are seeded automatically.\n\n<details><summary>Quick Start</summary>\n\n```bash\n./scripts/parsnip.sh docs\n```\n\nOpens Scalar docs at `http://127.0.0.1:8000/` with live API + seeded defaults.\n\n</details>\n\n<details><summary>API Structure At A Glance</summary>\n\n- **Parser** is the top-level aggregate keyed by `parser_name`.\n- A parser can own one **Configuration** (`/parsers/{parser_name}/configuration`).\n- Parser-scoped core resources:\n  - **Enums** (and nested **Enum Values**)\n  - **Bitfields** (and nested **Bitfield Fields**)\n  - **Objects** (and nested **Object Fields**)\n  - **Switches** (and nested **Switch Options** / **Switch Actions**)\n- **Object Fields** can own:\n  - **Inputs**\n  - **Conditional Fields** (and nested **Conditional Tuples**)\n  - **Until Conditionals**\n- **Dependencies** can attach to either **Objects** or **Switches**.\n- Configuration-scoped resources:\n  - **Port Tuples**, **Scopes**, **User Types**, **Copyright Entries**\n\n</details>\n\n<details><summary>Testing And Validation</summary>\n\n- Validate all prefilled Scalar operations:\n  - `./scripts/parsnip.sh docs-validate`\n- Audit OpenAPI route/schema completeness:\n  - `./scripts/parsnip.sh docs-audit`\n- Run full backend tests:\n  - `./scripts/parsnip.sh test`\n\n</details>\n\n<details><summary>Request And Response Conventions</summary>\n\n- Collection responses use `num_<resource_plural>` + `<resource_plural>`.\n- Singular responses include `<resource>_id`.\n- Association `PUT`/`DELETE` usually require an ID in body.\n- `204` responses return no content.\n\n</details>\n\n<details><summary>Reference Notes</summary>\n\n- Route and schema reference is generated from Flask blueprint registration.\n- Error responses follow `{ \"error\": \"...\" }`.\n- Endpoint-specific success response schemas/examples are included below each operation.\n\n</details>",
+    "description": "Parsnip Backend API reference rendered directly in Scalar.\n\n- Use tag groups in the sidebar for all endpoints.\n- All write endpoints include prefilled request examples.\n- In docs mode, IDs and parser names are seeded automatically.\n\n<details><summary>Quick Start</summary>\n\n```bash\n./scripts/parsnip.sh backend-dev\n```\n\nOpens Scalar docs at `http://127.0.0.1:8000/` with live API + seeded defaults.\n\n</details>\n\n<details><summary>API Structure At A Glance</summary>\n\n- **Parser** is the top-level aggregate keyed by `parser_name`.\n- A parser can own one **Configuration** (`/parsers/{parser_name}/configuration`).\n- Parser-scoped core resources:\n  - **Enums** (and nested **Enum Values**)\n  - **Bitfields** (and nested **Bitfield Fields**)\n  - **Objects** (and nested **Object Fields**)\n  - **Switches** (and nested **Switch Options** / **Switch Actions**)\n- **Object Fields** can own:\n  - **Inputs**\n  - **Conditional Fields** (and nested **Conditional Tuples**)\n  - **Until Conditionals**\n- **Dependencies** can attach to either **Objects** or **Switches**.\n- Configuration-scoped resources:\n  - **Port Tuples**, **Scopes**, **User Types**, **Copyright Entries**\n\n</details>\n\n<details><summary>Testing And Validation</summary>\n\n- Validate all prefilled Scalar operations:\n  - `./scripts/run-scalar-prefill-validation.sh`\n- Audit OpenAPI route/schema completeness:\n  - `source .venv/bin/activate && PYTHONPATH=api .venv/bin/python scripts/audit_openapi_consistency.py`\n- Run full backend tests:\n  - `./scripts/run-tests.sh`\n\n</details>\n\n<details><summary>Request And Response Conventions</summary>\n\n- Collection responses use `num_<resource_plural>` + `<resource_plural>`.\n- Singular responses include `<resource>_id`.\n- Association `PUT`/`DELETE` usually require an ID in body.\n- `204` responses return no content.\n\n</details>\n\n<details><summary>Reference Notes</summary>\n\n- Route and schema reference is generated from Flask blueprint registration.\n- Error responses follow `{ \"error\": \"...\" }`.\n- Endpoint-specific success response schemas/examples are included below each operation.\n\n</details>",
     "contact": {
       "name": "Parsnip Backend"
     },
     "license": {
       "name": "Apache-2.0"
     },
-    "x-generated-on": "2026-03-09"
+    "x-generated-on": "2026-03-17"
   },
   "servers": [
     {
@@ -408,14 +408,6 @@
                   "bitfield_field_ending_bit": {
                     "type": "integer",
                     "description": "Zero-based inclusive ending bit position in the parent bitfield."
-                  },
-                  "field_scope": {
-                    "type": "string",
-                    "description": "Scope string for field interpretation (for example `global` or `packet`)."
-                  },
-                  "bitfield_id": {
-                    "type": "integer",
-                    "description": "Unique identifier of the bitfield record."
                   }
                 },
                 "additionalProperties": false,
@@ -432,9 +424,7 @@
                 "bitfield_field_type": "uint",
                 "bitfield_field_reference_type": "enum_ref",
                 "bitfield_field_starting_bit": 0,
-                "bitfield_field_ending_bit": 0,
-                "field_scope": "global",
-                "bitfield_id": 1
+                "bitfield_field_ending_bit": 0
               }
             }
           }
@@ -1008,10 +998,6 @@
                   "bitfield_field_ending_bit": {
                     "type": "integer",
                     "description": "Zero-based inclusive ending bit position in the parent bitfield."
-                  },
-                  "field_scope": {
-                    "type": "string",
-                    "description": "Scope string for field interpretation (for example `global` or `packet`)."
                   }
                 },
                 "additionalProperties": false,
@@ -1028,8 +1014,7 @@
                 "bitfield_field_type": "uint",
                 "bitfield_field_reference_type": "enum_ref_updated",
                 "bitfield_field_starting_bit": 0,
-                "bitfield_field_ending_bit": 1,
-                "field_scope": "packet"
+                "bitfield_field_ending_bit": 1
               }
             }
           }
@@ -1165,6 +1150,10 @@
                     "type": "string",
                     "description": "Byte order used by the bitfield (`big` or `little`)."
                   },
+                  "scope_id": {
+                    "type": "integer",
+                    "description": "Unique identifier of the scope record."
+                  },
                   "bitfield_field_ids": {
                     "type": "array",
                     "items": {
@@ -1180,11 +1169,12 @@
                 ]
               },
               "example": {
-                "bitfield_name": "ScalarTryBitfield_1773086121",
+                "bitfield_name": "ScalarTryBitfield_1773782358",
                 "bitfield_reference": "BitfieldRef",
                 "bitfield_note": "Bitfield notes",
                 "bitfield_size": 32,
                 "bitfield_endianness": "big",
+                "scope_id": 2,
                 "bitfield_field_ids": [
                   1
                 ]
@@ -1243,6 +1233,10 @@
                           "bitfield_size": {
                             "type": "integer",
                             "description": "Total bit width of the bitfield."
+                          },
+                          "scope_id": {
+                            "type": "integer",
+                            "description": "Unique identifier of the scope record."
                           }
                         },
                         "additionalProperties": false,
@@ -1253,7 +1247,8 @@
                           "bitfield_name",
                           "bitfield_note",
                           "bitfield_reference",
-                          "bitfield_size"
+                          "bitfield_size",
+                          "scope_id"
                         ]
                       },
                       "description": "Array of bitfield records."
@@ -1280,7 +1275,8 @@
                       "bitfield_name": "ScalarBitfield",
                       "bitfield_note": "Bitfield notes",
                       "bitfield_reference": "BitfieldRef",
-                      "bitfield_size": 32
+                      "bitfield_size": 32,
+                      "scope_id": 1
                     }
                   ],
                   "num_bitfields": 10
@@ -1524,6 +1520,10 @@
                     "bitfield_size": {
                       "type": "integer",
                       "description": "Total bit width of the bitfield."
+                    },
+                    "scope_id": {
+                      "type": "integer",
+                      "description": "Unique identifier of the scope record."
                     }
                   },
                   "additionalProperties": false,
@@ -1534,7 +1534,8 @@
                     "bitfield_name",
                     "bitfield_note",
                     "bitfield_reference",
-                    "bitfield_size"
+                    "bitfield_size",
+                    "scope_id"
                   ]
                 },
                 "example": {
@@ -1546,7 +1547,8 @@
                   "bitfield_name": "ScalarBitfield",
                   "bitfield_note": "Bitfield notes",
                   "bitfield_reference": "BitfieldRef",
-                  "bitfield_size": 32
+                  "bitfield_size": 32,
+                  "scope_id": 1
                 }
               }
             }
@@ -1752,6 +1754,10 @@
                     "type": "string",
                     "description": "Byte order used by the bitfield (`big` or `little`)."
                   },
+                  "scope_id": {
+                    "type": "integer",
+                    "description": "Unique identifier of the scope record."
+                  },
                   "bitfield_field_ids": {
                     "type": "array",
                     "items": {
@@ -1772,6 +1778,7 @@
                 "bitfield_note": "Updated bitfield notes",
                 "bitfield_size": 32,
                 "bitfield_endianness": "little",
+                "scope_id": 2,
                 "bitfield_field_ids": [
                   1
                 ]
@@ -1928,10 +1935,6 @@
                   "bitfield_field_ending_bit": {
                     "type": "integer",
                     "description": "Zero-based inclusive ending bit position in the parent bitfield."
-                  },
-                  "field_scope": {
-                    "type": "string",
-                    "description": "Scope string for field interpretation (for example `global` or `packet`)."
                   }
                 },
                 "additionalProperties": false,
@@ -1948,8 +1951,7 @@
                 "bitfield_field_type": "uint",
                 "bitfield_field_reference_type": "enum_ref",
                 "bitfield_field_starting_bit": 0,
-                "bitfield_field_ending_bit": 0,
-                "field_scope": "global"
+                "bitfield_field_ending_bit": 0
               }
             }
           }
@@ -5552,7 +5554,7 @@
                 ]
               },
               "example": {
-                "scope_id": 1
+                "scope_id": 2
               }
             }
           }
@@ -5668,7 +5670,7 @@
                 ]
               },
               "example": {
-                "scope_id": 1
+                "scope_id": 2
               }
             }
           }
@@ -5723,10 +5725,10 @@
                   ]
                 },
                 "example": {
-                  "num_scopes": 1,
+                  "num_scopes": 2,
                   "scopes": [
                     {
-                      "name": "scalar_scope_1773086128146",
+                      "name": "general",
                       "scope_id": 1
                     }
                   ]
@@ -6260,7 +6262,7 @@
                     {
                       "function_name": "to_uint",
                       "return_type": "uint",
-                      "type_name": "scalar_user_type_1773086128764",
+                      "type_name": "scalar_user_type_1773782366816",
                       "user_type_id": 1
                     }
                   ]
@@ -7174,7 +7176,7 @@
                 ]
               },
               "example": {
-                "name": "ScalarTryDependency_1773086121",
+                "name": "ScalarTryDependency_1773782358",
                 "type": "uint",
                 "size": 8,
                 "reference_type": "enum_ref",
@@ -7278,7 +7280,7 @@
                       "dependency_id": 1,
                       "description": "Dependency description",
                       "endianness": "big",
-                      "name": "scalar_dep_1773086124441",
+                      "name": "scalar_dep_1773782361627",
                       "notes": "Dependency notes",
                       "reference_type": "enum_ref",
                       "scope": "global",
@@ -7562,7 +7564,7 @@
                   "dependency_id": 1,
                   "description": "Dependency description",
                   "endianness": "big",
-                  "name": "scalar_dep_1773086130129",
+                  "name": "scalar_dep_1773782368452",
                   "notes": "Dependency notes",
                   "reference_type": "enum_ref",
                   "scope": "global",
@@ -8621,6 +8623,10 @@
                     "type": "string",
                     "description": "Byte order for the enum value representation (`big` or `little`)."
                   },
+                  "scope_id": {
+                    "type": "integer",
+                    "description": "Unique identifier of the scope record."
+                  },
                   "enum_value_ids": {
                     "type": "array",
                     "items": {
@@ -8636,11 +8642,12 @@
                 ]
               },
               "example": {
-                "enum_name": "ScalarTryEnum_1773086121",
+                "enum_name": "ScalarTryEnum_1773782358",
                 "enum_reference": "RFC-TEST",
                 "enum_notes": "Enum description",
                 "enum_size": 8,
                 "enum_endianness": "big",
+                "scope_id": 2,
                 "enum_value_ids": [
                   1
                 ]
@@ -8699,6 +8706,10 @@
                               "type": "integer"
                             },
                             "description": "List of related enum value IDs."
+                          },
+                          "scope_id": {
+                            "type": "integer",
+                            "description": "Unique identifier of the scope record."
                           }
                         },
                         "additionalProperties": false,
@@ -8709,7 +8720,8 @@
                           "enum_notes",
                           "enum_reference",
                           "enum_size",
-                          "enum_value_ids"
+                          "enum_value_ids",
+                          "scope_id"
                         ]
                       },
                       "description": "Array of enum records."
@@ -8736,7 +8748,8 @@
                       "enum_size": 8,
                       "enum_value_ids": [
                         1
-                      ]
+                      ],
+                      "scope_id": 1
                     }
                   ],
                   "num_enums": 64
@@ -8980,6 +8993,10 @@
                         "type": "integer"
                       },
                       "description": "List of related enum value IDs."
+                    },
+                    "scope_id": {
+                      "type": "integer",
+                      "description": "Unique identifier of the scope record."
                     }
                   },
                   "additionalProperties": false,
@@ -8990,7 +9007,8 @@
                     "enum_notes",
                     "enum_reference",
                     "enum_size",
-                    "enum_value_ids"
+                    "enum_value_ids",
+                    "scope_id"
                   ]
                 },
                 "example": {
@@ -9002,7 +9020,8 @@
                   "enum_size": 8,
                   "enum_value_ids": [
                     1
-                  ]
+                  ],
+                  "scope_id": 1
                 }
               }
             }
@@ -9208,6 +9227,10 @@
                     "type": "string",
                     "description": "Byte order for the enum value representation (`big` or `little`)."
                   },
+                  "scope_id": {
+                    "type": "integer",
+                    "description": "Unique identifier of the scope record."
+                  },
                   "enum_value_ids": {
                     "type": "array",
                     "items": {
@@ -9228,6 +9251,7 @@
                 "enum_notes": "Updated enum description",
                 "enum_size": 8,
                 "enum_endianness": "little",
+                "scope_id": 2,
                 "enum_value_ids": [
                   1
                 ]
@@ -13236,9 +13260,9 @@
                     "type": "string",
                     "description": "Byte order for numeric interpretation (`big` or `little`)."
                   },
-                  "scope": {
-                    "type": "string",
-                    "description": "Scope where the dependency is available (for example `global` or `packet`)."
+                  "scope_id": {
+                    "type": "integer",
+                    "description": "Unique identifier of the scope record."
                   },
                   "object_field_ids": {
                     "type": "array",
@@ -13261,13 +13285,13 @@
                 ]
               },
               "example": {
-                "object_name": "ScalarTryObject_1773086121",
+                "object_name": "ScalarTryObject_1773782358",
                 "object_reference": "ObjectRef",
                 "object_note": "Object notes",
                 "log_independently": false,
                 "log_with_parent": true,
                 "endianness": "big",
-                "scope": "general",
+                "scope_id": 2,
                 "object_field_ids": [
                   1
                 ],
@@ -13333,6 +13357,10 @@
                           "object_reference": {
                             "type": "string",
                             "description": "Reference source for the object definition."
+                          },
+                          "scope_id": {
+                            "type": "integer",
+                            "description": "Unique identifier of the scope record."
                           }
                         },
                         "additionalProperties": false,
@@ -13343,7 +13371,8 @@
                           "object_id",
                           "object_name",
                           "object_note",
-                          "object_reference"
+                          "object_reference",
+                          "scope_id"
                         ]
                       },
                       "description": "Array of object records."
@@ -13367,7 +13396,8 @@
                       "object_id": 1,
                       "object_name": "ScalarObject",
                       "object_note": "Object notes",
-                      "object_reference": "ObjectRef"
+                      "object_reference": "ObjectRef",
+                      "scope_id": 1
                     }
                   ]
                 }
@@ -13610,6 +13640,10 @@
                     "object_reference": {
                       "type": "string",
                       "description": "Reference source for the object definition."
+                    },
+                    "scope_id": {
+                      "type": "integer",
+                      "description": "Unique identifier of the scope record."
                     }
                   },
                   "additionalProperties": false,
@@ -13620,7 +13654,8 @@
                     "object_id",
                     "object_name",
                     "object_note",
-                    "object_reference"
+                    "object_reference",
+                    "scope_id"
                   ]
                 },
                 "example": {
@@ -13632,7 +13667,8 @@
                   "object_id": 1,
                   "object_name": "ScalarObject",
                   "object_note": "Object notes",
-                  "object_reference": "ObjectRef"
+                  "object_reference": "ObjectRef",
+                  "scope_id": 1
                 }
               }
             }
@@ -13842,9 +13878,9 @@
                     "type": "string",
                     "description": "Byte order for numeric interpretation (`big` or `little`)."
                   },
-                  "scope": {
-                    "type": "string",
-                    "description": "Scope where the dependency is available (for example `global` or `packet`)."
+                  "scope_id": {
+                    "type": "integer",
+                    "description": "Unique identifier of the scope record."
                   },
                   "object_field_ids": {
                     "type": "array",
@@ -13871,7 +13907,7 @@
                 "log_independently": true,
                 "log_with_parent": false,
                 "endianness": "little",
-                "scope": "packet",
+                "scope_id": 2,
                 "object_field_ids": [
                   1
                 ],
@@ -14206,7 +14242,7 @@
                       "dependency_id": 1,
                       "description": "Dependency description",
                       "endianness": "big",
-                      "name": "scalar_dep_1773086137376",
+                      "name": "scalar_dep_1773782377220",
                       "notes": "Dependency notes",
                       "reference_type": "enum_ref",
                       "scope": "global",
@@ -15140,7 +15176,7 @@
                 ]
               },
               "example": {
-                "parser_name": "ScalarCreateParser_1773086121061",
+                "parser_name": "ScalarCreateParser_1773782357702",
                 "configuration_id": 1,
                 "enum_ids": [
                   1
@@ -15451,7 +15487,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarPathParser_1773086121061"
+            "example": "ScalarPathParser_1773782357702"
           }
         ],
         "requestBody": {
@@ -15502,7 +15538,7 @@
                 "required": []
               },
               "example": {
-                "parser_name": "ScalarPathParser_1773086121061",
+                "parser_name": "ScalarPathParser_1773782357702",
                 "configuration_id": 1,
                 "enum_ids": [
                   1
@@ -15610,7 +15646,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser_1773086121061"
+            "example": "ScalarSeedParser_1773782357702"
           }
         ]
       },
@@ -15779,7 +15815,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser_1773086121061"
+            "example": "ScalarSeedParser_1773782357702"
           }
         ]
       },
@@ -15892,7 +15928,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser_1773086121061"
+            "example": "ScalarSeedParser_1773782357702"
           }
         ],
         "requestBody": {
@@ -16068,7 +16104,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser_1773086121061"
+            "example": "ScalarSeedParser_1773782357702"
           }
         ],
         "requestBody": {
@@ -16098,6 +16134,10 @@
                     "type": "string",
                     "description": "Byte order used by the bitfield (`big` or `little`)."
                   },
+                  "scope_id": {
+                    "type": "integer",
+                    "description": "Unique identifier of the scope record."
+                  },
                   "bitfield_field_ids": {
                     "type": "array",
                     "items": {
@@ -16116,11 +16156,12 @@
                 ]
               },
               "example": {
-                "bitfield_name": "ScalarSeedParser_1773086121061_ScopedBitfield",
+                "bitfield_name": "ScalarSeedParser_1773782357702_ScopedBitfield",
                 "bitfield_reference": "BitfieldRef",
                 "bitfield_note": "Bitfield notes",
                 "bitfield_size": 32,
                 "bitfield_endianness": "big",
+                "scope_id": 2,
                 "bitfield_field_ids": [
                   1
                 ]
@@ -16218,7 +16259,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser_1773086121061"
+            "example": "ScalarSeedParser_1773782357702"
           }
         ],
         "requestBody": {
@@ -16334,7 +16375,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser_1773086121061"
+            "example": "ScalarSeedParser_1773782357702"
           }
         ],
         "requestBody": {
@@ -16411,6 +16452,10 @@
                           "bitfield_size": {
                             "type": "integer",
                             "description": "Total bit width of the bitfield."
+                          },
+                          "scope_id": {
+                            "type": "integer",
+                            "description": "Unique identifier of the scope record."
                           }
                         },
                         "additionalProperties": false,
@@ -16421,7 +16466,8 @@
                           "bitfield_name",
                           "bitfield_note",
                           "bitfield_reference",
-                          "bitfield_size"
+                          "bitfield_size",
+                          "scope_id"
                         ]
                       },
                       "description": "Array of bitfield records."
@@ -16448,7 +16494,8 @@
                       "bitfield_name": "ScalarBitfield",
                       "bitfield_note": "Bitfield notes",
                       "bitfield_reference": "BitfieldRef",
-                      "bitfield_size": 32
+                      "bitfield_size": 32,
+                      "scope_id": 1
                     }
                   ],
                   "num_bitfields": 1
@@ -16534,7 +16581,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser_1773086121061"
+            "example": "ScalarSeedParser_1773782357702"
           }
         ]
       }
@@ -16649,7 +16696,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarConfigCreateParser_1773086121061"
+            "example": "ScalarConfigCreateParser_1773782357702"
           }
         ],
         "requestBody": {
@@ -16844,7 +16891,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser_1773086121061"
+            "example": "ScalarSeedParser_1773782357702"
           }
         ]
       },
@@ -17051,7 +17098,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser_1773086121061"
+            "example": "ScalarSeedParser_1773782357702"
           }
         ]
       },
@@ -17164,7 +17211,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser_1773086121061"
+            "example": "ScalarSeedParser_1773782357702"
           }
         ],
         "requestBody": {
@@ -17375,7 +17422,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser_1773086121061"
+            "example": "ScalarSeedParser_1773782357702"
           }
         ],
         "requestBody": {
@@ -17405,6 +17452,10 @@
                     "type": "string",
                     "description": "Byte order for the enum value representation (`big` or `little`)."
                   },
+                  "scope_id": {
+                    "type": "integer",
+                    "description": "Unique identifier of the scope record."
+                  },
                   "enum_value_ids": {
                     "type": "array",
                     "items": {
@@ -17420,11 +17471,12 @@
                 ]
               },
               "example": {
-                "enum_name": "ScalarSeedParser_1773086121061_ScopedEnum",
+                "enum_name": "ScalarSeedParser_1773782357702_ScopedEnum",
                 "enum_reference": "RFC-TEST",
                 "enum_notes": "Enum description",
                 "enum_size": 8,
                 "enum_endianness": "big",
+                "scope_id": 2,
                 "enum_value_ids": [
                   1
                 ]
@@ -17522,7 +17574,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser_1773086121061"
+            "example": "ScalarSeedParser_1773782357702"
           }
         ],
         "requestBody": {
@@ -17638,7 +17690,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser_1773086121061"
+            "example": "ScalarSeedParser_1773782357702"
           }
         ],
         "requestBody": {
@@ -17715,6 +17767,10 @@
                               "type": "integer"
                             },
                             "description": "List of related enum value IDs."
+                          },
+                          "scope_id": {
+                            "type": "integer",
+                            "description": "Unique identifier of the scope record."
                           }
                         },
                         "additionalProperties": false,
@@ -17725,7 +17781,8 @@
                           "enum_notes",
                           "enum_reference",
                           "enum_size",
-                          "enum_value_ids"
+                          "enum_value_ids",
+                          "scope_id"
                         ]
                       },
                       "description": "Array of enum records."
@@ -17752,7 +17809,8 @@
                       "enum_size": 8,
                       "enum_value_ids": [
                         1
-                      ]
+                      ],
+                      "scope_id": 1
                     }
                   ],
                   "num_enums": 1
@@ -17838,7 +17896,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser_1773086121061"
+            "example": "ScalarSeedParser_1773782357702"
           }
         ]
       }
@@ -17953,7 +18011,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser_1773086121061"
+            "example": "ScalarSeedParser_1773782357702"
           }
         ],
         "requestBody": {
@@ -17987,9 +18045,9 @@
                     "type": "string",
                     "description": "Byte order for numeric interpretation (`big` or `little`)."
                   },
-                  "scope": {
-                    "type": "string",
-                    "description": "Scope where the dependency is available (for example `global` or `packet`)."
+                  "scope_id": {
+                    "type": "integer",
+                    "description": "Unique identifier of the scope record."
                   },
                   "object_field_ids": {
                     "type": "array",
@@ -18012,13 +18070,13 @@
                 ]
               },
               "example": {
-                "object_name": "ScalarSeedParser_1773086121061_ScopedObject",
+                "object_name": "ScalarSeedParser_1773782357702_ScopedObject",
                 "object_reference": "ObjectRef",
                 "object_note": "Object notes",
                 "log_independently": false,
                 "log_with_parent": true,
                 "endianness": "big",
-                "scope": "general",
+                "scope_id": 2,
                 "object_field_ids": [
                   1
                 ],
@@ -18119,7 +18177,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser_1773086121061"
+            "example": "ScalarSeedParser_1773782357702"
           }
         ],
         "requestBody": {
@@ -18235,7 +18293,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser_1773086121061"
+            "example": "ScalarSeedParser_1773782357702"
           }
         ],
         "requestBody": {
@@ -18316,6 +18374,10 @@
                           "object_reference": {
                             "type": "string",
                             "description": "Reference source for the object definition."
+                          },
+                          "scope_id": {
+                            "type": "integer",
+                            "description": "Unique identifier of the scope record."
                           }
                         },
                         "additionalProperties": false,
@@ -18326,7 +18388,8 @@
                           "object_id",
                           "object_name",
                           "object_note",
-                          "object_reference"
+                          "object_reference",
+                          "scope_id"
                         ]
                       },
                       "description": "Array of object records."
@@ -18350,7 +18413,8 @@
                       "object_id": 1,
                       "object_name": "ScalarObject",
                       "object_note": "Object notes",
-                      "object_reference": "ObjectRef"
+                      "object_reference": "ObjectRef",
+                      "scope_id": 1
                     }
                   ]
                 }
@@ -18435,7 +18499,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser_1773086121061"
+            "example": "ScalarSeedParser_1773782357702"
           }
         ]
       }
@@ -18550,7 +18614,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser_1773086121061"
+            "example": "ScalarSeedParser_1773782357702"
           }
         ],
         "requestBody": {
@@ -18563,6 +18627,10 @@
                   "switch_name": {
                     "type": "string",
                     "description": "Switch structure name."
+                  },
+                  "scope_id": {
+                    "type": "integer",
+                    "description": "Unique identifier of the scope record."
                   },
                   "switch_option_ids": {
                     "type": "array",
@@ -18579,7 +18647,8 @@
                 ]
               },
               "example": {
-                "switch_name": "ScalarSeedParser_1773086121061_ScopedSwitch",
+                "switch_name": "ScalarSeedParser_1773782357702_ScopedSwitch",
+                "scope_id": 2,
                 "switch_option_ids": [
                   1
                 ]
@@ -18677,7 +18746,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser_1773086121061"
+            "example": "ScalarSeedParser_1773782357702"
           }
         ],
         "requestBody": {
@@ -18793,7 +18862,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser_1773086121061"
+            "example": "ScalarSeedParser_1773782357702"
           }
         ],
         "requestBody": {
@@ -18844,6 +18913,10 @@
                       "items": {
                         "type": "object",
                         "properties": {
+                          "scope_id": {
+                            "type": "integer",
+                            "description": "Unique identifier of the scope record."
+                          },
                           "switch_id": {
                             "type": "integer",
                             "description": "Unique identifier of the switch record."
@@ -18862,6 +18935,7 @@
                         },
                         "additionalProperties": false,
                         "required": [
+                          "scope_id",
                           "switch_id",
                           "switch_name",
                           "switch_option_ids"
@@ -18880,6 +18954,7 @@
                   "num_switches": 1,
                   "switches": [
                     {
+                      "scope_id": 1,
                       "switch_id": 1,
                       "switch_name": "ScalarSwitch",
                       "switch_option_ids": [
@@ -18969,7 +19044,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser_1773086121061"
+            "example": "ScalarSeedParser_1773782357702"
           }
         ]
       }
@@ -19740,7 +19815,7 @@
                 ]
               },
               "example": {
-                "name": "ScalarTryScope_1773086121",
+                "name": "ScalarTryScope_1773782358",
                 "configuration_id": 1
               }
             }
@@ -19796,10 +19871,10 @@
                   ]
                 },
                 "example": {
-                  "num_scopes": 139,
+                  "num_scopes": 277,
                   "scopes": [
                     {
-                      "name": "scalar_scope_1773086121270",
+                      "name": "general",
                       "scope_id": 1
                     }
                   ]
@@ -19994,7 +20069,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 2
           }
         ]
       },
@@ -20029,7 +20104,7 @@
                   ]
                 },
                 "example": {
-                  "name": "scalar_scope_1773086143787",
+                  "name": "scalar_scope_1773782385008",
                   "scope_id": 1
                 }
               }
@@ -20113,7 +20188,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 2
           }
         ]
       },
@@ -20206,7 +20281,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 2
           }
         ],
         "requestBody": {
@@ -20369,7 +20444,7 @@
                 ]
               },
               "example": {
-                "switch_action_name": "ScalarTrySwitch_action_1773086121",
+                "switch_action_name": "ScalarTrySwitch_action_1773782358",
                 "switch_action_type": "uint",
                 "switch_action_reference_type": "uint",
                 "switch_action_scope": "global"
@@ -22029,6 +22104,10 @@
                     "type": "string",
                     "description": "Switch structure name."
                   },
+                  "scope_id": {
+                    "type": "integer",
+                    "description": "Unique identifier of the scope record."
+                  },
                   "switch_option_ids": {
                     "type": "array",
                     "items": {
@@ -22044,7 +22123,8 @@
                 ]
               },
               "example": {
-                "switch_name": "ScalarTrySwitch_1773086121",
+                "switch_name": "ScalarTrySwitch_1773782358",
+                "scope_id": 2,
                 "switch_option_ids": [
                   1
                 ]
@@ -22077,6 +22157,10 @@
                       "items": {
                         "type": "object",
                         "properties": {
+                          "scope_id": {
+                            "type": "integer",
+                            "description": "Unique identifier of the scope record."
+                          },
                           "switch_id": {
                             "type": "integer",
                             "description": "Unique identifier of the switch record."
@@ -22095,6 +22179,7 @@
                         },
                         "additionalProperties": false,
                         "required": [
+                          "scope_id",
                           "switch_id",
                           "switch_name",
                           "switch_option_ids"
@@ -22113,6 +22198,7 @@
                   "num_switches": 157,
                   "switches": [
                     {
+                      "scope_id": 1,
                       "switch_id": 1,
                       "switch_name": "ScalarSwitch",
                       "switch_option_ids": [
@@ -22330,6 +22416,10 @@
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "scope_id": {
+                      "type": "integer",
+                      "description": "Unique identifier of the scope record."
+                    },
                     "switch_id": {
                       "type": "integer",
                       "description": "Unique identifier of the switch record."
@@ -22348,12 +22438,14 @@
                   },
                   "additionalProperties": false,
                   "required": [
+                    "scope_id",
                     "switch_id",
                     "switch_name",
                     "switch_option_ids"
                   ]
                 },
                 "example": {
+                  "scope_id": 1,
                   "switch_id": 1,
                   "switch_name": "ScalarSwitch",
                   "switch_option_ids": [
@@ -22548,6 +22640,10 @@
                     "type": "string",
                     "description": "Switch structure name."
                   },
+                  "scope_id": {
+                    "type": "integer",
+                    "description": "Unique identifier of the scope record."
+                  },
                   "switch_option_ids": {
                     "type": "array",
                     "items": {
@@ -22561,6 +22657,7 @@
               },
               "example": {
                 "switch_name": "ScalarSwitchUpdated",
+                "scope_id": 2,
                 "switch_option_ids": [
                   1
                 ]
@@ -22892,7 +22989,7 @@
                       "dependency_id": 1,
                       "description": "Dependency description",
                       "endianness": "big",
-                      "name": "scalar_dep_1773086147214",
+                      "name": "scalar_dep_1773782389235",
                       "notes": "Dependency notes",
                       "reference_type": "enum_ref",
                       "scope": "global",
@@ -24306,7 +24403,7 @@
                 ]
               },
               "example": {
-                "type_name": "ScalarTryUser_type_1773086121",
+                "type_name": "ScalarTryUser_type_1773782358",
                 "function_name": "to_uint",
                 "return_type": "uint",
                 "configuration_id": 1
@@ -24379,7 +24476,7 @@
                     {
                       "function_name": "to_uint",
                       "return_type": "uint",
-                      "type_name": "scalar_user_type_1773086121277",
+                      "type_name": "scalar_user_type_1773782357952",
                       "user_type_id": 1
                     }
                   ]
@@ -24621,7 +24718,7 @@
                 "example": {
                   "function_name": "to_uint",
                   "return_type": "uint",
-                  "type_name": "scalar_user_type_1773086149229",
+                  "type_name": "scalar_user_type_1773782391675",
                   "user_type_id": 1
                 }
               }

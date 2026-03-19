@@ -2,7 +2,7 @@ from .base import db, VALID_FIELD_TYPES, COMPLEX_TYPES, VALID_UINT_SIZES, VALID_
 from .configuration import Configuration, UserType, PortTuple, Scope, Copyright
 from .parser import Parser
 from .enums import Enum, EnumValue
-from .bitfields import Bitfield, BitfieldField
+from .bitfields import Bitfield, BitfieldField, bitfield_field_associations
 from .objects import Object, ObjectField, ConditionalField, ConditionalTuple, UntilConditional
 from .switches import Switch, SwitchOption, SwitchAction
 from .dependencies import Dependency, Input
@@ -24,6 +24,7 @@ __all__ = [
     'EnumValue',
     'Bitfield',
     'BitfieldField',
+    'bitfield_field_associations',
     'Object',
     'ObjectField',
     'ConditionalField',

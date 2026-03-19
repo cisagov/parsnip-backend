@@ -1,6 +1,7 @@
 from flask import Blueprint, jsonify, request
 
-from models import db, Bitfield, BitfieldField, Parser
+from models import db, Bitfield, BitfieldField, Parser, bitfield_field_associations
+from scope_utils import resolve_scope_id
 from serializers import bitfield_docx_dict, bitfield_field_docx_dict, impacted_parsers_for_parser_id
 from validators import validate_bitfield_data, validate_bitfield_field_data
 
@@ -44,20 +45,47 @@ def _apply_bitfield_fields(bitfield: Bitfield, field_ids):
     if len(fields) != len(field_ids):
         return jsonify({"error": "One or more bitfield_field_ids not found"}), 404
 
+    association_delete = bitfield_field_associations.delete().where(
+        bitfield_field_associations.c.bitfield_id == bitfield.id
+    )
+    db.session.execute(association_delete)
+
     if field_ids:
-        BitfieldField.query.filter(
-            BitfieldField.bitfield_id == bitfield.id,
-            ~BitfieldField.id.in_(field_ids),
-        ).update({"bitfield_id": None}, synchronize_session=False)
-    else:
-        BitfieldField.query.filter(BitfieldField.bitfield_id == bitfield.id).update(
-            {"bitfield_id": None}, synchronize_session=False
+        db.session.execute(
+            bitfield_field_associations.delete().where(
+                bitfield_field_associations.c.bitfield_field_id.in_(field_ids)
+            )
+        )
+        db.session.execute(
+            bitfield_field_associations.insert(),
+            [
+                {"bitfield_id": bitfield.id, "bitfield_field_id": field.id}
+                for field in fields
+            ],
         )
 
-    for field in fields:
-        field.bitfield_id = bitfield.id
-
     return None
+
+
+def _associate_field_with_bitfield(bitfield_id: int, field_id: int) -> None:
+    db.session.execute(
+        bitfield_field_associations.delete().where(
+            bitfield_field_associations.c.bitfield_field_id == field_id
+        )
+    )
+    db.session.execute(
+        bitfield_field_associations.insert(),
+        [{"bitfield_id": bitfield_id, "bitfield_field_id": field_id}],
+    )
+
+
+def _bitfield_ids_for_field(field_id: int):
+    rows = (
+        db.session.query(bitfield_field_associations.c.bitfield_id)
+        .filter(bitfield_field_associations.c.bitfield_field_id == field_id)
+        .all()
+    )
+    return [row[0] for row in rows]
 
 
 def _compute_bit_range(starting_bit, ending_bit):
@@ -100,8 +128,13 @@ def add_bitfield_to_parser(parser_name: str):
     if error_response:
         return jsonify(error_response), status
 
+    scope_id, scope_error = resolve_scope_id(data.get('scope_id'), parser=parser)
+    if scope_error:
+        return scope_error
+
     bitfield = Bitfield(
         parser_id=parser.id,
+        scope_id=scope_id,
         bitfield_name=data['bitfield_name'],
         bitfield_reference=data.get('bitfield_reference'),
         bitfield_note=data.get('bitfield_note'),
@@ -179,7 +212,12 @@ def add_bitfield():
     if error_response:
         return jsonify(error_response), status
 
+    scope_id, scope_error = resolve_scope_id(data.get('scope_id'))
+    if scope_error:
+        return scope_error
+
     bitfield = Bitfield(
+        scope_id=scope_id,
         bitfield_name=data['bitfield_name'],
         bitfield_reference=data.get('bitfield_reference'),
         bitfield_note=data.get('bitfield_note'),
@@ -217,11 +255,16 @@ def update_bitfield(bitfield_id):
     if error_response:
         return jsonify(error_response), status
 
+    scope_id, scope_error = resolve_scope_id(data.get('scope_id', bitfield.scope_id), parser=bitfield.parser)
+    if scope_error:
+        return scope_error
+
     bitfield.bitfield_name = data['bitfield_name']
     bitfield.bitfield_reference = data.get('bitfield_reference')
     bitfield.bitfield_note = data.get('bitfield_note')
     bitfield.bitfield_size = data['bitfield_size']
     bitfield.endianness = data.get('bitfield_endianness')
+    bitfield.scope_id = scope_id
 
     apply_error = _apply_bitfield_fields(bitfield, data.get('bitfield_field_ids'))
     if apply_error:
@@ -270,7 +313,6 @@ def add_bitfield_field(bitfield_id):
     ending_bit = data.get('ending_bit', starting_bit)
 
     field = BitfieldField(
-        bitfield_id=bitfield_id,
         field_name=data['field_name'],
         field_description=data.get('field_description'),
         field_note=data.get('field_note'),
@@ -279,9 +321,10 @@ def add_bitfield_field(bitfield_id):
         starting_bit=starting_bit,
         ending_bit=ending_bit,
         bit_range=_compute_bit_range(starting_bit, ending_bit),
-        field_scope=data.get('field_scope'),
     )
     db.session.add(field)
+    db.session.flush()
+    _associate_field_with_bitfield(bitfield_id, field.id)
     db.session.commit()
     return jsonify({"bitfield_field_id": field.id}), 201
 
@@ -301,7 +344,7 @@ def associate_bitfield_field(bitfield_id):
     if not field:
         return jsonify({"error": "Bitfield field not found"}), 404
 
-    field.bitfield_id = bitfield_id
+    _associate_field_with_bitfield(bitfield_id, field.id)
     db.session.commit()
     return '', 204
 
@@ -318,10 +361,23 @@ def disassociate_bitfield_field(bitfield_id):
         return jsonify({"error": "bitfield_field_id is required"}), 400
 
     field = BitfieldField.query.get(field_id)
-    if not field or field.bitfield_id != bitfield_id:
+    if not field:
+        return jsonify({"error": "Bitfield field not found"}), 404
+
+    association = (
+        db.session.query(bitfield_field_associations.c.bitfield_field_id)
+        .filter(bitfield_field_associations.c.bitfield_id == bitfield_id)
+        .filter(bitfield_field_associations.c.bitfield_field_id == field_id)
+        .first()
+    )
+    if not association:
         return jsonify({"error": "Bitfield field not associated with bitfield"}), 404
 
-    field.bitfield_id = None
+    db.session.execute(
+        bitfield_field_associations.delete()
+        .where(bitfield_field_associations.c.bitfield_id == bitfield_id)
+        .where(bitfield_field_associations.c.bitfield_field_id == field_id)
+    )
     db.session.commit()
     return '', 204
 
@@ -346,7 +402,6 @@ def create_bitfield_field():
     ending_bit = data.get('ending_bit', starting_bit)
 
     field = BitfieldField(
-        bitfield_id=data.get('bitfield_id'),
         field_name=data['field_name'],
         field_description=data.get('field_description'),
         field_note=data.get('field_note'),
@@ -355,7 +410,6 @@ def create_bitfield_field():
         starting_bit=starting_bit,
         ending_bit=ending_bit,
         bit_range=_compute_bit_range(starting_bit, ending_bit),
-        field_scope=data.get('field_scope'),
     )
     db.session.add(field)
     db.session.commit()
@@ -392,7 +446,6 @@ def update_bitfield_field(field_id):
     field.starting_bit = starting_bit
     field.ending_bit = ending_bit
     field.bit_range = _compute_bit_range(starting_bit, ending_bit)
-    field.field_scope = data.get('field_scope')
 
     db.session.commit()
     return '', 204
@@ -404,9 +457,7 @@ def delete_bitfield_field(field_id):
     if not field:
         return jsonify({"error": "Bitfield field not found"}), 404
 
-    impacted = []
-    if field.bitfield_id is not None:
-        impacted = [field.bitfield_id]
+    impacted = _bitfield_ids_for_field(field.id)
 
     db.session.delete(field)
     db.session.commit()

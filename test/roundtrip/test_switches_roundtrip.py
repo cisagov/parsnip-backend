@@ -1,7 +1,12 @@
 import requests
 import pytest
 
-from ..utils import BASE_URL, TestData, generate_unique_name
+from ..utils import (
+    BASE_URL,
+    TestData,
+    generate_unique_name,
+    get_general_scope_id_global,
+)
 
 
 class TestSwitchesRoundtrip:
@@ -49,6 +54,7 @@ class TestSwitchesRoundtrip:
         switch_payload = get_switch_response.json()
         assert switch_payload["switch_name"] == switch_data["switch_name"]
         assert option_id in switch_payload["switch_option_ids"]
+        assert switch_payload["scope_id"] == get_general_scope_id_global()
 
         # verify switch options for switch
         get_options_response = requests.get(f"{BASE_URL}/switches/{switch_id}/switch_options")

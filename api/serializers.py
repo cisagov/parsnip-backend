@@ -102,6 +102,7 @@ def user_type_docx_dict(user_type: UserType, include_id: bool = True) -> dict:
 def enum_docx_dict(enum: Enum) -> dict:
     return {
         "enum_id": enum.id,
+        "scope_id": enum.scope_id,
         "enum_name": enum.name,
         "enum_reference": enum.reference,
         "enum_notes": enum.note,
@@ -123,6 +124,7 @@ def enum_value_docx_dict(value: EnumValue) -> dict:
 
 def bitfield_docx_dict(bitfield: Bitfield, include_id: bool = True) -> dict:
     data = {
+        "scope_id": bitfield.scope_id,
         "bitfield_name": bitfield.bitfield_name,
         "bitfield_reference": bitfield.bitfield_reference,
         "bitfield_note": bitfield.bitfield_note,
@@ -152,6 +154,7 @@ def bitfield_field_docx_dict(field, include_id: bool = True) -> dict:
 
 def object_docx_dict(obj: Object, include_id: bool = True) -> dict:
     data = {
+        "scope_id": obj.scope_id,
         "object_name": obj.name,
         "object_reference": obj.reference,
         "object_note": obj.note,
@@ -254,6 +257,7 @@ def conditional_tuple_docx_dict(entry: ConditionalTuple, include_id: bool = True
 
 def switch_docx_dict(switch: Switch, include_id: bool = True) -> dict:
     data = {
+        "scope_id": switch.scope_id,
         "switch_name": switch.name,
         "switch_option_ids": [opt.id for opt in switch.options],
     }

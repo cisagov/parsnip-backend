@@ -7,12 +7,14 @@ class Switch(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String, nullable=False)
     parser_id = db.Column(db.Integer, db.ForeignKey('parsers.parser_id', ondelete='CASCADE'), nullable=True)
+    scope_id = db.Column(db.Integer, db.ForeignKey('scopes.scope_id', ondelete='RESTRICT'), nullable=False)
     parser = db.relationship('Parser', back_populates='switches')
     options = db.relationship('SwitchOption', backref='switch', lazy=True)
 
     def as_dict(self, include_id=True):
         data = {
             "name": self.name,
+            "scope_id": self.scope_id,
             "switch_options": [opt.id for opt in self.options],
         }
         if include_id:

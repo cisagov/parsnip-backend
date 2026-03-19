@@ -1,5 +1,6 @@
 import uuid
 from datetime import datetime
+import requests
 
 APP_PORT = "5000"
 BASE_URL = f"http://localhost:{APP_PORT}"
@@ -21,7 +22,8 @@ class TestData:
             "enum_reference": "Test enum reference",
             "enum_notes": "Test enum note",
             "enum_size": 8,
-            "enum_endianness": "little"
+            "enum_endianness": "little",
+            "scope_id": get_general_scope_id_global(),
         }
 
     @staticmethod
@@ -42,7 +44,8 @@ class TestData:
             "bitfield_reference": "Test bitfield reference",
             "bitfield_note": "Test bitfield note", 
             "bitfield_size": 32,
-            "bitfield_endianness": "little"
+            "bitfield_endianness": "little",
+            "scope_id": get_general_scope_id_global(),
         }
     
     @staticmethod
@@ -53,7 +56,8 @@ class TestData:
             "object_reference": "Test object reference",
             "object_note": "Test object note",
             "log_independently": True,
-            "log_with_parent": False
+            "log_with_parent": False,
+            "scope_id": get_general_scope_id_global(),
         }
     
     @staticmethod
@@ -74,7 +78,8 @@ class TestData:
         """Generate test data for creating a switch"""
         return {
             "switch_name": generate_unique_name("TestSwitch"),
-            "switch_option_ids": []
+            "switch_option_ids": [],
+            "scope_id": get_general_scope_id_global(),
         }
 
     @staticmethod
@@ -108,3 +113,32 @@ class TestData:
             "notes": "Test dependency notes",
             "endianness": "little",
         }
+
+
+def get_general_scope_id_global():
+    response = requests.get(f"{BASE_URL}/scopes")
+    assert response.status_code == 200
+    scopes = response.json()["scopes"]
+    for scope in scopes:
+        if scope["name"] == "general" and scope.get("configuration_id") is None:
+            return scope["scope_id"]
+
+    create_response = requests.post(f"{BASE_URL}/scopes", json={"name": "general"})
+    assert create_response.status_code == 201
+    return create_response.json()["scope_id"]
+
+
+def get_general_scope_id_for_configuration(configuration_id: int) -> int:
+    response = requests.get(f"{BASE_URL}/configurations/{configuration_id}/scopes")
+    assert response.status_code == 200
+    scopes = response.json()["scopes"]
+    for scope in scopes:
+        if scope["name"] == "general":
+            return scope["scope_id"]
+
+    create_response = requests.post(
+        f"{BASE_URL}/configurations/{configuration_id}/scopes",
+        json={"name": "general"},
+    )
+    assert create_response.status_code == 201
+    return create_response.json()["scope_id"]

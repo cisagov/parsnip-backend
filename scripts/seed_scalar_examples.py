@@ -24,6 +24,29 @@ def req(method: str, base: str, path: str, *, body: dict | None = None, expected
     return response
 
 
+def ensure_scope(base_url: str, name: str, configuration_id: int | None = None) -> int:
+    if configuration_id is None:
+        response = req("GET", base_url, "/scopes")
+        scopes = response.json()["scopes"]
+        for scope in scopes:
+            if scope["name"] == name:
+                return scope["scope_id"]
+        return req("POST", base_url, "/scopes", body={"name": name}).json()["scope_id"]
+
+    response = req("GET", base_url, f"/configurations/{configuration_id}/scopes")
+    scopes = response.json()["scopes"]
+    for scope in scopes:
+        if scope["name"] == name:
+            return scope["scope_id"]
+
+    return req(
+        "POST",
+        base_url,
+        f"/configurations/{configuration_id}/scopes",
+        body={"name": name},
+    ).json()["scope_id"]
+
+
 def create_seed_state(base_url: str) -> dict:
     state: dict[str, object] = {}
 
@@ -82,6 +105,9 @@ def create_seed_state(base_url: str) -> dict:
         current = req("GET", base_url, f"/parsers/{parser_name}/configuration")
         state["configuration_id"] = current.json()["configuration_id"]
 
+    global_general_scope_id = ensure_scope(base_url, "general")
+    configuration_general_scope_id = ensure_scope(base_url, "general", configuration_id=int(state["configuration_id"]))
+
     enum_id = req(
         "POST",
         base_url,
@@ -92,6 +118,7 @@ def create_seed_state(base_url: str) -> dict:
             "enum_notes": "Enum notes",
             "enum_size": 8,
             "enum_endianness": "big",
+            "scope_id": global_general_scope_id,
         },
     ).json()["enum_id"]
     enum_value_id = req(
@@ -107,18 +134,6 @@ def create_seed_state(base_url: str) -> dict:
         },
     ).json()["enum_value_id"]
 
-    bitfield_id = req(
-        "POST",
-        base_url,
-        "/bitfields",
-        body={
-            "bitfield_name": uniq("ScalarBitfield"),
-            "bitfield_reference": "BitfieldRef",
-            "bitfield_note": "Bitfield notes",
-            "bitfield_size": 32,
-            "bitfield_endianness": "big",
-        },
-    ).json()["bitfield_id"]
     bitfield_field_id = req(
         "POST",
         base_url,
@@ -131,10 +146,22 @@ def create_seed_state(base_url: str) -> dict:
             "bitfield_field_reference_type": "enum_ref",
             "bitfield_field_starting_bit": 0,
             "bitfield_field_ending_bit": 0,
-            "field_scope": "global",
-            "bitfield_id": bitfield_id,
         },
     ).json()["bitfield_field_id"]
+    bitfield_id = req(
+        "POST",
+        base_url,
+        "/bitfields",
+        body={
+            "bitfield_name": uniq("ScalarBitfield"),
+            "bitfield_reference": "BitfieldRef",
+            "bitfield_note": "Bitfield notes",
+            "bitfield_size": 32,
+            "bitfield_endianness": "big",
+            "scope_id": global_general_scope_id,
+            "bitfield_field_ids": [bitfield_field_id],
+        },
+    ).json()["bitfield_id"]
 
     object_id = req(
         "POST",
@@ -147,7 +174,7 @@ def create_seed_state(base_url: str) -> dict:
             "log_independently": False,
             "log_with_parent": True,
             "endianness": "big",
-            "scope": "general",
+            "scope_id": global_general_scope_id,
         },
     ).json()["object_id"]
     object_field_id = req(
@@ -219,7 +246,11 @@ def create_seed_state(base_url: str) -> dict:
         "POST",
         base_url,
         "/switches",
-        body={"switch_name": uniq("ScalarSwitch"), "switch_option_ids": [switch_option_id]},
+        body={
+            "switch_name": uniq("ScalarSwitch"),
+            "switch_option_ids": [switch_option_id],
+            "scope_id": global_general_scope_id,
+        },
     ).json()["switch_id"]
 
     dependency_id = req(
@@ -245,12 +276,11 @@ def create_seed_state(base_url: str) -> dict:
         body={"tcp_or_udp": "tcp", "number": 443, "configuration_id": state["configuration_id"]},
     ).json()["port_tuple_id"]
 
-    scope_id = req(
-        "POST",
+    scope_id = ensure_scope(
         base_url,
-        "/scopes",
-        body={"name": uniq("scalar_scope"), "configuration_id": state["configuration_id"]},
-    ).json()["scope_id"]
+        uniq("scalar_scope"),
+        configuration_id=int(state["configuration_id"]),
+    )
 
     user_type_id = req(
         "POST",
@@ -293,6 +323,8 @@ def create_seed_state(base_url: str) -> dict:
             "switch_id": switch_id,
             "dependency_id": dependency_id,
             "port_tuple_id": port_tuple_id,
+            "global_general_scope_id": global_general_scope_id,
+            "configuration_general_scope_id": configuration_general_scope_id,
             "scope_id": scope_id,
             "user_type_id": user_type_id,
             "copyright_id": copyright_id,

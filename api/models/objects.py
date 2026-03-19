@@ -8,12 +8,12 @@ class Object(db.Model):
     name = db.Column(db.String, nullable=False)
     reference = db.Column(db.String)
     parser_id = db.Column(db.Integer, db.ForeignKey('parsers.parser_id', ondelete='CASCADE'), nullable=True)
+    scope_id = db.Column(db.Integer, db.ForeignKey('scopes.scope_id', ondelete='RESTRICT'), nullable=False)
     parser = db.relationship('Parser', back_populates='objects')
     note = db.Column(db.String)
     log_independently = db.Column(db.Boolean, default=False, nullable=False)
     log_with_parent = db.Column(db.Boolean, default=True, nullable=False)
     endianness = db.Column(db.String)
-    scope = db.Column(db.String, default='general', nullable=False)
     fields = db.relationship('ObjectField', backref='object', cascade="all, delete-orphan", lazy=True)
     depends_on = db.relationship('Dependency', backref='object', cascade="all, delete-orphan", lazy=True)
 
@@ -30,7 +30,7 @@ class Object(db.Model):
                 "log_independently": self.log_independently,
                 "log_with_parent": self.log_with_parent,
                 "endianness": self.endianness,
-                "scope": self.scope,
+                "scope_id": self.scope_id,
                 "depends_on": [dep.as_dict(custom_keys=True) for dep in self.depends_on],
                 "Fields": [field.as_dict(custom_keys=True) for field in self.fields]
             }
@@ -43,7 +43,7 @@ class Object(db.Model):
                 "log_independently": self.log_independently,
                 "log_with_parent": self.log_with_parent,
                 "endianness": self.endianness,
-                "scope": self.scope,
+                "scope_id": self.scope_id,
                 "depends_on": [dep.as_dict() for dep in self.depends_on],
                 "fields": [field.as_dict() for field in self.fields]
             }

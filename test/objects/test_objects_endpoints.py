@@ -30,6 +30,7 @@ def test_parser_objects_association_roundtrip():
     assert list_after.status_code == 200
     assert list_after.json()["num_objects"] == 1
     assert list_after.json()["objects"][0]["object_id"] == scoped_id
+    assert list_after.json()["objects"][0]["scope_id"] == object_data["scope_id"]
 
     global_create = requests.post(f"{BASE_URL}/objects", json=TestData.get_object_data())
     assert global_create.status_code == 201
@@ -46,6 +47,8 @@ def test_parser_objects_association_roundtrip():
     ids = {obj["object_id"] for obj in list_after_assoc.json()["objects"]}
     assert scoped_id in ids
     assert global_id in ids
+    scope_ids = {obj["scope_id"] for obj in list_after_assoc.json()["objects"]}
+    assert object_data["scope_id"] in scope_ids
 
     disassociate = requests.delete(
         f"{BASE_URL}/parsers/{parser_name}/objects",
@@ -69,6 +72,9 @@ def test_object_fields_and_inputs_endpoints():
     create_object = requests.post(f"{BASE_URL}/objects", json=object_data)
     assert create_object.status_code == 201
     object_id = create_object.json()["object_id"]
+    get_object = requests.get(f"{BASE_URL}/objects/{object_id}")
+    assert get_object.status_code == 200
+    assert get_object.json()["scope_id"] == object_data["scope_id"]
 
     field_payload = {
         "object_field_offset": 0,
@@ -149,10 +155,11 @@ def test_parser_object_create_with_dependency_ids():
     assert create_dependency.status_code == 201
     dependency_id = create_dependency.json()["dependency_id"]
 
+    object_data = TestData.get_object_data()
     create_object = requests.post(
         f"{BASE_URL}/parsers/{parser_name}/objects",
         json={
-            **TestData.get_object_data(),
+            **object_data,
             "dependency_ids": [dependency_id],
         },
     )
@@ -163,6 +170,9 @@ def test_parser_object_create_with_dependency_ids():
     assert dependencies_response.status_code == 200
     assert dependencies_response.json()["num_dependencies"] == 1
     assert dependencies_response.json()["dependencies"][0]["dependency_id"] == dependency_id
+    object_response = requests.get(f"{BASE_URL}/objects/{object_id}")
+    assert object_response.status_code == 200
+    assert object_response.json()["scope_id"] == object_data["scope_id"]
 
     requests.delete(f"{BASE_URL}/objects/{object_id}")
     requests.delete(f"{BASE_URL}/dependencies/{dependency_id}")

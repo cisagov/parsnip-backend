@@ -10,6 +10,7 @@ Canonical method/path list is still in [Official API Reference](api-reference.md
 - `*_ids` fields are arrays of IDs.
 - `num_*` fields are list counts.
 - Fields shown in `Optional` blocks are optional unless explicitly required by endpoint validation.
+- If `scope_id` is omitted for enums, bitfields, objects, or switches, the API resolves a default `general` scope automatically.
 
 ## Parsers
 
@@ -129,6 +130,8 @@ Response (`POST`/`PUT`):
 }
 ```
 
+Creating a parser configuration also ensures a `general` scope exists under `/configurations/<configuration_id>/scopes`.
+
 Response (`GET /parsers/<parser_name>/configuration`):
 
 ```json
@@ -172,6 +175,7 @@ Optional:
 {
   "enum_name": "Status",
   "enum_size": 8,
+  "scope_id": 1,
   "enum_reference": "RFC-123",
   "enum_notes": "Meaning of values",
   "enum_endianness": "little",
@@ -184,6 +188,7 @@ Enum object response:
 ```json
 {
   "enum_id": 1,
+  "scope_id": 1,
   "enum_name": "Status",
   "enum_reference": "RFC-123",
   "enum_notes": "Meaning of values",
@@ -253,6 +258,7 @@ Optional:
 {
   "bitfield_name": "Flags",
   "bitfield_size": 32,
+  "scope_id": 1,
   "bitfield_reference": "Spec",
   "bitfield_note": "Header flags",
   "bitfield_endianness": "little",
@@ -265,6 +271,7 @@ Bitfield object response:
 ```json
 {
   "bitfield_id": 1,
+  "scope_id": 1,
   "bitfield_name": "Flags",
   "bitfield_reference": "Spec",
   "bitfield_note": "Header flags",
@@ -299,10 +306,11 @@ Optional:
   "bitfield_field_ending_bit": 0,
   "bitfield_field_description": "Ack bit",
   "bitfield_field_note": "Bit note",
-  "bitfield_field_reference_type": "Status",
-  "bitfield_id": 1
+  "bitfield_field_reference_type": "Status"
 }
 ```
+
+`POST /bitfield_fields` creates a standalone field. To attach it, use `PUT /bitfields/<bitfield_id>/bitfield_fields` or include the field ID in a bitfield's `bitfield_field_ids`. `bitfield_fields` payloads do not accept `bitfield_id` or `field_scope`.
 
 Bitfield field object response:
 
@@ -337,6 +345,7 @@ Optional:
 ```json
 {
   "object_name": "Header",
+  "scope_id": 1,
   "object_reference": "Spec",
   "object_note": "Top-level object",
   "log_independently": true,
@@ -351,6 +360,7 @@ Object response:
 ```json
 {
   "object_id": 1,
+  "scope_id": 1,
   "object_name": "Header",
   "object_reference": "Spec",
   "object_note": "Top-level object",
@@ -517,6 +527,7 @@ Required:
 ```json
 {
   "switch_name": "DispatchByType",
+  "scope_id": 1,
   "switch_option_ids": []
 }
 ```
@@ -526,6 +537,7 @@ Switch object response:
 ```json
 {
   "switch_id": 1,
+  "scope_id": 1,
   "switch_name": "DispatchByType",
   "switch_option_ids": [1]
 }

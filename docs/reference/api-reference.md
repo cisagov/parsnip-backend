@@ -1,6 +1,6 @@
 # API Contract Notes
 
-Last updated: 2026-03-04
+Last updated: 2026-03-17
 
 Base URL: `http://localhost:5000`
 
@@ -17,6 +17,7 @@ For copy-ready JSON payload examples, see [Request/Response Forms](request-respo
 - Singular `GET` endpoints return a single object and include its `<resource>_id` field.
 - Association `PUT` and disassociation `DELETE` endpoints usually require an ID in the request body.
 - Delete endpoints that remove a core resource return impacted IDs/names when relevant.
+- Enums, bitfields, objects, and switches return `scope_id`. Their create/update bodies may omit `scope_id`, in which case the server resolves a default `general` scope.
 
 ## Primitive Types
 
@@ -90,6 +91,7 @@ For copy-ready JSON payload examples, see [Request/Response Forms](request-respo
 | Field | Type | Required |
 | --- | --- | --- |
 | `enum_id` | int | yes |
+| `scope_id` | int | yes |
 | `enum_name` | string | yes |
 | `enum_reference` | string | no |
 | `enum_notes` | string | no |
@@ -110,6 +112,7 @@ For copy-ready JSON payload examples, see [Request/Response Forms](request-respo
 | Field | Type | Required |
 | --- | --- | --- |
 | `bitfield_id` | int | yes |
+| `scope_id` | int | yes |
 | `bitfield_name` | string | yes |
 | `bitfield_reference` | string | no |
 | `bitfield_note` | string | no |
@@ -133,6 +136,7 @@ For copy-ready JSON payload examples, see [Request/Response Forms](request-respo
 | Field | Type | Required |
 | --- | --- | --- |
 | `object_id` | int | yes |
+| `scope_id` | int | yes |
 | `object_name` | string | yes |
 | `object_reference` | string | no |
 | `object_note` | string | no |
@@ -212,6 +216,7 @@ For copy-ready JSON payload examples, see [Request/Response Forms](request-respo
 | Field | Type | Required |
 | --- | --- | --- |
 | `switch_id` | int | yes |
+| `scope_id` | int | yes |
 | `switch_name` | string | yes |
 | `switch_option_ids` | array[int] | yes |
 
@@ -330,6 +335,7 @@ Same fields as `ConfigurationCreateBody`, all optional.
 | --- | --- | --- |
 | `enum_name` | string | yes |
 | `enum_size` | int | yes |
+| `scope_id` | int | no (defaults to `general` when omitted) |
 | `enum_reference` | string | no |
 | `enum_notes` | string | no |
 | `enum_endianness` | string | no |
@@ -355,6 +361,7 @@ Same fields as `EnumValueCreateBody`, all optional.
 | --- | --- | --- |
 | `bitfield_name` | string | yes |
 | `bitfield_size` | int | yes |
+| `scope_id` | int | no (defaults to `general` when omitted) |
 | `bitfield_reference` | string | no |
 | `bitfield_note` | string | no |
 | `bitfield_endianness` | string | no |
@@ -370,12 +377,14 @@ Same fields as `EnumValueCreateBody`, all optional.
 | `bitfield_field_description` | string | no |
 | `bitfield_field_note` | string | no |
 | `bitfield_field_reference_type` | string | conditionally required when type is `enum` |
-| `bitfield_id` | int | no (`POST /bitfield_fields` only) |
+
+Bitfield field association is controlled from the parent bitfield via `bitfield_field_ids` or `/bitfields/<bitfield_id>/bitfield_fields`. `bitfield_id` and `field_scope` are not accepted on bitfield-field payloads.
 
 ### ObjectCreateBody
 | Field | Type | Required |
 | --- | --- | --- |
 | `object_name` | string | yes |
+| `scope_id` | int | no (defaults to `general` when omitted) |
 | `object_reference` | string | no |
 | `object_note` | string | no |
 | `log_independently` | bool | no |
@@ -387,6 +396,7 @@ Same fields as `EnumValueCreateBody`, all optional.
 | Field | Type | Required |
 | --- | --- | --- |
 | `object_name` | string | no |
+| `scope_id` | int | no (null/omitted resolves to `general`) |
 | `object_reference` | string | no |
 | `object_note` | string | no |
 | `log_independently` | bool | no |
@@ -471,12 +481,14 @@ Same fields as `ObjectFieldCreateBody`, all optional.
 | Field | Type | Required |
 | --- | --- | --- |
 | `switch_name` | string | yes |
+| `scope_id` | int | no (defaults to `general` when omitted) |
 | `switch_option_ids` | array[int] | yes |
 
 ### SwitchUpdateBody
 | Field | Type | Required |
 | --- | --- | --- |
 | `switch_name` | string | no |
+| `scope_id` | int | no (null/omitted resolves to `general`) |
 | `switch_option_ids` | array[int] | no |
 
 ### SwitchOptionCreateBody

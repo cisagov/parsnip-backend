@@ -1,6 +1,6 @@
 import requests
 
-from ..utils import BASE_URL, TestData
+from ..utils import BASE_URL, TestData, get_general_scope_id_global
 
 
 class TestObjectsRoundtrip:
@@ -25,6 +25,7 @@ class TestObjectsRoundtrip:
         assert retrieved_object["object_name"] == object_data["object_name"]
         assert retrieved_object["log_independently"] == object_data["log_independently"]
         assert retrieved_object["log_with_parent"] == object_data["log_with_parent"]
+        assert retrieved_object["scope_id"] == get_general_scope_id_global()
         
         # cleanup - delete the object
         delete_response = requests.delete(f"{BASE_URL}/objects/{object_id}")

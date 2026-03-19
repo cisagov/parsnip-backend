@@ -49,6 +49,8 @@ services:
 EOF
 
 echo "[scalar-docs] Starting Docker services..."
+"${COMPOSE[@]}" -f docker-compose.yml -f docker-compose.prod.yml down -v >/dev/null 2>&1 || true
+"${COMPOSE[@]}" -f docker-compose.yml -f "$COMPOSE_OVERRIDE" down -v >/dev/null 2>&1 || true
 "${COMPOSE[@]}" -f docker-compose.yml -f "$COMPOSE_OVERRIDE" up -d --build
 
 echo "[scalar-docs] Waiting for API health: ${API_BASE_URL}/health"

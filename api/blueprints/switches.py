@@ -1,6 +1,7 @@
 from flask import Blueprint, jsonify, request
 
 from models import db, Parser, Switch, SwitchOption, SwitchAction, Dependency
+from scope_utils import resolve_scope_id
 from serializers import (
     switch_docx_dict,
     switch_option_docx_dict,
@@ -95,7 +96,11 @@ def add_switch_to_parser(parser_name: str):
     if error_response:
         return jsonify(error_response), error_code
 
-    switch = Switch(name=data.get("switch_name"), parser_id=parser.id)
+    scope_id, scope_error = resolve_scope_id(data.get("scope_id"), parser=parser)
+    if scope_error:
+        return scope_error
+
+    switch = Switch(name=data.get("switch_name"), parser_id=parser.id, scope_id=scope_id)
     db.session.add(switch)
     db.session.flush()
 
@@ -167,7 +172,11 @@ def add_switch():
     if error_response:
         return jsonify(error_response), error_code
 
-    switch = Switch(name=data.get("switch_name"))
+    scope_id, scope_error = resolve_scope_id(data.get("scope_id"))
+    if scope_error:
+        return scope_error
+
+    switch = Switch(name=data.get("switch_name"), scope_id=scope_id)
     db.session.add(switch)
     db.session.flush()
 
@@ -202,6 +211,11 @@ def update_switch(switch_id: int):
 
     if "switch_name" in data:
         switch.name = data.get("switch_name")
+    if "scope_id" in data:
+        scope_id, scope_error = resolve_scope_id(data.get("scope_id"), parser=switch.parser)
+        if scope_error:
+            return scope_error
+        switch.scope_id = scope_id
 
     apply_error = _apply_switch_options(switch, data.get("switch_option_ids"))
     if apply_error:

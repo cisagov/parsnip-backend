@@ -5,48 +5,49 @@ Parsnip is a Flask + PostgreSQL backend for protocol parser configuration data, 
 - a full pytest suite
 - Scalar API documentation as the full docs surface
 
+Resource scoping note:
+- Enums, bitfields, objects, and switches now use `scope_id`.
+- If a request omits `scope_id`, the API resolves a default `general` scope automatically.
+
 ## One Command Entry Point
 
 ```bash
 ./scripts/parsnip.sh
 ```
 
-This opens an interactive menu that lets you run backend, tests, demos, and docs workflows.
+This opens a simplified interactive menu with four choices:
+- Dev Backend
+- Production Backend
+- Demo
+- Exit
 
 ## Common Commands
 
 ```bash
-./scripts/parsnip.sh setup
 ./scripts/parsnip.sh backend-dev
 ./scripts/parsnip.sh backend-prod
-./scripts/parsnip.sh backend-stop
-./scripts/parsnip.sh test
-./scripts/parsnip.sh test-list
-./scripts/parsnip.sh test-one test/schema/test_core_schema.py::test_core_schema_tables_and_columns
 ./scripts/parsnip.sh demo
-./scripts/parsnip.sh demo-markdown
-./scripts/parsnip.sh docs
-./scripts/parsnip.sh docs-validate
-./scripts/parsnip.sh docs-audit
-./scripts/parsnip.sh docs-build
 ```
 
 ## Scalar Docs (Primary Docs System)
 
-Start full docs stack (recommended):
+Start the dev workbench (recommended):
 
 ```bash
-./scripts/parsnip.sh docs
+./scripts/parsnip.sh backend-dev
 ```
 
 This command:
 - starts Docker services (`api` + `db`) with docs-safe CORS
+- resets the local Docker database volume so the docs workbench always uses the clean current schema
 - waits for API health
 - installs/updates Python dependencies in `.venv`
 - seeds docs example data for valid Try-It defaults
 - generates `docs/openapi.json`
 - serves Scalar docs locally
 - shuts down everything cleanly on `Ctrl+C`
+
+This is the prefilled testing mode. It seeds valid example records so Scalar `Try it` requests already have working `scope_id`, parser, and association defaults.
 
 Then open:
 - `http://127.0.0.1:8000/` (full Scalar docs experience)
@@ -55,7 +56,7 @@ Then open:
 Build static docs snapshot:
 
 ```bash
-./scripts/parsnip.sh docs-build
+./scripts/build-scalar-docs.sh
 ```
 
 Output is written to `site/`.
@@ -63,7 +64,7 @@ Output is written to `site/`.
 Validate all Scalar prefilled operations against a live API:
 
 ```bash
-./scripts/parsnip.sh docs-validate
+./scripts/run-scalar-prefill-validation.sh
 ```
 
 Writes:
@@ -72,7 +73,8 @@ Writes:
 Audit OpenAPI contract completeness against the Flask route map:
 
 ```bash
-./scripts/parsnip.sh docs-audit
+source .venv/bin/activate
+PYTHONPATH=api .venv/bin/python scripts/audit_openapi_consistency.py
 ```
 
 ## Testing and Demo Artifacts
@@ -85,14 +87,14 @@ Regenerate artifacts:
 
 ```bash
 ./scripts/parsnip.sh demo
-./scripts/parsnip.sh demo-markdown
-./scripts/parsnip.sh test
+./scripts/run-tests.sh
 ```
 
 ## Production Notes
 
 - `backend-prod` uses `docker-compose.yml` + `docker-compose.prod.yml`.
 - Production override removes API source bind mounts and enables restart policies.
+- `backend-prod` does not seed Scalar example data or run the local Scalar server.
 - Set environment values explicitly for production deployments (`DB_*`, `CORS_ORIGINS`, and related secrets/config).
 
 ## Repo Requirements

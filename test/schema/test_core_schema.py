@@ -77,6 +77,7 @@ def test_core_schema_tables_and_columns():
             "note",
             "size",
             "endianness",
+            "scope_id",
         },
         "enum_values": {
             "id",
@@ -94,19 +95,22 @@ def test_core_schema_tables_and_columns():
             "bitfield_note",
             "bitfield_size",
             "endianness",
+            "scope_id",
         },
         "bitfield_fields": {
             "id",
-            "bitfield_id",
             "field_name",
             "field_description",
             "field_note",
             "field_type",
             "reference_type",
-            "field_scope",
             "bit_range",
             "starting_bit",
             "ending_bit",
+        },
+        "bitfield_field_associations": {
+            "bitfield_id",
+            "bitfield_field_id",
         },
         "objects": {
             "id",
@@ -117,7 +121,7 @@ def test_core_schema_tables_and_columns():
             "log_independently",
             "log_with_parent",
             "endianness",
-            "scope",
+            "scope_id",
         },
         "object_fields": {
             "id",
@@ -161,6 +165,7 @@ def test_core_schema_tables_and_columns():
             "id",
             "name",
             "parser_id",
+            "scope_id",
         },
         "switch_actions": {
             "id",
@@ -198,3 +203,7 @@ def test_core_schema_tables_and_columns():
                 assert not missing, (
                     f"Missing columns in {table_name}: {sorted(missing)}"
                 )
+
+            bitfield_field_columns = _get_columns(cursor, "bitfield_fields")
+            assert "bitfield_id" not in bitfield_field_columns
+            assert "field_scope" not in bitfield_field_columns

@@ -1,6 +1,6 @@
 import requests
 
-from ..utils import BASE_URL, TestData
+from ..utils import BASE_URL, TestData, get_general_scope_id_global
 
 class TestBitfieldsRoundtrip:
     """Roundtrip tests for bitfields: POST -> GET -> verify"""
@@ -23,6 +23,7 @@ class TestBitfieldsRoundtrip:
         retrieved_bitfield = get_response.json()
         assert retrieved_bitfield["bitfield_name"] == bitfield_data["bitfield_name"]
         assert retrieved_bitfield["bitfield_size"] == bitfield_data["bitfield_size"]
+        assert retrieved_bitfield["scope_id"] == get_general_scope_id_global()
         
         # cleanup - delete the bitfield
         delete_response = requests.delete(f"{BASE_URL}/bitfields/{bitfield_id}")

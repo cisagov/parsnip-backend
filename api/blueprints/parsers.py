@@ -1,7 +1,9 @@
 from flask import Blueprint, jsonify, request
+from sqlalchemy.exc import IntegrityError
 
 from models import db, Parser, Configuration, Enum, Object, Bitfield, Switch, UserType, PortTuple, Copyright
 from serializers import parser_docx_dict, configuration_docx_dict
+from scope_utils import ensure_scope
 from validators import validate_configuration_data
 
 
@@ -217,6 +219,7 @@ def create_parser_configuration(parser_name):
     )
     db.session.add(config)
     db.session.flush()
+    ensure_scope(configuration_id=config.id)
 
     parser.configuration_id = config.id
 
@@ -344,6 +347,8 @@ def update_parser_configuration(parser_name):
             )
             copyright_entry.configuration_id = config.id
 
+    ensure_scope(configuration_id=config.id)
+
     db.session.commit()
     return jsonify({"configuration_id": config.id}), 200
 
@@ -362,6 +367,10 @@ def delete_parser_configuration(parser_name):
         return jsonify({"error": "Configuration not found"}), 404
 
     parser.configuration_id = None
-    db.session.delete(config)
-    db.session.commit()
+    try:
+        db.session.delete(config)
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        return jsonify({"error": "Configuration scopes are still referenced by resources"}), 409
     return '', 204

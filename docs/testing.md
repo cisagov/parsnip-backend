@@ -6,10 +6,16 @@
 ./scripts/parsnip.sh
 ```
 
+The launcher now exposes only:
+- Dev Backend
+- Production Backend
+- Demo
+- Exit
+
 ## Full Test Suite
 
 ```bash
-./scripts/parsnip.sh test
+./scripts/run-tests.sh
 ```
 
 Behavior:
@@ -22,35 +28,15 @@ Behavior:
 Keep Docker running:
 
 ```bash
-KEEP_DOCKER=1 ./scripts/parsnip.sh test
-```
-
-## Single Test
-
-List all node IDs:
-
-```bash
-./scripts/parsnip.sh test-list
-```
-
-Run one:
-
-```bash
-./scripts/parsnip.sh test-one test/schema/test_core_schema.py::test_core_schema_tables_and_columns
+KEEP_DOCKER=1 ./scripts/run-tests.sh
 ```
 
 ## Demo Outputs
 
-Classic transcript:
+Refresh both demo artifacts:
 
 ```bash
 ./scripts/parsnip.sh demo
-```
-
-Markdown-formatted full transcript:
-
-```bash
-./scripts/parsnip.sh demo-markdown
 ```
 
 Artifacts:
@@ -60,12 +46,14 @@ Artifacts:
 ## Scalar Try-It Testing
 
 ```bash
-./scripts/parsnip.sh docs
+./scripts/parsnip.sh backend-dev
 ```
 
 Includes:
+- a clean local database seeded for docs testing
 - prefilled path/body examples aligned to required fields
 - seeded IDs and parser names for scoped/association endpoints
+- scope-aware examples for enums, bitfields, objects, and switches using `scope_id`
 - request/response testing directly inside Scalar UI
 
 Open:
@@ -74,7 +62,7 @@ Open:
 ## Scalar Prefill Validation Script
 
 ```bash
-./scripts/parsnip.sh docs-validate
+./scripts/run-scalar-prefill-validation.sh
 ```
 
 This command executes every discovered API operation using the same prefilled path/body defaults used by Scalar and writes a report to:
@@ -83,7 +71,8 @@ This command executes every discovered API operation using the same prefilled pa
 ## OpenAPI Consistency Audit
 
 ```bash
-./scripts/parsnip.sh docs-audit
+source .venv/bin/activate
+PYTHONPATH=api .venv/bin/python scripts/audit_openapi_consistency.py
 ```
 
 This checks:
@@ -94,7 +83,7 @@ This checks:
 ## Static Docs Build
 
 ```bash
-./scripts/parsnip.sh docs-build
+./scripts/build-scalar-docs.sh
 ```
 
 Output:

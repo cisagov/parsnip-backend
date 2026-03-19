@@ -27,6 +27,7 @@ class TestEnumsRoundtrip:
         assert retrieved_enum["enum_reference"] == enum_data["enum_reference"]
         assert retrieved_enum["enum_notes"] == enum_data["enum_notes"]
         assert retrieved_enum["enum_endianness"] == enum_data["enum_endianness"]
+        assert retrieved_enum["scope_id"] == enum_data["scope_id"]
         
         # cleanup - delete the enum
         delete_response = requests.delete(f"{BASE_URL}/enums/{enum_id}")

@@ -1,6 +1,7 @@
 from flask import Blueprint, jsonify, request
 
 from models import db, Enum, EnumValue, Parser
+from scope_utils import resolve_scope_id
 from serializers import enum_docx_dict, enum_value_docx_dict, impacted_parsers_for_parser_id
 from validators import validate_enum_data, validate_enum_value_data
 
@@ -16,6 +17,7 @@ def _normalize_enum_payload(data):
         "note": data.get("enum_notes"),
         "size": data.get("enum_size"),
         "endianness": data.get("enum_endianness"),
+        "scope_id": data.get("scope_id"),
     }
 
 
@@ -58,16 +60,17 @@ def _ensure_enum_parser(enum, parser):
     return None
 
 
-def _create_enum_from_payload(payload, parser_id=None):
+def _create_enum_from_payload(payload, parser=None):
     error_response, error_code = validate_enum_data(payload)
     if error_response:
         return None, (jsonify(error_response), error_code)
 
-    if parser_id is not None:
-        parser = Parser.query.get(parser_id)
-        if not parser:
-            return None, (jsonify({"error": "Parser not found"}), 404)
-        payload["parser_id"] = parser_id
+    resolved_scope_id, scope_error = resolve_scope_id(payload.get("scope_id"), parser=parser)
+    if scope_error:
+        return None, scope_error
+
+    if parser is not None:
+        payload["parser_id"] = parser.id
 
     enum = Enum(
         name=payload["name"],
@@ -76,6 +79,7 @@ def _create_enum_from_payload(payload, parser_id=None):
         size=payload.get("size"),
         endianness=payload.get("endianness"),
         parser_id=payload.get("parser_id"),
+        scope_id=resolved_scope_id,
     )
     db.session.add(enum)
     db.session.commit()
@@ -89,17 +93,23 @@ def _build_enum_update(enum, payload):
         "note": payload.get("note", enum.note),
         "size": payload.get("size", enum.size),
         "endianness": payload.get("endianness", enum.endianness),
+        "scope_id": payload.get("scope_id", enum.scope_id),
     }
 
     error_response, error_code = validate_enum_data(merged)
     if error_response:
         return None, (jsonify(error_response), error_code)
 
+    resolved_scope_id, scope_error = resolve_scope_id(merged.get("scope_id"), parser=enum.parser)
+    if scope_error:
+        return None, scope_error
+
     enum.name = merged["name"]
     enum.reference = merged.get("reference")
     enum.note = merged.get("note")
     enum.size = merged.get("size")
     enum.endianness = merged.get("endianness")
+    enum.scope_id = resolved_scope_id
     db.session.commit()
     return enum, None
 
@@ -234,7 +244,7 @@ def add_enum_to_parser(parser_name):
     data = request.get_json() or {}
     payload = _normalize_enum_payload(data)
 
-    enum, error = _create_enum_from_payload(payload, parser_id=parser.id)
+    enum, error = _create_enum_from_payload(payload, parser=parser)
     if error:
         return error
     if "enum_value_ids" in data:

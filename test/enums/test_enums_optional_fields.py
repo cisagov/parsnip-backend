@@ -1,6 +1,11 @@
 import requests
 
-from ..utils import BASE_URL, TestData, generate_unique_name
+from ..utils import (
+    BASE_URL,
+    TestData,
+    generate_unique_name,
+    get_general_scope_id_global,
+)
 
 
 def _create_enum_value():
@@ -28,6 +33,7 @@ def test_post_enums_with_all_optional_fields_and_enum_fields():
     assert retrieved["enum_notes"] == enum_data["enum_notes"]
     assert retrieved["enum_endianness"] == enum_data["enum_endianness"]
     assert set(retrieved["enum_value_ids"]) == set(enum_data["enum_value_ids"])
+    assert retrieved["scope_id"] == get_general_scope_id_global()
 
     delete_value_one = requests.delete(f"{BASE_URL}/enum_values/{value_id_one}")
     assert delete_value_one.status_code == 200
@@ -56,6 +62,7 @@ def test_post_enums_without_optional_fields():
     assert retrieved["enum_notes"] is None
     assert retrieved["enum_endianness"] is None
     assert retrieved["enum_value_ids"] == []
+    assert retrieved["scope_id"] == get_general_scope_id_global()
 
     delete_enum = requests.delete(f"{BASE_URL}/enums/{enum_id}")
     assert delete_enum.status_code == 200

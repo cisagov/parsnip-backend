@@ -35,7 +35,6 @@ def test_enumvalues_global_endpoints():
     enum_id, _ = _create_enum()
 
     value_data = TestData.get_enum_value_data()
-    value_data["enum_id"] = enum_id
 
     create_value = requests.post(f"{BASE_URL}/enum_values", json=value_data)
     assert create_value.status_code == 201
@@ -65,6 +64,19 @@ def test_enumvalues_global_endpoints():
 
     delete_value = requests.delete(f"{BASE_URL}/enum_values/{value_id}")
     assert delete_value.status_code == 200
+
+    delete_enum = requests.delete(f"{BASE_URL}/enums/{enum_id}")
+    assert delete_enum.status_code == 200
+
+
+def test_enumvalues_global_endpoints_reject_child_side_enum_id():
+    enum_id, _ = _create_enum()
+
+    value_data = TestData.get_enum_value_data()
+    value_data["enum_id"] = enum_id
+
+    create_value = requests.post(f"{BASE_URL}/enum_values", json=value_data)
+    assert create_value.status_code == 400
 
     delete_enum = requests.delete(f"{BASE_URL}/enums/{enum_id}")
     assert delete_enum.status_code == 200
@@ -101,3 +113,23 @@ def test_enumvalues_association_endpoints():
 
     requests.delete(f"{BASE_URL}/enum_values/{value_id}")
     requests.delete(f"{BASE_URL}/enums/{enum_id}")
+
+
+def test_enumvalues_survive_enum_deletion():
+    enum_id, _ = _create_enum()
+
+    value_data = TestData.get_enum_value_data()
+    create_value = requests.post(f"{BASE_URL}/enums/{enum_id}/enum_values", json=value_data)
+    assert create_value.status_code == 201
+    value_id = create_value.json()["enum_value_id"]
+
+    delete_enum = requests.delete(f"{BASE_URL}/enums/{enum_id}")
+    assert delete_enum.status_code == 200
+
+    get_value = requests.get(f"{BASE_URL}/enum_values/{value_id}")
+    assert get_value.status_code == 200
+    assert get_value.json()["enum_value_id"] == value_id
+
+    delete_value = requests.delete(f"{BASE_URL}/enum_values/{value_id}")
+    assert delete_value.status_code == 200
+    assert delete_value.json()["impacted_enum_ids"] == []

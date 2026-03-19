@@ -703,7 +703,6 @@ def build_full_request_examples(state: dict[str, Any]) -> dict[tuple[str, str], 
         "enum_value": "1",
         "enum_log_value": "OK",
         "enum_value_note": "Enum value description",
-        "enum_id": enum_id,
     }
     enum_value_update = {
         "enum_value_name": "OK_UPDATED",
@@ -712,7 +711,6 @@ def build_full_request_examples(state: dict[str, Any]) -> dict[tuple[str, str], 
         "enum_value_note": "Updated enum value description",
     }
     scoped_enum_value_create = dict(enum_value_create)
-    scoped_enum_value_create.pop("enum_id", None)
     scoped_enum_value_create["enum_value_name"] = "E_SCOPED"
     scoped_enum_value_create["enum_log_value"] = "Scoped value"
 
@@ -1124,7 +1122,6 @@ def build_body_specs(state: dict[str, Any]) -> dict[tuple[str, str], BodySpec]:
                 "enum_value_name": "OK",
                 "enum_value": "1",
                 "enum_log_value": "OK",
-                "enum_id": int(state.get("enum_id", 1)),
             },
         },
         ("put", "/enum_values/{value_id}"): {

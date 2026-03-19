@@ -10,7 +10,7 @@
     "license": {
       "name": "Apache-2.0"
     },
-    "x-generated-on": "2026-03-17"
+    "x-generated-on": "2026-03-19"
   },
   "servers": [
     {
@@ -1169,7 +1169,7 @@
                 ]
               },
               "example": {
-                "bitfield_name": "ScalarTryBitfield_1773782358",
+                "bitfield_name": "ScalarTryBitfield_1773941411",
                 "bitfield_reference": "BitfieldRef",
                 "bitfield_note": "Bitfield notes",
                 "bitfield_size": 32,
@@ -6262,7 +6262,7 @@
                     {
                       "function_name": "to_uint",
                       "return_type": "uint",
-                      "type_name": "scalar_user_type_1773782366816",
+                      "type_name": "scalar_user_type_1773941419719",
                       "user_type_id": 1
                     }
                   ]
@@ -7176,7 +7176,7 @@
                 ]
               },
               "example": {
-                "name": "ScalarTryDependency_1773782358",
+                "name": "ScalarTryDependency_1773941411",
                 "type": "uint",
                 "size": 8,
                 "reference_type": "enum_ref",
@@ -7280,7 +7280,7 @@
                       "dependency_id": 1,
                       "description": "Dependency description",
                       "endianness": "big",
-                      "name": "scalar_dep_1773782361627",
+                      "name": "scalar_dep_1773941414373",
                       "notes": "Dependency notes",
                       "reference_type": "enum_ref",
                       "scope": "global",
@@ -7564,7 +7564,7 @@
                   "dependency_id": 1,
                   "description": "Dependency description",
                   "endianness": "big",
-                  "name": "scalar_dep_1773782368452",
+                  "name": "scalar_dep_1773941421381",
                   "notes": "Dependency notes",
                   "reference_type": "enum_ref",
                   "scope": "global",
@@ -7930,10 +7930,6 @@
                   "enum_value_note": {
                     "type": "string",
                     "description": "Additional notes about the enum value."
-                  },
-                  "enum_id": {
-                    "type": "integer",
-                    "description": "Unique identifier of the enum record."
                   }
                 },
                 "additionalProperties": false,
@@ -7947,8 +7943,7 @@
                 "enum_value_name": "OK",
                 "enum_value": "1",
                 "enum_log_value": "OK",
-                "enum_value_note": "Enum value description",
-                "enum_id": 1
+                "enum_value_note": "Enum value description"
               }
             }
           }
@@ -8642,7 +8637,7 @@
                 ]
               },
               "example": {
-                "enum_name": "ScalarTryEnum_1773782358",
+                "enum_name": "ScalarTryEnum_1773941411",
                 "enum_reference": "RFC-TEST",
                 "enum_notes": "Enum description",
                 "enum_size": 8,
@@ -13285,7 +13280,7 @@
                 ]
               },
               "example": {
-                "object_name": "ScalarTryObject_1773782358",
+                "object_name": "ScalarTryObject_1773941411",
                 "object_reference": "ObjectRef",
                 "object_note": "Object notes",
                 "log_independently": false,
@@ -14242,7 +14237,7 @@
                       "dependency_id": 1,
                       "description": "Dependency description",
                       "endianness": "big",
-                      "name": "scalar_dep_1773782377220",
+                      "name": "scalar_dep_1773941430347",
                       "notes": "Dependency notes",
                       "reference_type": "enum_ref",
                       "scope": "global",
@@ -15176,7 +15171,7 @@
                 ]
               },
               "example": {
-                "parser_name": "ScalarCreateParser_1773782357702",
+                "parser_name": "ScalarCreateParser_1773941410315",
                 "configuration_id": 1,
                 "enum_ids": [
                   1
@@ -15487,7 +15482,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarPathParser_1773782357702"
+            "example": "ScalarPathParser_1773941410315"
           }
         ],
         "requestBody": {
@@ -15538,7 +15533,7 @@
                 "required": []
               },
               "example": {
-                "parser_name": "ScalarPathParser_1773782357702",
+                "parser_name": "ScalarPathParser_1773941410315",
                 "configuration_id": 1,
                 "enum_ids": [
                   1
@@ -15646,7 +15641,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser_1773782357702"
+            "example": "ScalarSeedParser_1773941410315"
           }
         ]
       },
@@ -15815,7 +15810,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser_1773782357702"
+            "example": "ScalarSeedParser_1773941410315"
           }
         ]
       },
@@ -15928,7 +15923,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser_1773782357702"
+            "example": "ScalarSeedParser_1773941410315"
           }
         ],
         "requestBody": {
@@ -16104,7 +16099,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser_1773782357702"
+            "example": "ScalarSeedParser_1773941410315"
           }
         ],
         "requestBody": {
@@ -16156,7 +16151,7 @@
                 ]
               },
               "example": {
-                "bitfield_name": "ScalarSeedParser_1773782357702_ScopedBitfield",
+                "bitfield_name": "ScalarSeedParser_1773941410315_ScopedBitfield",
                 "bitfield_reference": "BitfieldRef",
                 "bitfield_note": "Bitfield notes",
                 "bitfield_size": 32,
@@ -16259,7 +16254,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser_1773782357702"
+            "example": "ScalarSeedParser_1773941410315"
           }
         ],
         "requestBody": {
@@ -16375,7 +16370,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser_1773782357702"
+            "example": "ScalarSeedParser_1773941410315"
           }
         ],
         "requestBody": {
@@ -16581,7 +16576,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser_1773782357702"
+            "example": "ScalarSeedParser_1773941410315"
           }
         ]
       }
@@ -16696,7 +16691,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarConfigCreateParser_1773782357702"
+            "example": "ScalarConfigCreateParser_1773941410315"
           }
         ],
         "requestBody": {
@@ -16891,7 +16886,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser_1773782357702"
+            "example": "ScalarSeedParser_1773941410315"
           }
         ]
       },
@@ -17098,7 +17093,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser_1773782357702"
+            "example": "ScalarSeedParser_1773941410315"
           }
         ]
       },
@@ -17211,7 +17206,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser_1773782357702"
+            "example": "ScalarSeedParser_1773941410315"
           }
         ],
         "requestBody": {
@@ -17422,7 +17417,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser_1773782357702"
+            "example": "ScalarSeedParser_1773941410315"
           }
         ],
         "requestBody": {
@@ -17471,7 +17466,7 @@
                 ]
               },
               "example": {
-                "enum_name": "ScalarSeedParser_1773782357702_ScopedEnum",
+                "enum_name": "ScalarSeedParser_1773941410315_ScopedEnum",
                 "enum_reference": "RFC-TEST",
                 "enum_notes": "Enum description",
                 "enum_size": 8,
@@ -17574,7 +17569,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser_1773782357702"
+            "example": "ScalarSeedParser_1773941410315"
           }
         ],
         "requestBody": {
@@ -17690,7 +17685,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser_1773782357702"
+            "example": "ScalarSeedParser_1773941410315"
           }
         ],
         "requestBody": {
@@ -17896,7 +17891,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser_1773782357702"
+            "example": "ScalarSeedParser_1773941410315"
           }
         ]
       }
@@ -18011,7 +18006,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser_1773782357702"
+            "example": "ScalarSeedParser_1773941410315"
           }
         ],
         "requestBody": {
@@ -18070,7 +18065,7 @@
                 ]
               },
               "example": {
-                "object_name": "ScalarSeedParser_1773782357702_ScopedObject",
+                "object_name": "ScalarSeedParser_1773941410315_ScopedObject",
                 "object_reference": "ObjectRef",
                 "object_note": "Object notes",
                 "log_independently": false,
@@ -18177,7 +18172,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser_1773782357702"
+            "example": "ScalarSeedParser_1773941410315"
           }
         ],
         "requestBody": {
@@ -18293,7 +18288,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser_1773782357702"
+            "example": "ScalarSeedParser_1773941410315"
           }
         ],
         "requestBody": {
@@ -18499,7 +18494,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser_1773782357702"
+            "example": "ScalarSeedParser_1773941410315"
           }
         ]
       }
@@ -18614,7 +18609,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser_1773782357702"
+            "example": "ScalarSeedParser_1773941410315"
           }
         ],
         "requestBody": {
@@ -18647,7 +18642,7 @@
                 ]
               },
               "example": {
-                "switch_name": "ScalarSeedParser_1773782357702_ScopedSwitch",
+                "switch_name": "ScalarSeedParser_1773941410315_ScopedSwitch",
                 "scope_id": 2,
                 "switch_option_ids": [
                   1
@@ -18746,7 +18741,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser_1773782357702"
+            "example": "ScalarSeedParser_1773941410315"
           }
         ],
         "requestBody": {
@@ -18862,7 +18857,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser_1773782357702"
+            "example": "ScalarSeedParser_1773941410315"
           }
         ],
         "requestBody": {
@@ -19044,7 +19039,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "ScalarSeedParser_1773782357702"
+            "example": "ScalarSeedParser_1773941410315"
           }
         ]
       }
@@ -19815,7 +19810,7 @@
                 ]
               },
               "example": {
-                "name": "ScalarTryScope_1773782358",
+                "name": "ScalarTryScope_1773941411",
                 "configuration_id": 1
               }
             }
@@ -20104,7 +20099,7 @@
                   ]
                 },
                 "example": {
-                  "name": "scalar_scope_1773782385008",
+                  "name": "scalar_scope_1773941438350",
                   "scope_id": 1
                 }
               }
@@ -20444,7 +20439,7 @@
                 ]
               },
               "example": {
-                "switch_action_name": "ScalarTrySwitch_action_1773782358",
+                "switch_action_name": "ScalarTrySwitch_action_1773941411",
                 "switch_action_type": "uint",
                 "switch_action_reference_type": "uint",
                 "switch_action_scope": "global"
@@ -22123,7 +22118,7 @@
                 ]
               },
               "example": {
-                "switch_name": "ScalarTrySwitch_1773782358",
+                "switch_name": "ScalarTrySwitch_1773941411",
                 "scope_id": 2,
                 "switch_option_ids": [
                   1
@@ -22989,7 +22984,7 @@
                       "dependency_id": 1,
                       "description": "Dependency description",
                       "endianness": "big",
-                      "name": "scalar_dep_1773782389235",
+                      "name": "scalar_dep_1773941442650",
                       "notes": "Dependency notes",
                       "reference_type": "enum_ref",
                       "scope": "global",
@@ -24403,7 +24398,7 @@
                 ]
               },
               "example": {
-                "type_name": "ScalarTryUser_type_1773782358",
+                "type_name": "ScalarTryUser_type_1773941411",
                 "function_name": "to_uint",
                 "return_type": "uint",
                 "configuration_id": 1
@@ -24476,7 +24471,7 @@
                     {
                       "function_name": "to_uint",
                       "return_type": "uint",
-                      "type_name": "scalar_user_type_1773782357952",
+                      "type_name": "scalar_user_type_1773941410571",
                       "user_type_id": 1
                     }
                   ]
@@ -24718,7 +24713,7 @@
                 "example": {
                   "function_name": "to_uint",
                   "return_type": "uint",
-                  "type_name": "scalar_user_type_1773782391675",
+                  "type_name": "scalar_user_type_1773941445194",
                   "user_type_id": 1
                 }
               }

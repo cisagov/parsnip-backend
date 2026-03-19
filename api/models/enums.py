@@ -1,6 +1,14 @@
 from .base import db
 
 
+enum_value_associations = db.Table(
+    'enum_value_associations',
+    db.Column('enum_id', db.Integer, db.ForeignKey('enums.id', ondelete='CASCADE'), nullable=False),
+    db.Column('enum_value_id', db.Integer, db.ForeignKey('enum_values.id', ondelete='CASCADE'), nullable=False, unique=True),
+    db.PrimaryKeyConstraint('enum_id', 'enum_value_id'),
+)
+
+
 class Enum(db.Model):
     """Enumeration type used by objects and bitfields."""
     __tablename__ = 'enums'
@@ -13,7 +21,12 @@ class Enum(db.Model):
     size = db.Column(db.Integer, nullable=False)
     endianness = db.Column(db.String, nullable=True)
     parser = db.relationship('Parser', back_populates='enums')
-    values = db.relationship('EnumValue', backref='enum', cascade="all, delete-orphan", lazy=True)
+    values = db.relationship(
+        'EnumValue',
+        secondary=enum_value_associations,
+        lazy=True,
+        passive_deletes=True,
+    )
 
     __table_args__ = (
         db.UniqueConstraint('parser_id', 'name', name='_parser_enum_name_uc'),
@@ -45,7 +58,6 @@ class EnumValue(db.Model):
     """Single value within an Enum (name/value/log/notes)."""
     __tablename__ = 'enum_values'
     id = db.Column(db.Integer, primary_key=True)
-    enum_id = db.Column(db.Integer, db.ForeignKey('enums.id'), nullable=True)
     field_name = db.Column(db.String, nullable=False)
     field_value = db.Column(db.String)
     log_value = db.Column(db.String)
@@ -62,7 +74,6 @@ class EnumValue(db.Model):
         else:
             return {
                 "enum_field_id": self.id,
-                "enum_id": self.enum_id,
                 "enum_field_name": self.field_name,
                 "enum_field_value": self.field_value,
                 "enum_log_value": self.log_value,

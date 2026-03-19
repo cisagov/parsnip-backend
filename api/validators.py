@@ -155,6 +155,11 @@ def validate_enum_data(data):
     return None, None
 
 def validate_enum_value_data(data):
+    if 'enum_id' in data:
+        return {
+            "error": "'enum_id' is not supported on enum values; associate values from the parent enum"
+        }, 400
+
     required_fields = ["field_value", "field_name", "log_value"]
     missing_fields = [field for field in required_fields if field not in data]
 

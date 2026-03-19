@@ -81,11 +81,14 @@ def test_core_schema_tables_and_columns():
         },
         "enum_values": {
             "id",
-            "enum_id",
             "field_name",
             "field_value",
             "log_value",
             "field_note",
+        },
+        "enum_value_associations": {
+            "enum_id",
+            "enum_value_id",
         },
         "bitfields": {
             "id",
@@ -207,3 +210,6 @@ def test_core_schema_tables_and_columns():
             bitfield_field_columns = _get_columns(cursor, "bitfield_fields")
             assert "bitfield_id" not in bitfield_field_columns
             assert "field_scope" not in bitfield_field_columns
+
+            enum_value_columns = _get_columns(cursor, "enum_values")
+            assert "enum_id" not in enum_value_columns

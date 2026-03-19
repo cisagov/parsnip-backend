@@ -220,10 +220,11 @@ Optional:
   "enum_value_name": "OK",
   "enum_value": "1",
   "enum_log_value": "OK",
-  "enum_value_note": "Everything good",
-  "enum_id": 1
+  "enum_value_note": "Everything good"
 }
 ```
+
+Enum-value ownership is controlled from the parent enum via `enum_value_ids` or `/enums/<enum_id>/enum_values`. `enum_id` is not accepted on enum-value payloads.
 
 Enum value object response:
 
@@ -644,6 +645,8 @@ Dependency response:
 ```
 
 ## Common Association Request Forms
+
+These request bodies are for dedicated association routes. For example, `{ "enum_id": 1 }` is valid for parser/enum association endpoints, not for enum-value create/update payloads.
 
 ```json
 {

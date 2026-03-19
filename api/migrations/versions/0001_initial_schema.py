@@ -91,11 +91,18 @@ def upgrade():
     op.create_table(
         'enum_values',
         sa.Column('id', sa.Integer(), primary_key=True, nullable=False),
-        sa.Column('enum_id', sa.Integer(), sa.ForeignKey('enums.id'), nullable=True),
         sa.Column('field_name', sa.String(), nullable=False),
         sa.Column('field_value', sa.String(), nullable=True),
         sa.Column('log_value', sa.String(), nullable=True),
         sa.Column('field_note', sa.String(), nullable=True),
+    )
+
+    op.create_table(
+        'enum_value_associations',
+        sa.Column('enum_id', sa.Integer(), sa.ForeignKey('enums.id', ondelete='CASCADE'), nullable=False),
+        sa.Column('enum_value_id', sa.Integer(), sa.ForeignKey('enum_values.id', ondelete='CASCADE'), nullable=False),
+        sa.PrimaryKeyConstraint('enum_id', 'enum_value_id'),
+        sa.UniqueConstraint('enum_value_id'),
     )
 
     op.create_table(
@@ -254,6 +261,7 @@ def downgrade():
     op.drop_table('bitfield_field_associations')
     op.drop_table('bitfield_fields')
     op.drop_table('bitfields')
+    op.drop_table('enum_value_associations')
     op.drop_table('enum_values')
     op.drop_table('enums')
     op.drop_table('parsers')

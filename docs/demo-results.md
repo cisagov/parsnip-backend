@@ -1,6 +1,6 @@
 API Demo Results
 Base URL: http://localhost:5000
-Run at: 2026-03-17T21:20:51.110390+00:00
+Run at: 2026-03-19T17:32:07.285010+00:00
 
 ================================================================================
 Demo: bitfield_fields_root
@@ -46,7 +46,7 @@ Body:
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "bitfield_name": "Bitfield_20260317_212051_da12e8f2",
+  "bitfield_name": "Bitfield_20260319_173207_418751dc",
   "bitfield_reference": "Demo bitfield",
   "bitfield_note": "Demo note",
   "bitfield_size": 32,
@@ -90,7 +90,7 @@ Body:
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "bitfield_field_name": "BitfieldField_20260317_212051_df4472a9",
+  "bitfield_field_name": "BitfieldField_20260319_173207_335be7dd",
   "bitfield_field_type": "uint",
   "bitfield_field_starting_bit": 0,
   "bitfield_field_ending_bit": 0
@@ -134,7 +134,7 @@ Body:
       "bitfield_field_description": null,
       "bitfield_field_ending_bit": 0,
       "bitfield_field_id": 1,
-      "bitfield_field_name": "BitfieldField_20260317_212051_df4472a9",
+      "bitfield_field_name": "BitfieldField_20260319_173207_335be7dd",
       "bitfield_field_note": null,
       "bitfield_field_reference_type": null,
       "bitfield_field_starting_bit": 0,
@@ -153,7 +153,7 @@ Body:
       "bitfield_field_description": null,
       "bitfield_field_ending_bit": 0,
       "bitfield_field_id": 1,
-      "bitfield_field_name": "BitfieldField_20260317_212051_df4472a9",
+      "bitfield_field_name": "BitfieldField_20260319_173207_335be7dd",
       "bitfield_field_note": null,
       "bitfield_field_reference_type": null,
       "bitfield_field_starting_bit": 0,
@@ -182,7 +182,7 @@ Body: (empty)
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "bitfield_field_name": "BitfieldField_20260317_212051_1d9d3c29",
+  "bitfield_field_name": "BitfieldField_20260319_173207_89e1947a",
   "bitfield_field_type": "uint",
   "bitfield_field_starting_bit": 0,
   "bitfield_field_ending_bit": 0
@@ -210,7 +210,7 @@ Body:
   "bitfield_field_description": null,
   "bitfield_field_ending_bit": 0,
   "bitfield_field_id": 2,
-  "bitfield_field_name": "BitfieldField_20260317_212051_1d9d3c29",
+  "bitfield_field_name": "BitfieldField_20260319_173207_89e1947a",
   "bitfield_field_note": null,
   "bitfield_field_reference_type": null,
   "bitfield_field_starting_bit": 0,
@@ -224,7 +224,7 @@ Body:
   "bitfield_field_description": null,
   "bitfield_field_ending_bit": 0,
   "bitfield_field_id": 2,
-  "bitfield_field_name": "BitfieldField_20260317_212051_1d9d3c29",
+  "bitfield_field_name": "BitfieldField_20260319_173207_89e1947a",
   "bitfield_field_note": null,
   "bitfield_field_reference_type": null,
   "bitfield_field_starting_bit": 0,
@@ -307,7 +307,7 @@ Body:
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "bitfield_name": "Bitfield_20260317_212051_366c5e09",
+  "bitfield_name": "Bitfield_20260319_173207_2b973b07",
   "bitfield_reference": "Demo bitfield",
   "bitfield_note": "Demo note",
   "bitfield_size": 32,
@@ -337,7 +337,7 @@ Body:
   "bitfield_endianness": "little",
   "bitfield_field_ids": [],
   "bitfield_id": 2,
-  "bitfield_name": "Bitfield_20260317_212051_366c5e09",
+  "bitfield_name": "Bitfield_20260319_173207_2b973b07",
   "bitfield_note": "Demo note",
   "bitfield_reference": "Demo bitfield",
   "bitfield_size": 32,
@@ -386,7 +386,7 @@ Conditional field endpoints
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "object_name": "Object_20260317_212051_450c609b",
+  "object_name": "Object_20260319_173207_233b9d21",
   "object_reference": "Demo object",
   "object_note": "Demo note",
   "log_independently": true,
@@ -409,7 +409,7 @@ Body:
 Payload:
 {
   "object_field_offset": 0,
-  "object_field_name": "Field_20260317_212051_ba153f40",
+  "object_field_name": "Field_20260319_173207_0755a11f",
   "object_field_type": "uint",
   "object_field_size": 8
 }
@@ -640,7 +640,7 @@ Conditional tuple endpoints
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "object_name": "Object_20260317_212051_cea4c1ee",
+  "object_name": "Object_20260319_173207_6e29ec0d",
   "object_reference": "Demo object",
   "object_note": "Demo note",
   "log_independently": true,
@@ -663,7 +663,7 @@ Body:
 Payload:
 {
   "object_field_offset": 0,
-  "object_field_name": "Field_20260317_212051_dbbdf189",
+  "object_field_name": "Field_20260319_173207_823e7992",
   "object_field_type": "uint",
   "object_field_size": 8
 }
@@ -929,7 +929,7 @@ GET/POST/PUT/DELETE /configurations/<id>/copyright_entries
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "parser_name": "Parser_20260317_212051_a6fdae11"
+  "parser_name": "Parser_20260319_173207_7baab66b"
 }
 
 +--------------------------------------------------------------------------------------+
@@ -942,7 +942,7 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [002] REQUEST POST /parsers/Parser_20260317_212051_a6fdae11/configuration            |
+| [002] REQUEST POST /parsers/Parser_20260319_173207_7baab66b/configuration            |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
@@ -956,7 +956,7 @@ Payload:
 }
 
 +--------------------------------------------------------------------------------------+
-| [002] RESPONSE 201 POST /parsers/Parser_20260317_212051_a6fdae11/configuration       |
+| [002] RESPONSE 201 POST /parsers/Parser_20260319_173207_7baab66b/configuration       |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -1099,7 +1099,7 @@ Content-Type: application/json
 Body:
 {
   "impacted_parser_names": [
-    "Parser_20260317_212051_a6fdae11"
+    "Parser_20260319_173207_7baab66b"
   ]
 }
 
@@ -1117,21 +1117,21 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [011] REQUEST DELETE /parsers/Parser_20260317_212051_a6fdae11/configuration          |
+| [011] REQUEST DELETE /parsers/Parser_20260319_173207_7baab66b/configuration          |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [011] RESPONSE 204 DELETE /parsers/Parser_20260317_212051_a6fdae11/configuration     |
+| [011] RESPONSE 204 DELETE /parsers/Parser_20260319_173207_7baab66b/configuration     |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
 
 +--------------------------------------------------------------------------------------+
-| [012] REQUEST DELETE /parsers/Parser_20260317_212051_a6fdae11                        |
+| [012] REQUEST DELETE /parsers/Parser_20260319_173207_7baab66b                        |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [012] RESPONSE 204 DELETE /parsers/Parser_20260317_212051_a6fdae11                   |
+| [012] RESPONSE 204 DELETE /parsers/Parser_20260319_173207_7baab66b                   |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
@@ -1149,7 +1149,7 @@ GET/POST/PUT/DELETE /configurations/<id>/port_tuples
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "parser_name": "Parser_20260317_212051_f4e42593"
+  "parser_name": "Parser_20260319_173207_5a38755a"
 }
 
 +--------------------------------------------------------------------------------------+
@@ -1162,7 +1162,7 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [002] REQUEST POST /parsers/Parser_20260317_212051_f4e42593/configuration            |
+| [002] REQUEST POST /parsers/Parser_20260319_173207_5a38755a/configuration            |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
@@ -1176,7 +1176,7 @@ Payload:
 }
 
 +--------------------------------------------------------------------------------------+
-| [002] RESPONSE 201 POST /parsers/Parser_20260317_212051_f4e42593/configuration       |
+| [002] RESPONSE 201 POST /parsers/Parser_20260319_173207_5a38755a/configuration       |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -1328,26 +1328,26 @@ Content-Type: application/json
 Body:
 {
   "impacted_parser_names": [
-    "Parser_20260317_212051_f4e42593"
+    "Parser_20260319_173207_5a38755a"
   ]
 }
 
 +--------------------------------------------------------------------------------------+
-| [011] REQUEST DELETE /parsers/Parser_20260317_212051_f4e42593/configuration          |
+| [011] REQUEST DELETE /parsers/Parser_20260319_173207_5a38755a/configuration          |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [011] RESPONSE 204 DELETE /parsers/Parser_20260317_212051_f4e42593/configuration     |
+| [011] RESPONSE 204 DELETE /parsers/Parser_20260319_173207_5a38755a/configuration     |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
 
 +--------------------------------------------------------------------------------------+
-| [012] REQUEST DELETE /parsers/Parser_20260317_212051_f4e42593                        |
+| [012] REQUEST DELETE /parsers/Parser_20260319_173207_5a38755a                        |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [012] RESPONSE 204 DELETE /parsers/Parser_20260317_212051_f4e42593                   |
+| [012] RESPONSE 204 DELETE /parsers/Parser_20260319_173207_5a38755a                   |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
@@ -1365,7 +1365,7 @@ GET/POST/PUT/DELETE /configurations/<id>/scope
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "parser_name": "Parser_20260317_212051_bd2ab5b6"
+  "parser_name": "Parser_20260319_173207_8773dbe5"
 }
 
 +--------------------------------------------------------------------------------------+
@@ -1378,7 +1378,7 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [002] REQUEST POST /parsers/Parser_20260317_212051_bd2ab5b6/configuration            |
+| [002] REQUEST POST /parsers/Parser_20260319_173207_8773dbe5/configuration            |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
@@ -1392,7 +1392,7 @@ Payload:
 }
 
 +--------------------------------------------------------------------------------------+
-| [002] RESPONSE 201 POST /parsers/Parser_20260317_212051_bd2ab5b6/configuration       |
+| [002] RESPONSE 201 POST /parsers/Parser_20260319_173207_8773dbe5/configuration       |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -1437,7 +1437,7 @@ Body:
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "name": "ConfigScope_20260317_212051_db54016a"
+  "name": "ConfigScope_20260319_173207_6f2e0119"
 }
 
 +--------------------------------------------------------------------------------------+
@@ -1466,7 +1466,7 @@ Body:
       "scope_id": 4
     },
     {
-      "name": "ConfigScope_20260317_212051_db54016a",
+      "name": "ConfigScope_20260319_173207_6f2e0119",
       "scope_id": 5
     }
   ]
@@ -1483,7 +1483,7 @@ Body:
       "scope_id": 4
     },
     {
-      "name": "ConfigScope_20260317_212051_db54016a",
+      "name": "ConfigScope_20260319_173207_6f2e0119",
       "scope_id": 5
     }
   ]
@@ -1494,7 +1494,7 @@ Body:
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "name": "Scope_20260317_212051_5b134471"
+  "name": "Scope_20260319_173207_748f68c0"
 }
 
 +--------------------------------------------------------------------------------------+
@@ -1558,26 +1558,26 @@ Content-Type: application/json
 Body:
 {
   "impacted_parser_names": [
-    "Parser_20260317_212051_bd2ab5b6"
+    "Parser_20260319_173207_8773dbe5"
   ]
 }
 
 +--------------------------------------------------------------------------------------+
-| [011] REQUEST DELETE /parsers/Parser_20260317_212051_bd2ab5b6/configuration          |
+| [011] REQUEST DELETE /parsers/Parser_20260319_173207_8773dbe5/configuration          |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [011] RESPONSE 204 DELETE /parsers/Parser_20260317_212051_bd2ab5b6/configuration     |
+| [011] RESPONSE 204 DELETE /parsers/Parser_20260319_173207_8773dbe5/configuration     |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
 
 +--------------------------------------------------------------------------------------+
-| [012] REQUEST DELETE /parsers/Parser_20260317_212051_bd2ab5b6                        |
+| [012] REQUEST DELETE /parsers/Parser_20260319_173207_8773dbe5                        |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [012] RESPONSE 204 DELETE /parsers/Parser_20260317_212051_bd2ab5b6                   |
+| [012] RESPONSE 204 DELETE /parsers/Parser_20260319_173207_8773dbe5                   |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
@@ -1595,7 +1595,7 @@ GET/POST/PUT/DELETE /configurations/<id>/user_types
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "parser_name": "Parser_20260317_212051_56b3ffc6"
+  "parser_name": "Parser_20260319_173207_d6d7ef93"
 }
 
 +--------------------------------------------------------------------------------------+
@@ -1608,7 +1608,7 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [002] REQUEST POST /parsers/Parser_20260317_212051_56b3ffc6/configuration            |
+| [002] REQUEST POST /parsers/Parser_20260319_173207_d6d7ef93/configuration            |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
@@ -1622,7 +1622,7 @@ Payload:
 }
 
 +--------------------------------------------------------------------------------------+
-| [002] RESPONSE 201 POST /parsers/Parser_20260317_212051_56b3ffc6/configuration       |
+| [002] RESPONSE 201 POST /parsers/Parser_20260319_173207_d6d7ef93/configuration       |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -1657,7 +1657,7 @@ Body:
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "type_name": "ConfigUserType_20260317_212051_d33f1345",
+  "type_name": "ConfigUserType_20260319_173207_f05e28b0",
   "function_name": "fn",
   "return_type": "uint"
 }
@@ -1686,7 +1686,7 @@ Body:
     {
       "function_name": "fn",
       "return_type": "uint",
-      "type_name": "ConfigUserType_20260317_212051_d33f1345",
+      "type_name": "ConfigUserType_20260319_173207_f05e28b0",
       "user_type_id": 1
     }
   ]
@@ -1701,7 +1701,7 @@ Body:
     {
       "function_name": "fn",
       "return_type": "uint",
-      "type_name": "ConfigUserType_20260317_212051_d33f1345",
+      "type_name": "ConfigUserType_20260319_173207_f05e28b0",
       "user_type_id": 1
     }
   ]
@@ -1712,7 +1712,7 @@ Body:
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "type_name": "UserType_20260317_212051_23f3819c",
+  "type_name": "UserType_20260319_173207_ccd01632",
   "function_name": "fn",
   "return_type": "uint"
 }
@@ -1778,26 +1778,26 @@ Content-Type: application/json
 Body:
 {
   "impacted_parser_names": [
-    "Parser_20260317_212051_56b3ffc6"
+    "Parser_20260319_173207_d6d7ef93"
   ]
 }
 
 +--------------------------------------------------------------------------------------+
-| [011] REQUEST DELETE /parsers/Parser_20260317_212051_56b3ffc6/configuration          |
+| [011] REQUEST DELETE /parsers/Parser_20260319_173207_d6d7ef93/configuration          |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [011] RESPONSE 204 DELETE /parsers/Parser_20260317_212051_56b3ffc6/configuration     |
+| [011] RESPONSE 204 DELETE /parsers/Parser_20260319_173207_d6d7ef93/configuration     |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
 
 +--------------------------------------------------------------------------------------+
-| [012] REQUEST DELETE /parsers/Parser_20260317_212051_56b3ffc6                        |
+| [012] REQUEST DELETE /parsers/Parser_20260319_173207_d6d7ef93                        |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [012] RESPONSE 204 DELETE /parsers/Parser_20260317_212051_56b3ffc6                   |
+| [012] RESPONSE 204 DELETE /parsers/Parser_20260319_173207_d6d7ef93                   |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
@@ -1909,7 +1909,7 @@ Dependency association (object)
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "object_name": "Object_20260317_212051_01f7900f",
+  "object_name": "Object_20260319_173207_5f200541",
   "object_reference": "Demo object",
   "object_note": "Demo note",
   "log_independently": true,
@@ -1931,7 +1931,7 @@ Body:
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "name": "Dependency_20260317_212051_19bc1019",
+  "name": "Dependency_20260319_173208_0b41fbf5",
   "type": "uint",
   "size": 8,
   "reference_type": "uint",
@@ -1979,7 +1979,7 @@ Body:
       "dependency_id": 1,
       "description": "Demo dependency",
       "endianness": "little",
-      "name": "Dependency_20260317_212051_19bc1019",
+      "name": "Dependency_20260319_173208_0b41fbf5",
       "notes": "Demo notes",
       "reference_type": "uint",
       "scope": "general",
@@ -1999,7 +1999,7 @@ Body:
       "dependency_id": 1,
       "description": "Demo dependency",
       "endianness": "little",
-      "name": "Dependency_20260317_212051_19bc1019",
+      "name": "Dependency_20260319_173208_0b41fbf5",
       "notes": "Demo notes",
       "reference_type": "uint",
       "scope": "general",
@@ -2086,7 +2086,7 @@ Body:
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "name": "Dependency_20260317_212051_42f1b971",
+  "name": "Dependency_20260319_173208_2397e71c",
   "type": "uint",
   "size": 8,
   "reference_type": "uint",
@@ -2118,7 +2118,7 @@ Body:
   "dependency_id": 2,
   "description": "Demo dependency",
   "endianness": "little",
-  "name": "Dependency_20260317_212051_42f1b971",
+  "name": "Dependency_20260319_173208_2397e71c",
   "notes": "Demo notes",
   "reference_type": "uint",
   "scope": "general",
@@ -2172,7 +2172,7 @@ Dependency association (switch)
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "switch_name": "Switch_20260317_212051_15e99b60",
+  "switch_name": "Switch_20260319_173208_480a0448",
   "switch_option_ids": [],
   "scope_id": 1
 }
@@ -2191,7 +2191,7 @@ Body:
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "name": "Dependency_20260317_212051_ca3b6150",
+  "name": "Dependency_20260319_173208_cff208bd",
   "type": "uint",
   "size": 8,
   "reference_type": "uint",
@@ -2239,7 +2239,7 @@ Body:
       "dependency_id": 3,
       "description": "Demo dependency",
       "endianness": "little",
-      "name": "Dependency_20260317_212051_ca3b6150",
+      "name": "Dependency_20260319_173208_cff208bd",
       "notes": "Demo notes",
       "reference_type": "uint",
       "scope": "general",
@@ -2259,7 +2259,7 @@ Body:
       "dependency_id": 3,
       "description": "Demo dependency",
       "endianness": "little",
-      "name": "Dependency_20260317_212051_ca3b6150",
+      "name": "Dependency_20260319_173208_cff208bd",
       "notes": "Demo notes",
       "reference_type": "uint",
       "scope": "general",
@@ -2346,7 +2346,7 @@ Body:
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "enum_value_name": "EnumValue_20260317_212051_96e26be9",
+  "enum_value_name": "EnumValue_20260319_173208_2e765a33",
   "enum_value": "1",
   "enum_log_value": "ENUM_ONE",
   "enum_value_note": "Demo enum value"
@@ -2374,7 +2374,7 @@ Body:
   "enum_log_value": "ENUM_ONE",
   "enum_value": "1",
   "enum_value_id": 1,
-  "enum_value_name": "EnumValue_20260317_212051_96e26be9",
+  "enum_value_name": "EnumValue_20260319_173208_2e765a33",
   "enum_value_note": "Demo enum value"
 }
 
@@ -2420,7 +2420,7 @@ GET/POST/PUT/DELETE /enums/<id>/enum_values
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "enum_name": "Enum_20260317_212051_8db9635a",
+  "enum_name": "Enum_20260319_173208_3047dc11",
   "enum_reference": "Demo reference",
   "enum_notes": "Demo notes",
   "enum_size": 8,
@@ -2464,7 +2464,7 @@ Body:
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "enum_value_name": "EnumValue_20260317_212051_cf32dd55",
+  "enum_value_name": "EnumValue_20260319_173208_a6fb6216",
   "enum_value": "1",
   "enum_log_value": "ENUM_ONE",
   "enum_value_note": "Demo enum value"
@@ -2494,7 +2494,7 @@ Body:
       "enum_log_value": "ENUM_ONE",
       "enum_value": "1",
       "enum_value_id": 2,
-      "enum_value_name": "EnumValue_20260317_212051_cf32dd55",
+      "enum_value_name": "EnumValue_20260319_173208_a6fb6216",
       "enum_value_note": "Demo enum value"
     }
   ],
@@ -2510,7 +2510,7 @@ Body:
       "enum_log_value": "ENUM_ONE",
       "enum_value": "1",
       "enum_value_id": 2,
-      "enum_value_name": "EnumValue_20260317_212051_cf32dd55",
+      "enum_value_name": "EnumValue_20260319_173208_a6fb6216",
       "enum_value_note": "Demo enum value"
     }
   ],
@@ -2522,7 +2522,7 @@ Body:
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "enum_value_name": "EnumValue_20260317_212051_7f0a927c",
+  "enum_value_name": "EnumValue_20260319_173208_5b0ef1ee",
   "enum_value": "1",
   "enum_log_value": "ENUM_ONE",
   "enum_value_note": "Demo enum value"
@@ -2641,7 +2641,7 @@ Body:
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "enum_name": "Enum_20260317_212052_ab272477",
+  "enum_name": "Enum_20260319_173208_065f90e7",
   "enum_reference": "Demo reference",
   "enum_notes": "Demo notes",
   "enum_size": 8,
@@ -2670,7 +2670,7 @@ Body:
 {
   "enum_endianness": "little",
   "enum_id": 2,
-  "enum_name": "Enum_20260317_212052_ab272477",
+  "enum_name": "Enum_20260319_173208_065f90e7",
   "enum_notes": "Demo notes",
   "enum_reference": "Demo reference",
   "enum_size": 8,
@@ -2712,7 +2712,7 @@ Body:
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "enum_value_name": "EnumValue_20260317_212052_62a18c01",
+  "enum_value_name": "EnumValue_20260319_173208_307532e7",
   "enum_value": "1",
   "enum_log_value": "ENUM_ONE",
   "enum_value_note": "Demo enum value"
@@ -2732,7 +2732,7 @@ Body:
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "enum_value_name": "EnumValue_20260317_212052_bfd4a313",
+  "enum_value_name": "EnumValue_20260319_173208_3cc17889",
   "enum_value": "1",
   "enum_log_value": "ENUM_ONE",
   "enum_value_note": "Demo enum value"
@@ -2752,7 +2752,7 @@ Body:
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "enum_name": "Enum_20260317_212052_262a3d85",
+  "enum_name": "Enum_20260319_173208_db647725",
   "enum_reference": "Demo reference",
   "enum_notes": "Demo notes",
   "enum_size": 8,
@@ -2784,7 +2784,7 @@ Body:
 {
   "enum_endianness": "little",
   "enum_id": 3,
-  "enum_name": "Enum_20260317_212052_262a3d85",
+  "enum_name": "Enum_20260319_173208_db647725",
   "enum_notes": "Demo notes",
   "enum_reference": "Demo reference",
   "enum_size": 8,
@@ -2801,7 +2801,7 @@ Body:
 {
   "enum_endianness": "little",
   "enum_id": 3,
-  "enum_name": "Enum_20260317_212052_262a3d85",
+  "enum_name": "Enum_20260319_173208_db647725",
   "enum_notes": "Demo notes",
   "enum_reference": "Demo reference",
   "enum_size": 8,
@@ -2817,7 +2817,7 @@ Body:
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "enum_name": "Enum_20260317_212052_87ddedef",
+  "enum_name": "Enum_20260319_173208_0bb934cd",
   "enum_size": 8
 }
 
@@ -2842,7 +2842,7 @@ Body:
 {
   "enum_endianness": null,
   "enum_id": 4,
-  "enum_name": "Enum_20260317_212052_87ddedef",
+  "enum_name": "Enum_20260319_173208_0bb934cd",
   "enum_notes": null,
   "enum_reference": null,
   "enum_size": 8,
@@ -2856,7 +2856,7 @@ Body:
 {
   "enum_endianness": null,
   "enum_id": 4,
-  "enum_name": "Enum_20260317_212052_87ddedef",
+  "enum_name": "Enum_20260319_173208_0bb934cd",
   "enum_notes": null,
   "enum_reference": null,
   "enum_size": 8,
@@ -2933,7 +2933,7 @@ Input endpoints
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "object_name": "Object_20260317_212052_8ddc33d1",
+  "object_name": "Object_20260319_173208_f97635fe",
   "object_reference": "Demo object",
   "object_note": "Demo note",
   "log_independently": true,
@@ -2956,7 +2956,7 @@ Body:
 Payload:
 {
   "object_field_offset": 0,
-  "object_field_name": "Field_20260317_212052_6d7f2eb4",
+  "object_field_name": "Field_20260319_173208_70bae21e",
   "object_field_type": "uint",
   "object_field_size": 8
 }
@@ -3183,7 +3183,7 @@ Object field endpoints
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "object_name": "Object_20260317_212052_8f5f9ee6",
+  "object_name": "Object_20260319_173208_69b62b4b",
   "object_reference": "Demo object",
   "object_note": "Demo note",
   "log_independently": true,
@@ -3228,7 +3228,7 @@ Body:
 Payload:
 {
   "object_field_offset": 0,
-  "object_field_name": "Field_20260317_212052_ed933796",
+  "object_field_name": "Field_20260319_173208_059f2b84",
   "object_field_type": "uint",
   "object_field_size": 8
 }
@@ -3275,7 +3275,7 @@ Body:
       "object_field_element_type": null,
       "object_field_endianness": null,
       "object_field_id": 4,
-      "object_field_name": "Field_20260317_212052_ed933796",
+      "object_field_name": "Field_20260319_173208_059f2b84",
       "object_field_notes": null,
       "object_field_offset": 0,
       "object_field_reference_scope": null,
@@ -3300,7 +3300,7 @@ Body:
       "object_field_element_type": null,
       "object_field_endianness": null,
       "object_field_id": 4,
-      "object_field_name": "Field_20260317_212052_ed933796",
+      "object_field_name": "Field_20260319_173208_059f2b84",
       "object_field_notes": null,
       "object_field_offset": 0,
       "object_field_reference_scope": null,
@@ -3332,7 +3332,7 @@ Body: (empty)
 Payload:
 {
   "object_field_offset": 0,
-  "object_field_name": "Field_20260317_212052_e762b650",
+  "object_field_name": "Field_20260319_173208_795a800f",
   "object_field_type": "uint",
   "object_field_size": 8
 }
@@ -3363,7 +3363,7 @@ Body:
   "object_field_element_type": null,
   "object_field_endianness": null,
   "object_field_id": 5,
-  "object_field_name": "Field_20260317_212052_e762b650",
+  "object_field_name": "Field_20260319_173208_795a800f",
   "object_field_notes": null,
   "object_field_offset": 0,
   "object_field_reference_scope": null,
@@ -3384,7 +3384,7 @@ Body:
   "object_field_element_type": null,
   "object_field_endianness": null,
   "object_field_id": 5,
-  "object_field_name": "Field_20260317_212052_e762b650",
+  "object_field_name": "Field_20260319_173208_795a800f",
   "object_field_notes": null,
   "object_field_offset": 0,
   "object_field_reference_scope": null,
@@ -3470,7 +3470,7 @@ Body:
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "object_name": "Object_20260317_212052_08044487",
+  "object_name": "Object_20260319_173208_74f7e8b8",
   "object_reference": "Demo object",
   "object_note": "Demo note",
   "log_independently": true,
@@ -3501,7 +3501,7 @@ Body:
   "log_with_parent": false,
   "object_field_ids": [],
   "object_id": 6,
-  "object_name": "Object_20260317_212052_08044487",
+  "object_name": "Object_20260319_173208_74f7e8b8",
   "object_note": "Demo note",
   "object_reference": "Demo object",
   "scope_id": 1
@@ -3549,7 +3549,7 @@ GET/POST/PUT/DELETE /parsers/<parser_name>/bitfields
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "parser_name": "Parser_20260317_212052_805542f9"
+  "parser_name": "Parser_20260319_173208_36c5e032"
 }
 
 +--------------------------------------------------------------------------------------+
@@ -3562,11 +3562,11 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [002] REQUEST GET /parsers/Parser_20260317_212052_805542f9/bitfields                 |
+| [002] REQUEST GET /parsers/Parser_20260319_173208_36c5e032/bitfields                 |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [002] RESPONSE 200 GET /parsers/Parser_20260317_212052_805542f9/bitfields            |
+| [002] RESPONSE 200 GET /parsers/Parser_20260319_173208_36c5e032/bitfields            |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -3584,11 +3584,11 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [003] REQUEST POST /parsers/Parser_20260317_212052_805542f9/bitfields                |
+| [003] REQUEST POST /parsers/Parser_20260319_173208_36c5e032/bitfields                |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "bitfield_name": "Bitfield_20260317_212052_4cdcb437",
+  "bitfield_name": "Bitfield_20260319_173208_005be556",
   "bitfield_reference": "Demo bitfield",
   "bitfield_note": "Demo note",
   "bitfield_size": 32,
@@ -3597,7 +3597,7 @@ Payload:
 }
 
 +--------------------------------------------------------------------------------------+
-| [003] RESPONSE 201 POST /parsers/Parser_20260317_212052_805542f9/bitfields           |
+| [003] RESPONSE 201 POST /parsers/Parser_20260319_173208_36c5e032/bitfields           |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -3606,11 +3606,11 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [004] REQUEST GET /parsers/Parser_20260317_212052_805542f9/bitfields                 |
+| [004] REQUEST GET /parsers/Parser_20260319_173208_36c5e032/bitfields                 |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [004] RESPONSE 200 GET /parsers/Parser_20260317_212052_805542f9/bitfields            |
+| [004] RESPONSE 200 GET /parsers/Parser_20260319_173208_36c5e032/bitfields            |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -3620,7 +3620,7 @@ Body:
       "bitfield_endianness": "little",
       "bitfield_field_ids": [],
       "bitfield_id": 3,
-      "bitfield_name": "Bitfield_20260317_212052_4cdcb437",
+      "bitfield_name": "Bitfield_20260319_173208_005be556",
       "bitfield_note": "Demo note",
       "bitfield_reference": "Demo bitfield",
       "bitfield_size": 32,
@@ -3639,7 +3639,7 @@ Body:
       "bitfield_endianness": "little",
       "bitfield_field_ids": [],
       "bitfield_id": 3,
-      "bitfield_name": "Bitfield_20260317_212052_4cdcb437",
+      "bitfield_name": "Bitfield_20260319_173208_005be556",
       "bitfield_note": "Demo note",
       "bitfield_reference": "Demo bitfield",
       "bitfield_size": 32,
@@ -3654,7 +3654,7 @@ Body:
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "bitfield_name": "Bitfield_20260317_212052_3e9cd30a",
+  "bitfield_name": "Bitfield_20260319_173208_b0bbcb55",
   "bitfield_reference": "Demo bitfield",
   "bitfield_note": "Demo note",
   "bitfield_size": 32,
@@ -3672,7 +3672,7 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [006] REQUEST PUT /parsers/Parser_20260317_212052_805542f9/bitfields                 |
+| [006] REQUEST PUT /parsers/Parser_20260319_173208_36c5e032/bitfields                 |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
@@ -3680,13 +3680,13 @@ Payload:
 }
 
 +--------------------------------------------------------------------------------------+
-| [006] RESPONSE 204 PUT /parsers/Parser_20260317_212052_805542f9/bitfields            |
+| [006] RESPONSE 204 PUT /parsers/Parser_20260319_173208_36c5e032/bitfields            |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
 
 +--------------------------------------------------------------------------------------+
-| [007] REQUEST DELETE /parsers/Parser_20260317_212052_805542f9/bitfields              |
+| [007] REQUEST DELETE /parsers/Parser_20260319_173208_36c5e032/bitfields              |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
@@ -3694,7 +3694,7 @@ Payload:
 }
 
 +--------------------------------------------------------------------------------------+
-| [007] RESPONSE 204 DELETE /parsers/Parser_20260317_212052_805542f9/bitfields         |
+| [007] RESPONSE 204 DELETE /parsers/Parser_20260319_173208_36c5e032/bitfields         |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
@@ -3723,16 +3723,16 @@ Content-Type: application/json
 Body:
 {
   "impacted_parser_names": [
-    "Parser_20260317_212052_805542f9"
+    "Parser_20260319_173208_36c5e032"
   ]
 }
 
 +--------------------------------------------------------------------------------------+
-| [010] REQUEST DELETE /parsers/Parser_20260317_212052_805542f9                        |
+| [010] REQUEST DELETE /parsers/Parser_20260319_173208_36c5e032                        |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [010] RESPONSE 204 DELETE /parsers/Parser_20260317_212052_805542f9                   |
+| [010] RESPONSE 204 DELETE /parsers/Parser_20260319_173208_36c5e032                   |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
@@ -3750,7 +3750,7 @@ GET/POST/PUT/DELETE /parsers/<parser_name>/configuration
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "parser_name": "Parser_20260317_212052_0bee22c6"
+  "parser_name": "Parser_20260319_173208_0353e5aa"
 }
 
 +--------------------------------------------------------------------------------------+
@@ -3763,11 +3763,11 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [002] REQUEST GET /parsers/Parser_20260317_212052_0bee22c6/configuration             |
+| [002] REQUEST GET /parsers/Parser_20260319_173208_0353e5aa/configuration             |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [002] RESPONSE 404 GET /parsers/Parser_20260317_212052_0bee22c6/configuration        |
+| [002] RESPONSE 404 GET /parsers/Parser_20260319_173208_0353e5aa/configuration        |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -3783,7 +3783,7 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [003] REQUEST POST /parsers/Parser_20260317_212052_0bee22c6/configuration            |
+| [003] REQUEST POST /parsers/Parser_20260319_173208_0353e5aa/configuration            |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
@@ -3797,7 +3797,7 @@ Payload:
 }
 
 +--------------------------------------------------------------------------------------+
-| [003] RESPONSE 201 POST /parsers/Parser_20260317_212052_0bee22c6/configuration       |
+| [003] RESPONSE 201 POST /parsers/Parser_20260319_173208_0353e5aa/configuration       |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -3806,11 +3806,11 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [004] REQUEST GET /parsers/Parser_20260317_212052_0bee22c6/configuration             |
+| [004] REQUEST GET /parsers/Parser_20260319_173208_0353e5aa/configuration             |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [004] RESPONSE 200 GET /parsers/Parser_20260317_212052_0bee22c6/configuration        |
+| [004] RESPONSE 200 GET /parsers/Parser_20260319_173208_0353e5aa/configuration        |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -3833,7 +3833,7 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [005] REQUEST PUT /parsers/Parser_20260317_212052_0bee22c6/configuration             |
+| [005] REQUEST PUT /parsers/Parser_20260319_173208_0353e5aa/configuration             |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
@@ -3846,7 +3846,7 @@ Payload:
 }
 
 +--------------------------------------------------------------------------------------+
-| [005] RESPONSE 200 PUT /parsers/Parser_20260317_212052_0bee22c6/configuration        |
+| [005] RESPONSE 200 PUT /parsers/Parser_20260319_173208_0353e5aa/configuration        |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -3855,11 +3855,11 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [006] REQUEST GET /parsers/Parser_20260317_212052_0bee22c6/configuration             |
+| [006] REQUEST GET /parsers/Parser_20260319_173208_0353e5aa/configuration             |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [006] RESPONSE 200 GET /parsers/Parser_20260317_212052_0bee22c6/configuration        |
+| [006] RESPONSE 200 GET /parsers/Parser_20260319_173208_0353e5aa/configuration        |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -3903,21 +3903,21 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [007] REQUEST DELETE /parsers/Parser_20260317_212052_0bee22c6/configuration          |
+| [007] REQUEST DELETE /parsers/Parser_20260319_173208_0353e5aa/configuration          |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [007] RESPONSE 204 DELETE /parsers/Parser_20260317_212052_0bee22c6/configuration     |
+| [007] RESPONSE 204 DELETE /parsers/Parser_20260319_173208_0353e5aa/configuration     |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
 
 +--------------------------------------------------------------------------------------+
-| [008] REQUEST DELETE /parsers/Parser_20260317_212052_0bee22c6                        |
+| [008] REQUEST DELETE /parsers/Parser_20260319_173208_0353e5aa                        |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [008] RESPONSE 204 DELETE /parsers/Parser_20260317_212052_0bee22c6                   |
+| [008] RESPONSE 204 DELETE /parsers/Parser_20260319_173208_0353e5aa                   |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
@@ -3935,7 +3935,7 @@ GET/POST/PUT/DELETE /parsers/<parser_name>/enums
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "parser_name": "Parser_20260317_212052_d69426cc"
+  "parser_name": "Parser_20260319_173208_11aa6b25"
 }
 
 +--------------------------------------------------------------------------------------+
@@ -3948,11 +3948,11 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [002] REQUEST GET /parsers/Parser_20260317_212052_d69426cc/enums                     |
+| [002] REQUEST GET /parsers/Parser_20260319_173208_11aa6b25/enums                     |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [002] RESPONSE 200 GET /parsers/Parser_20260317_212052_d69426cc/enums                |
+| [002] RESPONSE 200 GET /parsers/Parser_20260319_173208_11aa6b25/enums                |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -3970,11 +3970,11 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [003] REQUEST POST /parsers/Parser_20260317_212052_d69426cc/enums                    |
+| [003] REQUEST POST /parsers/Parser_20260319_173208_11aa6b25/enums                    |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "enum_name": "Enum_20260317_212052_047888b6",
+  "enum_name": "Enum_20260319_173208_294f89bd",
   "enum_reference": "Demo reference",
   "enum_notes": "Demo notes",
   "enum_size": 8,
@@ -3983,7 +3983,7 @@ Payload:
 }
 
 +--------------------------------------------------------------------------------------+
-| [003] RESPONSE 201 POST /parsers/Parser_20260317_212052_d69426cc/enums               |
+| [003] RESPONSE 201 POST /parsers/Parser_20260319_173208_11aa6b25/enums               |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -3992,11 +3992,11 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [004] REQUEST GET /parsers/Parser_20260317_212052_d69426cc/enums                     |
+| [004] REQUEST GET /parsers/Parser_20260319_173208_11aa6b25/enums                     |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [004] RESPONSE 200 GET /parsers/Parser_20260317_212052_d69426cc/enums                |
+| [004] RESPONSE 200 GET /parsers/Parser_20260319_173208_11aa6b25/enums                |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -4005,7 +4005,7 @@ Body:
     {
       "enum_endianness": "little",
       "enum_id": 5,
-      "enum_name": "Enum_20260317_212052_047888b6",
+      "enum_name": "Enum_20260319_173208_294f89bd",
       "enum_notes": "Demo notes",
       "enum_reference": "Demo reference",
       "enum_size": 8,
@@ -4024,7 +4024,7 @@ Body:
     {
       "enum_endianness": "little",
       "enum_id": 5,
-      "enum_name": "Enum_20260317_212052_047888b6",
+      "enum_name": "Enum_20260319_173208_294f89bd",
       "enum_notes": "Demo notes",
       "enum_reference": "Demo reference",
       "enum_size": 8,
@@ -4040,7 +4040,7 @@ Body:
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "enum_name": "Enum_20260317_212052_7e36de68",
+  "enum_name": "Enum_20260319_173208_dec48406",
   "enum_reference": "Demo reference",
   "enum_notes": "Demo notes",
   "enum_size": 8,
@@ -4058,7 +4058,7 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [006] REQUEST PUT /parsers/Parser_20260317_212052_d69426cc/enums                     |
+| [006] REQUEST PUT /parsers/Parser_20260319_173208_11aa6b25/enums                     |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
@@ -4066,13 +4066,13 @@ Payload:
 }
 
 +--------------------------------------------------------------------------------------+
-| [006] RESPONSE 204 PUT /parsers/Parser_20260317_212052_d69426cc/enums                |
+| [006] RESPONSE 204 PUT /parsers/Parser_20260319_173208_11aa6b25/enums                |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
 
 +--------------------------------------------------------------------------------------+
-| [007] REQUEST DELETE /parsers/Parser_20260317_212052_d69426cc/enums                  |
+| [007] REQUEST DELETE /parsers/Parser_20260319_173208_11aa6b25/enums                  |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
@@ -4080,7 +4080,7 @@ Payload:
 }
 
 +--------------------------------------------------------------------------------------+
-| [007] RESPONSE 204 DELETE /parsers/Parser_20260317_212052_d69426cc/enums             |
+| [007] RESPONSE 204 DELETE /parsers/Parser_20260319_173208_11aa6b25/enums             |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
@@ -4109,16 +4109,16 @@ Content-Type: application/json
 Body:
 {
   "impacted_parser_names": [
-    "Parser_20260317_212052_d69426cc"
+    "Parser_20260319_173208_11aa6b25"
   ]
 }
 
 +--------------------------------------------------------------------------------------+
-| [010] REQUEST DELETE /parsers/Parser_20260317_212052_d69426cc                        |
+| [010] REQUEST DELETE /parsers/Parser_20260319_173208_11aa6b25                        |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [010] RESPONSE 204 DELETE /parsers/Parser_20260317_212052_d69426cc                   |
+| [010] RESPONSE 204 DELETE /parsers/Parser_20260319_173208_11aa6b25                   |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
@@ -4136,7 +4136,7 @@ GET/PUT/DELETE /parsers/<parser_name>
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "parser_name": "Parser_20260317_212052_337ab392"
+  "parser_name": "Parser_20260319_173208_fbd88faf"
 }
 
 +--------------------------------------------------------------------------------------+
@@ -4153,7 +4153,7 @@ Body:
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "enum_name": "Enum_20260317_212052_915fad47",
+  "enum_name": "Enum_20260319_173208_bc9b871b",
   "enum_reference": "Demo reference",
   "enum_notes": "Demo notes",
   "enum_size": 8,
@@ -4175,7 +4175,7 @@ Body:
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "bitfield_name": "Bitfield_20260317_212052_2dd6745e",
+  "bitfield_name": "Bitfield_20260319_173208_9720f984",
   "bitfield_reference": "Demo bitfield",
   "bitfield_note": "Demo note",
   "bitfield_size": 32,
@@ -4197,7 +4197,7 @@ Body:
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "object_name": "Object_20260317_212052_b7e39f6c",
+  "object_name": "Object_20260319_173208_616684cd",
   "object_reference": "Demo object",
   "object_note": "Demo note",
   "log_independently": true,
@@ -4219,7 +4219,7 @@ Body:
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "switch_name": "Switch_20260317_212052_c30282b5",
+  "switch_name": "Switch_20260319_173208_98774764",
   "switch_option_ids": [],
   "scope_id": 1
 }
@@ -4234,7 +4234,7 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [006] REQUEST PUT /parsers/Parser_20260317_212052_337ab392                           |
+| [006] REQUEST PUT /parsers/Parser_20260319_173208_fbd88faf                           |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
@@ -4253,7 +4253,7 @@ Payload:
 }
 
 +--------------------------------------------------------------------------------------+
-| [006] RESPONSE 200 PUT /parsers/Parser_20260317_212052_337ab392                      |
+| [006] RESPONSE 200 PUT /parsers/Parser_20260319_173208_fbd88faf                      |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -4262,11 +4262,11 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [007] REQUEST GET /parsers/Parser_20260317_212052_337ab392                           |
+| [007] REQUEST GET /parsers/Parser_20260319_173208_fbd88faf                           |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [007] RESPONSE 200 GET /parsers/Parser_20260317_212052_337ab392                      |
+| [007] RESPONSE 200 GET /parsers/Parser_20260319_173208_fbd88faf                      |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -4282,7 +4282,7 @@ Body:
     7
   ],
   "parser_id": 8,
-  "parser_name": "Parser_20260317_212052_337ab392",
+  "parser_name": "Parser_20260319_173208_fbd88faf",
   "switch_ids": [
     2
   ]
@@ -4299,7 +4299,7 @@ Content-Type: application/json
 Body:
 {
   "impacted_parser_names": [
-    "Parser_20260317_212052_337ab392"
+    "Parser_20260319_173208_fbd88faf"
   ]
 }
 
@@ -4314,7 +4314,7 @@ Content-Type: application/json
 Body:
 {
   "impacted_parser_names": [
-    "Parser_20260317_212052_337ab392"
+    "Parser_20260319_173208_fbd88faf"
   ]
 }
 
@@ -4329,7 +4329,7 @@ Content-Type: application/json
 Body:
 {
   "impacted_parser_names": [
-    "Parser_20260317_212052_337ab392"
+    "Parser_20260319_173208_fbd88faf"
   ]
 }
 
@@ -4344,16 +4344,16 @@ Content-Type: application/json
 Body:
 {
   "impacted_parser_names": [
-    "Parser_20260317_212052_337ab392"
+    "Parser_20260319_173208_fbd88faf"
   ]
 }
 
 +--------------------------------------------------------------------------------------+
-| [012] REQUEST DELETE /parsers/Parser_20260317_212052_337ab392                        |
+| [012] REQUEST DELETE /parsers/Parser_20260319_173208_fbd88faf                        |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [012] RESPONSE 204 DELETE /parsers/Parser_20260317_212052_337ab392                   |
+| [012] RESPONSE 204 DELETE /parsers/Parser_20260319_173208_fbd88faf                   |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
@@ -4371,7 +4371,7 @@ GET/POST/PUT/DELETE /parsers/<parser_name>/objects
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "parser_name": "Parser_20260317_212052_a5a9e2cf"
+  "parser_name": "Parser_20260319_173208_93407177"
 }
 
 +--------------------------------------------------------------------------------------+
@@ -4384,11 +4384,11 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [002] REQUEST GET /parsers/Parser_20260317_212052_a5a9e2cf/objects                   |
+| [002] REQUEST GET /parsers/Parser_20260319_173208_93407177/objects                   |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [002] RESPONSE 200 GET /parsers/Parser_20260317_212052_a5a9e2cf/objects              |
+| [002] RESPONSE 200 GET /parsers/Parser_20260319_173208_93407177/objects              |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -4406,11 +4406,11 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [003] REQUEST POST /parsers/Parser_20260317_212052_a5a9e2cf/objects                  |
+| [003] REQUEST POST /parsers/Parser_20260319_173208_93407177/objects                  |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "object_name": "Object_20260317_212052_56d597c2",
+  "object_name": "Object_20260319_173208_642113d4",
   "object_reference": "Demo object",
   "object_note": "Demo note",
   "log_independently": true,
@@ -4419,7 +4419,7 @@ Payload:
 }
 
 +--------------------------------------------------------------------------------------+
-| [003] RESPONSE 201 POST /parsers/Parser_20260317_212052_a5a9e2cf/objects             |
+| [003] RESPONSE 201 POST /parsers/Parser_20260319_173208_93407177/objects             |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -4428,11 +4428,11 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [004] REQUEST GET /parsers/Parser_20260317_212052_a5a9e2cf/objects                   |
+| [004] REQUEST GET /parsers/Parser_20260319_173208_93407177/objects                   |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [004] RESPONSE 200 GET /parsers/Parser_20260317_212052_a5a9e2cf/objects              |
+| [004] RESPONSE 200 GET /parsers/Parser_20260319_173208_93407177/objects              |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -4444,7 +4444,7 @@ Body:
       "log_with_parent": false,
       "object_field_ids": [],
       "object_id": 8,
-      "object_name": "Object_20260317_212052_56d597c2",
+      "object_name": "Object_20260319_173208_642113d4",
       "object_note": "Demo note",
       "object_reference": "Demo object",
       "scope_id": 1
@@ -4463,7 +4463,7 @@ Body:
       "log_with_parent": false,
       "object_field_ids": [],
       "object_id": 8,
-      "object_name": "Object_20260317_212052_56d597c2",
+      "object_name": "Object_20260319_173208_642113d4",
       "object_note": "Demo note",
       "object_reference": "Demo object",
       "scope_id": 1
@@ -4476,7 +4476,7 @@ Body:
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "object_name": "Object_20260317_212052_3472b78e",
+  "object_name": "Object_20260319_173208_c6636092",
   "object_reference": "Demo object",
   "object_note": "Demo note",
   "log_independently": true,
@@ -4494,7 +4494,7 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [006] REQUEST PUT /parsers/Parser_20260317_212052_a5a9e2cf/objects                   |
+| [006] REQUEST PUT /parsers/Parser_20260319_173208_93407177/objects                   |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
@@ -4502,13 +4502,13 @@ Payload:
 }
 
 +--------------------------------------------------------------------------------------+
-| [006] RESPONSE 204 PUT /parsers/Parser_20260317_212052_a5a9e2cf/objects              |
+| [006] RESPONSE 204 PUT /parsers/Parser_20260319_173208_93407177/objects              |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
 
 +--------------------------------------------------------------------------------------+
-| [007] REQUEST DELETE /parsers/Parser_20260317_212052_a5a9e2cf/objects                |
+| [007] REQUEST DELETE /parsers/Parser_20260319_173208_93407177/objects                |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
@@ -4516,7 +4516,7 @@ Payload:
 }
 
 +--------------------------------------------------------------------------------------+
-| [007] RESPONSE 204 DELETE /parsers/Parser_20260317_212052_a5a9e2cf/objects           |
+| [007] RESPONSE 204 DELETE /parsers/Parser_20260319_173208_93407177/objects           |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
@@ -4545,16 +4545,16 @@ Content-Type: application/json
 Body:
 {
   "impacted_parser_names": [
-    "Parser_20260317_212052_a5a9e2cf"
+    "Parser_20260319_173208_93407177"
   ]
 }
 
 +--------------------------------------------------------------------------------------+
-| [010] REQUEST DELETE /parsers/Parser_20260317_212052_a5a9e2cf                        |
+| [010] REQUEST DELETE /parsers/Parser_20260319_173208_93407177                        |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [010] RESPONSE 204 DELETE /parsers/Parser_20260317_212052_a5a9e2cf                   |
+| [010] RESPONSE 204 DELETE /parsers/Parser_20260319_173208_93407177                   |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
@@ -4594,7 +4594,7 @@ Body:
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "parser_name": "Parser_20260317_212052_4bb1c523"
+  "parser_name": "Parser_20260319_173208_527ca154"
 }
 
 +--------------------------------------------------------------------------------------+
@@ -4607,11 +4607,11 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [003] REQUEST GET /parsers/Parser_20260317_212052_4bb1c523                           |
+| [003] REQUEST GET /parsers/Parser_20260319_173208_527ca154                           |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [003] RESPONSE 200 GET /parsers/Parser_20260317_212052_4bb1c523                      |
+| [003] RESPONSE 200 GET /parsers/Parser_20260319_173208_527ca154                      |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -4621,7 +4621,7 @@ Body:
   "enum_ids": [],
   "object_ids": [],
   "parser_id": 10,
-  "parser_name": "Parser_20260317_212052_4bb1c523",
+  "parser_name": "Parser_20260319_173208_527ca154",
   "switch_ids": []
 }
 
@@ -4634,7 +4634,7 @@ Body:
   "enum_ids": [],
   "object_ids": [],
   "parser_id": 10,
-  "parser_name": "Parser_20260317_212052_4bb1c523",
+  "parser_name": "Parser_20260319_173208_527ca154",
   "switch_ids": []
 }
 
@@ -4656,7 +4656,7 @@ Body:
       "enum_ids": [],
       "object_ids": [],
       "parser_id": 10,
-      "parser_name": "Parser_20260317_212052_4bb1c523",
+      "parser_name": "Parser_20260319_173208_527ca154",
       "switch_ids": []
     }
   ]
@@ -4674,18 +4674,18 @@ Body:
       "enum_ids": [],
       "object_ids": [],
       "parser_id": 10,
-      "parser_name": "Parser_20260317_212052_4bb1c523",
+      "parser_name": "Parser_20260319_173208_527ca154",
       "switch_ids": []
     }
   ]
 }
 
 +--------------------------------------------------------------------------------------+
-| [005] REQUEST DELETE /parsers/Parser_20260317_212052_4bb1c523                        |
+| [005] REQUEST DELETE /parsers/Parser_20260319_173208_527ca154                        |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [005] RESPONSE 204 DELETE /parsers/Parser_20260317_212052_4bb1c523                   |
+| [005] RESPONSE 204 DELETE /parsers/Parser_20260319_173208_527ca154                   |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
@@ -4725,7 +4725,7 @@ GET/POST/PUT/DELETE /parsers/<parser_name>/switches
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "parser_name": "Parser_20260317_212052_4c3b78d3"
+  "parser_name": "Parser_20260319_173208_67394d39"
 }
 
 +--------------------------------------------------------------------------------------+
@@ -4738,11 +4738,11 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [002] REQUEST GET /parsers/Parser_20260317_212052_4c3b78d3/switches                  |
+| [002] REQUEST GET /parsers/Parser_20260319_173208_67394d39/switches                  |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [002] RESPONSE 200 GET /parsers/Parser_20260317_212052_4c3b78d3/switches             |
+| [002] RESPONSE 200 GET /parsers/Parser_20260319_173208_67394d39/switches             |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -4760,17 +4760,17 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [003] REQUEST POST /parsers/Parser_20260317_212052_4c3b78d3/switches                 |
+| [003] REQUEST POST /parsers/Parser_20260319_173208_67394d39/switches                 |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "switch_name": "Switch_20260317_212052_536675ee",
+  "switch_name": "Switch_20260319_173208_e36c72f8",
   "switch_option_ids": [],
   "scope_id": 1
 }
 
 +--------------------------------------------------------------------------------------+
-| [003] RESPONSE 201 POST /parsers/Parser_20260317_212052_4c3b78d3/switches            |
+| [003] RESPONSE 201 POST /parsers/Parser_20260319_173208_67394d39/switches            |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -4779,11 +4779,11 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [004] REQUEST GET /parsers/Parser_20260317_212052_4c3b78d3/switches                  |
+| [004] REQUEST GET /parsers/Parser_20260319_173208_67394d39/switches                  |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [004] RESPONSE 200 GET /parsers/Parser_20260317_212052_4c3b78d3/switches             |
+| [004] RESPONSE 200 GET /parsers/Parser_20260319_173208_67394d39/switches             |
 +--------------------------------------------------------------------------------------+
 Content-Type: application/json
 Body:
@@ -4793,7 +4793,7 @@ Body:
     {
       "scope_id": 1,
       "switch_id": 3,
-      "switch_name": "Switch_20260317_212052_536675ee",
+      "switch_name": "Switch_20260319_173208_e36c72f8",
       "switch_option_ids": []
     }
   ]
@@ -4808,7 +4808,7 @@ Body:
     {
       "scope_id": 1,
       "switch_id": 3,
-      "switch_name": "Switch_20260317_212052_536675ee",
+      "switch_name": "Switch_20260319_173208_e36c72f8",
       "switch_option_ids": []
     }
   ]
@@ -4819,7 +4819,7 @@ Body:
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "switch_name": "Switch_20260317_212052_487f5ef4",
+  "switch_name": "Switch_20260319_173208_01a55f08",
   "switch_option_ids": [],
   "scope_id": 1
 }
@@ -4834,7 +4834,7 @@ Body:
 }
 
 +--------------------------------------------------------------------------------------+
-| [006] REQUEST PUT /parsers/Parser_20260317_212052_4c3b78d3/switches                  |
+| [006] REQUEST PUT /parsers/Parser_20260319_173208_67394d39/switches                  |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
@@ -4842,13 +4842,13 @@ Payload:
 }
 
 +--------------------------------------------------------------------------------------+
-| [006] RESPONSE 204 PUT /parsers/Parser_20260317_212052_4c3b78d3/switches             |
+| [006] RESPONSE 204 PUT /parsers/Parser_20260319_173208_67394d39/switches             |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
 
 +--------------------------------------------------------------------------------------+
-| [007] REQUEST DELETE /parsers/Parser_20260317_212052_4c3b78d3/switches               |
+| [007] REQUEST DELETE /parsers/Parser_20260319_173208_67394d39/switches               |
 +--------------------------------------------------------------------------------------+
 Payload:
 {
@@ -4856,7 +4856,7 @@ Payload:
 }
 
 +--------------------------------------------------------------------------------------+
-| [007] RESPONSE 204 DELETE /parsers/Parser_20260317_212052_4c3b78d3/switches          |
+| [007] RESPONSE 204 DELETE /parsers/Parser_20260319_173208_67394d39/switches          |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
@@ -4885,16 +4885,16 @@ Content-Type: application/json
 Body:
 {
   "impacted_parser_names": [
-    "Parser_20260317_212052_4c3b78d3"
+    "Parser_20260319_173208_67394d39"
   ]
 }
 
 +--------------------------------------------------------------------------------------+
-| [010] REQUEST DELETE /parsers/Parser_20260317_212052_4c3b78d3                        |
+| [010] REQUEST DELETE /parsers/Parser_20260319_173208_67394d39                        |
 +--------------------------------------------------------------------------------------+
 
 +--------------------------------------------------------------------------------------+
-| [010] RESPONSE 204 DELETE /parsers/Parser_20260317_212052_4c3b78d3                   |
+| [010] RESPONSE 204 DELETE /parsers/Parser_20260319_173208_67394d39                   |
 +--------------------------------------------------------------------------------------+
 Content-Type: text/html; charset=utf-8
 Body: (empty)
@@ -5121,7 +5121,7 @@ Body:
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "name": "Scope_20260317_212052_c9b12f4f"
+  "name": "Scope_20260319_173208_87765ae6"
 }
 
 +--------------------------------------------------------------------------------------+
@@ -5143,7 +5143,7 @@ Body:
 Content-Type: application/json
 Body:
 {
-  "name": "Scope_20260317_212052_c9b12f4f",
+  "name": "Scope_20260319_173208_87765ae6",
   "scope_id": 9
 }
 
@@ -5209,7 +5209,7 @@ Body:
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "switch_action_name": "SwitchAction_20260317_212052_03c5b128",
+  "switch_action_name": "SwitchAction_20260319_173208_f0c88403",
   "switch_action_type": "uint",
   "switch_action_reference_type": "uint",
   "switch_action_scope": "general"
@@ -5235,7 +5235,7 @@ Content-Type: application/json
 Body:
 {
   "switch_action_id": 1,
-  "switch_action_name": "SwitchAction_20260317_212052_03c5b128",
+  "switch_action_name": "SwitchAction_20260319_173208_f0c88403",
   "switch_action_reference_type": "uint",
   "switch_action_scope": "general",
   "switch_action_type": "uint"
@@ -5284,7 +5284,7 @@ Switch option endpoints
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "switch_action_name": "SwitchAction_20260317_212052_983308f4",
+  "switch_action_name": "SwitchAction_20260319_173208_7961a28b",
   "switch_action_type": "uint",
   "switch_action_reference_type": "uint",
   "switch_action_scope": "general"
@@ -5429,7 +5429,7 @@ Body:
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "switch_action_name": "SwitchAction_20260317_212052_54e2dfde",
+  "switch_action_name": "SwitchAction_20260319_173209_e47120d4",
   "switch_action_type": "uint",
   "switch_action_reference_type": "uint",
   "switch_action_scope": "general"
@@ -5467,7 +5467,7 @@ Body:
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "switch_name": "Switch_20260317_212052_b5b573a0",
+  "switch_name": "Switch_20260319_173209_fa3a1328",
   "switch_option_ids": [
     2
   ],
@@ -5495,7 +5495,7 @@ Body:
 {
   "scope_id": 1,
   "switch_id": 5,
-  "switch_name": "Switch_20260317_212052_b5b573a0",
+  "switch_name": "Switch_20260319_173209_fa3a1328",
   "switch_option_ids": [
     2
   ]
@@ -5570,7 +5570,7 @@ Until conditional endpoints
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "object_name": "Object_20260317_212052_c6c67ae1",
+  "object_name": "Object_20260319_173209_84940278",
   "object_reference": "Demo object",
   "object_note": "Demo note",
   "log_independently": true,
@@ -5593,7 +5593,7 @@ Body:
 Payload:
 {
   "object_field_offset": 0,
-  "object_field_name": "Field_20260317_212052_6f7981b4",
+  "object_field_name": "Field_20260319_173209_cd660a07",
   "object_field_type": "uint",
   "object_field_size": 8
 }
@@ -5848,7 +5848,7 @@ Body:
 +--------------------------------------------------------------------------------------+
 Payload:
 {
-  "type_name": "UserType_20260317_212052_b8665df3",
+  "type_name": "UserType_20260319_173209_c3d4cad7",
   "function_name": "fn",
   "return_type": "uint"
 }
@@ -5874,7 +5874,7 @@ Body:
 {
   "function_name": "fn",
   "return_type": "uint",
-  "type_name": "UserType_20260317_212052_b8665df3",
+  "type_name": "UserType_20260319_173209_c3d4cad7",
   "user_type_id": 3
 }
 

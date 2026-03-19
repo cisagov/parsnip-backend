@@ -130,9 +130,15 @@ def create_seed_state(base_url: str) -> dict:
             "enum_value": "1",
             "enum_log_value": "ok",
             "enum_value_note": "Enum value note",
-            "enum_id": enum_id,
         },
     ).json()["enum_value_id"]
+    req(
+        "PUT",
+        base_url,
+        f"/enums/{enum_id}/enum_values",
+        body={"enum_value_id": enum_value_id},
+        expected=(204,),
+    )
 
     bitfield_field_id = req(
         "POST",

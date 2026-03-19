@@ -17,6 +17,7 @@ Enums, bitfields, objects, and switches now include `scope_id`. When create/upda
 ## Enum Resources
 - `Enum`: `enum_id`, `scope_id`, `enum_name`, `enum_reference`, `enum_notes`, `enum_size`, `enum_endianness`, `enum_value_ids`
 - `EnumValue`: `enum_value_id`, `enum_value_name`, `enum_value`, `enum_log_value`, `enum_value_note`
+  Enum-value ownership lives on `Enum.enum_value_ids`; enum values do not expose or accept a parent id field.
 
 ## Bitfield Resources
 - `Bitfield`: `bitfield_id`, `scope_id`, `bitfield_name`, `bitfield_reference`, `bitfield_note`, `bitfield_size`, `bitfield_endianness`, `bitfield_field_ids`

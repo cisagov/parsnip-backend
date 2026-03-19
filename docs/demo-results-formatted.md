@@ -5,13 +5,13 @@ This report is generated from all demo endpoint tests with structured request/re
 ## Run Information
 
 - Base URL: `http://localhost:5000`
-- Started At: `2026-03-17T21:21:08.932780+00:00`
-- Finished At: `2026-03-17T21:21:10.728025+00:00`
+- Started At: `2026-03-19T17:32:25.163174+00:00`
+- Finished At: `2026-03-19T17:32:26.962407+00:00`
 - Total Endpoints: `34`
 - Passed: `34`
 - Failed: `0`
 - Total HTTP Exchanges: `294`
-- Total Duration: `1776 ms`
+- Total Duration: `1782 ms`
 
 ## Endpoint Results
 
@@ -19,7 +19,7 @@ This report is generated from all demo endpoint tests with structured request/re
 
 - Status: **PASS**
 - Exit Code: `0`
-- Duration: `140 ms`
+- Duration: `139 ms`
 - HTTP Exchanges: `13`
 
 #### Exchange 1
@@ -36,7 +36,7 @@ _No body_
 
 ##### Response
 - Status Code: `200`
-- Duration: `62 ms`
+- Duration: `61 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -90,7 +90,7 @@ Request Body:
 ```json
 {
   "bitfield_endianness": "little",
-  "bitfield_name": "Bitfield_20260317_212109_3fdc93f7",
+  "bitfield_name": "Bitfield_20260319_173225_a2329239",
   "bitfield_note": "Demo note",
   "bitfield_reference": "Demo bitfield",
   "bitfield_size": 32,
@@ -100,7 +100,7 @@ Request Body:
 
 ##### Response
 - Status Code: `201`
-- Duration: `8 ms`
+- Duration: `9 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -150,7 +150,7 @@ Request Body:
 ```json
 {
   "bitfield_field_ending_bit": 0,
-  "bitfield_field_name": "BitfieldField_20260317_212109_63b829fd",
+  "bitfield_field_name": "BitfieldField_20260319_173225_770d9905",
   "bitfield_field_starting_bit": 0,
   "bitfield_field_type": "uint"
 }
@@ -187,7 +187,7 @@ Request Body:
 
 ##### Response
 - Status Code: `204`
-- Duration: `7 ms`
+- Duration: `8 ms`
 - Content-Type: `text/html; charset=utf-8`
 
 Response Body:
@@ -220,7 +220,7 @@ Response Body:
       "bitfield_field_description": null,
       "bitfield_field_ending_bit": 0,
       "bitfield_field_id": 1,
-      "bitfield_field_name": "BitfieldField_20260317_212109_63b829fd",
+      "bitfield_field_name": "BitfieldField_20260319_173225_770d9905",
       "bitfield_field_note": null,
       "bitfield_field_reference_type": null,
       "bitfield_field_starting_bit": 0,
@@ -269,7 +269,7 @@ Request Body:
 ```json
 {
   "bitfield_field_ending_bit": 0,
-  "bitfield_field_name": "BitfieldField_20260317_212109_787fc858",
+  "bitfield_field_name": "BitfieldField_20260319_173225_69d54093",
   "bitfield_field_starting_bit": 0,
   "bitfield_field_type": "uint"
 }
@@ -277,7 +277,7 @@ Request Body:
 
 ##### Response
 - Status Code: `201`
-- Duration: `8 ms`
+- Duration: `6 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -312,7 +312,7 @@ Response Body:
   "bitfield_field_description": null,
   "bitfield_field_ending_bit": 0,
   "bitfield_field_id": 2,
-  "bitfield_field_name": "BitfieldField_20260317_212109_787fc858",
+  "bitfield_field_name": "BitfieldField_20260319_173225_69d54093",
   "bitfield_field_note": null,
   "bitfield_field_reference_type": null,
   "bitfield_field_starting_bit": 0,
@@ -401,7 +401,7 @@ Response Body:
 
 - Status: **PASS**
 - Exit Code: `0`
-- Duration: `25 ms`
+- Duration: `24 ms`
 - HTTP Exchanges: `5`
 
 #### Exchange 1
@@ -418,7 +418,7 @@ _No body_
 
 ##### Response
 - Status Code: `200`
-- Duration: `4 ms`
+- Duration: `3 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -443,7 +443,7 @@ Request Body:
 ```json
 {
   "bitfield_endianness": "little",
-  "bitfield_name": "Bitfield_20260317_212109_9d00c7cc",
+  "bitfield_name": "Bitfield_20260319_173225_1d906d91",
   "bitfield_note": "Demo note",
   "bitfield_reference": "Demo bitfield",
   "bitfield_size": 32,
@@ -453,7 +453,7 @@ Request Body:
 
 ##### Response
 - Status Code: `201`
-- Duration: `6 ms`
+- Duration: `5 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -478,7 +478,7 @@ _No body_
 
 ##### Response
 - Status Code: `200`
-- Duration: `3 ms`
+- Duration: `4 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -488,7 +488,7 @@ Response Body:
   "bitfield_endianness": "little",
   "bitfield_field_ids": [],
   "bitfield_id": 2,
-  "bitfield_name": "Bitfield_20260317_212109_9d00c7cc",
+  "bitfield_name": "Bitfield_20260319_173225_1d906d91",
   "bitfield_note": "Demo note",
   "bitfield_reference": "Demo bitfield",
   "bitfield_size": 32,
@@ -537,7 +537,7 @@ _No body_
 
 ##### Response
 - Status Code: `200`
-- Duration: `5 ms`
+- Duration: `4 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -552,7 +552,7 @@ Response Body:
 
 - Status: **PASS**
 - Exit Code: `0`
-- Duration: `88 ms`
+- Duration: `91 ms`
 - HTTP Exchanges: `13`
 
 #### Exchange 1
@@ -569,7 +569,7 @@ Request Body:
 {
   "log_independently": true,
   "log_with_parent": false,
-  "object_name": "Object_20260317_212109_4b0383d3",
+  "object_name": "Object_20260319_173225_1695d056",
   "object_note": "Demo note",
   "object_reference": "Demo object",
   "scope_id": 1
@@ -601,7 +601,7 @@ Request Body:
 
 ```json
 {
-  "object_field_name": "Field_20260317_212109_8fa70331",
+  "object_field_name": "Field_20260319_173225_9e801b41",
   "object_field_offset": 0,
   "object_field_size": 8,
   "object_field_type": "uint"
@@ -911,7 +911,7 @@ _No body_
 
 ##### Response
 - Status Code: `200`
-- Duration: `9 ms`
+- Duration: `11 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -926,7 +926,7 @@ Response Body:
 
 - Status: **PASS**
 - Exit Code: `0`
-- Duration: `83 ms`
+- Duration: `81 ms`
 - HTTP Exchanges: `15`
 
 #### Exchange 1
@@ -943,7 +943,7 @@ Request Body:
 {
   "log_independently": true,
   "log_with_parent": false,
-  "object_name": "Object_20260317_212109_c9e99cc8",
+  "object_name": "Object_20260319_173225_cfa8fe71",
   "object_note": "Demo note",
   "object_reference": "Demo object",
   "scope_id": 1
@@ -975,7 +975,7 @@ Request Body:
 
 ```json
 {
-  "object_field_name": "Field_20260317_212109_3c02002b",
+  "object_field_name": "Field_20260319_173225_f3c42e7f",
   "object_field_offset": 0,
   "object_field_size": 8,
   "object_field_type": "uint"
@@ -1071,7 +1071,7 @@ Request Body:
 
 ##### Response
 - Status Code: `201`
-- Duration: `6 ms`
+- Duration: `7 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -1185,7 +1185,7 @@ Request Body:
 
 ##### Response
 - Status Code: `201`
-- Duration: `6 ms`
+- Duration: `5 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -1265,7 +1265,7 @@ _No body_
 
 ##### Response
 - Status Code: `200`
-- Duration: `5 ms`
+- Duration: `4 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -1317,7 +1317,7 @@ _No body_
 
 ##### Response
 - Status Code: `200`
-- Duration: `7 ms`
+- Duration: `6 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -1374,7 +1374,7 @@ Request Body:
 
 ```json
 {
-  "parser_name": "Parser_20260317_212109_fdf6484d"
+  "parser_name": "Parser_20260319_173225_a494e288"
 }
 ```
 
@@ -1395,8 +1395,8 @@ Response Body:
 
 ##### Request
 - Method: `POST`
-- Path: `/parsers/Parser_20260317_212109_fdf6484d/configuration`
-- URL: `http://localhost:5000/parsers/Parser_20260317_212109_fdf6484d/configuration`
+- Path: `/parsers/Parser_20260319_173225_a494e288/configuration`
+- URL: `http://localhost:5000/parsers/Parser_20260319_173225_a494e288/configuration`
 - Expected Status: `201`
 
 Request Body:
@@ -1440,7 +1440,7 @@ _No body_
 
 ##### Response
 - Status Code: `200`
-- Duration: `6 ms`
+- Duration: `5 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -1536,7 +1536,7 @@ Request Body:
 
 ##### Response
 - Status Code: `201`
-- Duration: `5 ms`
+- Duration: `4 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -1590,7 +1590,7 @@ Request Body:
 
 ##### Response
 - Status Code: `204`
-- Duration: `4 ms`
+- Duration: `5 ms`
 - Content-Type: `text/html; charset=utf-8`
 
 Response Body:
@@ -1619,7 +1619,7 @@ Response Body:
 ```json
 {
   "impacted_parser_names": [
-    "Parser_20260317_212109_fdf6484d"
+    "Parser_20260319_173225_a494e288"
   ]
 }
 ```
@@ -1653,8 +1653,8 @@ Response Body:
 
 ##### Request
 - Method: `DELETE`
-- Path: `/parsers/Parser_20260317_212109_fdf6484d/configuration`
-- URL: `http://localhost:5000/parsers/Parser_20260317_212109_fdf6484d/configuration`
+- Path: `/parsers/Parser_20260319_173225_a494e288/configuration`
+- URL: `http://localhost:5000/parsers/Parser_20260319_173225_a494e288/configuration`
 - Expected Status: `204`
 
 Request Body:
@@ -1674,8 +1674,8 @@ _No body_
 
 ##### Request
 - Method: `DELETE`
-- Path: `/parsers/Parser_20260317_212109_fdf6484d`
-- URL: `http://localhost:5000/parsers/Parser_20260317_212109_fdf6484d`
+- Path: `/parsers/Parser_20260319_173225_a494e288`
+- URL: `http://localhost:5000/parsers/Parser_20260319_173225_a494e288`
 - Expected Status: `204`
 
 Request Body:
@@ -1695,7 +1695,7 @@ _No body_
 
 - Status: **PASS**
 - Exit Code: `0`
-- Duration: `74 ms`
+- Duration: `75 ms`
 - HTTP Exchanges: `12`
 
 #### Exchange 1
@@ -1710,7 +1710,7 @@ Request Body:
 
 ```json
 {
-  "parser_name": "Parser_20260317_212109_b23bc2cd"
+  "parser_name": "Parser_20260319_173225_b3e87795"
 }
 ```
 
@@ -1731,8 +1731,8 @@ Response Body:
 
 ##### Request
 - Method: `POST`
-- Path: `/parsers/Parser_20260317_212109_b23bc2cd/configuration`
-- URL: `http://localhost:5000/parsers/Parser_20260317_212109_b23bc2cd/configuration`
+- Path: `/parsers/Parser_20260319_173225_b3e87795/configuration`
+- URL: `http://localhost:5000/parsers/Parser_20260319_173225_b3e87795/configuration`
 - Expected Status: `201`
 
 Request Body:
@@ -1869,7 +1869,7 @@ Request Body:
 
 ##### Response
 - Status Code: `201`
-- Duration: `4 ms`
+- Duration: `5 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -1977,7 +1977,7 @@ Response Body:
 ```json
 {
   "impacted_parser_names": [
-    "Parser_20260317_212109_b23bc2cd"
+    "Parser_20260319_173225_b3e87795"
   ]
 }
 ```
@@ -1986,8 +1986,8 @@ Response Body:
 
 ##### Request
 - Method: `DELETE`
-- Path: `/parsers/Parser_20260317_212109_b23bc2cd/configuration`
-- URL: `http://localhost:5000/parsers/Parser_20260317_212109_b23bc2cd/configuration`
+- Path: `/parsers/Parser_20260319_173225_b3e87795/configuration`
+- URL: `http://localhost:5000/parsers/Parser_20260319_173225_b3e87795/configuration`
 - Expected Status: `204`
 
 Request Body:
@@ -1996,7 +1996,7 @@ _No body_
 
 ##### Response
 - Status Code: `204`
-- Duration: `9 ms`
+- Duration: `10 ms`
 - Content-Type: `text/html; charset=utf-8`
 
 Response Body:
@@ -2007,8 +2007,8 @@ _No body_
 
 ##### Request
 - Method: `DELETE`
-- Path: `/parsers/Parser_20260317_212109_b23bc2cd`
-- URL: `http://localhost:5000/parsers/Parser_20260317_212109_b23bc2cd`
+- Path: `/parsers/Parser_20260319_173225_b3e87795`
+- URL: `http://localhost:5000/parsers/Parser_20260319_173225_b3e87795`
 - Expected Status: `204`
 
 Request Body:
@@ -2017,7 +2017,7 @@ _No body_
 
 ##### Response
 - Status Code: `204`
-- Duration: `8 ms`
+- Duration: `7 ms`
 - Content-Type: `text/html; charset=utf-8`
 
 Response Body:
@@ -2028,7 +2028,7 @@ _No body_
 
 - Status: **PASS**
 - Exit Code: `0`
-- Duration: `70 ms`
+- Duration: `73 ms`
 - HTTP Exchanges: `12`
 
 #### Exchange 1
@@ -2043,7 +2043,7 @@ Request Body:
 
 ```json
 {
-  "parser_name": "Parser_20260317_212109_4e6ef37d"
+  "parser_name": "Parser_20260319_173225_7a0def4b"
 }
 ```
 
@@ -2064,8 +2064,8 @@ Response Body:
 
 ##### Request
 - Method: `POST`
-- Path: `/parsers/Parser_20260317_212109_4e6ef37d/configuration`
-- URL: `http://localhost:5000/parsers/Parser_20260317_212109_4e6ef37d/configuration`
+- Path: `/parsers/Parser_20260319_173225_7a0def4b/configuration`
+- URL: `http://localhost:5000/parsers/Parser_20260319_173225_7a0def4b/configuration`
 - Expected Status: `201`
 
 Request Body:
@@ -2138,7 +2138,7 @@ Request Body:
 
 ```json
 {
-  "name": "ConfigScope_20260317_212109_4f0190da"
+  "name": "ConfigScope_20260319_173225_c06be608"
 }
 ```
 
@@ -2169,7 +2169,7 @@ _No body_
 
 ##### Response
 - Status Code: `200`
-- Duration: `3 ms`
+- Duration: `4 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -2183,7 +2183,7 @@ Response Body:
       "scope_id": 4
     },
     {
-      "name": "ConfigScope_20260317_212109_4f0190da",
+      "name": "ConfigScope_20260319_173225_c06be608",
       "scope_id": 5
     }
   ]
@@ -2202,7 +2202,7 @@ Request Body:
 
 ```json
 {
-  "name": "Scope_20260317_212109_5bd1761f"
+  "name": "Scope_20260319_173225_695fd5c4"
 }
 ```
 
@@ -2237,7 +2237,7 @@ Request Body:
 
 ##### Response
 - Status Code: `204`
-- Duration: `5 ms`
+- Duration: `6 ms`
 - Content-Type: `text/html; charset=utf-8`
 
 Response Body:
@@ -2283,7 +2283,7 @@ _No body_
 
 ##### Response
 - Status Code: `200`
-- Duration: `4 ms`
+- Duration: `5 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -2316,7 +2316,7 @@ Response Body:
 ```json
 {
   "impacted_parser_names": [
-    "Parser_20260317_212109_4e6ef37d"
+    "Parser_20260319_173225_7a0def4b"
   ]
 }
 ```
@@ -2325,8 +2325,8 @@ Response Body:
 
 ##### Request
 - Method: `DELETE`
-- Path: `/parsers/Parser_20260317_212109_4e6ef37d/configuration`
-- URL: `http://localhost:5000/parsers/Parser_20260317_212109_4e6ef37d/configuration`
+- Path: `/parsers/Parser_20260319_173225_7a0def4b/configuration`
+- URL: `http://localhost:5000/parsers/Parser_20260319_173225_7a0def4b/configuration`
 - Expected Status: `204`
 
 Request Body:
@@ -2335,7 +2335,7 @@ _No body_
 
 ##### Response
 - Status Code: `204`
-- Duration: `8 ms`
+- Duration: `9 ms`
 - Content-Type: `text/html; charset=utf-8`
 
 Response Body:
@@ -2346,8 +2346,8 @@ _No body_
 
 ##### Request
 - Method: `DELETE`
-- Path: `/parsers/Parser_20260317_212109_4e6ef37d`
-- URL: `http://localhost:5000/parsers/Parser_20260317_212109_4e6ef37d`
+- Path: `/parsers/Parser_20260319_173225_7a0def4b`
+- URL: `http://localhost:5000/parsers/Parser_20260319_173225_7a0def4b`
 - Expected Status: `204`
 
 Request Body:
@@ -2367,7 +2367,7 @@ _No body_
 
 - Status: **PASS**
 - Exit Code: `0`
-- Duration: `72 ms`
+- Duration: `73 ms`
 - HTTP Exchanges: `12`
 
 #### Exchange 1
@@ -2382,13 +2382,13 @@ Request Body:
 
 ```json
 {
-  "parser_name": "Parser_20260317_212109_7c6b3c17"
+  "parser_name": "Parser_20260319_173225_c005bfe8"
 }
 ```
 
 ##### Response
 - Status Code: `201`
-- Duration: `5 ms`
+- Duration: `6 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -2403,8 +2403,8 @@ Response Body:
 
 ##### Request
 - Method: `POST`
-- Path: `/parsers/Parser_20260317_212109_7c6b3c17/configuration`
-- URL: `http://localhost:5000/parsers/Parser_20260317_212109_7c6b3c17/configuration`
+- Path: `/parsers/Parser_20260319_173225_c005bfe8/configuration`
+- URL: `http://localhost:5000/parsers/Parser_20260319_173225_c005bfe8/configuration`
 - Expected Status: `201`
 
 Request Body:
@@ -2474,7 +2474,7 @@ Request Body:
 {
   "function_name": "fn",
   "return_type": "uint",
-  "type_name": "ConfigUserType_20260317_212109_253d0517"
+  "type_name": "ConfigUserType_20260319_173225_928e94fb"
 }
 ```
 
@@ -2517,7 +2517,7 @@ Response Body:
     {
       "function_name": "fn",
       "return_type": "uint",
-      "type_name": "ConfigUserType_20260317_212109_253d0517",
+      "type_name": "ConfigUserType_20260319_173225_928e94fb",
       "user_type_id": 1
     }
   ]
@@ -2538,7 +2538,7 @@ Request Body:
 {
   "function_name": "fn",
   "return_type": "uint",
-  "type_name": "UserType_20260317_212109_93434cde"
+  "type_name": "UserType_20260319_173225_cd84c766"
 }
 ```
 
@@ -2573,7 +2573,7 @@ Request Body:
 
 ##### Response
 - Status Code: `204`
-- Duration: `5 ms`
+- Duration: `6 ms`
 - Content-Type: `text/html; charset=utf-8`
 
 Response Body:
@@ -2619,7 +2619,7 @@ _No body_
 
 ##### Response
 - Status Code: `200`
-- Duration: `5 ms`
+- Duration: `6 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -2644,7 +2644,7 @@ _No body_
 
 ##### Response
 - Status Code: `200`
-- Duration: `4 ms`
+- Duration: `5 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -2652,7 +2652,7 @@ Response Body:
 ```json
 {
   "impacted_parser_names": [
-    "Parser_20260317_212109_7c6b3c17"
+    "Parser_20260319_173225_c005bfe8"
   ]
 }
 ```
@@ -2661,8 +2661,8 @@ Response Body:
 
 ##### Request
 - Method: `DELETE`
-- Path: `/parsers/Parser_20260317_212109_7c6b3c17/configuration`
-- URL: `http://localhost:5000/parsers/Parser_20260317_212109_7c6b3c17/configuration`
+- Path: `/parsers/Parser_20260319_173225_c005bfe8/configuration`
+- URL: `http://localhost:5000/parsers/Parser_20260319_173225_c005bfe8/configuration`
 - Expected Status: `204`
 
 Request Body:
@@ -2671,7 +2671,7 @@ _No body_
 
 ##### Response
 - Status Code: `204`
-- Duration: `10 ms`
+- Duration: `9 ms`
 - Content-Type: `text/html; charset=utf-8`
 
 Response Body:
@@ -2682,8 +2682,8 @@ _No body_
 
 ##### Request
 - Method: `DELETE`
-- Path: `/parsers/Parser_20260317_212109_7c6b3c17`
-- URL: `http://localhost:5000/parsers/Parser_20260317_212109_7c6b3c17`
+- Path: `/parsers/Parser_20260319_173225_c005bfe8`
+- URL: `http://localhost:5000/parsers/Parser_20260319_173225_c005bfe8`
 - Expected Status: `204`
 
 Request Body:
@@ -2692,7 +2692,7 @@ _No body_
 
 ##### Response
 - Status Code: `204`
-- Duration: `6 ms`
+- Duration: `7 ms`
 - Content-Type: `text/html; charset=utf-8`
 
 Response Body:
@@ -2811,7 +2811,7 @@ Request Body:
 
 ##### Response
 - Status Code: `204`
-- Duration: `4 ms`
+- Duration: `5 ms`
 - Content-Type: `text/html; charset=utf-8`
 
 Response Body:
@@ -2832,7 +2832,7 @@ _No body_
 
 ##### Response
 - Status Code: `200`
-- Duration: `5 ms`
+- Duration: `4 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -2847,7 +2847,7 @@ Response Body:
 
 - Status: **PASS**
 - Exit Code: `0`
-- Duration: `39 ms`
+- Duration: `40 ms`
 - HTTP Exchanges: `7`
 
 #### Exchange 1
@@ -2864,7 +2864,7 @@ Request Body:
 {
   "log_independently": true,
   "log_with_parent": false,
-  "object_name": "Object_20260317_212109_b6b0a46e",
+  "object_name": "Object_20260319_173225_6bcea01e",
   "object_note": "Demo note",
   "object_reference": "Demo object",
   "scope_id": 1
@@ -2898,7 +2898,7 @@ Request Body:
 {
   "description": "Demo dependency",
   "endianness": "little",
-  "name": "Dependency_20260317_212109_81230591",
+  "name": "Dependency_20260319_173225_1a16c57a",
   "notes": "Demo notes",
   "reference_type": "uint",
   "scope": "general",
@@ -2909,7 +2909,7 @@ Request Body:
 
 ##### Response
 - Status Code: `201`
-- Duration: `6 ms`
+- Duration: `7 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -2971,7 +2971,7 @@ Response Body:
       "dependency_id": 1,
       "description": "Demo dependency",
       "endianness": "little",
-      "name": "Dependency_20260317_212109_81230591",
+      "name": "Dependency_20260319_173225_1a16c57a",
       "notes": "Demo notes",
       "reference_type": "uint",
       "scope": "general",
@@ -3001,7 +3001,7 @@ Request Body:
 
 ##### Response
 - Status Code: `204`
-- Duration: `4 ms`
+- Duration: `5 ms`
 - Content-Type: `text/html; charset=utf-8`
 
 Response Body:
@@ -3106,7 +3106,7 @@ Request Body:
 {
   "description": "Demo dependency",
   "endianness": "little",
-  "name": "Dependency_20260317_212109_51209233",
+  "name": "Dependency_20260319_173225_3921ace2",
   "notes": "Demo notes",
   "reference_type": "uint",
   "scope": "general",
@@ -3152,7 +3152,7 @@ Response Body:
   "dependency_id": 2,
   "description": "Demo dependency",
   "endianness": "little",
-  "name": "Dependency_20260317_212109_51209233",
+  "name": "Dependency_20260319_173225_3921ace2",
   "notes": "Demo notes",
   "reference_type": "uint",
   "scope": "general",
@@ -3237,14 +3237,14 @@ Request Body:
 ```json
 {
   "scope_id": 1,
-  "switch_name": "Switch_20260317_212109_eaa4f49c",
+  "switch_name": "Switch_20260319_173225_70bc4551",
   "switch_option_ids": []
 }
 ```
 
 ##### Response
 - Status Code: `201`
-- Duration: `8 ms`
+- Duration: `9 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -3269,7 +3269,7 @@ Request Body:
 {
   "description": "Demo dependency",
   "endianness": "little",
-  "name": "Dependency_20260317_212109_326cab9a",
+  "name": "Dependency_20260319_173225_73437e90",
   "notes": "Demo notes",
   "reference_type": "uint",
   "scope": "general",
@@ -3330,7 +3330,7 @@ _No body_
 
 ##### Response
 - Status Code: `200`
-- Duration: `4 ms`
+- Duration: `3 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -3342,7 +3342,7 @@ Response Body:
       "dependency_id": 3,
       "description": "Demo dependency",
       "endianness": "little",
-      "name": "Dependency_20260317_212109_326cab9a",
+      "name": "Dependency_20260319_173225_73437e90",
       "notes": "Demo notes",
       "reference_type": "uint",
       "scope": "general",
@@ -3372,7 +3372,7 @@ Request Body:
 
 ##### Response
 - Status Code: `204`
-- Duration: `4 ms`
+- Duration: `5 ms`
 - Content-Type: `text/html; charset=utf-8`
 
 Response Body:
@@ -3393,7 +3393,7 @@ _No body_
 
 ##### Response
 - Status Code: `200`
-- Duration: `5 ms`
+- Duration: `4 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -3434,7 +3434,7 @@ Response Body:
 
 - Status: **PASS**
 - Exit Code: `0`
-- Duration: `25 ms`
+- Duration: `26 ms`
 - HTTP Exchanges: `5`
 
 #### Exchange 1
@@ -3451,7 +3451,7 @@ _No body_
 
 ##### Response
 - Status Code: `200`
-- Duration: `3 ms`
+- Duration: `4 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -3477,14 +3477,14 @@ Request Body:
 {
   "enum_log_value": "ENUM_ONE",
   "enum_value": "1",
-  "enum_value_name": "EnumValue_20260317_212109_66e4e8f3",
+  "enum_value_name": "EnumValue_20260319_173225_4c7fa968",
   "enum_value_note": "Demo enum value"
 }
 ```
 
 ##### Response
 - Status Code: `201`
-- Duration: `7 ms`
+- Duration: `6 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -3519,7 +3519,7 @@ Response Body:
   "enum_log_value": "ENUM_ONE",
   "enum_value": "1",
   "enum_value_id": 1,
-  "enum_value_name": "EnumValue_20260317_212109_66e4e8f3",
+  "enum_value_name": "EnumValue_20260319_173225_4c7fa968",
   "enum_value_note": "Demo enum value"
 }
 ```
@@ -3544,7 +3544,7 @@ Request Body:
 
 ##### Response
 - Status Code: `204`
-- Duration: `4 ms`
+- Duration: `5 ms`
 - Content-Type: `text/html; charset=utf-8`
 
 Response Body:
@@ -3565,7 +3565,7 @@ _No body_
 
 ##### Response
 - Status Code: `200`
-- Duration: `5 ms`
+- Duration: `7 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -3580,7 +3580,7 @@ Response Body:
 
 - Status: **PASS**
 - Exit Code: `0`
-- Duration: `55 ms`
+- Duration: `60 ms`
 - HTTP Exchanges: `10`
 
 #### Exchange 1
@@ -3596,7 +3596,7 @@ Request Body:
 ```json
 {
   "enum_endianness": "little",
-  "enum_name": "Enum_20260317_212109_10a56fc1",
+  "enum_name": "Enum_20260319_173225_560765f2",
   "enum_notes": "Demo notes",
   "enum_reference": "Demo reference",
   "enum_size": 8,
@@ -3606,7 +3606,7 @@ Request Body:
 
 ##### Response
 - Status Code: `201`
-- Duration: `8 ms`
+- Duration: `7 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -3631,7 +3631,7 @@ _No body_
 
 ##### Response
 - Status Code: `200`
-- Duration: `4 ms`
+- Duration: `6 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -3657,14 +3657,14 @@ Request Body:
 {
   "enum_log_value": "ENUM_ONE",
   "enum_value": "1",
-  "enum_value_name": "EnumValue_20260317_212109_c82984ed",
+  "enum_value_name": "EnumValue_20260319_173225_a1d6dcd4",
   "enum_value_note": "Demo enum value"
 }
 ```
 
 ##### Response
 - Status Code: `201`
-- Duration: `6 ms`
+- Duration: `7 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -3701,7 +3701,7 @@ Response Body:
       "enum_log_value": "ENUM_ONE",
       "enum_value": "1",
       "enum_value_id": 2,
-      "enum_value_name": "EnumValue_20260317_212109_c82984ed",
+      "enum_value_name": "EnumValue_20260319_173225_a1d6dcd4",
       "enum_value_note": "Demo enum value"
     }
   ],
@@ -3723,14 +3723,14 @@ Request Body:
 {
   "enum_log_value": "ENUM_ONE",
   "enum_value": "1",
-  "enum_value_name": "EnumValue_20260317_212109_ba99a55c",
+  "enum_value_name": "EnumValue_20260319_173225_3acc3d80",
   "enum_value_note": "Demo enum value"
 }
 ```
 
 ##### Response
 - Status Code: `201`
-- Duration: `4 ms`
+- Duration: `5 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -3759,7 +3759,7 @@ Request Body:
 
 ##### Response
 - Status Code: `204`
-- Duration: `6 ms`
+- Duration: `5 ms`
 - Content-Type: `text/html; charset=utf-8`
 
 Response Body:
@@ -3784,7 +3784,7 @@ Request Body:
 
 ##### Response
 - Status Code: `204`
-- Duration: `5 ms`
+- Duration: `6 ms`
 - Content-Type: `text/html; charset=utf-8`
 
 Response Body:
@@ -3805,7 +3805,7 @@ _No body_
 
 ##### Response
 - Status Code: `200`
-- Duration: `4 ms`
+- Duration: `5 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -3830,7 +3830,7 @@ _No body_
 
 ##### Response
 - Status Code: `200`
-- Duration: `4 ms`
+- Duration: `6 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -3857,7 +3857,7 @@ _No body_
 
 ##### Response
 - Status Code: `200`
-- Duration: `6 ms`
+- Duration: `5 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -3872,7 +3872,7 @@ Response Body:
 
 - Status: **PASS**
 - Exit Code: `0`
-- Duration: `80 ms`
+- Duration: `78 ms`
 - HTTP Exchanges: `15`
 
 #### Exchange 1
@@ -3914,7 +3914,7 @@ Request Body:
 ```json
 {
   "enum_endianness": "little",
-  "enum_name": "Enum_20260317_212109_289bf794",
+  "enum_name": "Enum_20260319_173226_b1e06c7c",
   "enum_notes": "Demo notes",
   "enum_reference": "Demo reference",
   "enum_size": 8,
@@ -3924,7 +3924,7 @@ Request Body:
 
 ##### Response
 - Status Code: `201`
-- Duration: `5 ms`
+- Duration: `6 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -3958,7 +3958,7 @@ Response Body:
 {
   "enum_endianness": "little",
   "enum_id": 2,
-  "enum_name": "Enum_20260317_212109_289bf794",
+  "enum_name": "Enum_20260319_173226_b1e06c7c",
   "enum_notes": "Demo notes",
   "enum_reference": "Demo reference",
   "enum_size": 8,
@@ -4033,14 +4033,14 @@ Request Body:
 {
   "enum_log_value": "ENUM_ONE",
   "enum_value": "1",
-  "enum_value_name": "EnumValue_20260317_212109_9f34b4c1",
+  "enum_value_name": "EnumValue_20260319_173226_4a5dfbb9",
   "enum_value_note": "Demo enum value"
 }
 ```
 
 ##### Response
 - Status Code: `201`
-- Duration: `5 ms`
+- Duration: `4 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -4065,7 +4065,7 @@ Request Body:
 {
   "enum_log_value": "ENUM_ONE",
   "enum_value": "1",
-  "enum_value_name": "EnumValue_20260317_212109_7a56d452",
+  "enum_value_name": "EnumValue_20260319_173226_ba4fa2f3",
   "enum_value_note": "Demo enum value"
 }
 ```
@@ -4096,7 +4096,7 @@ Request Body:
 ```json
 {
   "enum_endianness": "little",
-  "enum_name": "Enum_20260317_212109_7c8421a6",
+  "enum_name": "Enum_20260319_173226_4285af85",
   "enum_notes": "Demo notes",
   "enum_reference": "Demo reference",
   "enum_size": 8,
@@ -4109,7 +4109,7 @@ Request Body:
 
 ##### Response
 - Status Code: `201`
-- Duration: `11 ms`
+- Duration: `10 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -4143,7 +4143,7 @@ Response Body:
 {
   "enum_endianness": "little",
   "enum_id": 3,
-  "enum_name": "Enum_20260317_212109_7c8421a6",
+  "enum_name": "Enum_20260319_173226_4285af85",
   "enum_notes": "Demo notes",
   "enum_reference": "Demo reference",
   "enum_size": 8,
@@ -4167,7 +4167,7 @@ Request Body:
 
 ```json
 {
-  "enum_name": "Enum_20260317_212109_45d4ef51",
+  "enum_name": "Enum_20260319_173226_7fcfcb69",
   "enum_size": 8
 }
 ```
@@ -4208,7 +4208,7 @@ Response Body:
 {
   "enum_endianness": null,
   "enum_id": 4,
-  "enum_name": "Enum_20260317_212109_45d4ef51",
+  "enum_name": "Enum_20260319_173226_7fcfcb69",
   "enum_notes": null,
   "enum_reference": null,
   "enum_size": 8,
@@ -4285,7 +4285,7 @@ _No body_
 
 ##### Response
 - Status Code: `200`
-- Duration: `5 ms`
+- Duration: `4 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -4310,7 +4310,7 @@ _No body_
 
 ##### Response
 - Status Code: `200`
-- Duration: `5 ms`
+- Duration: `4 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -4325,7 +4325,7 @@ Response Body:
 
 - Status: **PASS**
 - Exit Code: `0`
-- Duration: `75 ms`
+- Duration: `71 ms`
 - HTTP Exchanges: `13`
 
 #### Exchange 1
@@ -4342,7 +4342,7 @@ Request Body:
 {
   "log_independently": true,
   "log_with_parent": false,
-  "object_name": "Object_20260317_212109_264cfc2f",
+  "object_name": "Object_20260319_173226_576a75c7",
   "object_note": "Demo note",
   "object_reference": "Demo object",
   "scope_id": 1
@@ -4374,7 +4374,7 @@ Request Body:
 
 ```json
 {
-  "object_field_name": "Field_20260317_212109_7f013305",
+  "object_field_name": "Field_20260319_173226_492d1d38",
   "object_field_offset": 0,
   "object_field_size": 8,
   "object_field_type": "uint"
@@ -4439,7 +4439,7 @@ Request Body:
 
 ##### Response
 - Status Code: `201`
-- Duration: `6 ms`
+- Duration: `7 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -4468,7 +4468,7 @@ Request Body:
 
 ##### Response
 - Status Code: `204`
-- Duration: `7 ms`
+- Duration: `6 ms`
 - Content-Type: `text/html; charset=utf-8`
 
 Response Body:
@@ -4551,7 +4551,7 @@ Request Body:
 
 ##### Response
 - Status Code: `201`
-- Duration: `5 ms`
+- Duration: `6 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -4603,7 +4603,7 @@ _No body_
 
 ##### Response
 - Status Code: `200`
-- Duration: `6 ms`
+- Duration: `4 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -4682,7 +4682,7 @@ _No body_
 
 ##### Response
 - Status Code: `200`
-- Duration: `8 ms`
+- Duration: `6 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -4697,7 +4697,7 @@ Response Body:
 
 - Status: **PASS**
 - Exit Code: `0`
-- Duration: `72 ms`
+- Duration: `68 ms`
 - HTTP Exchanges: `11`
 
 #### Exchange 1
@@ -4714,7 +4714,7 @@ Request Body:
 {
   "log_independently": true,
   "log_with_parent": false,
-  "object_name": "Object_20260317_212109_aa530e52",
+  "object_name": "Object_20260319_173226_92223893",
   "object_note": "Demo note",
   "object_reference": "Demo object",
   "scope_id": 1
@@ -4723,7 +4723,7 @@ Request Body:
 
 ##### Response
 - Status Code: `201`
-- Duration: `9 ms`
+- Duration: `6 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -4748,7 +4748,7 @@ _No body_
 
 ##### Response
 - Status Code: `200`
-- Duration: `6 ms`
+- Duration: `5 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -4772,7 +4772,7 @@ Request Body:
 
 ```json
 {
-  "object_field_name": "Field_20260317_212109_724794d2",
+  "object_field_name": "Field_20260319_173226_cf316799",
   "object_field_offset": 0,
   "object_field_size": 8,
   "object_field_type": "uint"
@@ -4781,7 +4781,7 @@ Request Body:
 
 ##### Response
 - Status Code: `201`
-- Duration: `6 ms`
+- Duration: `5 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -4810,7 +4810,7 @@ Request Body:
 
 ##### Response
 - Status Code: `204`
-- Duration: `7 ms`
+- Duration: `6 ms`
 - Content-Type: `text/html; charset=utf-8`
 
 Response Body:
@@ -4847,7 +4847,7 @@ Response Body:
       "object_field_element_type": null,
       "object_field_endianness": null,
       "object_field_id": 4,
-      "object_field_name": "Field_20260317_212109_724794d2",
+      "object_field_name": "Field_20260319_173226_cf316799",
       "object_field_notes": null,
       "object_field_offset": 0,
       "object_field_reference_scope": null,
@@ -4897,7 +4897,7 @@ Request Body:
 
 ```json
 {
-  "object_field_name": "Field_20260317_212109_2ab0701a",
+  "object_field_name": "Field_20260319_173226_a5978186",
   "object_field_offset": 0,
   "object_field_size": 8,
   "object_field_type": "uint"
@@ -4945,7 +4945,7 @@ Response Body:
   "object_field_element_type": null,
   "object_field_endianness": null,
   "object_field_id": 5,
-  "object_field_name": "Field_20260317_212109_2ab0701a",
+  "object_field_name": "Field_20260319_173226_a5978186",
   "object_field_notes": null,
   "object_field_offset": 0,
   "object_field_reference_scope": null,
@@ -5022,7 +5022,7 @@ _No body_
 
 ##### Response
 - Status Code: `200`
-- Duration: `6 ms`
+- Duration: `7 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -5080,7 +5080,7 @@ Request Body:
 {
   "log_independently": true,
   "log_with_parent": false,
-  "object_name": "Object_20260317_212110_3b24a3e0",
+  "object_name": "Object_20260319_173226_04671144",
   "object_note": "Demo note",
   "object_reference": "Demo object",
   "scope_id": 1
@@ -5125,7 +5125,7 @@ Response Body:
   "log_with_parent": false,
   "object_field_ids": [],
   "object_id": 6,
-  "object_name": "Object_20260317_212110_3b24a3e0",
+  "object_name": "Object_20260319_173226_04671144",
   "object_note": "Demo note",
   "object_reference": "Demo object",
   "scope_id": 1
@@ -5203,13 +5203,13 @@ Request Body:
 
 ```json
 {
-  "parser_name": "Parser_20260317_212110_39108780"
+  "parser_name": "Parser_20260319_173226_9c205763"
 }
 ```
 
 ##### Response
 - Status Code: `201`
-- Duration: `6 ms`
+- Duration: `5 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -5224,8 +5224,8 @@ Response Body:
 
 ##### Request
 - Method: `GET`
-- Path: `/parsers/Parser_20260317_212110_39108780/bitfields`
-- URL: `http://localhost:5000/parsers/Parser_20260317_212110_39108780/bitfields`
+- Path: `/parsers/Parser_20260319_173226_9c205763/bitfields`
+- URL: `http://localhost:5000/parsers/Parser_20260319_173226_9c205763/bitfields`
 - Expected Status: `200`
 
 Request Body:
@@ -5234,7 +5234,7 @@ _No body_
 
 ##### Response
 - Status Code: `200`
-- Duration: `4 ms`
+- Duration: `5 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -5250,8 +5250,8 @@ Response Body:
 
 ##### Request
 - Method: `POST`
-- Path: `/parsers/Parser_20260317_212110_39108780/bitfields`
-- URL: `http://localhost:5000/parsers/Parser_20260317_212110_39108780/bitfields`
+- Path: `/parsers/Parser_20260319_173226_9c205763/bitfields`
+- URL: `http://localhost:5000/parsers/Parser_20260319_173226_9c205763/bitfields`
 - Expected Status: `201`
 
 Request Body:
@@ -5259,7 +5259,7 @@ Request Body:
 ```json
 {
   "bitfield_endianness": "little",
-  "bitfield_name": "Bitfield_20260317_212110_79f0a156",
+  "bitfield_name": "Bitfield_20260319_173226_e5c7b788",
   "bitfield_note": "Demo note",
   "bitfield_reference": "Demo bitfield",
   "bitfield_size": 32,
@@ -5284,8 +5284,8 @@ Response Body:
 
 ##### Request
 - Method: `GET`
-- Path: `/parsers/Parser_20260317_212110_39108780/bitfields`
-- URL: `http://localhost:5000/parsers/Parser_20260317_212110_39108780/bitfields`
+- Path: `/parsers/Parser_20260319_173226_9c205763/bitfields`
+- URL: `http://localhost:5000/parsers/Parser_20260319_173226_9c205763/bitfields`
 - Expected Status: `200`
 
 Request Body:
@@ -5294,7 +5294,7 @@ _No body_
 
 ##### Response
 - Status Code: `200`
-- Duration: `5 ms`
+- Duration: `4 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -5306,7 +5306,7 @@ Response Body:
       "bitfield_endianness": "little",
       "bitfield_field_ids": [],
       "bitfield_id": 3,
-      "bitfield_name": "Bitfield_20260317_212110_79f0a156",
+      "bitfield_name": "Bitfield_20260319_173226_e5c7b788",
       "bitfield_note": "Demo note",
       "bitfield_reference": "Demo bitfield",
       "bitfield_size": 32,
@@ -5330,7 +5330,7 @@ Request Body:
 ```json
 {
   "bitfield_endianness": "little",
-  "bitfield_name": "Bitfield_20260317_212110_0d0a755a",
+  "bitfield_name": "Bitfield_20260319_173226_12bb0963",
   "bitfield_note": "Demo note",
   "bitfield_reference": "Demo bitfield",
   "bitfield_size": 32,
@@ -5340,7 +5340,7 @@ Request Body:
 
 ##### Response
 - Status Code: `201`
-- Duration: `5 ms`
+- Duration: `6 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -5355,8 +5355,8 @@ Response Body:
 
 ##### Request
 - Method: `PUT`
-- Path: `/parsers/Parser_20260317_212110_39108780/bitfields`
-- URL: `http://localhost:5000/parsers/Parser_20260317_212110_39108780/bitfields`
+- Path: `/parsers/Parser_20260319_173226_9c205763/bitfields`
+- URL: `http://localhost:5000/parsers/Parser_20260319_173226_9c205763/bitfields`
 - Expected Status: `204`
 
 Request Body:
@@ -5380,8 +5380,8 @@ _No body_
 
 ##### Request
 - Method: `DELETE`
-- Path: `/parsers/Parser_20260317_212110_39108780/bitfields`
-- URL: `http://localhost:5000/parsers/Parser_20260317_212110_39108780/bitfields`
+- Path: `/parsers/Parser_20260319_173226_9c205763/bitfields`
+- URL: `http://localhost:5000/parsers/Parser_20260319_173226_9c205763/bitfields`
 - Expected Status: `204`
 
 Request Body:
@@ -5448,7 +5448,7 @@ Response Body:
 ```json
 {
   "impacted_parser_names": [
-    "Parser_20260317_212110_39108780"
+    "Parser_20260319_173226_9c205763"
   ]
 }
 ```
@@ -5457,8 +5457,8 @@ Response Body:
 
 ##### Request
 - Method: `DELETE`
-- Path: `/parsers/Parser_20260317_212110_39108780`
-- URL: `http://localhost:5000/parsers/Parser_20260317_212110_39108780`
+- Path: `/parsers/Parser_20260319_173226_9c205763`
+- URL: `http://localhost:5000/parsers/Parser_20260319_173226_9c205763`
 - Expected Status: `204`
 
 Request Body:
@@ -5467,7 +5467,7 @@ _No body_
 
 ##### Response
 - Status Code: `204`
-- Duration: `7 ms`
+- Duration: `6 ms`
 - Content-Type: `text/html; charset=utf-8`
 
 Response Body:
@@ -5478,7 +5478,7 @@ _No body_
 
 - Status: **PASS**
 - Exit Code: `0`
-- Duration: `52 ms`
+- Duration: `55 ms`
 - HTTP Exchanges: `8`
 
 #### Exchange 1
@@ -5493,13 +5493,13 @@ Request Body:
 
 ```json
 {
-  "parser_name": "Parser_20260317_212110_a002e255"
+  "parser_name": "Parser_20260319_173226_df15d844"
 }
 ```
 
 ##### Response
 - Status Code: `201`
-- Duration: `5 ms`
+- Duration: `6 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -5514,8 +5514,8 @@ Response Body:
 
 ##### Request
 - Method: `GET`
-- Path: `/parsers/Parser_20260317_212110_a002e255/configuration`
-- URL: `http://localhost:5000/parsers/Parser_20260317_212110_a002e255/configuration`
+- Path: `/parsers/Parser_20260319_173226_df15d844/configuration`
+- URL: `http://localhost:5000/parsers/Parser_20260319_173226_df15d844/configuration`
 - Expected Status: `404`
 
 Request Body:
@@ -5524,7 +5524,7 @@ _No body_
 
 ##### Response
 - Status Code: `404`
-- Duration: `2 ms`
+- Duration: `3 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -5539,8 +5539,8 @@ Response Body:
 
 ##### Request
 - Method: `POST`
-- Path: `/parsers/Parser_20260317_212110_a002e255/configuration`
-- URL: `http://localhost:5000/parsers/Parser_20260317_212110_a002e255/configuration`
+- Path: `/parsers/Parser_20260319_173226_df15d844/configuration`
+- URL: `http://localhost:5000/parsers/Parser_20260319_173226_df15d844/configuration`
 - Expected Status: `201`
 
 Request Body:
@@ -5559,7 +5559,7 @@ Request Body:
 
 ##### Response
 - Status Code: `201`
-- Duration: `7 ms`
+- Duration: `8 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -5574,8 +5574,8 @@ Response Body:
 
 ##### Request
 - Method: `GET`
-- Path: `/parsers/Parser_20260317_212110_a002e255/configuration`
-- URL: `http://localhost:5000/parsers/Parser_20260317_212110_a002e255/configuration`
+- Path: `/parsers/Parser_20260319_173226_df15d844/configuration`
+- URL: `http://localhost:5000/parsers/Parser_20260319_173226_df15d844/configuration`
 - Expected Status: `200`
 
 Request Body:
@@ -5613,8 +5613,8 @@ Response Body:
 
 ##### Request
 - Method: `PUT`
-- Path: `/parsers/Parser_20260317_212110_a002e255/configuration`
-- URL: `http://localhost:5000/parsers/Parser_20260317_212110_a002e255/configuration`
+- Path: `/parsers/Parser_20260319_173226_df15d844/configuration`
+- URL: `http://localhost:5000/parsers/Parser_20260319_173226_df15d844/configuration`
 - Expected Status: `200`
 
 Request Body:
@@ -5647,8 +5647,8 @@ Response Body:
 
 ##### Request
 - Method: `GET`
-- Path: `/parsers/Parser_20260317_212110_a002e255/configuration`
-- URL: `http://localhost:5000/parsers/Parser_20260317_212110_a002e255/configuration`
+- Path: `/parsers/Parser_20260319_173226_df15d844/configuration`
+- URL: `http://localhost:5000/parsers/Parser_20260319_173226_df15d844/configuration`
 - Expected Status: `200`
 
 Request Body:
@@ -5686,8 +5686,8 @@ Response Body:
 
 ##### Request
 - Method: `DELETE`
-- Path: `/parsers/Parser_20260317_212110_a002e255/configuration`
-- URL: `http://localhost:5000/parsers/Parser_20260317_212110_a002e255/configuration`
+- Path: `/parsers/Parser_20260319_173226_df15d844/configuration`
+- URL: `http://localhost:5000/parsers/Parser_20260319_173226_df15d844/configuration`
 - Expected Status: `204`
 
 Request Body:
@@ -5696,7 +5696,7 @@ _No body_
 
 ##### Response
 - Status Code: `204`
-- Duration: `8 ms`
+- Duration: `9 ms`
 - Content-Type: `text/html; charset=utf-8`
 
 Response Body:
@@ -5707,8 +5707,8 @@ _No body_
 
 ##### Request
 - Method: `DELETE`
-- Path: `/parsers/Parser_20260317_212110_a002e255`
-- URL: `http://localhost:5000/parsers/Parser_20260317_212110_a002e255`
+- Path: `/parsers/Parser_20260319_173226_df15d844`
+- URL: `http://localhost:5000/parsers/Parser_20260319_173226_df15d844`
 - Expected Status: `204`
 
 Request Body:
@@ -5728,7 +5728,7 @@ _No body_
 
 - Status: **PASS**
 - Exit Code: `0`
-- Duration: `59 ms`
+- Duration: `57 ms`
 - HTTP Exchanges: `10`
 
 #### Exchange 1
@@ -5743,7 +5743,7 @@ Request Body:
 
 ```json
 {
-  "parser_name": "Parser_20260317_212110_df0606c0"
+  "parser_name": "Parser_20260319_173226_8e1b0c04"
 }
 ```
 
@@ -5764,8 +5764,8 @@ Response Body:
 
 ##### Request
 - Method: `GET`
-- Path: `/parsers/Parser_20260317_212110_df0606c0/enums`
-- URL: `http://localhost:5000/parsers/Parser_20260317_212110_df0606c0/enums`
+- Path: `/parsers/Parser_20260319_173226_8e1b0c04/enums`
+- URL: `http://localhost:5000/parsers/Parser_20260319_173226_8e1b0c04/enums`
 - Expected Status: `200`
 
 Request Body:
@@ -5790,8 +5790,8 @@ Response Body:
 
 ##### Request
 - Method: `POST`
-- Path: `/parsers/Parser_20260317_212110_df0606c0/enums`
-- URL: `http://localhost:5000/parsers/Parser_20260317_212110_df0606c0/enums`
+- Path: `/parsers/Parser_20260319_173226_8e1b0c04/enums`
+- URL: `http://localhost:5000/parsers/Parser_20260319_173226_8e1b0c04/enums`
 - Expected Status: `201`
 
 Request Body:
@@ -5799,7 +5799,7 @@ Request Body:
 ```json
 {
   "enum_endianness": "little",
-  "enum_name": "Enum_20260317_212110_6de35bf9",
+  "enum_name": "Enum_20260319_173226_08ff605c",
   "enum_notes": "Demo notes",
   "enum_reference": "Demo reference",
   "enum_size": 8,
@@ -5809,7 +5809,7 @@ Request Body:
 
 ##### Response
 - Status Code: `201`
-- Duration: `6 ms`
+- Duration: `7 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -5824,8 +5824,8 @@ Response Body:
 
 ##### Request
 - Method: `GET`
-- Path: `/parsers/Parser_20260317_212110_df0606c0/enums`
-- URL: `http://localhost:5000/parsers/Parser_20260317_212110_df0606c0/enums`
+- Path: `/parsers/Parser_20260319_173226_8e1b0c04/enums`
+- URL: `http://localhost:5000/parsers/Parser_20260319_173226_8e1b0c04/enums`
 - Expected Status: `200`
 
 Request Body:
@@ -5845,7 +5845,7 @@ Response Body:
     {
       "enum_endianness": "little",
       "enum_id": 5,
-      "enum_name": "Enum_20260317_212110_6de35bf9",
+      "enum_name": "Enum_20260319_173226_08ff605c",
       "enum_notes": "Demo notes",
       "enum_reference": "Demo reference",
       "enum_size": 8,
@@ -5870,7 +5870,7 @@ Request Body:
 ```json
 {
   "enum_endianness": "little",
-  "enum_name": "Enum_20260317_212110_70b1273c",
+  "enum_name": "Enum_20260319_173226_7c7be4ff",
   "enum_notes": "Demo notes",
   "enum_reference": "Demo reference",
   "enum_size": 8,
@@ -5880,7 +5880,7 @@ Request Body:
 
 ##### Response
 - Status Code: `201`
-- Duration: `5 ms`
+- Duration: `6 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -5895,8 +5895,8 @@ Response Body:
 
 ##### Request
 - Method: `PUT`
-- Path: `/parsers/Parser_20260317_212110_df0606c0/enums`
-- URL: `http://localhost:5000/parsers/Parser_20260317_212110_df0606c0/enums`
+- Path: `/parsers/Parser_20260319_173226_8e1b0c04/enums`
+- URL: `http://localhost:5000/parsers/Parser_20260319_173226_8e1b0c04/enums`
 - Expected Status: `204`
 
 Request Body:
@@ -5909,7 +5909,7 @@ Request Body:
 
 ##### Response
 - Status Code: `204`
-- Duration: `7 ms`
+- Duration: `6 ms`
 - Content-Type: `text/html; charset=utf-8`
 
 Response Body:
@@ -5920,8 +5920,8 @@ _No body_
 
 ##### Request
 - Method: `DELETE`
-- Path: `/parsers/Parser_20260317_212110_df0606c0/enums`
-- URL: `http://localhost:5000/parsers/Parser_20260317_212110_df0606c0/enums`
+- Path: `/parsers/Parser_20260319_173226_8e1b0c04/enums`
+- URL: `http://localhost:5000/parsers/Parser_20260319_173226_8e1b0c04/enums`
 - Expected Status: `204`
 
 Request Body:
@@ -5955,7 +5955,7 @@ _No body_
 
 ##### Response
 - Status Code: `200`
-- Duration: `5 ms`
+- Duration: `4 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -5988,7 +5988,7 @@ Response Body:
 ```json
 {
   "impacted_parser_names": [
-    "Parser_20260317_212110_df0606c0"
+    "Parser_20260319_173226_8e1b0c04"
   ]
 }
 ```
@@ -5997,8 +5997,8 @@ Response Body:
 
 ##### Request
 - Method: `DELETE`
-- Path: `/parsers/Parser_20260317_212110_df0606c0`
-- URL: `http://localhost:5000/parsers/Parser_20260317_212110_df0606c0`
+- Path: `/parsers/Parser_20260319_173226_8e1b0c04`
+- URL: `http://localhost:5000/parsers/Parser_20260319_173226_8e1b0c04`
 - Expected Status: `204`
 
 Request Body:
@@ -6018,7 +6018,7 @@ _No body_
 
 - Status: **PASS**
 - Exit Code: `0`
-- Duration: `89 ms`
+- Duration: `90 ms`
 - HTTP Exchanges: `12`
 
 #### Exchange 1
@@ -6033,7 +6033,7 @@ Request Body:
 
 ```json
 {
-  "parser_name": "Parser_20260317_212110_a1fb013a"
+  "parser_name": "Parser_20260319_173226_c4c051a8"
 }
 ```
 
@@ -6063,7 +6063,7 @@ Request Body:
 ```json
 {
   "enum_endianness": "little",
-  "enum_name": "Enum_20260317_212110_ddc7a64f",
+  "enum_name": "Enum_20260319_173226_e13472e4",
   "enum_notes": "Demo notes",
   "enum_reference": "Demo reference",
   "enum_size": 8,
@@ -6073,7 +6073,7 @@ Request Body:
 
 ##### Response
 - Status Code: `201`
-- Duration: `5 ms`
+- Duration: `6 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -6097,7 +6097,7 @@ Request Body:
 ```json
 {
   "bitfield_endianness": "little",
-  "bitfield_name": "Bitfield_20260317_212110_cb07c2ea",
+  "bitfield_name": "Bitfield_20260319_173226_d2dc7cdf",
   "bitfield_note": "Demo note",
   "bitfield_reference": "Demo bitfield",
   "bitfield_size": 32,
@@ -6132,7 +6132,7 @@ Request Body:
 {
   "log_independently": true,
   "log_with_parent": false,
-  "object_name": "Object_20260317_212110_3fd72cff",
+  "object_name": "Object_20260319_173226_aaae708e",
   "object_note": "Demo note",
   "object_reference": "Demo object",
   "scope_id": 1
@@ -6141,7 +6141,7 @@ Request Body:
 
 ##### Response
 - Status Code: `201`
-- Duration: `6 ms`
+- Duration: `5 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -6165,7 +6165,7 @@ Request Body:
 ```json
 {
   "scope_id": 1,
-  "switch_name": "Switch_20260317_212110_cbe7ccae",
+  "switch_name": "Switch_20260319_173226_fbea98bf",
   "switch_option_ids": []
 }
 ```
@@ -6187,8 +6187,8 @@ Response Body:
 
 ##### Request
 - Method: `PUT`
-- Path: `/parsers/Parser_20260317_212110_a1fb013a`
-- URL: `http://localhost:5000/parsers/Parser_20260317_212110_a1fb013a`
+- Path: `/parsers/Parser_20260319_173226_c4c051a8`
+- URL: `http://localhost:5000/parsers/Parser_20260319_173226_c4c051a8`
 - Expected Status: `200`
 
 Request Body:
@@ -6212,7 +6212,7 @@ Request Body:
 
 ##### Response
 - Status Code: `200`
-- Duration: `18 ms`
+- Duration: `17 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -6227,8 +6227,8 @@ Response Body:
 
 ##### Request
 - Method: `GET`
-- Path: `/parsers/Parser_20260317_212110_a1fb013a`
-- URL: `http://localhost:5000/parsers/Parser_20260317_212110_a1fb013a`
+- Path: `/parsers/Parser_20260319_173226_c4c051a8`
+- URL: `http://localhost:5000/parsers/Parser_20260319_173226_c4c051a8`
 - Expected Status: `200`
 
 Request Body:
@@ -6237,7 +6237,7 @@ _No body_
 
 ##### Response
 - Status Code: `200`
-- Duration: `7 ms`
+- Duration: `8 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -6255,7 +6255,7 @@ Response Body:
     7
   ],
   "parser_id": 8,
-  "parser_name": "Parser_20260317_212110_a1fb013a",
+  "parser_name": "Parser_20260319_173226_c4c051a8",
   "switch_ids": [
     2
   ]
@@ -6284,7 +6284,7 @@ Response Body:
 ```json
 {
   "impacted_parser_names": [
-    "Parser_20260317_212110_a1fb013a"
+    "Parser_20260319_173226_c4c051a8"
   ]
 }
 ```
@@ -6303,7 +6303,7 @@ _No body_
 
 ##### Response
 - Status Code: `200`
-- Duration: `4 ms`
+- Duration: `5 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -6311,7 +6311,7 @@ Response Body:
 ```json
 {
   "impacted_parser_names": [
-    "Parser_20260317_212110_a1fb013a"
+    "Parser_20260319_173226_c4c051a8"
   ]
 }
 ```
@@ -6330,7 +6330,7 @@ _No body_
 
 ##### Response
 - Status Code: `200`
-- Duration: `7 ms`
+- Duration: `6 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -6338,7 +6338,7 @@ Response Body:
 ```json
 {
   "impacted_parser_names": [
-    "Parser_20260317_212110_a1fb013a"
+    "Parser_20260319_173226_c4c051a8"
   ]
 }
 ```
@@ -6365,7 +6365,7 @@ Response Body:
 ```json
 {
   "impacted_parser_names": [
-    "Parser_20260317_212110_a1fb013a"
+    "Parser_20260319_173226_c4c051a8"
   ]
 }
 ```
@@ -6374,8 +6374,8 @@ Response Body:
 
 ##### Request
 - Method: `DELETE`
-- Path: `/parsers/Parser_20260317_212110_a1fb013a`
-- URL: `http://localhost:5000/parsers/Parser_20260317_212110_a1fb013a`
+- Path: `/parsers/Parser_20260319_173226_c4c051a8`
+- URL: `http://localhost:5000/parsers/Parser_20260319_173226_c4c051a8`
 - Expected Status: `204`
 
 Request Body:
@@ -6395,7 +6395,7 @@ _No body_
 
 - Status: **PASS**
 - Exit Code: `0`
-- Duration: `57 ms`
+- Duration: `58 ms`
 - HTTP Exchanges: `10`
 
 #### Exchange 1
@@ -6410,13 +6410,13 @@ Request Body:
 
 ```json
 {
-  "parser_name": "Parser_20260317_212110_e95267eb"
+  "parser_name": "Parser_20260319_173226_7cb067ca"
 }
 ```
 
 ##### Response
 - Status Code: `201`
-- Duration: `6 ms`
+- Duration: `5 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -6431,8 +6431,8 @@ Response Body:
 
 ##### Request
 - Method: `GET`
-- Path: `/parsers/Parser_20260317_212110_e95267eb/objects`
-- URL: `http://localhost:5000/parsers/Parser_20260317_212110_e95267eb/objects`
+- Path: `/parsers/Parser_20260319_173226_7cb067ca/objects`
+- URL: `http://localhost:5000/parsers/Parser_20260319_173226_7cb067ca/objects`
 - Expected Status: `200`
 
 Request Body:
@@ -6457,8 +6457,8 @@ Response Body:
 
 ##### Request
 - Method: `POST`
-- Path: `/parsers/Parser_20260317_212110_e95267eb/objects`
-- URL: `http://localhost:5000/parsers/Parser_20260317_212110_e95267eb/objects`
+- Path: `/parsers/Parser_20260319_173226_7cb067ca/objects`
+- URL: `http://localhost:5000/parsers/Parser_20260319_173226_7cb067ca/objects`
 - Expected Status: `201`
 
 Request Body:
@@ -6467,7 +6467,7 @@ Request Body:
 {
   "log_independently": true,
   "log_with_parent": false,
-  "object_name": "Object_20260317_212110_5385b4d6",
+  "object_name": "Object_20260319_173226_dcbdda37",
   "object_note": "Demo note",
   "object_reference": "Demo object",
   "scope_id": 1
@@ -6476,7 +6476,7 @@ Request Body:
 
 ##### Response
 - Status Code: `201`
-- Duration: `6 ms`
+- Duration: `7 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -6491,8 +6491,8 @@ Response Body:
 
 ##### Request
 - Method: `GET`
-- Path: `/parsers/Parser_20260317_212110_e95267eb/objects`
-- URL: `http://localhost:5000/parsers/Parser_20260317_212110_e95267eb/objects`
+- Path: `/parsers/Parser_20260319_173226_7cb067ca/objects`
+- URL: `http://localhost:5000/parsers/Parser_20260319_173226_7cb067ca/objects`
 - Expected Status: `200`
 
 Request Body:
@@ -6515,7 +6515,7 @@ Response Body:
       "log_with_parent": false,
       "object_field_ids": [],
       "object_id": 8,
-      "object_name": "Object_20260317_212110_5385b4d6",
+      "object_name": "Object_20260319_173226_dcbdda37",
       "object_note": "Demo note",
       "object_reference": "Demo object",
       "scope_id": 1
@@ -6538,7 +6538,7 @@ Request Body:
 {
   "log_independently": true,
   "log_with_parent": false,
-  "object_name": "Object_20260317_212110_1f65690f",
+  "object_name": "Object_20260319_173226_44186e2e",
   "object_note": "Demo note",
   "object_reference": "Demo object",
   "scope_id": 1
@@ -6562,8 +6562,8 @@ Response Body:
 
 ##### Request
 - Method: `PUT`
-- Path: `/parsers/Parser_20260317_212110_e95267eb/objects`
-- URL: `http://localhost:5000/parsers/Parser_20260317_212110_e95267eb/objects`
+- Path: `/parsers/Parser_20260319_173226_7cb067ca/objects`
+- URL: `http://localhost:5000/parsers/Parser_20260319_173226_7cb067ca/objects`
 - Expected Status: `204`
 
 Request Body:
@@ -6587,8 +6587,8 @@ _No body_
 
 ##### Request
 - Method: `DELETE`
-- Path: `/parsers/Parser_20260317_212110_e95267eb/objects`
-- URL: `http://localhost:5000/parsers/Parser_20260317_212110_e95267eb/objects`
+- Path: `/parsers/Parser_20260319_173226_7cb067ca/objects`
+- URL: `http://localhost:5000/parsers/Parser_20260319_173226_7cb067ca/objects`
 - Expected Status: `204`
 
 Request Body:
@@ -6622,7 +6622,7 @@ _No body_
 
 ##### Response
 - Status Code: `200`
-- Duration: `5 ms`
+- Duration: `6 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -6647,7 +6647,7 @@ _No body_
 
 ##### Response
 - Status Code: `200`
-- Duration: `7 ms`
+- Duration: `6 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -6655,7 +6655,7 @@ Response Body:
 ```json
 {
   "impacted_parser_names": [
-    "Parser_20260317_212110_e95267eb"
+    "Parser_20260319_173226_7cb067ca"
   ]
 }
 ```
@@ -6664,8 +6664,8 @@ Response Body:
 
 ##### Request
 - Method: `DELETE`
-- Path: `/parsers/Parser_20260317_212110_e95267eb`
-- URL: `http://localhost:5000/parsers/Parser_20260317_212110_e95267eb`
+- Path: `/parsers/Parser_20260319_173226_7cb067ca`
+- URL: `http://localhost:5000/parsers/Parser_20260319_173226_7cb067ca`
 - Expected Status: `204`
 
 Request Body:
@@ -6685,7 +6685,7 @@ _No body_
 
 - Status: **PASS**
 - Exit Code: `0`
-- Duration: `31 ms`
+- Duration: `29 ms`
 - HTTP Exchanges: `6`
 
 #### Exchange 1
@@ -6702,7 +6702,7 @@ _No body_
 
 ##### Response
 - Status Code: `200`
-- Duration: `4 ms`
+- Duration: `3 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -6726,7 +6726,7 @@ Request Body:
 
 ```json
 {
-  "parser_name": "Parser_20260317_212110_26228b78"
+  "parser_name": "Parser_20260319_173226_911d085b"
 }
 ```
 
@@ -6747,8 +6747,8 @@ Response Body:
 
 ##### Request
 - Method: `GET`
-- Path: `/parsers/Parser_20260317_212110_26228b78`
-- URL: `http://localhost:5000/parsers/Parser_20260317_212110_26228b78`
+- Path: `/parsers/Parser_20260319_173226_911d085b`
+- URL: `http://localhost:5000/parsers/Parser_20260319_173226_911d085b`
 - Expected Status: `200`
 
 Request Body:
@@ -6769,7 +6769,7 @@ Response Body:
   "enum_ids": [],
   "object_ids": [],
   "parser_id": 10,
-  "parser_name": "Parser_20260317_212110_26228b78",
+  "parser_name": "Parser_20260319_173226_911d085b",
   "switch_ids": []
 }
 ```
@@ -6788,7 +6788,7 @@ _No body_
 
 ##### Response
 - Status Code: `200`
-- Duration: `5 ms`
+- Duration: `4 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -6803,7 +6803,7 @@ Response Body:
       "enum_ids": [],
       "object_ids": [],
       "parser_id": 10,
-      "parser_name": "Parser_20260317_212110_26228b78",
+      "parser_name": "Parser_20260319_173226_911d085b",
       "switch_ids": []
     }
   ]
@@ -6814,8 +6814,8 @@ Response Body:
 
 ##### Request
 - Method: `DELETE`
-- Path: `/parsers/Parser_20260317_212110_26228b78`
-- URL: `http://localhost:5000/parsers/Parser_20260317_212110_26228b78`
+- Path: `/parsers/Parser_20260319_173226_911d085b`
+- URL: `http://localhost:5000/parsers/Parser_20260319_173226_911d085b`
 - Expected Status: `204`
 
 Request Body:
@@ -6876,7 +6876,7 @@ Request Body:
 
 ```json
 {
-  "parser_name": "Parser_20260317_212110_8dd6c431"
+  "parser_name": "Parser_20260319_173226_09d5ac61"
 }
 ```
 
@@ -6897,8 +6897,8 @@ Response Body:
 
 ##### Request
 - Method: `GET`
-- Path: `/parsers/Parser_20260317_212110_8dd6c431/switches`
-- URL: `http://localhost:5000/parsers/Parser_20260317_212110_8dd6c431/switches`
+- Path: `/parsers/Parser_20260319_173226_09d5ac61/switches`
+- URL: `http://localhost:5000/parsers/Parser_20260319_173226_09d5ac61/switches`
 - Expected Status: `200`
 
 Request Body:
@@ -6907,7 +6907,7 @@ _No body_
 
 ##### Response
 - Status Code: `200`
-- Duration: `3 ms`
+- Duration: `4 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -6923,8 +6923,8 @@ Response Body:
 
 ##### Request
 - Method: `POST`
-- Path: `/parsers/Parser_20260317_212110_8dd6c431/switches`
-- URL: `http://localhost:5000/parsers/Parser_20260317_212110_8dd6c431/switches`
+- Path: `/parsers/Parser_20260319_173226_09d5ac61/switches`
+- URL: `http://localhost:5000/parsers/Parser_20260319_173226_09d5ac61/switches`
 - Expected Status: `201`
 
 Request Body:
@@ -6932,7 +6932,7 @@ Request Body:
 ```json
 {
   "scope_id": 1,
-  "switch_name": "Switch_20260317_212110_c86dc610",
+  "switch_name": "Switch_20260319_173226_3a5383b7",
   "switch_option_ids": []
 }
 ```
@@ -6954,8 +6954,8 @@ Response Body:
 
 ##### Request
 - Method: `GET`
-- Path: `/parsers/Parser_20260317_212110_8dd6c431/switches`
-- URL: `http://localhost:5000/parsers/Parser_20260317_212110_8dd6c431/switches`
+- Path: `/parsers/Parser_20260319_173226_09d5ac61/switches`
+- URL: `http://localhost:5000/parsers/Parser_20260319_173226_09d5ac61/switches`
 - Expected Status: `200`
 
 Request Body:
@@ -6964,7 +6964,7 @@ _No body_
 
 ##### Response
 - Status Code: `200`
-- Duration: `3 ms`
+- Duration: `4 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -6976,7 +6976,7 @@ Response Body:
     {
       "scope_id": 1,
       "switch_id": 3,
-      "switch_name": "Switch_20260317_212110_c86dc610",
+      "switch_name": "Switch_20260319_173226_3a5383b7",
       "switch_option_ids": []
     }
   ]
@@ -6996,7 +6996,7 @@ Request Body:
 ```json
 {
   "scope_id": 1,
-  "switch_name": "Switch_20260317_212110_ad21e46d",
+  "switch_name": "Switch_20260319_173226_57d9a762",
   "switch_option_ids": []
 }
 ```
@@ -7018,8 +7018,8 @@ Response Body:
 
 ##### Request
 - Method: `PUT`
-- Path: `/parsers/Parser_20260317_212110_8dd6c431/switches`
-- URL: `http://localhost:5000/parsers/Parser_20260317_212110_8dd6c431/switches`
+- Path: `/parsers/Parser_20260319_173226_09d5ac61/switches`
+- URL: `http://localhost:5000/parsers/Parser_20260319_173226_09d5ac61/switches`
 - Expected Status: `204`
 
 Request Body:
@@ -7043,8 +7043,8 @@ _No body_
 
 ##### Request
 - Method: `DELETE`
-- Path: `/parsers/Parser_20260317_212110_8dd6c431/switches`
-- URL: `http://localhost:5000/parsers/Parser_20260317_212110_8dd6c431/switches`
+- Path: `/parsers/Parser_20260319_173226_09d5ac61/switches`
+- URL: `http://localhost:5000/parsers/Parser_20260319_173226_09d5ac61/switches`
 - Expected Status: `204`
 
 Request Body:
@@ -7057,7 +7057,7 @@ Request Body:
 
 ##### Response
 - Status Code: `204`
-- Duration: `4 ms`
+- Duration: `5 ms`
 - Content-Type: `text/html; charset=utf-8`
 
 Response Body:
@@ -7078,7 +7078,7 @@ _No body_
 
 ##### Response
 - Status Code: `200`
-- Duration: `7 ms`
+- Duration: `6 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -7103,7 +7103,7 @@ _No body_
 
 ##### Response
 - Status Code: `200`
-- Duration: `7 ms`
+- Duration: `6 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -7111,7 +7111,7 @@ Response Body:
 ```json
 {
   "impacted_parser_names": [
-    "Parser_20260317_212110_8dd6c431"
+    "Parser_20260319_173226_09d5ac61"
   ]
 }
 ```
@@ -7120,8 +7120,8 @@ Response Body:
 
 ##### Request
 - Method: `DELETE`
-- Path: `/parsers/Parser_20260317_212110_8dd6c431`
-- URL: `http://localhost:5000/parsers/Parser_20260317_212110_8dd6c431`
+- Path: `/parsers/Parser_20260319_173226_09d5ac61`
+- URL: `http://localhost:5000/parsers/Parser_20260319_173226_09d5ac61`
 - Expected Status: `204`
 
 Request Body:
@@ -7141,7 +7141,7 @@ _No body_
 
 - Status: **PASS**
 - Exit Code: `0`
-- Duration: `21 ms`
+- Duration: `22 ms`
 - HTTP Exchanges: `5`
 
 #### Exchange 1
@@ -7189,7 +7189,7 @@ Request Body:
 
 ##### Response
 - Status Code: `201`
-- Duration: `4 ms`
+- Duration: `5 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -7378,7 +7378,7 @@ _No body_
 
 ##### Response
 - Status Code: `200`
-- Duration: `2 ms`
+- Duration: `3 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -7407,7 +7407,7 @@ Request Body:
 
 ```json
 {
-  "name": "Scope_20260317_212110_0851e752"
+  "name": "Scope_20260319_173226_a1b3b970"
 }
 ```
 
@@ -7445,7 +7445,7 @@ Response Body:
 
 ```json
 {
-  "name": "Scope_20260317_212110_0851e752",
+  "name": "Scope_20260319_173226_a1b3b970",
   "scope_id": 9
 }
 ```
@@ -7504,7 +7504,7 @@ Response Body:
 
 - Status: **PASS**
 - Exit Code: `0`
-- Duration: `51 ms`
+- Duration: `53 ms`
 - HTTP Exchanges: `5`
 
 #### Exchange 1
@@ -7545,7 +7545,7 @@ Request Body:
 
 ```json
 {
-  "switch_action_name": "SwitchAction_20260317_212110_cd9b52d1",
+  "switch_action_name": "SwitchAction_20260319_173226_50fed8f4",
   "switch_action_reference_type": "uint",
   "switch_action_scope": "general",
   "switch_action_type": "uint"
@@ -7579,7 +7579,7 @@ _No body_
 
 ##### Response
 - Status Code: `200`
-- Duration: `3 ms`
+- Duration: `4 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -7587,7 +7587,7 @@ Response Body:
 ```json
 {
   "switch_action_id": 1,
-  "switch_action_name": "SwitchAction_20260317_212110_cd9b52d1",
+  "switch_action_name": "SwitchAction_20260319_173226_50fed8f4",
   "switch_action_reference_type": "uint",
   "switch_action_scope": "general",
   "switch_action_type": "uint"
@@ -7636,7 +7636,7 @@ _No body_
 
 ##### Response
 - Status Code: `200`
-- Duration: `31 ms`
+- Duration: `32 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -7651,7 +7651,7 @@ Response Body:
 
 - Status: **PASS**
 - Exit Code: `0`
-- Duration: `35 ms`
+- Duration: `34 ms`
 - HTTP Exchanges: `7`
 
 #### Exchange 1
@@ -7666,7 +7666,7 @@ Request Body:
 
 ```json
 {
-  "switch_action_name": "SwitchAction_20260317_212110_4b049677",
+  "switch_action_name": "SwitchAction_20260319_173226_37908871",
   "switch_action_reference_type": "uint",
   "switch_action_scope": "general",
   "switch_action_type": "uint"
@@ -7833,7 +7833,7 @@ _No body_
 
 ##### Response
 - Status Code: `200`
-- Duration: `6 ms`
+- Duration: `5 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -7848,7 +7848,7 @@ Response Body:
 
 - Status: **PASS**
 - Exit Code: `0`
-- Duration: `50 ms`
+- Duration: `51 ms`
 - HTTP Exchanges: `9`
 
 #### Exchange 1
@@ -7889,7 +7889,7 @@ Request Body:
 
 ```json
 {
-  "switch_action_name": "SwitchAction_20260317_212110_f53a8e56",
+  "switch_action_name": "SwitchAction_20260319_173226_e75648c4",
   "switch_action_reference_type": "uint",
   "switch_action_scope": "general",
   "switch_action_type": "uint"
@@ -7898,7 +7898,7 @@ Request Body:
 
 ##### Response
 - Status Code: `201`
-- Duration: `4 ms`
+- Duration: `5 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -7928,7 +7928,7 @@ Request Body:
 
 ##### Response
 - Status Code: `201`
-- Duration: `5 ms`
+- Duration: `6 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -7952,7 +7952,7 @@ Request Body:
 ```json
 {
   "scope_id": 1,
-  "switch_name": "Switch_20260317_212110_dba7711b",
+  "switch_name": "Switch_20260319_173226_e0cb4587",
   "switch_option_ids": [
     2
   ]
@@ -7986,7 +7986,7 @@ _No body_
 
 ##### Response
 - Status Code: `200`
-- Duration: `3 ms`
+- Duration: `4 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -7995,7 +7995,7 @@ Response Body:
 {
   "scope_id": 1,
   "switch_id": 5,
-  "switch_name": "Switch_20260317_212110_dba7711b",
+  "switch_name": "Switch_20260319_173226_e0cb4587",
   "switch_option_ids": [
     2
   ]
@@ -8023,7 +8023,7 @@ Request Body:
 
 ##### Response
 - Status Code: `204`
-- Duration: `7 ms`
+- Duration: `6 ms`
 - Content-Type: `text/html; charset=utf-8`
 
 Response Body:
@@ -8069,7 +8069,7 @@ _No body_
 
 ##### Response
 - Status Code: `200`
-- Duration: `4 ms`
+- Duration: `5 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -8109,7 +8109,7 @@ Response Body:
 
 - Status: **PASS**
 - Exit Code: `0`
-- Duration: `71 ms`
+- Duration: `70 ms`
 - HTTP Exchanges: `13`
 
 #### Exchange 1
@@ -8126,7 +8126,7 @@ Request Body:
 {
   "log_independently": true,
   "log_with_parent": false,
-  "object_name": "Object_20260317_212110_b1f4f9c2",
+  "object_name": "Object_20260319_173226_bcafc046",
   "object_note": "Demo note",
   "object_reference": "Demo object",
   "scope_id": 1
@@ -8135,7 +8135,7 @@ Request Body:
 
 ##### Response
 - Status Code: `201`
-- Duration: `5 ms`
+- Duration: `6 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -8158,7 +8158,7 @@ Request Body:
 
 ```json
 {
-  "object_field_name": "Field_20260317_212110_dd73986a",
+  "object_field_name": "Field_20260319_173226_521caa6c",
   "object_field_offset": 0,
   "object_field_size": 8,
   "object_field_type": "uint"
@@ -8338,7 +8338,7 @@ Request Body:
 
 ##### Response
 - Status Code: `201`
-- Duration: `5 ms`
+- Duration: `6 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -8443,7 +8443,7 @@ _No body_
 
 ##### Response
 - Status Code: `200`
-- Duration: `8 ms`
+- Duration: `6 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -8485,7 +8485,7 @@ Response Body:
 
 - Status: **PASS**
 - Exit Code: `0`
-- Duration: `21 ms`
+- Duration: `23 ms`
 - HTTP Exchanges: `5`
 
 #### Exchange 1
@@ -8502,7 +8502,7 @@ _No body_
 
 ##### Response
 - Status Code: `200`
-- Duration: `2 ms`
+- Duration: `4 ms`
 - Content-Type: `application/json`
 
 Response Body:
@@ -8528,7 +8528,7 @@ Request Body:
 {
   "function_name": "fn",
   "return_type": "uint",
-  "type_name": "UserType_20260317_212110_6378cb87"
+  "type_name": "UserType_20260319_173226_9500d041"
 }
 ```
 
@@ -8568,7 +8568,7 @@ Response Body:
 {
   "function_name": "fn",
   "return_type": "uint",
-  "type_name": "UserType_20260317_212110_6378cb87",
+  "type_name": "UserType_20260319_173226_9500d041",
   "user_type_id": 3
 }
 ```
@@ -8593,7 +8593,7 @@ Request Body:
 
 ##### Response
 - Status Code: `204`
-- Duration: `5 ms`
+- Duration: `4 ms`
 - Content-Type: `text/html; charset=utf-8`
 
 Response Body:
@@ -8614,7 +8614,7 @@ _No body_
 
 ##### Response
 - Status Code: `200`
-- Duration: `4 ms`
+- Duration: `5 ms`
 - Content-Type: `application/json`
 
 Response Body:

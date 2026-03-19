@@ -1,6 +1,6 @@
 from flask import Blueprint, jsonify, request
 
-from models import db, Enum, EnumValue, Parser
+from models import db, Enum, EnumValue, Parser, enum_value_associations
 from scope_utils import resolve_scope_id
 from serializers import enum_docx_dict, enum_value_docx_dict, impacted_parsers_for_parser_id
 from validators import validate_enum_data, validate_enum_value_data
@@ -24,13 +24,15 @@ def _normalize_enum_payload(data):
 def _normalize_enum_value_payload(data):
     if not isinstance(data, dict):
         return {}
-    return {
+    normalized = {
         "field_name": data.get("enum_value_name"),
         "field_value": data.get("enum_value"),
         "log_value": data.get("enum_log_value"),
         "field_note": data.get("enum_value_note"),
-        "enum_id": data.get("enum_id"),
     }
+    if "enum_id" in data:
+        normalized["enum_id"] = data.get("enum_id")
+    return normalized
 
 
 def _get_parser(parser_name):
@@ -114,18 +116,7 @@ def _build_enum_update(enum, payload):
     return enum, None
 
 
-def _build_enum_value_payload(payload, enum_id=None, require_enum_id=False):
-    if enum_id is not None:
-        payload["enum_id"] = enum_id
-
-    if require_enum_id and payload.get("enum_id") is None:
-        return None, (jsonify({"error": "enum_id is required"}), 400)
-
-    if payload.get("enum_id") is not None:
-        enum = Enum.query.get(payload.get("enum_id"))
-        if not enum:
-            return None, (jsonify({"error": "Enum not found"}), 404)
-
+def _build_enum_value_payload(payload):
     error_response, error_code = validate_enum_value_data(payload)
     if error_response:
         return None, (jsonify(error_response), error_code)
@@ -134,25 +125,57 @@ def _build_enum_value_payload(payload, enum_id=None, require_enum_id=False):
 
 
 def _apply_enum_values(enum, enum_value_ids):
+    if enum_value_ids is None:
+        return None
     if not isinstance(enum_value_ids, list):
         return jsonify({"error": "enum_value_ids must be a list"}), 400
-
-    if not enum_value_ids:
-        EnumValue.query.filter(EnumValue.enum_id == enum.id).update(
-            {"enum_id": None}, synchronize_session=False
-        )
-        return None
 
     values = EnumValue.query.filter(EnumValue.id.in_(enum_value_ids)).all() if enum_value_ids else []
     if len(values) != len(enum_value_ids):
         return jsonify({"error": "One or more enum values not found"}), 404
 
-    EnumValue.query.filter(EnumValue.enum_id == enum.id, ~EnumValue.id.in_(enum_value_ids)).update(
-        {"enum_id": None}, synchronize_session=False
+    db.session.execute(
+        enum_value_associations.delete().where(
+            enum_value_associations.c.enum_id == enum.id
+        )
     )
-    for value in values:
-        value.enum_id = enum.id
+
+    if enum_value_ids:
+        db.session.execute(
+            enum_value_associations.delete().where(
+                enum_value_associations.c.enum_value_id.in_(enum_value_ids)
+            )
+        )
+        db.session.execute(
+            enum_value_associations.insert(),
+            [
+                {"enum_id": enum.id, "enum_value_id": value.id}
+                for value in values
+            ],
+        )
+
     return None
+
+
+def _associate_value_with_enum(enum_id, value_id):
+    db.session.execute(
+        enum_value_associations.delete().where(
+            enum_value_associations.c.enum_value_id == value_id
+        )
+    )
+    db.session.execute(
+        enum_value_associations.insert(),
+        [{"enum_id": enum_id, "enum_value_id": value_id}],
+    )
+
+
+def _enum_ids_for_value(value_id):
+    rows = (
+        db.session.query(enum_value_associations.c.enum_id)
+        .filter(enum_value_associations.c.enum_value_id == value_id)
+        .all()
+    )
+    return [row[0] for row in rows]
 
 
 @enums_bp.route('/enums', methods=['GET'])
@@ -306,7 +329,7 @@ def get_enum_values(enum_id):
     if error:
         return error
 
-    values = EnumValue.query.filter_by(enum_id=enum.id).all()
+    values = enum.values
     return jsonify({
         "num_enum_values": len(values),
         "enum_values": [enum_value_docx_dict(val) for val in values],
@@ -321,18 +344,19 @@ def add_enum_value(enum_id):
 
     data = request.get_json() or {}
     payload = _normalize_enum_value_payload(data)
-    payload, error = _build_enum_value_payload(payload, enum_id=enum.id, require_enum_id=True)
+    payload, error = _build_enum_value_payload(payload)
     if error:
         return error
 
     new_value = EnumValue(
-        enum_id=enum.id,
         field_name=payload["field_name"],
         field_value=payload.get("field_value"),
         log_value=payload.get("log_value"),
         field_note=payload.get("field_note"),
     )
     db.session.add(new_value)
+    db.session.flush()
+    _associate_value_with_enum(enum.id, new_value.id)
     db.session.commit()
     return jsonify({"enum_value_id": new_value.id}), 201
 
@@ -352,7 +376,7 @@ def associate_enum_value(enum_id):
     if error:
         return error
 
-    val.enum_id = enum.id
+    _associate_value_with_enum(enum.id, val.id)
     db.session.commit()
     return '', 204
 
@@ -372,10 +396,20 @@ def disassociate_enum_value(enum_id):
     if error:
         return error
 
-    if val.enum_id != enum.id:
+    association = (
+        db.session.query(enum_value_associations.c.enum_value_id)
+        .filter(enum_value_associations.c.enum_id == enum_id)
+        .filter(enum_value_associations.c.enum_value_id == value_id)
+        .first()
+    )
+    if not association:
         return jsonify({"error": "Enum value not associated with this enum"}), 404
 
-    val.enum_id = None
+    db.session.execute(
+        enum_value_associations.delete()
+        .where(enum_value_associations.c.enum_id == enum_id)
+        .where(enum_value_associations.c.enum_value_id == value_id)
+    )
     db.session.commit()
     return '', 204
 
@@ -398,7 +432,6 @@ def create_enum_value():
         return error
 
     new_value = EnumValue(
-        enum_id=payload.get("enum_id"),
         field_name=payload["field_name"],
         field_value=payload.get("field_value"),
         log_value=payload.get("log_value"),
@@ -431,6 +464,8 @@ def update_enum_value(value_id):
         "log_value": payload.get("log_value", val.log_value),
         "field_note": payload.get("field_note", val.field_note),
     }
+    if "enum_id" in payload:
+        merged["enum_id"] = payload["enum_id"]
 
     error_response, error_code = validate_enum_value_data(merged)
     if error_response:
@@ -449,7 +484,7 @@ def delete_enum_value(value_id):
     val, error = _get_enum_value(value_id)
     if error:
         return error
-    impacted = [val.enum_id] if val.enum_id is not None else []
+    impacted = _enum_ids_for_value(val.id)
     db.session.delete(val)
     db.session.commit()
     return jsonify({"impacted_enum_ids": impacted}), 200

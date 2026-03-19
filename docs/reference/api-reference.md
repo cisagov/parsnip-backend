@@ -351,10 +351,11 @@ Same fields as `EnumCreateBody`, all optional.
 | `enum_value` | string | yes |
 | `enum_log_value` | string | yes |
 | `enum_value_note` | string | no |
-| `enum_id` | int | no (`POST /enum_values` only) |
 
 ### EnumValueUpdateBody
 Same fields as `EnumValueCreateBody`, all optional.
+
+Enum-value ownership is controlled from the parent enum via `enum_value_ids` or `/enums/<enum_id>/enum_values`. `enum_id` is not accepted on enum-value create/update payloads.
 
 ### BitfieldCreateUpdateBody
 | Field | Type | Required |
@@ -536,6 +537,8 @@ Same fields as `ObjectFieldCreateBody`, all optional.
 Same fields as `DependencyCreateBody`, all optional.
 
 ### Association Body Schemas
+
+These are for dedicated association endpoints only. For example, `{ "enum_id": int }` is used by parser/enum association routes, not by enum-value create/update payloads.
 
 - `{ "enum_id": int }`
 - `{ "object_id": int }`

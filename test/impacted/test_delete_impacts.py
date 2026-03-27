@@ -7,26 +7,27 @@ def _create_configuration_and_parser():
     parser_name = generate_unique_name("ImpactParser")
     create_parser = requests.post(f"{BASE_URL}/parsers", json={"parser_name": parser_name})
     assert create_parser.status_code == 201
+    parser_id = create_parser.json()["parser_id"]
 
     config_data = TestData.get_configuration_data()
     create_config = requests.post(
-        f"{BASE_URL}/parsers/{parser_name}/configuration",
+        f"{BASE_URL}/parsers/{parser_id}/configuration",
         json=config_data,
     )
     assert create_config.status_code == 201
     config_id = create_config.json()["configuration_id"]
-    return config_id, parser_name
+    return config_id, parser_name, parser_id
 
 
 def _create_parser():
     parser_name = generate_unique_name("ImpactParser")
     create_parser = requests.post(f"{BASE_URL}/parsers", json={"parser_name": parser_name})
     assert create_parser.status_code == 201
-    return parser_name
+    return parser_name, create_parser.json()["parser_id"]
 
 
 def test_delete_impacted_parsers_for_configuration_resources():
-    config_id, parser_name = _create_configuration_and_parser()
+    config_id, parser_name, parser_id = _create_configuration_and_parser()
 
     # Port tuple
     create_pt = requests.post(
@@ -107,11 +108,14 @@ def test_delete_impacted_parsers_for_configuration_resources():
     delete_cp = requests.delete(f"{BASE_URL}/copyright_entries/{copyright_id}")
     assert delete_cp.status_code == 200
     assert delete_cp.json()["impacted_parser_names"] == [parser_name]
+    assert delete_cp.json()["impacted_configurations"] == [config_id]
 
     # cleanup
-    delete_config = requests.delete(f"{BASE_URL}/parsers/{parser_name}/configuration")
+    delete_config = requests.delete(f"{BASE_URL}/parsers/{parser_id}/configuration")
     assert delete_config.status_code == 204
-    delete_parser = requests.delete(f"{BASE_URL}/parsers/{parser_name}")
+    delete_configuration = requests.delete(f"{BASE_URL}/configurations/{config_id}")
+    assert delete_configuration.status_code == 200
+    delete_parser = requests.delete(f"{BASE_URL}/parsers/{parser_id}")
     assert delete_parser.status_code == 204
 
 
@@ -119,9 +123,10 @@ def test_delete_impacted_parsers_for_enums():
     parser_name = generate_unique_name("ImpactParser")
     create_parser = requests.post(f"{BASE_URL}/parsers", json={"parser_name": parser_name})
     assert create_parser.status_code == 201
+    parser_id = create_parser.json()["parser_id"]
 
     enum_data = TestData.get_enum_data()
-    create_enum = requests.post(f"{BASE_URL}/parsers/{parser_name}/enums", json=enum_data)
+    create_enum = requests.post(f"{BASE_URL}/parsers/{parser_id}/enums", json=enum_data)
     assert create_enum.status_code == 201
     enum_id = create_enum.json()["enum_id"]
 
@@ -129,7 +134,7 @@ def test_delete_impacted_parsers_for_enums():
     assert delete_enum.status_code == 200
     assert delete_enum.json()["impacted_parser_names"] == [parser_name]
 
-    delete_parser = requests.delete(f"{BASE_URL}/parsers/{parser_name}")
+    delete_parser = requests.delete(f"{BASE_URL}/parsers/{parser_id}")
     assert delete_parser.status_code == 204
 
 
@@ -152,10 +157,10 @@ def test_delete_impacted_enums_for_enumvalues():
 
 
 def test_delete_impacted_parsers_for_bitfields():
-    parser_name = _create_parser()
+    parser_name, parser_id = _create_parser()
 
     create_bitfield = requests.post(
-        f"{BASE_URL}/parsers/{parser_name}/bitfields",
+        f"{BASE_URL}/parsers/{parser_id}/bitfields",
         json=TestData.get_bitfield_data(),
     )
     assert create_bitfield.status_code == 201
@@ -165,7 +170,7 @@ def test_delete_impacted_parsers_for_bitfields():
     assert delete_bitfield.status_code == 200
     assert delete_bitfield.json()["impacted_parser_names"] == [parser_name]
 
-    requests.delete(f"{BASE_URL}/parsers/{parser_name}")
+    requests.delete(f"{BASE_URL}/parsers/{parser_id}")
 
 
 def test_delete_impacted_bitfields_for_bitfield_fields():
@@ -177,7 +182,10 @@ def test_delete_impacted_bitfields_for_bitfield_fields():
         f"{BASE_URL}/bitfields/{bitfield_id}/bitfield_fields",
         json={
             "bitfield_field_name": generate_unique_name("ImpactField"),
-            "bitfield_field_type": "uint",
+            "bitfield_field_description": "Impact description",
+            "bitfield_field_note": "Impact note",
+            "bitfield_field_type": "enum",
+            "bitfield_field_reference_type": "ImpactEnum",
             "bitfield_field_starting_bit": 0,
             "bitfield_field_ending_bit": 0,
         },
@@ -193,11 +201,11 @@ def test_delete_impacted_bitfields_for_bitfield_fields():
 
 
 def test_delete_impacted_parsers_for_objects():
-    parser_name = _create_parser()
+    parser_name, parser_id = _create_parser()
 
     object_data = TestData.get_object_data()
     create_object = requests.post(
-        f"{BASE_URL}/parsers/{parser_name}/objects",
+        f"{BASE_URL}/parsers/{parser_id}/objects",
         json=object_data,
     )
     assert create_object.status_code == 201
@@ -207,7 +215,7 @@ def test_delete_impacted_parsers_for_objects():
     assert delete_object.status_code == 200
     assert delete_object.json()["impacted_parser_names"] == [parser_name]
 
-    requests.delete(f"{BASE_URL}/parsers/{parser_name}")
+    requests.delete(f"{BASE_URL}/parsers/{parser_id}")
 
 
 def test_delete_impacted_objects_for_object_fields():
@@ -239,10 +247,11 @@ def test_delete_impacted_parsers_for_switches():
     parser_name = generate_unique_name("ImpactSwitchParser")
     create_parser = requests.post(f"{BASE_URL}/parsers", json={"parser_name": parser_name})
     assert create_parser.status_code == 201
+    parser_id = create_parser.json()["parser_id"]
 
     switch_data = TestData.get_switch_data()
     create_switch = requests.post(
-        f"{BASE_URL}/parsers/{parser_name}/switches",
+        f"{BASE_URL}/parsers/{parser_id}/switches",
         json=switch_data,
     )
     assert create_switch.status_code == 201
@@ -252,7 +261,7 @@ def test_delete_impacted_parsers_for_switches():
     assert delete_switch.status_code == 200
     assert delete_switch.json()["impacted_parser_names"] == [parser_name]
 
-    requests.delete(f"{BASE_URL}/parsers/{parser_name}")
+    requests.delete(f"{BASE_URL}/parsers/{parser_id}")
 
 
 def test_delete_impacted_switches_for_switch_options():
@@ -389,7 +398,11 @@ def test_delete_impacted_object_fields_for_conditional_fields():
 
     create_conditional = requests.post(
         f"{BASE_URL}/object_fields/{field_id}/conditional_fields",
-        json={"conditional_and": True, "conditional_or": False},
+        json={
+            "conditional_and": True,
+            "conditional_or": False,
+            "conditional_tuple_ids": [],
+        },
     )
     assert create_conditional.status_code == 201
     conditional_id = create_conditional.json()["conditional_field_id"]
@@ -422,7 +435,11 @@ def test_delete_impacted_conditionals_for_conditional_tuples():
 
     create_conditional = requests.post(
         f"{BASE_URL}/object_fields/{field_id}/conditional_fields",
-        json={"conditional_and": True, "conditional_or": False},
+        json={
+            "conditional_and": True,
+            "conditional_or": False,
+            "conditional_tuple_ids": [],
+        },
     )
     assert create_conditional.status_code == 201
     conditional_id = create_conditional.json()["conditional_field_id"]

@@ -20,7 +20,6 @@ def upgrade():
     op.create_table(
         'configurations',
         sa.Column('configuration_id', sa.Integer(), primary_key=True, nullable=False),
-        sa.Column('parser_name', sa.String(), unique=True, nullable=False),
         sa.Column('entry_point', sa.String(), nullable=False),
         sa.Column('uses_tcp', sa.Boolean(), nullable=False),
         sa.Column('uses_layer_2', sa.Boolean(), nullable=False),
@@ -226,8 +225,6 @@ def upgrade():
     op.create_table(
         'dependencies',
         sa.Column('id', sa.Integer(), primary_key=True, nullable=False),
-        sa.Column('switch_id', sa.Integer(), sa.ForeignKey('switches.id', ondelete='SET NULL'), nullable=True),
-        sa.Column('object_id', sa.Integer(), sa.ForeignKey('objects.id', ondelete='CASCADE'), nullable=True),
         sa.Column('name', sa.String(), nullable=True),
         sa.Column('type', sa.String(), nullable=True),
         sa.Column('size', sa.Integer(), nullable=True),
@@ -236,6 +233,22 @@ def upgrade():
         sa.Column('description', sa.String(), nullable=True),
         sa.Column('notes', sa.String(), nullable=True),
         sa.Column('endianness', sa.String(), nullable=True),
+    )
+
+    op.create_table(
+        'switch_dependency_associations',
+        sa.Column('switch_id', sa.Integer(), sa.ForeignKey('switches.id', ondelete='CASCADE'), nullable=False),
+        sa.Column('dependency_id', sa.Integer(), sa.ForeignKey('dependencies.id', ondelete='CASCADE'), nullable=False),
+        sa.PrimaryKeyConstraint('switch_id', 'dependency_id'),
+        sa.UniqueConstraint('dependency_id'),
+    )
+
+    op.create_table(
+        'object_dependency_associations',
+        sa.Column('object_id', sa.Integer(), sa.ForeignKey('objects.id', ondelete='CASCADE'), nullable=False),
+        sa.Column('dependency_id', sa.Integer(), sa.ForeignKey('dependencies.id', ondelete='CASCADE'), nullable=False),
+        sa.PrimaryKeyConstraint('object_id', 'dependency_id'),
+        sa.UniqueConstraint('dependency_id'),
     )
 
     op.create_table(
@@ -249,6 +262,8 @@ def upgrade():
 
 def downgrade():
     op.drop_table('input')
+    op.drop_table('object_dependency_associations')
+    op.drop_table('switch_dependency_associations')
     op.drop_table('dependencies')
     op.drop_table('switch_options')
     op.drop_table('switch_actions')

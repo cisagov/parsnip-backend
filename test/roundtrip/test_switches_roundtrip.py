@@ -18,6 +18,7 @@ class TestSwitchesRoundtrip:
         parser_name = generate_unique_name("SwitchParser")
         parser_response = requests.post(f"{BASE_URL}/parsers", json={"parser_name": parser_name})
         assert parser_response.status_code == 201
+        parser_id = parser_response.json()["parser_id"]
 
         # create switch action
         action_data = TestData.get_switch_action_data()
@@ -35,14 +36,14 @@ class TestSwitchesRoundtrip:
         switch_data = TestData.get_switch_data()
         switch_data["switch_option_ids"] = [option_id]
         switch_response = requests.post(
-            f"{BASE_URL}/parsers/{parser_name}/switches",
+            f"{BASE_URL}/parsers/{parser_id}/switches",
             json=switch_data,
         )
         assert switch_response.status_code == 201
         switch_id = switch_response.json()["switch_id"]
 
         # verify switch by getting switches for this parser
-        get_switches_response = requests.get(f"{BASE_URL}/parsers/{parser_name}/switches")
+        get_switches_response = requests.get(f"{BASE_URL}/parsers/{parser_id}/switches")
         assert get_switches_response.status_code == 200
         switches_payload = get_switches_response.json()
         assert "switches" in switches_payload
@@ -74,4 +75,4 @@ class TestSwitchesRoundtrip:
         assert delete_switch.status_code == 200
         requests.delete(f"{BASE_URL}/switch_options/{option_id}")
         requests.delete(f"{BASE_URL}/switch_actions/{action_id}")
-        requests.delete(f"{BASE_URL}/parsers/{parser_name}")
+        requests.delete(f"{BASE_URL}/parsers/{parser_id}")

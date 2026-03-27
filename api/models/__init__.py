@@ -5,7 +5,12 @@ from .enums import Enum, EnumValue, enum_value_associations
 from .bitfields import Bitfield, BitfieldField, bitfield_field_associations
 from .objects import Object, ObjectField, ConditionalField, ConditionalTuple, UntilConditional
 from .switches import Switch, SwitchOption, SwitchAction
-from .dependencies import Dependency, Input
+from .dependencies import (
+    Dependency,
+    Input,
+    object_dependency_associations,
+    switch_dependency_associations,
+)
 
 __all__ = [
     'db',
@@ -35,5 +40,7 @@ __all__ = [
     'SwitchOption',
     'SwitchAction',
     'Dependency',
-    'Input'
+    'Input',
+    'object_dependency_associations',
+    'switch_dependency_associations',
 ]

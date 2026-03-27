@@ -80,22 +80,22 @@ def demo_parsers_root(base_url: str) -> None:
     before = client.get_json("/parsers")
     show("Before", before)
 
-    parser_name, _ = create_parser(client)
-    created = client.get_json(f"/parsers/{parser_name}")
+    parser_name, parser_id = create_parser(client)
+    created = client.get_json(f"/parsers/{parser_id}")
     show("Created", created)
 
     after = client.get_json("/parsers")
     show("After", after)
 
-    delete_parser(client, parser_name)
+    delete_parser(client, parser_id)
     cleanup = client.get_json("/parsers")
     show("After cleanup", cleanup)
 
 
 def demo_parsers_item(base_url: str) -> None:
     client = DemoClient(base_url)
-    section("GET/PUT/DELETE /parsers/<parser_name>")
-    parser_name, _ = create_parser(client)
+    section("GET/PUT/DELETE /parsers/<parser_id>")
+    _, parser_id = create_parser(client)
 
     enum_id, _ = create_enum(client)
     bitfield_id, _ = create_bitfield(client)
@@ -103,7 +103,7 @@ def demo_parsers_item(base_url: str) -> None:
     switch_id, _ = create_switch(client)
 
     updated = client.put_json(
-        f"/parsers/{parser_name}",
+        f"/parsers/{parser_id}",
         {
             "enum_ids": [enum_id],
             "bitfield_ids": [bitfield_id],
@@ -114,138 +114,146 @@ def demo_parsers_item(base_url: str) -> None:
     )
     show("PUT", updated)
 
-    retrieved = client.get_json(f"/parsers/{parser_name}")
+    retrieved = client.get_json(f"/parsers/{parser_id}")
     show("GET", retrieved)
 
     delete_enum(client, enum_id)
     delete_bitfield(client, bitfield_id)
     delete_object(client, object_id)
     delete_switch(client, switch_id)
-    delete_parser(client, parser_name)
+    delete_parser(client, parser_id)
 
 
 def demo_parsers_configuration(base_url: str) -> None:
     client = DemoClient(base_url)
-    section("GET/POST/PUT/DELETE /parsers/<parser_name>/configuration")
-    parser_name, _ = create_parser(client)
+    section("GET/POST/PUT/DELETE /parsers/<parser_id>/configuration")
+    _, parser_id = create_parser(client)
 
-    missing = client.request("GET", f"/parsers/{parser_name}/configuration", expected=404)
+    missing = client.request("GET", f"/parsers/{parser_id}/configuration", expected=404)
     show("Before", missing.json())
 
-    configuration_id = create_parser_configuration(client, parser_name)
+    configuration_id = create_parser_configuration(client, parser_id)
     show("POST", {"configuration_id": configuration_id})
 
-    retrieved = client.get_json(f"/parsers/{parser_name}/configuration")
+    retrieved = client.get_json(f"/parsers/{parser_id}/configuration")
     show("GET", retrieved)
 
-    update_payload = {
+    alternate_payload = {
         "entry_point": "parse_demo_updated",
         "uses_tcp": True,
         "uses_layer_2": False,
         "uses_udp": False,
+        "version": "2.0.0",
         "short_description": "Updated",
         "long_description": "Updated configuration",
     }
-    client.put_json(f"/parsers/{parser_name}/configuration", update_payload, expected=200)
-    updated = client.get_json(f"/parsers/{parser_name}/configuration")
-    show("After update", updated)
+    alternate_configuration_id = client.post_json("/configurations", alternate_payload, expected=201)["configuration_id"]
+    client.put_json(
+        f"/parsers/{parser_id}/configuration",
+        {"configuration_id": alternate_configuration_id},
+        expected=200,
+    )
+    updated = client.get_json(f"/parsers/{parser_id}/configuration")
+    show("After association update", updated)
 
-    delete_parser_configuration(client, parser_name)
-    delete_parser(client, parser_name)
+    delete_parser_configuration(client, parser_id)
+    client.delete(f"/configurations/{configuration_id}", expected=200)
+    client.delete(f"/configurations/{alternate_configuration_id}", expected=200)
+    delete_parser(client, parser_id)
 
 
 def demo_parsers_enums(base_url: str) -> None:
     client = DemoClient(base_url)
-    section("GET/POST/PUT/DELETE /parsers/<parser_name>/enums")
-    parser_name, _ = create_parser(client)
+    section("GET/POST/PUT/DELETE /parsers/<parser_id>/enums")
+    _, parser_id = create_parser(client)
 
-    before = client.get_json(f"/parsers/{parser_name}/enums")
+    before = client.get_json(f"/parsers/{parser_id}/enums")
     show("Before", before)
 
-    enum_id, _ = create_parser_enum(client, parser_name)
-    after = client.get_json(f"/parsers/{parser_name}/enums")
+    enum_id, _ = create_parser_enum(client, parser_id)
+    after = client.get_json(f"/parsers/{parser_id}/enums")
     show("After", after)
 
     global_enum_id, _ = create_enum(client)
-    client.put_json(f"/parsers/{parser_name}/enums", {"enum_id": global_enum_id}, expected=204)
+    client.put_json(f"/parsers/{parser_id}/enums", {"enum_id": global_enum_id}, expected=204)
 
-    client.request("DELETE", f"/parsers/{parser_name}/enums", json_body={"enum_id": enum_id}, expected=204)
+    client.request("DELETE", f"/parsers/{parser_id}/enums", json_body={"enum_id": enum_id}, expected=204)
 
     delete_enum(client, enum_id)
     delete_enum(client, global_enum_id)
-    delete_parser(client, parser_name)
+    delete_parser(client, parser_id)
 
 
 def demo_parsers_bitfields(base_url: str) -> None:
     client = DemoClient(base_url)
-    section("GET/POST/PUT/DELETE /parsers/<parser_name>/bitfields")
-    parser_name, _ = create_parser(client)
+    section("GET/POST/PUT/DELETE /parsers/<parser_id>/bitfields")
+    _, parser_id = create_parser(client)
 
-    before = client.get_json(f"/parsers/{parser_name}/bitfields")
+    before = client.get_json(f"/parsers/{parser_id}/bitfields")
     show("Before", before)
 
-    bitfield_id, _ = create_parser_bitfield(client, parser_name)
-    after = client.get_json(f"/parsers/{parser_name}/bitfields")
+    bitfield_id, _ = create_parser_bitfield(client, parser_id)
+    after = client.get_json(f"/parsers/{parser_id}/bitfields")
     show("After", after)
 
     global_bitfield_id, _ = create_bitfield(client)
-    client.put_json(f"/parsers/{parser_name}/bitfields", {"bitfield_id": global_bitfield_id}, expected=204)
+    client.put_json(f"/parsers/{parser_id}/bitfields", {"bitfield_id": global_bitfield_id}, expected=204)
 
-    client.request("DELETE", f"/parsers/{parser_name}/bitfields", json_body={"bitfield_id": bitfield_id}, expected=204)
+    client.request("DELETE", f"/parsers/{parser_id}/bitfields", json_body={"bitfield_id": bitfield_id}, expected=204)
 
     delete_bitfield(client, bitfield_id)
     delete_bitfield(client, global_bitfield_id)
-    delete_parser(client, parser_name)
+    delete_parser(client, parser_id)
 
 
 def demo_parsers_objects(base_url: str) -> None:
     client = DemoClient(base_url)
-    section("GET/POST/PUT/DELETE /parsers/<parser_name>/objects")
-    parser_name, _ = create_parser(client)
+    section("GET/POST/PUT/DELETE /parsers/<parser_id>/objects")
+    _, parser_id = create_parser(client)
 
-    before = client.get_json(f"/parsers/{parser_name}/objects")
+    before = client.get_json(f"/parsers/{parser_id}/objects")
     show("Before", before)
 
-    object_id, _ = create_parser_object(client, parser_name)
-    after = client.get_json(f"/parsers/{parser_name}/objects")
+    object_id, _ = create_parser_object(client, parser_id)
+    after = client.get_json(f"/parsers/{parser_id}/objects")
     show("After", after)
 
     global_object_id, _ = create_object(client)
-    client.put_json(f"/parsers/{parser_name}/objects", {"object_id": global_object_id}, expected=204)
+    client.put_json(f"/parsers/{parser_id}/objects", {"object_id": global_object_id}, expected=204)
 
-    client.request("DELETE", f"/parsers/{parser_name}/objects", json_body={"object_id": object_id}, expected=204)
+    client.request("DELETE", f"/parsers/{parser_id}/objects", json_body={"object_id": object_id}, expected=204)
 
     delete_object(client, object_id)
     delete_object(client, global_object_id)
-    delete_parser(client, parser_name)
+    delete_parser(client, parser_id)
 
 
 def demo_parsers_switches(base_url: str) -> None:
     client = DemoClient(base_url)
-    section("GET/POST/PUT/DELETE /parsers/<parser_name>/switches")
-    parser_name, _ = create_parser(client)
+    section("GET/POST/PUT/DELETE /parsers/<parser_id>/switches")
+    _, parser_id = create_parser(client)
 
-    before = client.get_json(f"/parsers/{parser_name}/switches")
+    before = client.get_json(f"/parsers/{parser_id}/switches")
     show("Before", before)
 
-    switch_id, _ = create_parser_switch(client, parser_name)
-    after = client.get_json(f"/parsers/{parser_name}/switches")
+    switch_id, _ = create_parser_switch(client, parser_id)
+    after = client.get_json(f"/parsers/{parser_id}/switches")
     show("After", after)
 
     global_switch_id, _ = create_switch(client)
-    client.put_json(f"/parsers/{parser_name}/switches", {"switch_id": global_switch_id}, expected=204)
+    client.put_json(f"/parsers/{parser_id}/switches", {"switch_id": global_switch_id}, expected=204)
 
-    client.request("DELETE", f"/parsers/{parser_name}/switches", json_body={"switch_id": switch_id}, expected=204)
+    client.request("DELETE", f"/parsers/{parser_id}/switches", json_body={"switch_id": switch_id}, expected=204)
 
     delete_switch(client, switch_id)
     delete_switch(client, global_switch_id)
-    delete_parser(client, parser_name)
+    delete_parser(client, parser_id)
 
 
 def demo_configuration_port_tuple(base_url: str) -> None:
     client = DemoClient(base_url)
-    section("GET/POST/PUT/DELETE /configurations/<id>/port_tuples")
-    parser_name, _, config_id = create_parser_with_configuration(client)
+    section("GET/POST/PUT/DELETE /configurations/<configuration_id>/port_tuples")
+    _, parser_id, config_id = create_parser_with_configuration(client)
 
     before = client.get_json(f"/configurations/{config_id}/port_tuples")
     show("Before", before)
@@ -261,14 +269,14 @@ def demo_configuration_port_tuple(base_url: str) -> None:
 
     delete_port_tuple(client, port_tuple_id)
     delete_port_tuple(client, global_port_id)
-    delete_parser_configuration(client, parser_name)
-    delete_parser(client, parser_name)
+    delete_parser_configuration(client, parser_id)
+    delete_parser(client, parser_id)
 
 
 def demo_configuration_scope(base_url: str) -> None:
     client = DemoClient(base_url)
-    section("GET/POST/PUT/DELETE /configurations/<id>/scope")
-    parser_name, _, config_id = create_parser_with_configuration(client)
+    section("GET/POST/PUT/DELETE /configurations/<configuration_id>/scopes")
+    _, parser_id, config_id = create_parser_with_configuration(client)
 
     before = client.get_json(f"/configurations/{config_id}/scopes")
     show("Before", before)
@@ -284,14 +292,14 @@ def demo_configuration_scope(base_url: str) -> None:
 
     delete_scope(client, scope_id)
     delete_scope(client, global_scope_id)
-    delete_parser_configuration(client, parser_name)
-    delete_parser(client, parser_name)
+    delete_parser_configuration(client, parser_id)
+    delete_parser(client, parser_id)
 
 
 def demo_configuration_user_types(base_url: str) -> None:
     client = DemoClient(base_url)
-    section("GET/POST/PUT/DELETE /configurations/<id>/user_types")
-    parser_name, _, config_id = create_parser_with_configuration(client)
+    section("GET/POST/PUT/DELETE /configurations/<configuration_id>/user_types")
+    _, parser_id, config_id = create_parser_with_configuration(client)
 
     before = client.get_json(f"/configurations/{config_id}/user_types")
     show("Before", before)
@@ -307,14 +315,14 @@ def demo_configuration_user_types(base_url: str) -> None:
 
     delete_user_type(client, user_type_id)
     delete_user_type(client, global_user_type_id)
-    delete_parser_configuration(client, parser_name)
-    delete_parser(client, parser_name)
+    delete_parser_configuration(client, parser_id)
+    delete_parser(client, parser_id)
 
 
 def demo_configuration_copyright(base_url: str) -> None:
     client = DemoClient(base_url)
-    section("GET/POST/PUT/DELETE /configurations/<id>/copyright_entries")
-    parser_name, _, config_id = create_parser_with_configuration(client)
+    section("GET/POST/PUT/DELETE /configurations/<configuration_id>/copyright_entries")
+    _, parser_id, config_id = create_parser_with_configuration(client)
 
     before = client.get_json(f"/configurations/{config_id}/copyright_entries")
     show("Before", before)
@@ -339,8 +347,8 @@ def demo_configuration_copyright(base_url: str) -> None:
 
     delete_copyright(client, copyright_id)
     delete_copyright(client, global_copyright_id)
-    delete_parser_configuration(client, parser_name)
-    delete_parser(client, parser_name)
+    delete_parser_configuration(client, parser_id)
+    delete_parser(client, parser_id)
 
 
 def demo_port_tuple_root(base_url: str) -> None:

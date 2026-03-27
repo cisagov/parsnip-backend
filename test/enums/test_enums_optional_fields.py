@@ -50,19 +50,4 @@ def test_post_enums_without_optional_fields():
         "enum_size": 8,
     }
     create_response = requests.post(f"{BASE_URL}/enums", json=minimal_payload)
-    assert create_response.status_code == 201
-    enum_id = create_response.json()["enum_id"]
-
-    get_response = requests.get(f"{BASE_URL}/enums/{enum_id}")
-    assert get_response.status_code == 200
-    retrieved = get_response.json()
-    assert retrieved["enum_name"] == minimal_payload["enum_name"]
-    assert retrieved["enum_size"] == minimal_payload["enum_size"]
-    assert retrieved["enum_reference"] is None
-    assert retrieved["enum_notes"] is None
-    assert retrieved["enum_endianness"] is None
-    assert retrieved["enum_value_ids"] == []
-    assert retrieved["scope_id"] == get_general_scope_id_global()
-
-    delete_enum = requests.delete(f"{BASE_URL}/enums/{enum_id}")
-    assert delete_enum.status_code == 200
+    assert create_response.status_code == 400

@@ -1,6 +1,13 @@
 from flask import Blueprint, jsonify, request
 
-from models import db, Dependency, Switch, Object
+from models import (
+    db,
+    Dependency,
+    Switch,
+    Object,
+    object_dependency_associations,
+    switch_dependency_associations,
+)
 from serializers import dependency_docx_dict
 from validators import validate_dependency_data
 
@@ -28,6 +35,43 @@ def _get_object(object_id: int):
     return obj, None
 
 
+def _reject_parent_tracking(field_name: str):
+    return (
+        jsonify({
+            "error": (
+                f"'{field_name}' is not supported on this route; "
+                "associate dependencies from /objects/{object_id}/dependencies "
+                "or /switches/{switch_id}/dependencies"
+            )
+        }),
+        400,
+    )
+
+
+def _associate_dependency_with_switch(switch_id: int, dependency_id: int):
+    db.session.execute(
+        switch_dependency_associations.delete().where(
+            switch_dependency_associations.c.dependency_id == dependency_id
+        )
+    )
+    db.session.execute(
+        switch_dependency_associations.insert(),
+        [{"switch_id": switch_id, "dependency_id": dependency_id}],
+    )
+
+
+def _associate_dependency_with_object(object_id: int, dependency_id: int):
+    db.session.execute(
+        object_dependency_associations.delete().where(
+            object_dependency_associations.c.dependency_id == dependency_id
+        )
+    )
+    db.session.execute(
+        object_dependency_associations.insert(),
+        [{"object_id": object_id, "dependency_id": dependency_id}],
+    )
+
+
 @dependencies_bp.route('/dependencies', methods=['GET'])
 def list_dependencies():
     deps = Dependency.query.all()
@@ -40,6 +84,10 @@ def list_dependencies():
 @dependencies_bp.route('/dependencies', methods=['POST'])
 def add_dependency():
     data = request.get_json() or {}
+    for field_name in ("object_id", "switch_id"):
+        if field_name in data:
+            return _reject_parent_tracking(field_name)
+
     error_response, error_code = validate_dependency_data(data, require_fields=True)
     if error_response:
         return jsonify(error_response), error_code
@@ -54,18 +102,6 @@ def add_dependency():
         notes=data.get("notes"),
         endianness=data.get("endianness"),
     )
-
-    if data.get("switch_id") is not None:
-        switch, error = _get_switch(data.get("switch_id"))
-        if error:
-            return error
-        dep.switch_id = switch.id
-
-    if data.get("object_id") is not None:
-        obj, error = _get_object(data.get("object_id"))
-        if error:
-            return error
-        dep.object_id = obj.id
 
     db.session.add(dep)
     db.session.commit()
@@ -88,6 +124,10 @@ def update_dependency(dependency_id: int):
         return error
 
     data = request.get_json() or {}
+    for field_name in ("object_id", "switch_id"):
+        if field_name in data:
+            return _reject_parent_tracking(field_name)
+
     error_response, error_code = validate_dependency_data(data, require_fields=False)
     if error_response:
         return jsonify(error_response), error_code
@@ -119,8 +159,8 @@ def delete_dependency(dependency_id: int):
     if error:
         return error
 
-    objects_impacted = [dep.object_id] if dep.object_id is not None else []
-    switches_impacted = [dep.switch_id] if dep.switch_id is not None else []
+    objects_impacted = [obj.id for obj in dep.objects]
+    switches_impacted = [switch.id for switch in dep.switches]
 
     db.session.delete(dep)
     db.session.commit()
@@ -136,7 +176,7 @@ def list_dependencies_for_switch(switch_id: int):
     if error:
         return error
 
-    deps = Dependency.query.filter_by(switch_id=switch.id).all()
+    deps = switch.dependencies
     return jsonify({
         "num_dependencies": len(deps),
         "dependencies": [dependency_docx_dict(dep) for dep in deps],
@@ -158,7 +198,7 @@ def associate_dependency_with_switch(switch_id: int):
     if error:
         return error
 
-    dep.switch_id = switch.id
+    _associate_dependency_with_switch(switch.id, dep.id)
     db.session.commit()
     return '', 204
 
@@ -178,10 +218,20 @@ def disassociate_dependency_from_switch(switch_id: int):
     if error:
         return error
 
-    if dep.switch_id != switch.id:
+    association = (
+        db.session.query(switch_dependency_associations.c.dependency_id)
+        .filter(switch_dependency_associations.c.switch_id == switch.id)
+        .filter(switch_dependency_associations.c.dependency_id == dep.id)
+        .first()
+    )
+    if not association:
         return jsonify({"error": "Dependency not associated with this switch"}), 404
 
-    dep.switch_id = None
+    db.session.execute(
+        switch_dependency_associations.delete()
+        .where(switch_dependency_associations.c.switch_id == switch.id)
+        .where(switch_dependency_associations.c.dependency_id == dep.id)
+    )
     db.session.commit()
     return '', 204
 
@@ -192,7 +242,7 @@ def list_dependencies_for_object(object_id: int):
     if error:
         return error
 
-    deps = Dependency.query.filter_by(object_id=obj.id).all()
+    deps = obj.depends_on
     return jsonify({
         "num_dependencies": len(deps),
         "dependencies": [dependency_docx_dict(dep) for dep in deps],
@@ -214,7 +264,7 @@ def associate_dependency_with_object(object_id: int):
     if error:
         return error
 
-    dep.object_id = obj.id
+    _associate_dependency_with_object(obj.id, dep.id)
     db.session.commit()
     return '', 204
 
@@ -234,9 +284,19 @@ def disassociate_dependency_from_object(object_id: int):
     if error:
         return error
 
-    if dep.object_id != obj.id:
+    association = (
+        db.session.query(object_dependency_associations.c.dependency_id)
+        .filter(object_dependency_associations.c.object_id == obj.id)
+        .filter(object_dependency_associations.c.dependency_id == dep.id)
+        .first()
+    )
+    if not association:
         return jsonify({"error": "Dependency not associated with this object"}), 404
 
-    dep.object_id = None
+    db.session.execute(
+        object_dependency_associations.delete()
+        .where(object_dependency_associations.c.object_id == obj.id)
+        .where(object_dependency_associations.c.dependency_id == dep.id)
+    )
     db.session.commit()
     return '', 204

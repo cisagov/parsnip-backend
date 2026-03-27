@@ -4,79 +4,86 @@ from ..utils import BASE_URL, TestData, generate_unique_name
 
 
 class TestParsersEndpoints:
-    def test_create_parser_with_name_url_route(self):
-        parser_name = generate_unique_name("ParserByPath")
-
-        create_resp = requests.post(f"{BASE_URL}/parsers/{parser_name}", json={})
-        assert create_resp.status_code == 201
-        parser_id = create_resp.json()["parser_id"]
-
-        get_resp = requests.get(f"{BASE_URL}/parsers/{parser_name}")
-        assert get_resp.status_code == 200
-        assert get_resp.json()["parser_id"] == parser_id
-        assert get_resp.json()["parser_name"] == parser_name
-
-        mismatch_resp = requests.post(
-            f"{BASE_URL}/parsers/{parser_name}",
-            json={"parser_name": generate_unique_name("DifferentParser")},
-        )
-        assert mismatch_resp.status_code == 400
-
-        delete_resp = requests.delete(f"{BASE_URL}/parsers/{parser_name}")
-        assert delete_resp.status_code == 204
+    def test_parser_path_post_is_not_supported(self):
+        response = requests.post(f"{BASE_URL}/parsers/1", json={})
+        assert response.status_code == 405
 
     def test_parser_crud_and_configuration_link(self):
         parser_name = generate_unique_name("TestParser")
 
-        # create parser
         create_resp = requests.post(f"{BASE_URL}/parsers", json={"parser_name": parser_name})
         assert create_resp.status_code == 201
         parser_id = create_resp.json()["parser_id"]
 
-        # list parsers
         list_resp = requests.get(f"{BASE_URL}/parsers")
         assert list_resp.status_code == 200
         payload = list_resp.json()
-        assert "num_parsers" in payload
-        assert "parsers" in payload
-        assert any(p["parser_name"] == parser_name for p in payload["parsers"])
+        assert payload["num_parsers"] >= 1
+        assert any(parser["parser_id"] == parser_id for parser in payload["parsers"])
 
-        # get parser
-        get_resp = requests.get(f"{BASE_URL}/parsers/{parser_name}")
+        get_resp = requests.get(f"{BASE_URL}/parsers/{parser_id}")
         assert get_resp.status_code == 200
         parser_data = get_resp.json()
         assert parser_data["parser_name"] == parser_name
         assert parser_data["configuration_id"] is None
         assert parser_data["parser_id"] == parser_id
 
-        # create configuration via parser endpoint
         config_data = TestData.get_configuration_data()
         config_resp = requests.post(
-            f"{BASE_URL}/parsers/{parser_name}/configuration",
+            f"{BASE_URL}/parsers/{parser_id}/configuration",
             json=config_data,
         )
         assert config_resp.status_code == 201
         config_id = config_resp.json()["configuration_id"]
 
-        # update parser with configuration (no-op but should succeed)
+        cfg_resp = requests.get(f"{BASE_URL}/parsers/{parser_id}/configuration")
+        assert cfg_resp.status_code == 200
+        cfg_payload = cfg_resp.json()
+        assert cfg_payload["configuration_id"] == config_id
+        assert cfg_payload["entry_point"] == config_data["entry_point"]
+
+        delete_assoc = requests.delete(f"{BASE_URL}/parsers/{parser_id}/configuration")
+        assert delete_assoc.status_code == 204
+
+        missing_cfg = requests.get(f"{BASE_URL}/parsers/{parser_id}/configuration")
+        assert missing_cfg.status_code == 404
+
+        standalone_config = requests.post(
+            f"{BASE_URL}/configurations",
+            json=TestData.get_configuration_data(),
+        )
+        assert standalone_config.status_code == 201
+        standalone_config_id = standalone_config.json()["configuration_id"]
+
+        associate_resp = requests.put(
+            f"{BASE_URL}/parsers/{parser_id}/configuration",
+            json={"configuration_id": standalone_config_id},
+        )
+        assert associate_resp.status_code == 204
+
+        updated_name = generate_unique_name("UpdatedParser")
         update_resp = requests.put(
-            f"{BASE_URL}/parsers/{parser_name}",
-            json={"configuration_id": config_id},
+            f"{BASE_URL}/parsers/{parser_id}",
+            json={"parser_name": updated_name},
         )
         assert update_resp.status_code == 200
         assert update_resp.json()["parser_id"] == parser_id
 
-        # get parser configuration via endpoint
-        cfg_resp = requests.get(f"{BASE_URL}/parsers/{parser_name}/configuration")
-        assert cfg_resp.status_code == 200
-        cfg_payload = cfg_resp.json()
-        assert cfg_payload["entry_point"] == config_data["entry_point"]
-        assert cfg_payload["uses_tcp"] == config_data["uses_tcp"]
+        get_updated = requests.get(f"{BASE_URL}/parsers/{parser_id}")
+        assert get_updated.status_code == 200
+        assert get_updated.json()["parser_name"] == updated_name
+        assert get_updated.json()["configuration_id"] == standalone_config_id
 
-        # cleanup
-        delete_config = requests.delete(f"{BASE_URL}/parsers/{parser_name}/configuration")
-        assert delete_config.status_code == 204
-        delete_parser = requests.delete(f"{BASE_URL}/parsers/{parser_name}")
+        delete_second_assoc = requests.delete(f"{BASE_URL}/parsers/{parser_id}/configuration")
+        assert delete_second_assoc.status_code == 204
+
+        delete_first_config = requests.delete(f"{BASE_URL}/configurations/{config_id}")
+        assert delete_first_config.status_code == 200
+
+        delete_second_config = requests.delete(f"{BASE_URL}/configurations/{standalone_config_id}")
+        assert delete_second_config.status_code == 200
+
+        delete_parser = requests.delete(f"{BASE_URL}/parsers/{parser_id}")
         assert delete_parser.status_code == 204
 
     def test_create_configuration_via_parser(self):
@@ -84,6 +91,7 @@ class TestParsersEndpoints:
 
         create_parser = requests.post(f"{BASE_URL}/parsers", json={"parser_name": parser_name})
         assert create_parser.status_code == 201
+        parser_id = create_parser.json()["parser_id"]
 
         config_payload = {
             "entry_point": "test_entry",
@@ -96,21 +104,25 @@ class TestParsersEndpoints:
         }
 
         create_cfg = requests.post(
-            f"{BASE_URL}/parsers/{parser_name}/configuration",
+            f"{BASE_URL}/parsers/{parser_id}/configuration",
             json=config_payload,
         )
         assert create_cfg.status_code == 201
-        assert "configuration_id" in create_cfg.json()
+        configuration_id = create_cfg.json()["configuration_id"]
 
-        get_cfg = requests.get(f"{BASE_URL}/parsers/{parser_name}/configuration")
+        get_cfg = requests.get(f"{BASE_URL}/parsers/{parser_id}/configuration")
         assert get_cfg.status_code == 200
         cfg_payload = get_cfg.json()
+        assert cfg_payload["configuration_id"] == configuration_id
         assert cfg_payload["entry_point"] == config_payload["entry_point"]
         assert cfg_payload["uses_tcp"] == config_payload["uses_tcp"]
         assert cfg_payload["uses_udp"] == config_payload["uses_udp"]
 
-        # cleanup
-        delete_config = requests.delete(f"{BASE_URL}/parsers/{parser_name}/configuration")
-        assert delete_config.status_code == 204
-        delete_parser = requests.delete(f"{BASE_URL}/parsers/{parser_name}")
+        delete_assoc = requests.delete(f"{BASE_URL}/parsers/{parser_id}/configuration")
+        assert delete_assoc.status_code == 204
+
+        delete_cfg = requests.delete(f"{BASE_URL}/configurations/{configuration_id}")
+        assert delete_cfg.status_code == 200
+
+        delete_parser = requests.delete(f"{BASE_URL}/parsers/{parser_id}")
         assert delete_parser.status_code == 204

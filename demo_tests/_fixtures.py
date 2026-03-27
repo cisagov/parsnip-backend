@@ -11,11 +11,11 @@ def create_parser(client: DemoClient, parser_name: str | None = None) -> Tuple[s
     return name, result["parser_id"]
 
 
-def delete_parser(client: DemoClient, parser_name: str) -> None:
-    client.delete(f"/parsers/{parser_name}", expected=204)
+def delete_parser(client: DemoClient, parser_id: int) -> None:
+    client.delete(f"/parsers/{parser_id}", expected=204)
 
 
-def create_parser_configuration(client: DemoClient, parser_name: str) -> int:
+def create_parser_configuration(client: DemoClient, parser_id: int) -> int:
     payload = {
         "entry_point": "parse_demo",
         "uses_tcp": True,
@@ -25,17 +25,17 @@ def create_parser_configuration(client: DemoClient, parser_name: str) -> int:
         "short_description": "Demo config",
         "long_description": "Demo configuration",
     }
-    result = client.post_json(f"/parsers/{parser_name}/configuration", payload, expected=201)
+    result = client.post_json(f"/parsers/{parser_id}/configuration", payload, expected=201)
     return result["configuration_id"]
 
 
-def delete_parser_configuration(client: DemoClient, parser_name: str) -> None:
-    client.delete(f"/parsers/{parser_name}/configuration", expected=204)
+def delete_parser_configuration(client: DemoClient, parser_id: int) -> None:
+    client.delete(f"/parsers/{parser_id}/configuration", expected=204)
 
 
 def create_parser_with_configuration(client: DemoClient) -> Tuple[str, int, int]:
     parser_name, parser_id = create_parser(client)
-    configuration_id = create_parser_configuration(client, parser_name)
+    configuration_id = create_parser_configuration(client, parser_id)
     return parser_name, parser_id, configuration_id
 
 
@@ -82,10 +82,10 @@ def create_enum(client: DemoClient) -> Tuple[int, dict]:
     return result["enum_id"], payload
 
 
-def create_parser_enum(client: DemoClient, parser_name: str) -> Tuple[int, dict]:
+def create_parser_enum(client: DemoClient, parser_id: int) -> Tuple[int, dict]:
     scope_id = ensure_general_scope(client)
     payload = create_enum_payload(scope_id)
-    result = client.post_json(f"/parsers/{parser_name}/enums", payload, expected=201)
+    result = client.post_json(f"/parsers/{parser_id}/enums", payload, expected=201)
     return result["enum_id"], payload
 
 
@@ -135,10 +135,10 @@ def create_bitfield(client: DemoClient) -> Tuple[int, dict]:
     return result["bitfield_id"], payload
 
 
-def create_parser_bitfield(client: DemoClient, parser_name: str) -> Tuple[int, dict]:
+def create_parser_bitfield(client: DemoClient, parser_id: int) -> Tuple[int, dict]:
     scope_id = ensure_general_scope(client)
     payload = create_bitfield_payload(scope_id)
-    result = client.post_json(f"/parsers/{parser_name}/bitfields", payload, expected=201)
+    result = client.post_json(f"/parsers/{parser_id}/bitfields", payload, expected=201)
     return result["bitfield_id"], payload
 
 
@@ -149,7 +149,10 @@ def delete_bitfield(client: DemoClient, bitfield_id: int) -> None:
 def create_bitfield_field_payload() -> dict:
     return {
         "bitfield_field_name": unique_name("BitfieldField"),
+        "bitfield_field_description": "Demo bitfield field",
+        "bitfield_field_note": "Demo bitfield field note",
         "bitfield_field_type": "uint",
+        "bitfield_field_reference_type": "uint",
         "bitfield_field_starting_bit": 0,
         "bitfield_field_ending_bit": 0,
     }
@@ -188,10 +191,10 @@ def create_object(client: DemoClient) -> Tuple[int, dict]:
     return result["object_id"], payload
 
 
-def create_parser_object(client: DemoClient, parser_name: str) -> Tuple[int, dict]:
+def create_parser_object(client: DemoClient, parser_id: int) -> Tuple[int, dict]:
     scope_id = ensure_general_scope(client)
     payload = create_object_payload(scope_id)
-    result = client.post_json(f"/parsers/{parser_name}/objects", payload, expected=201)
+    result = client.post_json(f"/parsers/{parser_id}/objects", payload, expected=201)
     return result["object_id"], payload
 
 
@@ -288,13 +291,11 @@ def delete_conditional_tuple(client: DemoClient, tuple_id: int) -> None:
 
 
 def create_conditional_field_payload(tuple_ids: list[int] | None = None) -> dict:
-    payload = {
+    return {
         "conditional_and": True,
         "conditional_or": False,
+        "conditional_tuple_ids": tuple_ids or [],
     }
-    if tuple_ids is not None:
-        payload["conditional_tuple_ids"] = tuple_ids
-    return payload
 
 
 def create_conditional_field(client: DemoClient, field_id: int | None = None, tuple_ids: list[int] | None = None) -> Tuple[int, dict]:
@@ -326,10 +327,10 @@ def create_switch(client: DemoClient, option_ids: list[int] | None = None) -> Tu
     result = client.post_json("/switches", payload, expected=201)
     return result["switch_id"], payload
 
-def create_parser_switch(client: DemoClient, parser_name: str, option_ids: list[int] | None = None) -> Tuple[int, dict]:
+def create_parser_switch(client: DemoClient, parser_id: int, option_ids: list[int] | None = None) -> Tuple[int, dict]:
     scope_id = ensure_general_scope(client)
     payload = create_switch_payload(option_ids, scope_id)
-    result = client.post_json(f"/parsers/{parser_name}/switches", payload, expected=201)
+    result = client.post_json(f"/parsers/{parser_id}/switches", payload, expected=201)
     return result["switch_id"], payload
 
 

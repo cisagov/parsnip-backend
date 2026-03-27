@@ -9,7 +9,7 @@ from models import (
     ConditionalField,
     ConditionalTuple,
     UntilConditional,
-    Dependency,
+    VALID_ENDIANNESS,
 )
 from scope_utils import resolve_scope_id
 from serializers import (
@@ -33,8 +33,8 @@ from validators import (
 objects_bp = Blueprint('objects', __name__)
 
 
-def _get_parser(parser_name: str):
-    parser = Parser.query.filter_by(parser_name=parser_name).first()
+def _get_parser(parser_id: int):
+    parser = Parser.query.get(parser_id)
     if not parser:
         return None, (jsonify({"error": "Parser not found"}), 404)
     return parser, None
@@ -69,6 +69,53 @@ def _normalize_object_field_payload(data: dict) -> dict:
         if src in data and dest not in data:
             data[dest] = data.get(src)
     return data
+
+
+def _reject_parent_tracking(field_name: str, association_path: str):
+    return (
+        jsonify({
+            "error": (
+                f"'{field_name}' is not supported on this route; "
+                f"associate the resource from {association_path}"
+            )
+        }),
+        400,
+    )
+
+
+def _validate_object_payload(data: dict, require_all_fields: bool = False):
+    required_fields = []
+    if require_all_fields:
+        required_fields = [
+            "name",
+            "reference",
+            "note",
+            "log_independently",
+            "log_with_parent",
+        ]
+
+    missing_fields = [field for field in required_fields if field not in data]
+    if missing_fields:
+        return {"error": f"Missing required fields: {', '.join(missing_fields)}"}, 400
+
+    if "name" in data and not isinstance(data.get("name"), str):
+        return {"error": "'object_name' must be a string"}, 400
+    if "reference" in data and data.get("reference") is not None and not isinstance(data.get("reference"), str):
+        return {"error": "'object_reference' must be a string"}, 400
+    if "note" in data and data.get("note") is not None and not isinstance(data.get("note"), str):
+        return {"error": "'object_note' must be a string"}, 400
+    if "log_independently" in data and not isinstance(data.get("log_independently"), bool):
+        return {"error": "'log_independently' must be a boolean"}, 400
+    if "log_with_parent" in data and not isinstance(data.get("log_with_parent"), bool):
+        return {"error": "'log_with_parent' must be a boolean"}, 400
+    if "endianness" in data and data.get("endianness") not in VALID_ENDIANNESS + [None]:
+        return {"error": "'endianness' must be either 'big' or 'little'"}, 400
+    if "object_field_ids" in data:
+        field_ids = data.get("object_field_ids")
+        if not isinstance(field_ids, list) or any(not isinstance(field_id, int) for field_id in field_ids):
+            return {"error": "'object_field_ids' must be a list of integers"}, 400
+
+    return None, None
 
 
 def _validate_input_payload(data: dict):
@@ -232,38 +279,10 @@ def _apply_object_fields(obj: Object, field_ids):
     return None
 
 
-def _apply_object_dependencies(obj: Object, dependency_ids):
-    if dependency_ids is None:
-        return None
-    if obj.id is None:
-        return jsonify({"error": "Object is required to associate dependencies"}), 400
-    if not isinstance(dependency_ids, list):
-        return jsonify({"error": "dependency_ids must be a list"}), 400
-
-    deps = Dependency.query.filter(Dependency.id.in_(dependency_ids)).all() if dependency_ids else []
-    if len(deps) != len(dependency_ids):
-        return jsonify({"error": "One or more dependencies not found"}), 404
-
-    if dependency_ids:
-        Dependency.query.filter(
-            Dependency.object_id == obj.id,
-            ~Dependency.id.in_(dependency_ids),
-        ).update({"object_id": None}, synchronize_session=False)
-    else:
-        Dependency.query.filter(Dependency.object_id == obj.id).update(
-            {"object_id": None}, synchronize_session=False
-        )
-
-    for dep in deps:
-        dep.object_id = obj.id
-
-    return None
-
-
-@objects_bp.route('/parsers/<string:parser_name>/objects', methods=['GET'])
-def list_objects_for_parser_docx(parser_name):
+@objects_bp.route('/parsers/<int:parser_id>/objects', methods=['GET'])
+def list_objects_for_parser_docx(parser_id):
     """List objects associated with a parser."""
-    parser, error = _get_parser(parser_name)
+    parser, error = _get_parser(parser_id)
     if error:
         return error
     objects = Object.query.filter_by(parser_id=parser.id).all()
@@ -274,17 +293,20 @@ def list_objects_for_parser_docx(parser_name):
     }), 200
 
 
-@objects_bp.route('/parsers/<string:parser_name>/objects', methods=['POST'])
-def add_object_to_parser_docx(parser_name):
+@objects_bp.route('/parsers/<int:parser_id>/objects', methods=['POST'])
+def add_object_to_parser_docx(parser_id):
     """Create an object and associate it with the parser."""
-    parser, error = _get_parser(parser_name)
+    parser, error = _get_parser(parser_id)
     if error:
         return error
 
     data = _normalize_object_payload(request.get_json() or {})
-    name = data.get("name")
-    if not name or not isinstance(name, str):
-        return jsonify({"error": "object_name is required"}), 400
+    if "dependency_ids" in data:
+        return _reject_parent_tracking("dependency_ids", "/objects/{object_id}/dependencies")
+
+    error_response, error_code = _validate_object_payload(data, require_all_fields=True)
+    if error_response:
+        return jsonify(error_response), error_code
 
     scope_error, scope_code = validate_optional_scope_id(data)
     if scope_error:
@@ -297,11 +319,11 @@ def add_object_to_parser_docx(parser_name):
     obj = Object(
         parser_id=parser.id,
         scope_id=scope_id,
-        name=name,
+        name=data.get("name"),
         reference=data.get("reference"),
         note=data.get("note"),
-        log_independently=data.get("log_independently", False),
-        log_with_parent=data.get("log_with_parent", True),
+        log_independently=data.get("log_independently"),
+        log_with_parent=data.get("log_with_parent"),
         endianness=data.get("endianness"),
     )
     db.session.add(obj)
@@ -312,21 +334,14 @@ def add_object_to_parser_docx(parser_name):
         db.session.rollback()
         return apply_error
 
-    dependency_ids = data.get("dependency_ids")
-    if dependency_ids is not None:
-        apply_error = _apply_object_dependencies(obj, dependency_ids)
-        if apply_error:
-            db.session.rollback()
-            return apply_error
-
     db.session.commit()
     return jsonify({"object_id": obj.id}), 201
 
 
-@objects_bp.route('/parsers/<string:parser_name>/objects', methods=['PUT'])
-def associate_object_to_parser_docx(parser_name):
+@objects_bp.route('/parsers/<int:parser_id>/objects', methods=['PUT'])
+def associate_object_to_parser_docx(parser_id):
     """Associate an existing object with the parser."""
-    parser, error = _get_parser(parser_name)
+    parser, error = _get_parser(parser_id)
     if error:
         return error
 
@@ -344,10 +359,10 @@ def associate_object_to_parser_docx(parser_name):
     return '', 204
 
 
-@objects_bp.route('/parsers/<string:parser_name>/objects', methods=['DELETE'])
-def disassociate_object_from_parser_docx(parser_name):
+@objects_bp.route('/parsers/<int:parser_id>/objects', methods=['DELETE'])
+def disassociate_object_from_parser_docx(parser_id):
     """Disassociate an object from the parser."""
-    parser, error = _get_parser(parser_name)
+    parser, error = _get_parser(parser_id)
     if error:
         return error
 
@@ -379,9 +394,12 @@ def get_objects():
 def add_object():
     """Create a global object (unscoped). Returns docx response."""
     data = _normalize_object_payload(request.get_json() or {})
-    name = data.get('name')
-    if not name or not isinstance(name, str):
-        return jsonify({"error": "object_name is required"}), 400
+    if "dependency_ids" in data:
+        return _reject_parent_tracking("dependency_ids", "/objects/{object_id}/dependencies")
+
+    error_response, error_code = _validate_object_payload(data, require_all_fields=True)
+    if error_response:
+        return jsonify(error_response), error_code
 
     scope_error, scope_code = validate_optional_scope_id(data)
     if scope_error:
@@ -393,11 +411,12 @@ def add_object():
 
     new_object = Object(
         scope_id=scope_id,
-        name=name,
+        name=data.get('name'),
         reference=data.get('reference'),
         note=data.get('note'),
-        log_independently=data.get('log_independently', False),
-        log_with_parent=data.get('log_with_parent', True),
+        log_independently=data.get('log_independently'),
+        log_with_parent=data.get('log_with_parent'),
+        endianness=data.get('endianness'),
     )
     db.session.add(new_object)
     db.session.flush()
@@ -406,13 +425,6 @@ def add_object():
     if apply_error:
         db.session.rollback()
         return apply_error
-
-    dependency_ids = data.get("dependency_ids")
-    if dependency_ids is not None:
-        apply_error = _apply_object_dependencies(new_object, dependency_ids)
-        if apply_error:
-            db.session.rollback()
-            return apply_error
 
     db.session.commit()
     return jsonify({"object_id": new_object.id}), 201
@@ -435,6 +447,13 @@ def update_object(object_id):
         return jsonify({"error": "Object not found"}), 404
 
     data = _normalize_object_payload(request.get_json() or {})
+    if "dependency_ids" in data:
+        return _reject_parent_tracking("dependency_ids", "/objects/{object_id}/dependencies")
+
+    error_response, error_code = _validate_object_payload(data, require_all_fields=False)
+    if error_response:
+        return jsonify(error_response), error_code
+
     scope_error, scope_code = validate_optional_scope_id(data)
     if scope_error:
         return jsonify(scope_error), scope_code
@@ -449,6 +468,8 @@ def update_object(object_id):
         obj.log_independently = data.get('log_independently')
     if 'log_with_parent' in data:
         obj.log_with_parent = data.get('log_with_parent')
+    if 'endianness' in data:
+        obj.endianness = data.get('endianness')
     if 'scope_id' in data:
         scope_id, scope_resolution_error = resolve_scope_id(data.get('scope_id'), parser=obj.parser)
         if scope_resolution_error:
@@ -459,13 +480,6 @@ def update_object(object_id):
     if apply_error:
         db.session.rollback()
         return apply_error
-
-    dependency_ids = data.get("dependency_ids")
-    if dependency_ids is not None:
-        apply_error = _apply_object_dependencies(obj, dependency_ids)
-        if apply_error:
-            db.session.rollback()
-            return apply_error
 
     db.session.commit()
     return '', 204
@@ -505,6 +519,8 @@ def add_object_field(object_id):
         return jsonify({"error": "Object not found"}), 404
 
     data = _normalize_object_field_payload(request.get_json() or {})
+    if "dependency_ids" in data:
+        return _reject_parent_tracking("dependency_ids", "/objects/{object_id}/dependencies")
     error_response, error_code = validate_object_field_data(data)
     if error_response:
         return jsonify(error_response), error_code
@@ -512,7 +528,6 @@ def add_object_field(object_id):
     input_ids = _extract_list_field(data, ["input_ids"])
     conditional_ids = _extract_list_field(data, ["conditional_field_ids"])
     until_ids = _extract_list_field(data, ["until_conditional_ids"])
-    dependency_ids = data.get("dependency_ids")
 
     new_field = ObjectField(
         object_id=object_id,
@@ -542,12 +557,6 @@ def add_object_field(object_id):
     if apply_error:
         db.session.rollback()
         return apply_error
-
-    if dependency_ids is not None:
-        apply_error = _apply_object_dependencies(obj, dependency_ids)
-        if apply_error:
-            db.session.rollback()
-            return apply_error
 
     db.session.commit()
     return jsonify({"object_field_id": new_field.id}), 201
@@ -608,6 +617,8 @@ def list_object_fields_global():
 def create_object_field_global():
     """Create an object field with no association."""
     data = _normalize_object_field_payload(request.get_json() or {})
+    if "dependency_ids" in data:
+        return _reject_parent_tracking("dependency_ids", "/objects/{object_id}/dependencies")
     error_response, error_code = validate_object_field_data(data)
     if error_response:
         return jsonify(error_response), error_code
@@ -615,7 +626,6 @@ def create_object_field_global():
     input_ids = _extract_list_field(data, ["input_ids"])
     conditional_ids = _extract_list_field(data, ["conditional_field_ids"])
     until_ids = _extract_list_field(data, ["until_conditional_ids"])
-    dependency_ids = data.get("dependency_ids")
 
     field = ObjectField(
         object_id=None,
@@ -646,12 +656,6 @@ def create_object_field_global():
         db.session.rollback()
         return apply_error
 
-    if dependency_ids is not None and field.object_id is not None:
-        apply_error = _apply_object_dependencies(field.object, dependency_ids)
-        if apply_error:
-            db.session.rollback()
-            return apply_error
-
     db.session.commit()
     return jsonify({"object_field_id": field.id}), 201
 
@@ -673,6 +677,8 @@ def update_object_field(field_id):
         return jsonify({"error": "Object field not found"}), 404
 
     data = _normalize_object_field_payload(request.get_json() or {})
+    if "dependency_ids" in data:
+        return _reject_parent_tracking("dependency_ids", "/objects/{object_id}/dependencies")
     error_response, error_code = validate_object_field_data(data, is_update=True)
     if error_response:
         return jsonify(error_response), error_code
@@ -680,7 +686,6 @@ def update_object_field(field_id):
     input_ids = _extract_list_field(data, ["input_ids"])
     conditional_ids = _extract_list_field(data, ["conditional_field_ids"])
     until_ids = _extract_list_field(data, ["until_conditional_ids"])
-    dependency_ids = data.get("dependency_ids")
 
     if 'offset' in data:
         field.offset = data['offset']
@@ -715,12 +720,6 @@ def update_object_field(field_id):
     if apply_error:
         db.session.rollback()
         return apply_error
-
-    if dependency_ids is not None and field.object_id is not None:
-        apply_error = _apply_object_dependencies(field.object, dependency_ids)
-        if apply_error:
-            db.session.rollback()
-            return apply_error
 
     db.session.commit()
     return '', 204
@@ -828,20 +827,16 @@ def list_inputs():
 @objects_bp.route('/inputs', methods=['POST'])
 def create_input():
     data = request.get_json() or {}
+    if "object_field_id" in data:
+        return _reject_parent_tracking("object_field_id", "/object_fields/{field_id}/inputs")
     error_response, error_code = _validate_input_payload(data)
     if error_response:
         return jsonify(error_response), error_code
 
-    object_field_id = data.get("object_field_id")
-    if object_field_id is not None:
-        field = ObjectField.query.get(object_field_id)
-        if not field:
-            return jsonify({"error": "Object field not found"}), 404
-
     new_input = Input(
         source=data.get("source"),
         is_additional=data.get("is_additional"),
-        object_field_id=object_field_id,
+        object_field_id=None,
     )
     db.session.add(new_input)
     db.session.commit()
@@ -975,21 +970,17 @@ def list_until_conditionals():
 @objects_bp.route('/until_conditionals', methods=['POST'])
 def create_until_conditional():
     data = request.get_json() or {}
+    if "object_field_id" in data:
+        return _reject_parent_tracking("object_field_id", "/object_fields/{field_id}/until_conditionals")
     error_response, error_code = validate_until_conditional_data(data)
     if error_response:
         return jsonify(error_response), error_code
-
-    object_field_id = data.get("object_field_id")
-    if object_field_id is not None:
-        field = ObjectField.query.get(object_field_id)
-        if not field:
-            return jsonify({"error": "Object field not found"}), 404
 
     entry = UntilConditional(
         condition_type=data.get("condition_type"),
         indicator=data.get("indicator"),
         minus=data.get("minus"),
-        object_field_id=object_field_id,
+        object_field_id=None,
     )
     db.session.add(entry)
     db.session.commit()
@@ -1011,7 +1002,10 @@ def update_until_conditional(until_id):
         return jsonify({"error": "Until conditional not found"}), 404
 
     data = request.get_json() or {}
-    error_response, error_code = validate_until_conditional_data(data, is_update=True)
+    error_response, error_code = validate_until_conditional_data(
+        data,
+        required_fields=["condition_type", "indicator"],
+    )
     if error_response:
         return jsonify(error_response), error_code
 
@@ -1060,7 +1054,10 @@ def add_conditional_field_for_field(field_id):
         return jsonify({"error": "Object field not found"}), 404
 
     data = request.get_json() or {}
-    error_response, error_code = validate_conditional_field_data(data)
+    error_response, error_code = validate_conditional_field_data(
+        data,
+        required_fields=["conditional_and", "conditional_or", "conditional_tuple_ids"],
+    )
     if error_response:
         return jsonify(error_response), error_code
 
@@ -1134,21 +1131,21 @@ def list_conditional_fields():
 @objects_bp.route('/conditional_fields', methods=['POST'])
 def create_conditional_field():
     data = request.get_json() or {}
-    error_response, error_code = validate_conditional_field_data(data)
+    if "object_field_id" in data:
+        return _reject_parent_tracking("object_field_id", "/object_fields/{field_id}/conditional_fields")
+
+    error_response, error_code = validate_conditional_field_data(
+        data,
+        required_fields=["conditional_and", "conditional_or", "conditional_tuple_ids"],
+    )
     if error_response:
         return jsonify(error_response), error_code
-
-    object_field_id = data.get("object_field_id")
-    if object_field_id is not None:
-        field = ObjectField.query.get(object_field_id)
-        if not field:
-            return jsonify({"error": "Object field not found"}), 404
 
     tuple_ids = _extract_list_field(data, ["conditional_tuple_ids"])
     entry = ConditionalField(
         conditional_and=data.get("conditional_and"),
         conditional_or=data.get("conditional_or"),
-        object_field_id=object_field_id,
+        object_field_id=None,
     )
     db.session.add(entry)
     db.session.flush()
@@ -1177,7 +1174,10 @@ def update_conditional_field(conditional_id):
         return jsonify({"error": "Conditional field not found"}), 404
 
     data = request.get_json() or {}
-    error_response, error_code = validate_conditional_field_data(data, is_update=True)
+    error_response, error_code = validate_conditional_field_data(
+        data,
+        required_fields=["conditional_and", "conditional_or"],
+    )
     if error_response:
         return jsonify(error_response), error_code
 
@@ -1298,21 +1298,17 @@ def list_conditional_tuples():
 @objects_bp.route('/conditional_tuples', methods=['POST'])
 def create_conditional_tuple():
     data = request.get_json() or {}
+    if "conditional_field_id" in data:
+        return _reject_parent_tracking("conditional_field_id", "/conditional_fields/{conditional_id}/conditional_tuples")
     error_response, error_code = validate_conditional_tuple_data(data)
     if error_response:
         return jsonify(error_response), error_code
-
-    conditional_field_id = data.get("conditional_field_id")
-    if conditional_field_id is not None:
-        field = ConditionalField.query.get(conditional_field_id)
-        if not field:
-            return jsonify({"error": "Conditional field not found"}), 404
 
     tup = ConditionalTuple(
         indicator=data.get("indicator"),
         operator=data.get("operator"),
         value=data.get("value"),
-        conditional_field_id=conditional_field_id,
+        conditional_field_id=None,
     )
     db.session.add(tup)
     db.session.commit()

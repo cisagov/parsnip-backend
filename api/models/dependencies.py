@@ -1,6 +1,22 @@
 from .base import db
 
 
+object_dependency_associations = db.Table(
+    'object_dependency_associations',
+    db.Column('object_id', db.Integer, db.ForeignKey('objects.id', ondelete='CASCADE'), nullable=False),
+    db.Column('dependency_id', db.Integer, db.ForeignKey('dependencies.id', ondelete='CASCADE'), nullable=False, unique=True),
+    db.PrimaryKeyConstraint('object_id', 'dependency_id'),
+)
+
+
+switch_dependency_associations = db.Table(
+    'switch_dependency_associations',
+    db.Column('switch_id', db.Integer, db.ForeignKey('switches.id', ondelete='CASCADE'), nullable=False),
+    db.Column('dependency_id', db.Integer, db.ForeignKey('dependencies.id', ondelete='CASCADE'), nullable=False, unique=True),
+    db.PrimaryKeyConstraint('switch_id', 'dependency_id'),
+)
+
+
 class Dependency(db.Model):
     """
     Can apply to both switches and objects.
@@ -9,8 +25,6 @@ class Dependency(db.Model):
     """
     __tablename__ = 'dependencies'
     id = db.Column(db.Integer, primary_key=True)
-    switch_id = db.Column(db.Integer, db.ForeignKey('switches.id', ondelete='SET NULL'), nullable=True)
-    object_id = db.Column(db.Integer, db.ForeignKey('objects.id', ondelete='CASCADE'), nullable=True)
     name = db.Column(db.String, nullable=True)
     type = db.Column(db.String, nullable=True)
     size = db.Column(db.Integer)
@@ -20,6 +34,20 @@ class Dependency(db.Model):
     notes = db.Column(db.String)
     endianness = db.Column(db.String)
     reference_scope = db.synonym('scope')
+    objects = db.relationship(
+        'Object',
+        secondary=object_dependency_associations,
+        back_populates='depends_on',
+        lazy=True,
+        passive_deletes=True,
+    )
+    switches = db.relationship(
+        'Switch',
+        secondary=switch_dependency_associations,
+        back_populates='dependencies',
+        lazy=True,
+        passive_deletes=True,
+    )
 
     def as_dict(self, custom_keys=False):
         if custom_keys:
@@ -36,8 +64,8 @@ class Dependency(db.Model):
         else:
             return {
                 "id": self.id,
-                "switch_id": self.switch_id,
-                "object_id": self.object_id,
+                "switch_ids": [switch.id for switch in self.switches],
+                "object_ids": [obj.id for obj in self.objects],
                 "name": self.name,
                 "type": self.type,
                 "size": self.size,

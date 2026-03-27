@@ -8,8 +8,26 @@ from validators import validate_bitfield_data, validate_bitfield_field_data
 bitfields_bp = Blueprint('bitfields', __name__)
 
 
-def _get_parser(parser_name: str):
-    parser = Parser.query.filter_by(parser_name=parser_name).first()
+BITFIELD_REQUIRED_FIELDS = [
+    'bitfield_name',
+    'bitfield_size',
+    'bitfield_endianness',
+    'bitfield_note',
+    'bitfield_reference',
+]
+BITFIELD_FIELD_REQUIRED_FIELDS = [
+    'field_name',
+    'field_description',
+    'field_note',
+    'field_type',
+    'reference_type',
+    'starting_bit',
+    'ending_bit',
+]
+
+
+def _get_parser(parser_id: int):
+    parser = Parser.query.get(parser_id)
     if not parser:
         return None, (jsonify({"error": "Parser not found"}), 404)
     return parser, None
@@ -94,9 +112,9 @@ def _compute_bit_range(starting_bit, ending_bit):
     return f"{starting_bit}-{ending_bit}"
 
 
-@bitfields_bp.route('/parsers/<string:parser_name>/bitfields', methods=['GET'])
-def get_bitfields_for_parser(parser_name: str):
-    parser, error = _get_parser(parser_name)
+@bitfields_bp.route('/parsers/<int:parser_id>/bitfields', methods=['GET'])
+def get_bitfields_for_parser(parser_id: int):
+    parser, error = _get_parser(parser_id)
     if error:
         return error
 
@@ -108,22 +126,16 @@ def get_bitfields_for_parser(parser_name: str):
     }), 200
 
 
-@bitfields_bp.route('/parsers/<string:parser_name>/bitfields', methods=['POST'])
-def add_bitfield_to_parser(parser_name: str):
-    parser, error = _get_parser(parser_name)
+@bitfields_bp.route('/parsers/<int:parser_id>/bitfields', methods=['POST'])
+def add_bitfield_to_parser(parser_id: int):
+    parser, error = _get_parser(parser_id)
     if error:
         return error
 
     data = _normalize_bitfield_payload(request.get_json() or {})
     error_response, status = validate_bitfield_data(
         data,
-        required_fields=[
-            'bitfield_name',
-            'bitfield_size',
-            'bitfield_endianness',
-            'bitfield_note',
-            'bitfield_reference',
-        ],
+        required_fields=BITFIELD_REQUIRED_FIELDS,
     )
     if error_response:
         return jsonify(error_response), status
@@ -153,9 +165,9 @@ def add_bitfield_to_parser(parser_name: str):
     return jsonify({"bitfield_id": bitfield.id}), 201
 
 
-@bitfields_bp.route('/parsers/<string:parser_name>/bitfields', methods=['PUT'])
-def associate_bitfield_with_parser(parser_name: str):
-    parser, error = _get_parser(parser_name)
+@bitfields_bp.route('/parsers/<int:parser_id>/bitfields', methods=['PUT'])
+def associate_bitfield_with_parser(parser_id: int):
+    parser, error = _get_parser(parser_id)
     if error:
         return error
 
@@ -173,9 +185,9 @@ def associate_bitfield_with_parser(parser_name: str):
     return '', 204
 
 
-@bitfields_bp.route('/parsers/<string:parser_name>/bitfields', methods=['DELETE'])
-def disassociate_bitfield_from_parser(parser_name: str):
-    parser, error = _get_parser(parser_name)
+@bitfields_bp.route('/parsers/<int:parser_id>/bitfields', methods=['DELETE'])
+def disassociate_bitfield_from_parser(parser_id: int):
+    parser, error = _get_parser(parser_id)
     if error:
         return error
 
@@ -208,7 +220,7 @@ def get_bitfields():
 @bitfields_bp.route('/bitfields', methods=['POST'])
 def add_bitfield():
     data = _normalize_bitfield_payload(request.get_json() or {})
-    error_response, status = validate_bitfield_data(data)
+    error_response, status = validate_bitfield_data(data, required_fields=BITFIELD_REQUIRED_FIELDS)
     if error_response:
         return jsonify(error_response), status
 
@@ -251,7 +263,7 @@ def update_bitfield(bitfield_id):
         return jsonify({"error": "Bitfield not found"}), 404
 
     data = _normalize_bitfield_payload(request.get_json() or {})
-    error_response, status = validate_bitfield_data(data)
+    error_response, status = validate_bitfield_data(data, required_fields=BITFIELD_REQUIRED_FIELDS)
     if error_response:
         return jsonify(error_response), status
 
@@ -305,7 +317,10 @@ def add_bitfield_field(bitfield_id):
         return jsonify({"error": "Bitfield not found"}), 404
 
     data = _normalize_bitfield_field_payload(request.get_json() or {})
-    error_response, status = validate_bitfield_field_data(data)
+    error_response, status = validate_bitfield_field_data(
+        data,
+        required_fields=BITFIELD_FIELD_REQUIRED_FIELDS,
+    )
     if error_response:
         return jsonify(error_response), status
 
@@ -394,7 +409,10 @@ def list_bitfield_fields():
 @bitfields_bp.route('/bitfield_fields', methods=['POST'])
 def create_bitfield_field():
     data = _normalize_bitfield_field_payload(request.get_json() or {})
-    error_response, status = validate_bitfield_field_data(data)
+    error_response, status = validate_bitfield_field_data(
+        data,
+        required_fields=BITFIELD_FIELD_REQUIRED_FIELDS,
+    )
     if error_response:
         return jsonify(error_response), status
 
@@ -431,7 +449,10 @@ def update_bitfield_field(field_id):
         return jsonify({"error": "Bitfield field not found"}), 404
 
     data = _normalize_bitfield_field_payload(request.get_json() or {})
-    error_response, status = validate_bitfield_field_data(data)
+    error_response, status = validate_bitfield_field_data(
+        data,
+        required_fields=BITFIELD_FIELD_REQUIRED_FIELDS,
+    )
     if error_response:
         return jsonify(error_response), status
 

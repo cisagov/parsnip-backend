@@ -49,7 +49,11 @@ def test_until_conditionals_endpoints():
 
     update_until = requests.put(
         f"{BASE_URL}/until_conditionals/{until_id}",
-        json={"minus": 2},
+        json={
+            "condition_type": "size",
+            "indicator": "length",
+            "minus": 2,
+        },
     )
     assert update_until.status_code == 204
 
@@ -142,3 +146,71 @@ def test_conditional_fields_and_tuples_endpoints():
     requests.delete(f"{BASE_URL}/conditional_tuples/{tuple2_id}")
     requests.delete(f"{BASE_URL}/object_fields/{field_id}")
     requests.delete(f"{BASE_URL}/objects/{object_id}")
+
+
+def test_global_conditional_routes_reject_parent_side_tracking_fields():
+    tuple_payload = {
+        "indicator": "flag",
+        "operator": "==",
+        "value": 1,
+    }
+    create_tuple = requests.post(f"{BASE_URL}/conditional_tuples", json=tuple_payload)
+    assert create_tuple.status_code == 201
+    tuple_id = create_tuple.json()["conditional_tuple_id"]
+
+    rejected_conditional = requests.post(
+        f"{BASE_URL}/conditional_fields",
+        json={
+            "conditional_and": True,
+            "conditional_or": False,
+            "conditional_tuple_ids": [tuple_id],
+            "object_field_id": 1,
+        },
+    )
+    assert rejected_conditional.status_code == 400
+
+    create_conditional = requests.post(
+        f"{BASE_URL}/conditional_fields",
+        json={
+            "conditional_and": True,
+            "conditional_or": False,
+            "conditional_tuple_ids": [tuple_id],
+        },
+    )
+    assert create_conditional.status_code == 201
+    conditional_id = create_conditional.json()["conditional_field_id"]
+
+    rejected_tuple = requests.post(
+        f"{BASE_URL}/conditional_tuples",
+        json={
+            "indicator": "other",
+            "operator": ">",
+            "value": 2,
+            "conditional_field_id": conditional_id,
+        },
+    )
+    assert rejected_tuple.status_code == 400
+
+    rejected_until = requests.post(
+        f"{BASE_URL}/until_conditionals",
+        json={
+            "condition_type": "size",
+            "indicator": "length",
+            "object_field_id": 1,
+        },
+    )
+    assert rejected_until.status_code == 400
+
+    create_until = requests.post(
+        f"{BASE_URL}/until_conditionals",
+        json={
+            "condition_type": "size",
+            "indicator": "length",
+        },
+    )
+    assert create_until.status_code == 201
+    until_id = create_until.json()["until_conditional_id"]
+
+    requests.delete(f"{BASE_URL}/conditional_fields/{conditional_id}")
+    requests.delete(f"{BASE_URL}/conditional_tuples/{tuple_id}")
+    requests.delete(f"{BASE_URL}/until_conditionals/{until_id}")

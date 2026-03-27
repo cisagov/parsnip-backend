@@ -13,19 +13,20 @@ def _create_parser_with_configuration(prefix: str = "ScopedParser"):
     parser_name = generate_unique_name(prefix)
     parser_response = requests.post(f"{BASE_URL}/parsers", json={"parser_name": parser_name})
     assert parser_response.status_code == 201
+    parser_id = parser_response.json()["parser_id"]
 
     config_response = requests.post(
-        f"{BASE_URL}/parsers/{parser_name}/configuration",
+        f"{BASE_URL}/parsers/{parser_id}/configuration",
         json=TestData.get_configuration_data(),
     )
     assert config_response.status_code == 201
 
     configuration_id = config_response.json()["configuration_id"]
-    return parser_name, configuration_id
+    return parser_name, parser_id, configuration_id
 
 
 def test_parser_configuration_creates_general_scope():
-    parser_name, configuration_id = _create_parser_with_configuration("GeneralScopeParser")
+    _, parser_id, configuration_id = _create_parser_with_configuration("GeneralScopeParser")
 
     response = requests.get(f"{BASE_URL}/configurations/{configuration_id}/scopes")
     assert response.status_code == 200
@@ -34,8 +35,9 @@ def test_parser_configuration_creates_general_scope():
     assert payload["num_scopes"] >= 1
     assert any(scope["name"] == "general" for scope in payload["scopes"])
 
-    requests.delete(f"{BASE_URL}/parsers/{parser_name}/configuration")
-    requests.delete(f"{BASE_URL}/parsers/{parser_name}")
+    requests.delete(f"{BASE_URL}/parsers/{parser_id}/configuration")
+    requests.delete(f"{BASE_URL}/configurations/{configuration_id}")
+    requests.delete(f"{BASE_URL}/parsers/{parser_id}")
 
 
 def test_global_resources_default_to_general_scope():
@@ -82,7 +84,7 @@ def test_global_resources_default_to_general_scope():
 
 
 def test_parser_scoped_resources_accept_explicit_scope_id():
-    parser_name, configuration_id = _create_parser_with_configuration("ExplicitScopeParser")
+    _, parser_id, configuration_id = _create_parser_with_configuration("ExplicitScopeParser")
 
     scope_response = requests.post(
         f"{BASE_URL}/configurations/{configuration_id}/scopes",
@@ -95,7 +97,7 @@ def test_parser_scoped_resources_accept_explicit_scope_id():
         **TestData.get_enum_data(),
         "scope_id": scope_id,
     }
-    enum_response = requests.post(f"{BASE_URL}/parsers/{parser_name}/enums", json=enum_payload)
+    enum_response = requests.post(f"{BASE_URL}/parsers/{parser_id}/enums", json=enum_payload)
     assert enum_response.status_code == 201
     enum_id = enum_response.json()["enum_id"]
 
@@ -104,7 +106,7 @@ def test_parser_scoped_resources_accept_explicit_scope_id():
         "scope_id": scope_id,
     }
     bitfield_response = requests.post(
-        f"{BASE_URL}/parsers/{parser_name}/bitfields",
+        f"{BASE_URL}/parsers/{parser_id}/bitfields",
         json=bitfield_payload,
     )
     assert bitfield_response.status_code == 201
@@ -115,7 +117,7 @@ def test_parser_scoped_resources_accept_explicit_scope_id():
         "scope_id": scope_id,
     }
     object_response = requests.post(
-        f"{BASE_URL}/parsers/{parser_name}/objects",
+        f"{BASE_URL}/parsers/{parser_id}/objects",
         json=object_payload,
     )
     assert object_response.status_code == 201
@@ -126,7 +128,7 @@ def test_parser_scoped_resources_accept_explicit_scope_id():
         "scope_id": scope_id,
     }
     switch_response = requests.post(
-        f"{BASE_URL}/parsers/{parser_name}/switches",
+        f"{BASE_URL}/parsers/{parser_id}/switches",
         json=switch_payload,
     )
     assert switch_response.status_code == 201
@@ -152,5 +154,6 @@ def test_parser_scoped_resources_accept_explicit_scope_id():
     requests.delete(f"{BASE_URL}/objects/{object_id}")
     requests.delete(f"{BASE_URL}/switches/{switch_id}")
     requests.delete(f"{BASE_URL}/scopes/{scope_id}")
-    requests.delete(f"{BASE_URL}/parsers/{parser_name}/configuration")
-    requests.delete(f"{BASE_URL}/parsers/{parser_name}")
+    requests.delete(f"{BASE_URL}/parsers/{parser_id}/configuration")
+    requests.delete(f"{BASE_URL}/configurations/{configuration_id}")
+    requests.delete(f"{BASE_URL}/parsers/{parser_id}")

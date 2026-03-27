@@ -8,6 +8,10 @@ from validators import validate_enum_data, validate_enum_value_data
 enums_bp = Blueprint('enums', __name__)
 
 
+ENUM_REQUIRED_FIELDS = ["name", "reference", "note", "size", "endianness"]
+ENUM_VALUE_REQUIRED_FIELDS = ["field_value", "field_name", "log_value", "field_note"]
+
+
 def _normalize_enum_payload(data):
     if not isinstance(data, dict):
         return {}
@@ -35,8 +39,8 @@ def _normalize_enum_value_payload(data):
     return normalized
 
 
-def _get_parser(parser_name):
-    parser = Parser.query.filter_by(parser_name=parser_name).first()
+def _get_parser(parser_id):
+    parser = Parser.query.get(parser_id)
     if not parser:
         return None, (jsonify({"error": "Parser not found"}), 404)
     return parser, None
@@ -63,7 +67,10 @@ def _ensure_enum_parser(enum, parser):
 
 
 def _create_enum_from_payload(payload, parser=None):
-    error_response, error_code = validate_enum_data(payload)
+    error_response, error_code = validate_enum_data(
+        payload,
+        required_fields=ENUM_REQUIRED_FIELDS,
+    )
     if error_response:
         return None, (jsonify(error_response), error_code)
 
@@ -98,7 +105,10 @@ def _build_enum_update(enum, payload):
         "scope_id": payload.get("scope_id", enum.scope_id),
     }
 
-    error_response, error_code = validate_enum_data(merged)
+    error_response, error_code = validate_enum_data(
+        merged,
+        required_fields=ENUM_REQUIRED_FIELDS,
+    )
     if error_response:
         return None, (jsonify(error_response), error_code)
 
@@ -116,8 +126,11 @@ def _build_enum_update(enum, payload):
     return enum, None
 
 
-def _build_enum_value_payload(payload):
-    error_response, error_code = validate_enum_value_data(payload)
+def _build_enum_value_payload(payload, required_fields=None):
+    error_response, error_code = validate_enum_value_data(
+        payload,
+        required_fields=required_fields or ENUM_VALUE_REQUIRED_FIELDS,
+    )
     if error_response:
         return None, (jsonify(error_response), error_code)
 
@@ -245,9 +258,9 @@ def delete_enum(enum_id):
     return jsonify({"impacted_parser_names": impacted}), 200
 
 
-@enums_bp.route('/parsers/<string:parser_name>/enums', methods=['GET'])
-def get_enums_for_parser(parser_name):
-    parser, error = _get_parser(parser_name)
+@enums_bp.route('/parsers/<int:parser_id>/enums', methods=['GET'])
+def get_enums_for_parser(parser_id):
+    parser, error = _get_parser(parser_id)
     if error:
         return error
 
@@ -258,9 +271,9 @@ def get_enums_for_parser(parser_name):
     }), 200
 
 
-@enums_bp.route('/parsers/<string:parser_name>/enums', methods=['POST'])
-def add_enum_to_parser(parser_name):
-    parser, error = _get_parser(parser_name)
+@enums_bp.route('/parsers/<int:parser_id>/enums', methods=['POST'])
+def add_enum_to_parser(parser_id):
+    parser, error = _get_parser(parser_id)
     if error:
         return error
 
@@ -280,9 +293,9 @@ def add_enum_to_parser(parser_name):
     return jsonify({"enum_id": enum.id}), 201
 
 
-@enums_bp.route('/parsers/<string:parser_name>/enums', methods=['PUT'])
-def associate_enum_with_parser(parser_name):
-    parser, error = _get_parser(parser_name)
+@enums_bp.route('/parsers/<int:parser_id>/enums', methods=['PUT'])
+def associate_enum_with_parser(parser_id):
+    parser, error = _get_parser(parser_id)
     if error:
         return error
 
@@ -300,9 +313,9 @@ def associate_enum_with_parser(parser_name):
     return '', 204
 
 
-@enums_bp.route('/parsers/<string:parser_name>/enums', methods=['DELETE'])
-def disassociate_enum_from_parser(parser_name):
-    parser, error = _get_parser(parser_name)
+@enums_bp.route('/parsers/<int:parser_id>/enums', methods=['DELETE'])
+def disassociate_enum_from_parser(parser_id):
+    parser, error = _get_parser(parser_id)
     if error:
         return error
 
@@ -344,7 +357,10 @@ def add_enum_value(enum_id):
 
     data = request.get_json() or {}
     payload = _normalize_enum_value_payload(data)
-    payload, error = _build_enum_value_payload(payload)
+    payload, error = _build_enum_value_payload(
+        payload,
+        required_fields=ENUM_VALUE_REQUIRED_FIELDS,
+    )
     if error:
         return error
 
@@ -427,7 +443,10 @@ def list_enum_values():
 def create_enum_value():
     data = request.get_json() or {}
     payload = _normalize_enum_value_payload(data)
-    payload, error = _build_enum_value_payload(payload)
+    payload, error = _build_enum_value_payload(
+        payload,
+        required_fields=ENUM_VALUE_REQUIRED_FIELDS,
+    )
     if error:
         return error
 
@@ -467,7 +486,10 @@ def update_enum_value(value_id):
     if "enum_id" in payload:
         merged["enum_id"] = payload["enum_id"]
 
-    error_response, error_code = validate_enum_value_data(merged)
+    error_response, error_code = validate_enum_value_data(
+        merged,
+        required_fields=ENUM_VALUE_REQUIRED_FIELDS,
+    )
     if error_response:
         return jsonify(error_response), error_code
 

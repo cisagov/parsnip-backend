@@ -52,11 +52,10 @@ def create_seed_state(base_url: str) -> dict:
 
     parser_name = uniq("ScalarSeedParser")
     create_parser_name = uniq("ScalarCreateParser")
-    create_parser_name_by_path = uniq("ScalarPathParser")
     config_create_parser_name = uniq("ScalarConfigCreateParser")
+    configless_parser_name = uniq("ScalarConfiglessParser")
     state["seed_parser_name"] = parser_name
     state["create_parser_name"] = create_parser_name
-    state["create_parser_name_by_path"] = create_parser_name_by_path
     state["config_create_parser_name"] = config_create_parser_name
 
     parser_resp = req(
@@ -70,20 +69,25 @@ def create_seed_state(base_url: str) -> dict:
             "bitfield_ids": [],
             "switch_ids": [],
         },
-        expected=(201, 409),
+        expected=(201,),
     )
-    if parser_resp.status_code == 201:
-        state["parser_id"] = parser_resp.json()["parser_id"]
-    else:
-        lookup = req("GET", base_url, f"/parsers/{parser_name}")
-        state["parser_id"] = lookup.json()["parser_id"]
+    state["parser_id"] = parser_resp.json()["parser_id"]
 
-    req("POST", base_url, "/parsers", body={"parser_name": config_create_parser_name}, expected=(201, 409))
+    req("POST", base_url, "/parsers", body={"parser_name": config_create_parser_name}, expected=(201,))
+    configless_parser_resp = req(
+        "POST",
+        base_url,
+        "/parsers",
+        body={"parser_name": configless_parser_name},
+        expected=(201,),
+    )
+    state["configless_parser_id"] = configless_parser_resp.json()["parser_id"]
+    parser_id = int(state["parser_id"])
 
     config_resp = req(
         "POST",
         base_url,
-        f"/parsers/{parser_name}/configuration",
+        f"/parsers/{parser_id}/configuration",
         body={
             "entry_point": "parse",
             "uses_tcp": True,
@@ -97,16 +101,13 @@ def create_seed_state(base_url: str) -> dict:
             "signature_file": "signature.py",
             "gitignore": "*.tmp",
         },
-        expected=(201, 409),
+        expected=(201,),
     )
-    if config_resp.status_code == 201:
-        state["configuration_id"] = config_resp.json()["configuration_id"]
-    else:
-        current = req("GET", base_url, f"/parsers/{parser_name}/configuration")
-        state["configuration_id"] = current.json()["configuration_id"]
+    state["configuration_id"] = config_resp.json()["configuration_id"]
+    configuration_id = int(state["configuration_id"])
 
     global_general_scope_id = ensure_scope(base_url, "general")
-    configuration_general_scope_id = ensure_scope(base_url, "general", configuration_id=int(state["configuration_id"]))
+    configuration_general_scope_id = ensure_scope(base_url, "general", configuration_id=configuration_id)
 
     enum_id = req(
         "POST",
@@ -204,29 +205,33 @@ def create_seed_state(base_url: str) -> dict:
     input_id = req(
         "POST",
         base_url,
-        "/inputs",
-        body={"source": "scalar.seed.input", "is_additional": False, "object_field_id": object_field_id},
+        f"/object_fields/{object_field_id}/inputs",
+        body={"source": "scalar.seed.input", "is_additional": False},
     ).json()["input_id"]
-
-    conditional_field_id = req(
-        "POST",
-        base_url,
-        "/conditional_fields",
-        body={"conditional_and": True, "conditional_or": False, "object_field_id": object_field_id},
-    ).json()["conditional_field_id"]
 
     conditional_tuple_id = req(
         "POST",
         base_url,
         "/conditional_tuples",
-        body={"indicator": "seed_flag", "operator": "==", "value": 1, "conditional_field_id": conditional_field_id},
+        body={"indicator": "seed_flag", "operator": "==", "value": 1},
     ).json()["conditional_tuple_id"]
+
+    conditional_field_id = req(
+        "POST",
+        base_url,
+        f"/object_fields/{object_field_id}/conditional_fields",
+        body={
+            "conditional_and": True,
+            "conditional_or": False,
+            "conditional_tuple_ids": [conditional_tuple_id],
+        },
+    ).json()["conditional_field_id"]
 
     until_conditional_id = req(
         "POST",
         base_url,
-        "/until_conditionals",
-        body={"condition_type": "size", "indicator": "length", "minus": 1, "object_field_id": object_field_id},
+        f"/object_fields/{object_field_id}/until_conditionals",
+        body={"condition_type": "size", "indicator": "length", "minus": 1},
     ).json()["until_conditional_id"]
 
     switch_action_id = req(
@@ -278,37 +283,35 @@ def create_seed_state(base_url: str) -> dict:
     port_tuple_id = req(
         "POST",
         base_url,
-        "/port_tuples",
-        body={"tcp_or_udp": "tcp", "number": 443, "configuration_id": state["configuration_id"]},
+        f"/configurations/{configuration_id}/port_tuples",
+        body={"tcp_or_udp": "tcp", "number": 443},
     ).json()["port_tuple_id"]
 
     scope_id = ensure_scope(
         base_url,
         uniq("scalar_scope"),
-        configuration_id=int(state["configuration_id"]),
+        configuration_id=configuration_id,
     )
 
     user_type_id = req(
         "POST",
         base_url,
-        "/user_types",
+        f"/configurations/{configuration_id}/user_types",
         body={
             "type_name": uniq("scalar_user_type"),
             "function_name": "to_uint",
             "return_type": "uint",
-            "configuration_id": state["configuration_id"],
         },
     ).json()["user_type_id"]
 
     copyright_id = req(
         "POST",
         base_url,
-        "/copyright_entries",
+        f"/configurations/{configuration_id}/copyright_entries",
         body={
             "copyright_holder_name": "Parsnip",
             "copyright_contact_email": "parsnip@example.com",
             "license": "Apache-2.0",
-            "configuration_id": state["configuration_id"],
         },
     ).json()["copyright_id"]
 
@@ -338,10 +341,10 @@ def create_seed_state(base_url: str) -> dict:
     )
 
     # Associate core resources with parser/object/switch so disassociation routes have valid defaults.
-    req("PUT", base_url, f"/parsers/{parser_name}/enums", body={"enum_id": enum_id}, expected=(204,))
-    req("PUT", base_url, f"/parsers/{parser_name}/bitfields", body={"bitfield_id": bitfield_id}, expected=(204,))
-    req("PUT", base_url, f"/parsers/{parser_name}/objects", body={"object_id": object_id}, expected=(204,))
-    req("PUT", base_url, f"/parsers/{parser_name}/switches", body={"switch_id": switch_id}, expected=(204,))
+    req("PUT", base_url, f"/parsers/{parser_id}/enums", body={"enum_id": enum_id}, expected=(204,))
+    req("PUT", base_url, f"/parsers/{parser_id}/bitfields", body={"bitfield_id": bitfield_id}, expected=(204,))
+    req("PUT", base_url, f"/parsers/{parser_id}/objects", body={"object_id": object_id}, expected=(204,))
+    req("PUT", base_url, f"/parsers/{parser_id}/switches", body={"switch_id": switch_id}, expected=(204,))
     req("PUT", base_url, f"/switches/{switch_id}/dependencies", body={"dependency_id": dependency_id}, expected=(204,))
     req("PUT", base_url, f"/objects/{object_id}/dependencies", body={"dependency_id": dependency_id}, expected=(204,))
 

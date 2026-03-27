@@ -15,7 +15,13 @@ class Object(db.Model):
     log_with_parent = db.Column(db.Boolean, default=True, nullable=False)
     endianness = db.Column(db.String)
     fields = db.relationship('ObjectField', backref='object', cascade="all, delete-orphan", lazy=True)
-    depends_on = db.relationship('Dependency', backref='object', cascade="all, delete-orphan", lazy=True)
+    depends_on = db.relationship(
+        'Dependency',
+        secondary='object_dependency_associations',
+        back_populates='objects',
+        lazy=True,
+        passive_deletes=True,
+    )
 
     __table_args__ = (
         db.UniqueConstraint('parser_id', 'name', name='_parser_object_name_uc'),

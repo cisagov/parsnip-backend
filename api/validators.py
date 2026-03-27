@@ -6,16 +6,18 @@ def validate_optional_scope_id(data, field_name='scope_id'):
         return {"error": f"'{field_name}' must be an integer"}, 400
     return None, None
 
+
+def required_missing_fields(data, required_fields):
+    return [field for field in required_fields if field not in data or data.get(field) is None]
+
 def validate_configuration_data(data, required_fields=None):
     if required_fields is None:
-        required_fields = ['parser_name', 'entry_point', 'uses_tcp', 'uses_layer_2', 'uses_udp']
-    missing_fields = [field for field in required_fields if field not in data]
+        required_fields = ['entry_point', 'uses_tcp', 'uses_layer_2', 'uses_udp']
+    missing_fields = required_missing_fields(data, required_fields)
 
     if missing_fields:
         return {"error": f"Missing required fields: {', '.join(missing_fields)}"}, 400
 
-    if not isinstance(data.get('parser_name'), str):
-        return {"error": "'parser_name' must be a string"}, 400
     if not isinstance(data.get('entry_point'), str):
         return {"error": "'entry_point' must be a string"}, 400
     if not isinstance(data.get('uses_tcp'), bool):
@@ -59,7 +61,7 @@ def validate_configuration_data(data, required_fields=None):
 def validate_bitfield_data(data, required_fields=None):
     if required_fields is None:
         required_fields = ['bitfield_name', 'bitfield_size']
-    missing_fields = [field for field in required_fields if field not in data]
+    missing_fields = required_missing_fields(data, required_fields)
 
     if missing_fields:
         return {"error": f"Missing required fields: {', '.join(missing_fields)}"}, 400
@@ -85,8 +87,9 @@ def validate_bitfield_data(data, required_fields=None):
 
     return None, None
 
-def validate_bitfield_field_data(data):
-    required_fields = ['field_name', 'field_type', 'starting_bit']
+def validate_bitfield_field_data(data, required_fields=None):
+    if required_fields is None:
+        required_fields = ['field_name', 'field_type', 'starting_bit']
 
     for removed_field in ['bitfield_id', 'field_scope']:
         if removed_field in data:
@@ -94,7 +97,7 @@ def validate_bitfield_field_data(data):
                 "error": f"'{removed_field}' is not supported on bitfield fields; associate fields from the parent bitfield"
             }, 400
 
-    missing_fields = [field for field in required_fields if field not in data]
+    missing_fields = required_missing_fields(data, required_fields)
     if missing_fields:
         return {"error": f"Missing required fields: {', '.join(missing_fields)}"}, 400
 
@@ -128,7 +131,14 @@ def validate_bitfield_field_data(data):
 
     return None, None
 
-def validate_enum_data(data):
+def validate_enum_data(data, required_fields=None):
+    if required_fields is None:
+        required_fields = ['name', 'size']
+
+    missing_fields = required_missing_fields(data, required_fields)
+    if missing_fields:
+        return {"error": f"Missing required fields: {', '.join(missing_fields)}"}, 400
+
     if not isinstance(data.get('name'), str):
         return {"error": "'name' must be a string"}, 400
 
@@ -154,14 +164,16 @@ def validate_enum_data(data):
 
     return None, None
 
-def validate_enum_value_data(data):
+def validate_enum_value_data(data, required_fields=None):
+    if required_fields is None:
+        required_fields = ["field_value", "field_name", "log_value"]
+
     if 'enum_id' in data:
         return {
             "error": "'enum_id' is not supported on enum values; associate values from the parent enum"
         }, 400
 
-    required_fields = ["field_value", "field_name", "log_value"]
-    missing_fields = [field for field in required_fields if field not in data]
+    missing_fields = required_missing_fields(data, required_fields)
 
     if missing_fields:
         return {"error": f"Missing required fields: {', '.join(missing_fields)}"}, 400
@@ -238,12 +250,13 @@ def validate_object_dependency_data(data):
     return None, None
 
 
-def validate_until_conditional_data(data, is_update=False):
-    if not is_update:
-        required_fields = ["condition_type", "indicator", "minus"]
-        missing_fields = [field for field in required_fields if field not in data]
-        if missing_fields:
-            return {"error": f"Missing required fields: {', '.join(missing_fields)}"}, 400
+def validate_until_conditional_data(data, required_fields=None):
+    if required_fields is None:
+        required_fields = ["condition_type", "indicator"]
+
+    missing_fields = required_missing_fields(data, required_fields)
+    if missing_fields:
+        return {"error": f"Missing required fields: {', '.join(missing_fields)}"}, 400
 
     if "condition_type" in data and not isinstance(data.get("condition_type"), str):
         return {"error": "'condition_type' must be a string"}, 400
@@ -255,12 +268,13 @@ def validate_until_conditional_data(data, is_update=False):
     return None, None
 
 
-def validate_conditional_field_data(data, is_update=False):
-    if not is_update:
+def validate_conditional_field_data(data, required_fields=None):
+    if required_fields is None:
         required_fields = ["conditional_and", "conditional_or"]
-        missing_fields = [field for field in required_fields if field not in data]
-        if missing_fields:
-            return {"error": f"Missing required fields: {', '.join(missing_fields)}"}, 400
+
+    missing_fields = required_missing_fields(data, required_fields)
+    if missing_fields:
+        return {"error": f"Missing required fields: {', '.join(missing_fields)}"}, 400
 
     if "conditional_and" in data and not isinstance(data.get("conditional_and"), bool):
         return {"error": "'conditional_and' must be a boolean"}, 400
@@ -290,8 +304,8 @@ def validate_conditional_tuple_data(data, is_update=False):
     return None, None
 
 def validate_usertype_data(data):
-    required_fields = ["type_name"]
-    missing_fields = [field for field in required_fields if field not in data]
+    required_fields = ["type_name", "function_name", "return_type"]
+    missing_fields = required_missing_fields(data, required_fields)
 
     if missing_fields:
         return {"error": f"Missing required fields: {', '.join(missing_fields)}"}, 400
@@ -299,17 +313,17 @@ def validate_usertype_data(data):
     if not isinstance(data.get('type_name'), str):
         return {"error": "'type_name' must be a string"}, 400
 
-    if 'function_name' in data and data.get('function_name') is not None and not isinstance(data.get('function_name'), str):
-        return {"error": "'function_name' must be a string if provided"}, 400
+    if not isinstance(data.get('function_name'), str):
+        return {"error": "'function_name' must be a string"}, 400
 
-    if 'return_type' in data and data.get('return_type') is not None and not isinstance(data.get('return_type'), str):
-        return {"error": "'return_type' must be a string if provided"}, 400
+    if not isinstance(data.get('return_type'), str):
+        return {"error": "'return_type' must be a string"}, 400
 
     return None, None
 
 def validate_porttuple_data(data):
     required_fields = ["tcp_or_udp", "number"]
-    missing_fields = [field for field in required_fields if field not in data]
+    missing_fields = required_missing_fields(data, required_fields)
 
     if missing_fields:
         return {"error": f"Missing required fields: {', '.join(missing_fields)}"}, 400
@@ -374,7 +388,7 @@ def validate_switch_data(data, require_fields=False):
 def validate_switch_option_data(data, require_fields=False):
     if require_fields:
         required_fields = ["switch_option_value", "action_id"]
-        missing = [field for field in required_fields if field not in data]
+        missing = required_missing_fields(data, required_fields)
         if missing:
             return {"error": f"Missing required fields: {', '.join(missing)}"}, 400
 

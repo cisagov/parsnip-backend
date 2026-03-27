@@ -10,6 +10,13 @@ class Switch(db.Model):
     scope_id = db.Column(db.Integer, db.ForeignKey('scopes.scope_id', ondelete='RESTRICT'), nullable=False)
     parser = db.relationship('Parser', back_populates='switches')
     options = db.relationship('SwitchOption', backref='switch', lazy=True)
+    dependencies = db.relationship(
+        'Dependency',
+        secondary='switch_dependency_associations',
+        back_populates='switches',
+        lazy=True,
+        passive_deletes=True,
+    )
 
     def as_dict(self, include_id=True):
         data = {

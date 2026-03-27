@@ -70,6 +70,7 @@ def copyright_docx_dict(entry: Copyright) -> dict:
         "copyright_holder_name": entry.copyright_holder_name,
         "copyright_contact_email": entry.copyright_contact_email,
         "license": entry.license,
+        "configuration_id": entry.configuration_id,
     }
 
 
@@ -78,11 +79,15 @@ def port_tuple_docx_dict(pt: PortTuple) -> dict:
         "port_tuple_id": pt.id,
         "number": pt.port,
         "tcp_or_udp": pt.protocol,
+        "configuration_id": pt.configuration_id,
     }
 
 
 def scope_docx_dict(scope: Scope, include_id: bool = True) -> dict:
-    data = {"name": scope.name}
+    data = {
+        "name": scope.name,
+        "configuration_id": scope.configuration_id,
+    }
     if include_id:
         data["scope_id"] = scope.id
     return data
@@ -93,6 +98,7 @@ def user_type_docx_dict(user_type: UserType, include_id: bool = True) -> dict:
         "type_name": user_type.type_name,
         "function_name": user_type.func_name,
         "return_type": user_type.return_type,
+        "configuration_id": user_type.configuration_id,
     }
     if include_id:
         data["user_type_id"] = user_type.id
@@ -189,7 +195,7 @@ def object_field_docx_dict(field: ObjectField, include_id: bool = True) -> dict:
 
 
 def object_field_detail_docx_dict(field: ObjectField) -> dict:
-    data = {
+    return {
         "object_field_id": field.id,
         "object_field_offset": field.offset,
         "object_field_name": field.name,
@@ -204,14 +210,7 @@ def object_field_detail_docx_dict(field: ObjectField) -> dict:
         "input_ids": [inp.id for inp in getattr(field, "input_items", [])],
         "conditional_field_ids": [cond.id for cond in getattr(field, "conditional_fields", [])],
         "until_conditional_ids": [until.id for until in getattr(field, "until_conditionals", [])],
-        "dependency_ids": [],
     }
-
-    if field.object_id is not None:
-        deps = Dependency.query.filter_by(object_id=field.object_id).all()
-        data["dependency_ids"] = [dep.id for dep in deps]
-
-    return data
 
 
 def input_docx_dict(inp: Input) -> dict:
@@ -298,6 +297,8 @@ def dependency_docx_dict(entry: Dependency, include_id: bool = True) -> dict:
         "description": entry.description,
         "notes": entry.notes,
         "endianness": entry.endianness,
+        "object_ids": [obj.id for obj in entry.objects],
+        "switch_ids": [switch.id for switch in entry.switches],
     }
     if include_id:
         data["dependency_id"] = entry.id
@@ -316,3 +317,7 @@ def impacted_parsers_for_parser_id(parser_id: Optional[int]) -> List[str]:
         return []
     parser = Parser.query.get(parser_id)
     return [parser.parser_name] if parser else []
+
+
+def impacted_configurations(configuration_ids: List[Optional[int]]) -> List[int]:
+    return sorted({configuration_id for configuration_id in configuration_ids if configuration_id is not None})

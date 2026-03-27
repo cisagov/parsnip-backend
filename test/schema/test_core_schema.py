@@ -185,8 +185,6 @@ def test_core_schema_tables_and_columns():
         },
         "dependencies": {
             "id",
-            "switch_id",
-            "object_id",
             "name",
             "type",
             "size",
@@ -195,6 +193,14 @@ def test_core_schema_tables_and_columns():
             "description",
             "notes",
             "endianness",
+        },
+        "switch_dependency_associations": {
+            "switch_id",
+            "dependency_id",
+        },
+        "object_dependency_associations": {
+            "object_id",
+            "dependency_id",
         },
     }
 
@@ -213,3 +219,7 @@ def test_core_schema_tables_and_columns():
 
             enum_value_columns = _get_columns(cursor, "enum_values")
             assert "enum_id" not in enum_value_columns
+
+            dependency_columns = _get_columns(cursor, "dependencies")
+            assert "switch_id" not in dependency_columns
+            assert "object_id" not in dependency_columns

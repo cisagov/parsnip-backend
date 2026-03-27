@@ -5,7 +5,6 @@ class Configuration(db.Model):
     """Parser configuration metadata (protocol-level settings)."""
     __tablename__ = 'configurations'
     id = db.Column('configuration_id', db.Integer, primary_key=True)
-    parser_name = db.Column(db.String, unique=True, nullable=False)
     entry_point = db.Column(db.String, nullable=False)
     uses_tcp_ip = db.Column('uses_tcp', db.Boolean, nullable=False)
     uses_layer_2 = db.Column(db.Boolean, nullable=False)
@@ -30,7 +29,6 @@ class Configuration(db.Model):
     def as_dict(self):
         return {
             "id": self.id,
-            "parser_name": self.parser_name,
             "entry_point": self.entry_point,
             "uses_tcp_ip": self.uses_tcp_ip,
             "uses_layer_2": self.uses_layer_2,

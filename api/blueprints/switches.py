@@ -1,6 +1,6 @@
 from flask import Blueprint, jsonify, request
 
-from models import db, Parser, Switch, SwitchOption, SwitchAction, Dependency
+from models import db, Parser, Switch, SwitchOption, SwitchAction
 from scope_utils import resolve_scope_id
 from serializers import (
     switch_docx_dict,
@@ -17,8 +17,8 @@ from validators import (
 switches_bp = Blueprint('switches', __name__)
 
 
-def _get_parser(parser_name: str):
-    parser = Parser.query.filter_by(parser_name=parser_name).first()
+def _get_parser(parser_id: int):
+    parser = Parser.query.get(parser_id)
     if not parser:
         return None, (jsonify({"error": "Parser not found"}), 404)
     return parser, None
@@ -72,9 +72,9 @@ def _apply_switch_options(switch: Switch, option_ids):
     return None
 
 
-@switches_bp.route('/parsers/<string:parser_name>/switches', methods=['GET'])
-def get_switches_for_parser(parser_name: str):
-    parser, error = _get_parser(parser_name)
+@switches_bp.route('/parsers/<int:parser_id>/switches', methods=['GET'])
+def get_switches_for_parser(parser_id: int):
+    parser, error = _get_parser(parser_id)
     if error:
         return error
 
@@ -85,9 +85,9 @@ def get_switches_for_parser(parser_name: str):
     }), 200
 
 
-@switches_bp.route('/parsers/<string:parser_name>/switches', methods=['POST'])
-def add_switch_to_parser(parser_name: str):
-    parser, error = _get_parser(parser_name)
+@switches_bp.route('/parsers/<int:parser_id>/switches', methods=['POST'])
+def add_switch_to_parser(parser_id: int):
+    parser, error = _get_parser(parser_id)
     if error:
         return error
 
@@ -113,9 +113,9 @@ def add_switch_to_parser(parser_name: str):
     return jsonify({"switch_id": switch.id}), 201
 
 
-@switches_bp.route('/parsers/<string:parser_name>/switches', methods=['PUT'])
-def associate_switch_with_parser(parser_name: str):
-    parser, error = _get_parser(parser_name)
+@switches_bp.route('/parsers/<int:parser_id>/switches', methods=['PUT'])
+def associate_switch_with_parser(parser_id: int):
+    parser, error = _get_parser(parser_id)
     if error:
         return error
 
@@ -133,9 +133,9 @@ def associate_switch_with_parser(parser_name: str):
     return '', 204
 
 
-@switches_bp.route('/parsers/<string:parser_name>/switches', methods=['DELETE'])
-def disassociate_switch_from_parser(parser_name: str):
-    parser, error = _get_parser(parser_name)
+@switches_bp.route('/parsers/<int:parser_id>/switches', methods=['DELETE'])
+def disassociate_switch_from_parser(parser_id: int):
+    parser, error = _get_parser(parser_id)
     if error:
         return error
 
@@ -236,9 +236,6 @@ def delete_switch(switch_id: int):
 
     # Disassociate options to avoid FK constraints and keep options as core resources.
     SwitchOption.query.filter(SwitchOption.switch_id == switch.id).update(
-        {"switch_id": None}, synchronize_session=False
-    )
-    Dependency.query.filter(Dependency.switch_id == switch.id).update(
         {"switch_id": None}, synchronize_session=False
     )
 
@@ -375,17 +372,16 @@ def update_switch_option(option_id: int):
         return error
 
     data = request.get_json() or {}
-    error_response, error_code = validate_switch_option_data(data, require_fields=False)
+    error_response, error_code = validate_switch_option_data(data, require_fields=True)
     if error_response:
         return jsonify(error_response), error_code
 
-    if "action_id" in data:
-        return jsonify({"error": "action_id cannot be updated here; use /switch_options/<id>/switch_action"}), 400
-
-    if "switch_option_value" not in data:
-        return jsonify({"error": "switch_option_value is required"}), 400
+    action, error = _get_action(data.get("action_id"))
+    if error:
+        return error
 
     option.value = data.get("switch_option_value")
+    option.action_id = action.id
     db.session.commit()
     return '', 204
 

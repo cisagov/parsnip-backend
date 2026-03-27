@@ -7,9 +7,10 @@ def test_parser_configuration_required_fields():
     parser_name = generate_unique_name("ReqCfgParser")
     create_parser = requests.post(f"{BASE_URL}/parsers", json={"parser_name": parser_name})
     assert create_parser.status_code == 201
+    parser_id = create_parser.json()["parser_id"]
 
     missing_required = requests.post(
-        f"{BASE_URL}/parsers/{parser_name}/configuration",
+        f"{BASE_URL}/parsers/{parser_id}/configuration",
         json={
             "entry_point": "entry",
             "uses_tcp": True,
@@ -20,7 +21,7 @@ def test_parser_configuration_required_fields():
     assert missing_required.status_code == 400
 
     missing_version = requests.post(
-        f"{BASE_URL}/parsers/{parser_name}/configuration",
+        f"{BASE_URL}/parsers/{parser_id}/configuration",
         json={
             "entry_point": "entry",
             "uses_tcp": True,
@@ -31,7 +32,7 @@ def test_parser_configuration_required_fields():
     assert missing_version.status_code == 400
 
     valid_minimal = requests.post(
-        f"{BASE_URL}/parsers/{parser_name}/configuration",
+        f"{BASE_URL}/parsers/{parser_id}/configuration",
         json={
             "entry_point": "entry",
             "uses_tcp": True,
@@ -42,12 +43,14 @@ def test_parser_configuration_required_fields():
     )
     assert valid_minimal.status_code == 201
 
-    requests.delete(f"{BASE_URL}/parsers/{parser_name}/configuration")
-    requests.delete(f"{BASE_URL}/parsers/{parser_name}")
+    configuration_id = valid_minimal.json()["configuration_id"]
+    requests.delete(f"{BASE_URL}/parsers/{parser_id}/configuration")
+    requests.delete(f"{BASE_URL}/configurations/{configuration_id}")
+    requests.delete(f"{BASE_URL}/parsers/{parser_id}")
 
 
 def test_enum_required_and_optional_fields():
-    general_scope_id = get_general_scope_id_global()
+    enum_payload = TestData.get_enum_data()
 
     missing_required = requests.post(
         f"{BASE_URL}/enums",
@@ -55,33 +58,17 @@ def test_enum_required_and_optional_fields():
     )
     assert missing_required.status_code == 400
 
-    valid_minimal = requests.post(
-        f"{BASE_URL}/enums",
-        json={
-            "enum_name": generate_unique_name("ReqEnum"),
-            "enum_size": 8,
-            "scope_id": general_scope_id,
-        },
-    )
-    assert valid_minimal.status_code == 201
-    enum_id = valid_minimal.json()["enum_id"]
+    valid_full = requests.post(f"{BASE_URL}/enums", json=enum_payload)
+    assert valid_full.status_code == 201
+    enum_id = valid_full.json()["enum_id"]
     get_enum = requests.get(f"{BASE_URL}/enums/{enum_id}")
     assert get_enum.status_code == 200
-    assert get_enum.json()["scope_id"] == general_scope_id
+    assert get_enum.json()["scope_id"] == enum_payload["scope_id"]
     requests.delete(f"{BASE_URL}/enums/{enum_id}")
 
 
 def test_enum_value_required_and_optional_fields():
-    general_scope_id = get_general_scope_id_global()
-
-    enum_create = requests.post(
-        f"{BASE_URL}/enums",
-        json={
-            "enum_name": generate_unique_name("ReqEnum"),
-            "enum_size": 8,
-            "scope_id": general_scope_id,
-        },
-    )
+    enum_create = requests.post(f"{BASE_URL}/enums", json=TestData.get_enum_data())
     assert enum_create.status_code == 201
     enum_id = enum_create.json()["enum_id"]
 
@@ -97,6 +84,7 @@ def test_enum_value_required_and_optional_fields():
             "enum_value_name": generate_unique_name("EnumVal"),
             "enum_value": "1",
             "enum_log_value": "ONE",
+            "enum_value_note": "Required enum value note",
         },
     )
     assert valid_minimal.status_code == 201
@@ -107,27 +95,19 @@ def test_enum_value_required_and_optional_fields():
 
 
 def test_bitfield_required_and_optional_fields():
-    general_scope_id = get_general_scope_id_global()
-
     missing_required = requests.post(
         f"{BASE_URL}/bitfields",
         json={"bitfield_name": generate_unique_name("ReqBitfield")},
     )
     assert missing_required.status_code == 400
 
-    valid_minimal = requests.post(
-        f"{BASE_URL}/bitfields",
-        json={
-            "bitfield_name": generate_unique_name("ReqBitfield"),
-            "bitfield_size": 32,
-            "scope_id": general_scope_id,
-        },
-    )
-    assert valid_minimal.status_code == 201
-    bitfield_id = valid_minimal.json()["bitfield_id"]
+    bitfield_payload = TestData.get_bitfield_data()
+    valid_full = requests.post(f"{BASE_URL}/bitfields", json=bitfield_payload)
+    assert valid_full.status_code == 201
+    bitfield_id = valid_full.json()["bitfield_id"]
     get_bitfield = requests.get(f"{BASE_URL}/bitfields/{bitfield_id}")
     assert get_bitfield.status_code == 200
-    assert get_bitfield.json()["scope_id"] == general_scope_id
+    assert get_bitfield.json()["scope_id"] == bitfield_payload["scope_id"]
     requests.delete(f"{BASE_URL}/bitfields/{bitfield_id}")
 
 
@@ -136,15 +116,16 @@ def test_parser_scoped_bitfield_requires_all_non_id_fields():
     parser_name = generate_unique_name("ReqScopedBitfieldParser")
     create_parser = requests.post(f"{BASE_URL}/parsers", json={"parser_name": parser_name})
     assert create_parser.status_code == 201
+    parser_id = create_parser.json()["parser_id"]
 
     missing_required = requests.post(
-        f"{BASE_URL}/parsers/{parser_name}/bitfields",
+        f"{BASE_URL}/parsers/{parser_id}/bitfields",
         json={"bitfield_name": generate_unique_name("ReqBitfield"), "bitfield_size": 32},
     )
     assert missing_required.status_code == 400
 
     valid_without_field_ids = requests.post(
-        f"{BASE_URL}/parsers/{parser_name}/bitfields",
+        f"{BASE_URL}/parsers/{parser_id}/bitfields",
         json={
             "bitfield_name": generate_unique_name("ReqBitfield"),
             "bitfield_size": 32,
@@ -161,7 +142,7 @@ def test_parser_scoped_bitfield_requires_all_non_id_fields():
     assert get_bitfield.json()["scope_id"] == general_scope_id
 
     requests.delete(f"{BASE_URL}/bitfields/{bitfield_id}")
-    requests.delete(f"{BASE_URL}/parsers/{parser_name}")
+    requests.delete(f"{BASE_URL}/parsers/{parser_id}")
 
 
 def test_bitfield_field_required_and_optional_fields():
@@ -171,16 +152,20 @@ def test_bitfield_field_required_and_optional_fields():
     )
     assert missing_required.status_code == 400
 
-    valid_minimal = requests.post(
+    valid_full = requests.post(
         f"{BASE_URL}/bitfield_fields",
         json={
             "bitfield_field_name": generate_unique_name("ReqField"),
-            "bitfield_field_type": "uint",
+            "bitfield_field_description": "Required description",
+            "bitfield_field_note": "Required note",
+            "bitfield_field_type": "enum",
+            "bitfield_field_reference_type": "ExampleEnum",
             "bitfield_field_starting_bit": 0,
+            "bitfield_field_ending_bit": 0,
         },
     )
-    assert valid_minimal.status_code == 201
-    field_id = valid_minimal.json()["bitfield_field_id"]
+    assert valid_full.status_code == 201
+    field_id = valid_full.json()["bitfield_field_id"]
     requests.delete(f"{BASE_URL}/bitfield_fields/{field_id}")
 
     invalid_with_parent = requests.post(
@@ -286,6 +271,45 @@ def test_switch_option_and_action_required_fields():
     requests.delete(f"{BASE_URL}/switch_actions/{action_id}")
 
 
+def test_switch_option_update_requires_action_id():
+    action_create = requests.post(f"{BASE_URL}/switch_actions", json=TestData.get_switch_action_data())
+    assert action_create.status_code == 201
+    action_id = action_create.json()["switch_action_id"]
+
+    second_action_create = requests.post(f"{BASE_URL}/switch_actions", json=TestData.get_switch_action_data())
+    assert second_action_create.status_code == 201
+    second_action_id = second_action_create.json()["switch_action_id"]
+
+    option_create = requests.post(
+        f"{BASE_URL}/switch_options",
+        json={
+            "switch_option_value": generate_unique_name("ReqOption"),
+            "action_id": action_id,
+        },
+    )
+    assert option_create.status_code == 201
+    option_id = option_create.json()["switch_option_id"]
+
+    missing_action = requests.put(
+        f"{BASE_URL}/switch_options/{option_id}",
+        json={"switch_option_value": generate_unique_name("UpdatedOption")},
+    )
+    assert missing_action.status_code == 400
+
+    valid_update = requests.put(
+        f"{BASE_URL}/switch_options/{option_id}",
+        json={
+            "switch_option_value": generate_unique_name("UpdatedOption"),
+            "action_id": second_action_id,
+        },
+    )
+    assert valid_update.status_code == 204
+
+    requests.delete(f"{BASE_URL}/switch_options/{option_id}")
+    requests.delete(f"{BASE_URL}/switch_actions/{action_id}")
+    requests.delete(f"{BASE_URL}/switch_actions/{second_action_id}")
+
+
 def test_dependency_required_and_optional_fields():
     missing_required = requests.post(
         f"{BASE_URL}/dependencies",
@@ -302,4 +326,24 @@ def test_dependency_required_and_optional_fields():
     )
     assert valid_minimal.status_code == 201
     dependency_id = valid_minimal.json()["dependency_id"]
+
+    invalid_with_object = requests.post(
+        f"{BASE_URL}/dependencies",
+        json={
+            "name": generate_unique_name("ReqDependency"),
+            "type": "uint",
+            "object_id": 1,
+        },
+    )
+    assert invalid_with_object.status_code == 400
+
+    invalid_with_switch = requests.put(
+        f"{BASE_URL}/dependencies/{dependency_id}",
+        json={
+            "name": generate_unique_name("ReqDependency"),
+            "switch_id": 1,
+        },
+    )
+    assert invalid_with_switch.status_code == 400
+
     requests.delete(f"{BASE_URL}/dependencies/{dependency_id}")

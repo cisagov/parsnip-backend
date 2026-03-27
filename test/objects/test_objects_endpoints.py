@@ -8,25 +8,25 @@ def _create_parser():
     create_parser = requests.post(f"{BASE_URL}/parsers", json={"parser_name": parser_name})
     assert create_parser.status_code == 201
 
-    return parser_name
+    return parser_name, create_parser.json()["parser_id"]
 
 
 def test_parser_objects_association_roundtrip():
-    parser_name = _create_parser()
+    _, parser_id = _create_parser()
 
-    list_before = requests.get(f"{BASE_URL}/parsers/{parser_name}/objects")
+    list_before = requests.get(f"{BASE_URL}/parsers/{parser_id}/objects")
     assert list_before.status_code == 200
     assert list_before.json()["num_objects"] == 0
 
     object_data = TestData.get_object_data()
     create_scoped = requests.post(
-        f"{BASE_URL}/parsers/{parser_name}/objects",
+        f"{BASE_URL}/parsers/{parser_id}/objects",
         json=object_data,
     )
     assert create_scoped.status_code == 201
     scoped_id = create_scoped.json()["object_id"]
 
-    list_after = requests.get(f"{BASE_URL}/parsers/{parser_name}/objects")
+    list_after = requests.get(f"{BASE_URL}/parsers/{parser_id}/objects")
     assert list_after.status_code == 200
     assert list_after.json()["num_objects"] == 1
     assert list_after.json()["objects"][0]["object_id"] == scoped_id
@@ -37,12 +37,12 @@ def test_parser_objects_association_roundtrip():
     global_id = global_create.json()["object_id"]
 
     associate = requests.put(
-        f"{BASE_URL}/parsers/{parser_name}/objects",
+        f"{BASE_URL}/parsers/{parser_id}/objects",
         json={"object_id": global_id},
     )
     assert associate.status_code == 204
 
-    list_after_assoc = requests.get(f"{BASE_URL}/parsers/{parser_name}/objects")
+    list_after_assoc = requests.get(f"{BASE_URL}/parsers/{parser_id}/objects")
     assert list_after_assoc.status_code == 200
     ids = {obj["object_id"] for obj in list_after_assoc.json()["objects"]}
     assert scoped_id in ids
@@ -51,12 +51,12 @@ def test_parser_objects_association_roundtrip():
     assert object_data["scope_id"] in scope_ids
 
     disassociate = requests.delete(
-        f"{BASE_URL}/parsers/{parser_name}/objects",
+        f"{BASE_URL}/parsers/{parser_id}/objects",
         json={"object_id": global_id},
     )
     assert disassociate.status_code == 204
 
-    list_after_disassoc = requests.get(f"{BASE_URL}/parsers/{parser_name}/objects")
+    list_after_disassoc = requests.get(f"{BASE_URL}/parsers/{parser_id}/objects")
     assert list_after_disassoc.status_code == 200
     ids_after = {obj["object_id"] for obj in list_after_disassoc.json()["objects"]}
     assert scoped_id in ids_after
@@ -64,7 +64,7 @@ def test_parser_objects_association_roundtrip():
 
     requests.delete(f"{BASE_URL}/objects/{scoped_id}")
     requests.delete(f"{BASE_URL}/objects/{global_id}")
-    requests.delete(f"{BASE_URL}/parsers/{parser_name}")
+    requests.delete(f"{BASE_URL}/parsers/{parser_id}")
 
 
 def test_object_fields_and_inputs_endpoints():
@@ -149,7 +149,7 @@ def test_object_fields_and_inputs_endpoints():
 
 
 def test_parser_object_create_with_dependency_ids():
-    parser_name = _create_parser()
+    _, parser_id = _create_parser()
 
     create_dependency = requests.post(f"{BASE_URL}/dependencies", json=TestData.get_dependency_data())
     assert create_dependency.status_code == 201
@@ -157,23 +157,52 @@ def test_parser_object_create_with_dependency_ids():
 
     object_data = TestData.get_object_data()
     create_object = requests.post(
-        f"{BASE_URL}/parsers/{parser_name}/objects",
+        f"{BASE_URL}/parsers/{parser_id}/objects",
         json={
             **object_data,
             "dependency_ids": [dependency_id],
         },
     )
+    assert create_object.status_code == 400
+
+    requests.delete(f"{BASE_URL}/dependencies/{dependency_id}")
+    requests.delete(f"{BASE_URL}/parsers/{parser_id}")
+
+
+def test_object_dependencies_are_associated_only_via_dependency_routes():
+    create_object = requests.post(f"{BASE_URL}/objects", json=TestData.get_object_data())
     assert create_object.status_code == 201
     object_id = create_object.json()["object_id"]
+
+    create_dependency = requests.post(f"{BASE_URL}/dependencies", json=TestData.get_dependency_data())
+    assert create_dependency.status_code == 201
+    dependency_id = create_dependency.json()["dependency_id"]
+
+    associate_dependency = requests.put(
+        f"{BASE_URL}/objects/{object_id}/dependencies",
+        json={"dependency_id": dependency_id},
+    )
+    assert associate_dependency.status_code == 204
 
     dependencies_response = requests.get(f"{BASE_URL}/objects/{object_id}/dependencies")
     assert dependencies_response.status_code == 200
     assert dependencies_response.json()["num_dependencies"] == 1
     assert dependencies_response.json()["dependencies"][0]["dependency_id"] == dependency_id
-    object_response = requests.get(f"{BASE_URL}/objects/{object_id}")
-    assert object_response.status_code == 200
-    assert object_response.json()["scope_id"] == object_data["scope_id"]
+
+    object_field_payload = {
+        "object_field_offset": 2,
+        "object_field_name": generate_unique_name("RejectedDependencyField"),
+        "object_field_type": "uint",
+        "dependency_ids": [dependency_id],
+    }
+    rejected_field = requests.post(
+        f"{BASE_URL}/objects/{object_id}/object_fields",
+        json=object_field_payload,
+    )
+    assert rejected_field.status_code == 400
+
+    delete_dependency = requests.delete(f"{BASE_URL}/dependencies/{dependency_id}")
+    assert delete_dependency.status_code == 200
+    assert delete_dependency.json()["impacted_object_ids"] == [object_id]
 
     requests.delete(f"{BASE_URL}/objects/{object_id}")
-    requests.delete(f"{BASE_URL}/dependencies/{dependency_id}")
-    requests.delete(f"{BASE_URL}/parsers/{parser_name}")

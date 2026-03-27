@@ -1,6 +1,6 @@
 # Scalar Prefill Validation
 
-- Total operations: `175`
+- Total operations: `179`
 - Failures: `0`
 
 ## Results
@@ -36,6 +36,11 @@
 | `DELETE` | `/conditional_tuples/{tuple_id}` | `200` | PASS |
 | `GET` | `/conditional_tuples/{tuple_id}` | `200` | PASS |
 | `PUT` | `/conditional_tuples/{tuple_id}` | `204` | PASS |
+| `POST` | `/configurations` | `201` | PASS |
+| `GET` | `/configurations` | `200` | PASS |
+| `DELETE` | `/configurations/{configuration_id}` | `200` | PASS |
+| `GET` | `/configurations/{configuration_id}` | `200` | PASS |
+| `PUT` | `/configurations/{configuration_id}` | `200` | PASS |
 | `POST` | `/configurations/{configuration_id}/copyright_entries` | `201` | PASS |
 | `PUT` | `/configurations/{configuration_id}/copyright_entries` | `204` | PASS |
 | `DELETE` | `/configurations/{configuration_id}/copyright_entries` | `204` | PASS |
@@ -54,9 +59,9 @@
 | `GET` | `/configurations/{configuration_id}/user_types` | `200` | PASS |
 | `POST` | `/copyright_entries` | `201` | PASS |
 | `GET` | `/copyright_entries` | `200` | PASS |
-| `DELETE` | `/copyright_entries/{id}` | `200` | PASS |
-| `GET` | `/copyright_entries/{id}` | `200` | PASS |
-| `PUT` | `/copyright_entries/{id}` | `204` | PASS |
+| `DELETE` | `/copyright_entries/{copyright_id}` | `200` | PASS |
+| `GET` | `/copyright_entries/{copyright_id}` | `200` | PASS |
+| `PUT` | `/copyright_entries/{copyright_id}` | `204` | PASS |
 | `POST` | `/dependencies` | `201` | PASS |
 | `GET` | `/dependencies` | `200` | PASS |
 | `DELETE` | `/dependencies/{dependency_id}` | `200` | PASS |
@@ -113,40 +118,39 @@
 | `GET` | `/objects/{object_id}/object_fields` | `200` | PASS |
 | `POST` | `/parsers` | `201` | PASS |
 | `GET` | `/parsers` | `200` | PASS |
-| `POST` | `/parsers/{parser_name}` | `201` | PASS |
-| `DELETE` | `/parsers/{parser_name}` | `204` | PASS |
-| `GET` | `/parsers/{parser_name}` | `200` | PASS |
-| `PUT` | `/parsers/{parser_name}` | `200` | PASS |
-| `POST` | `/parsers/{parser_name}/bitfields` | `201` | PASS |
-| `PUT` | `/parsers/{parser_name}/bitfields` | `204` | PASS |
-| `DELETE` | `/parsers/{parser_name}/bitfields` | `204` | PASS |
-| `GET` | `/parsers/{parser_name}/bitfields` | `200` | PASS |
-| `POST` | `/parsers/{parser_name}/configuration` | `201` | PASS |
-| `DELETE` | `/parsers/{parser_name}/configuration` | `204` | PASS |
-| `GET` | `/parsers/{parser_name}/configuration` | `200` | PASS |
-| `PUT` | `/parsers/{parser_name}/configuration` | `200` | PASS |
-| `POST` | `/parsers/{parser_name}/enums` | `201` | PASS |
-| `PUT` | `/parsers/{parser_name}/enums` | `204` | PASS |
-| `DELETE` | `/parsers/{parser_name}/enums` | `204` | PASS |
-| `GET` | `/parsers/{parser_name}/enums` | `200` | PASS |
-| `POST` | `/parsers/{parser_name}/objects` | `201` | PASS |
-| `PUT` | `/parsers/{parser_name}/objects` | `204` | PASS |
-| `DELETE` | `/parsers/{parser_name}/objects` | `204` | PASS |
-| `GET` | `/parsers/{parser_name}/objects` | `200` | PASS |
-| `POST` | `/parsers/{parser_name}/switches` | `201` | PASS |
-| `PUT` | `/parsers/{parser_name}/switches` | `204` | PASS |
-| `DELETE` | `/parsers/{parser_name}/switches` | `204` | PASS |
-| `GET` | `/parsers/{parser_name}/switches` | `200` | PASS |
+| `DELETE` | `/parsers/{parser_id}` | `204` | PASS |
+| `GET` | `/parsers/{parser_id}` | `200` | PASS |
+| `PUT` | `/parsers/{parser_id}` | `200` | PASS |
+| `POST` | `/parsers/{parser_id}/bitfields` | `201` | PASS |
+| `PUT` | `/parsers/{parser_id}/bitfields` | `204` | PASS |
+| `DELETE` | `/parsers/{parser_id}/bitfields` | `204` | PASS |
+| `GET` | `/parsers/{parser_id}/bitfields` | `200` | PASS |
+| `PUT` | `/parsers/{parser_id}/configuration` | `204` | PASS |
+| `POST` | `/parsers/{parser_id}/configuration` | `201` | PASS |
+| `DELETE` | `/parsers/{parser_id}/configuration` | `204` | PASS |
+| `GET` | `/parsers/{parser_id}/configuration` | `200` | PASS |
+| `POST` | `/parsers/{parser_id}/enums` | `201` | PASS |
+| `PUT` | `/parsers/{parser_id}/enums` | `204` | PASS |
+| `DELETE` | `/parsers/{parser_id}/enums` | `204` | PASS |
+| `GET` | `/parsers/{parser_id}/enums` | `200` | PASS |
+| `POST` | `/parsers/{parser_id}/objects` | `201` | PASS |
+| `PUT` | `/parsers/{parser_id}/objects` | `204` | PASS |
+| `DELETE` | `/parsers/{parser_id}/objects` | `204` | PASS |
+| `GET` | `/parsers/{parser_id}/objects` | `200` | PASS |
+| `POST` | `/parsers/{parser_id}/switches` | `201` | PASS |
+| `PUT` | `/parsers/{parser_id}/switches` | `204` | PASS |
+| `DELETE` | `/parsers/{parser_id}/switches` | `204` | PASS |
+| `GET` | `/parsers/{parser_id}/switches` | `200` | PASS |
 | `POST` | `/port_tuples` | `201` | PASS |
 | `GET` | `/port_tuples` | `200` | PASS |
-| `DELETE` | `/port_tuples/{id}` | `200` | PASS |
-| `GET` | `/port_tuples/{id}` | `200` | PASS |
-| `PUT` | `/port_tuples/{id}` | `204` | PASS |
+| `DELETE` | `/port_tuples/{port_tuple_id}` | `200` | PASS |
+| `GET` | `/port_tuples/{port_tuple_id}` | `200` | PASS |
+| `PUT` | `/port_tuples/{port_tuple_id}` | `204` | PASS |
 | `POST` | `/scopes` | `201` | PASS |
 | `GET` | `/scopes` | `200` | PASS |
-| `DELETE` | `/scopes/{id}` | `200` | PASS |
-| `GET` | `/scopes/{id}` | `200` | PASS |
-| `PUT` | `/scopes/{id}` | `204` | PASS |
+| `DELETE` | `/scopes/{scope_id}` | `200` | PASS |
+| `GET` | `/scopes/{scope_id}` | `200` | PASS |
+| `PUT` | `/scopes/{scope_id}` | `204` | PASS |
 | `POST` | `/switch_actions` | `201` | PASS |
 | `GET` | `/switch_actions` | `200` | PASS |
 | `DELETE` | `/switch_actions/{action_id}` | `200` | PASS |
@@ -179,6 +183,6 @@
 | `PUT` | `/until_conditionals/{until_id}` | `204` | PASS |
 | `POST` | `/user_types` | `201` | PASS |
 | `GET` | `/user_types` | `200` | PASS |
-| `DELETE` | `/user_types/{id}` | `200` | PASS |
-| `GET` | `/user_types/{id}` | `200` | PASS |
-| `PUT` | `/user_types/{id}` | `204` | PASS |
+| `DELETE` | `/user_types/{user_type_id}` | `200` | PASS |
+| `GET` | `/user_types/{user_type_id}` | `200` | PASS |
+| `PUT` | `/user_types/{user_type_id}` | `204` | PASS |

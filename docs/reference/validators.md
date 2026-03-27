@@ -1,84 +1,192 @@
 # Validation Rules
 
-Canonical source of truth for payload field names and endpoint contracts: [Official API Reference](api-reference.md).
+Scalar is the field-level source of truth, but these are the validation rules most likely to surprise someone working against the API.
 
-Validation logic lives in `api/validators.py`.
+## Parser And Configuration Rules
 
-## Key Required Field Rules
+- `POST /parsers`
+  - Requires `parser_name`
+- `PUT /parsers/{parser_id}`
+  - `parser_name` is optional
+- `POST /configurations`
+  - Requires `entry_point`, `uses_tcp`, `uses_layer_2`, `uses_udp`, `version`
+- `PUT /configurations/{configuration_id}`
+  - Validates against the same required configuration field set
+- `POST /parsers/{parser_id}/configuration`
+  - Creates a new configuration and associates it with the parser
+- `PUT /parsers/{parser_id}/configuration`
+  - Requires `configuration_id`
+  - Associates an existing configuration with the parser
 
-- Configuration create (`POST /parsers/<parser_name>/configuration`):
-  - Required: `entry_point`, `uses_tcp`, `uses_layer_2`, `uses_udp`
-  - Conditional required: `ethernet_protocol_number` when `uses_layer_2=true`
+## Configuration-Owned Child Rules
 
-- Enum create:
-  - Required: `enum_name`, `enum_size`
-  - Optional: `scope_id` (integer; defaults to `general` when omitted)
+Root create routes no longer accept `configuration_id`:
 
-- Enum value create:
-  - Required: `enum_value_name`, `enum_value`, `enum_log_value`
+- `POST /port_tuples`
+- `POST /scopes`
+- `POST /user_types`
+- `POST /copyright_entries`
 
-- Bitfield create/update:
-  - Required: `bitfield_name`, `bitfield_size`
-  - Optional: `scope_id` (integer; defaults to `general` when omitted)
+Use the nested routes instead:
 
-- Bitfield field create/update:
-  - Required: `bitfield_field_name`, `bitfield_field_type`, `bitfield_field_starting_bit`
-  - Conditional required: `bitfield_field_reference_type` when type is `enum`
-  - Rejected: `bitfield_id`, `field_scope`
+- `/configurations/{configuration_id}/port_tuples`
+- `/configurations/{configuration_id}/scopes`
+- `/configurations/{configuration_id}/user_types`
+- `/configurations/{configuration_id}/copyright_entries`
 
-- Object create/update:
-  - Required on create: `object_name`
-  - Optional: `scope_id` (integer; defaults to `general` when omitted)
+User type required fields:
 
-- Object field create:
-  - Required: `object_field_offset`, `object_field_name`, `object_field_type`
-  - Conditional required: `object_field_reference_type` when type is one of `enum`, `object`, `bitfield`, `switch`
+- `POST /user_types`
+- `PUT /user_types/{user_type_id}`
+- `POST /configurations/{configuration_id}/user_types`
 
-- Until conditional create:
-  - Required: `condition_type`, `indicator`, `minus`
+All require:
 
-- Conditional field create:
-  - Required: `conditional_and`, `conditional_or`
+- `type_name`
+- `function_name`
+- `return_type`
 
-- Conditional tuple create:
-  - Required: `indicator`, `operator`, `value`
+## Enum Rules
 
-- Switch create:
-  - Required: `switch_name`, `switch_option_ids`
-  - Optional: `scope_id` (integer; defaults to `general` when omitted)
+Required on:
 
-- Switch option create:
-  - Required: `switch_option_value`, `action_id`
+- `POST /enums`
+- `PUT /enums/{enum_id}`
+- `POST /parsers/{parser_id}/enums`
 
-- Switch action create:
-  - Required: `switch_action_name`, `switch_action_type`, `switch_action_reference_type`, `switch_action_scope`
+Required fields:
 
-- Dependency create:
-  - Required: `name`, `type`
-  - Conditional required for complex types (`enum`, `object`, `bitfield`, `switch`): `reference_type`, `scope`
+- `enum_name`
+- `enum_reference`
+- `enum_notes`
+- `enum_size`
+- `enum_endianness`
 
-- User type create/update:
-  - Required: `type_name`
+Enum value required on:
 
-- Port tuple create/update:
-  - Required: `tcp_or_udp`, `number`
+- `POST /enum_values`
+- `PUT /enum_values/{value_id}`
+- `POST /enums/{enum_id}/enum_values`
 
-## Type/Constraint Highlights
+Required fields:
 
-- `enum_size` and `bitfield_size` must be one of: `8`, `16`, `32`, `64`.
-- Endianness fields must be `big` or `little` when provided.
-- `scope_id` must be an integer when provided on enum, bitfield, object, or switch payloads.
-- `bitfield_fields` payloads must not include `bitfield_id` or `field_scope`; ownership is managed from the parent bitfield.
-- Association ID lists (for example `*_ids`) must be arrays of integers.
-- ID arrays with uniqueness constraints (for example `port_tuple_ids`) must not contain duplicates.
+- `enum_value_name`
+- `enum_value`
+- `enum_log_value`
+- `enum_value_note`
 
-## Scope Defaulting
+Also:
 
-- Objects, enums, bitfields, and switches persist a `scope_id` in responses.
-- If their create/update payloads omit `scope_id` (or pass `null` where supported), the server resolves a default `general` scope.
-- When a parser configuration exists, the default `general` scope is created under that configuration; otherwise a global `general` scope is used.
+- `POST /enum_values` must not include `enum_id`
 
-## Test Coverage
+## Bitfield Rules
 
-Required/optional behavior is explicitly tested in:
-- `test/validation/test_required_optional_fields.py`
+Required on:
+
+- `POST /bitfields`
+- `PUT /bitfields/{bitfield_id}`
+- `POST /parsers/{parser_id}/bitfields`
+
+Required fields:
+
+- `bitfield_name`
+- `bitfield_size`
+- `bitfield_endianness`
+- `bitfield_reference`
+- `bitfield_note`
+
+Bitfield field required on:
+
+- `POST /bitfield_fields`
+- `PUT /bitfield_fields/{field_id}`
+- `POST /bitfields/{bitfield_id}/bitfield_fields`
+
+Required fields:
+
+- `bitfield_field_name`
+- `bitfield_field_description`
+- `bitfield_field_note`
+- `bitfield_field_type`
+- `bitfield_field_reference_type`
+- `bitfield_field_starting_bit`
+- `bitfield_field_ending_bit`
+
+## Object And Object-Field Rules
+
+Required on:
+
+- `POST /objects`
+- `POST /parsers/{parser_id}/objects`
+
+Required fields:
+
+- `object_name`
+- `object_reference`
+- `object_note`
+- `log_independently`
+- `log_with_parent`
+
+Disallowed on object/object-field create/update routes:
+
+- `dependency_ids`
+
+Dependencies must be attached through:
+
+- `PUT /objects/{object_id}/dependencies`
+- `PUT /switches/{switch_id}/dependencies`
+
+## Child-Ownership Rules
+
+These root create routes must not include their parent ID:
+
+- `POST /inputs` must not include `object_field_id`
+- `POST /conditional_fields` must not include `object_field_id`
+- `POST /conditional_tuples` must not include `conditional_field_id`
+- `POST /until_conditionals` must not include `object_field_id`
+
+Association belongs on the parent-side routes:
+
+- `/object_fields/{field_id}/inputs`
+- `/object_fields/{field_id}/conditional_fields`
+- `/conditional_fields/{conditional_id}/conditional_tuples`
+- `/object_fields/{field_id}/until_conditionals`
+
+## Conditional And Until Rules
+
+`POST /conditional_fields` and `POST /object_fields/{field_id}/conditional_fields` require:
+
+- `conditional_and`
+- `conditional_or`
+- `conditional_tuple_ids`
+
+`PUT /conditional_fields/{conditional_id}` requires:
+
+- `conditional_and`
+- `conditional_or`
+
+`POST /until_conditionals` and `POST /object_fields/{field_id}/until_conditionals` require:
+
+- `condition_type`
+- `indicator`
+
+`minus` is optional on until-condition create routes.
+
+`PUT /until_conditionals/{until_id}` requires:
+
+- `condition_type`
+- `indicator`
+
+## Switch Rules
+
+`PUT /switch_options/{option_id}` requires:
+
+- `switch_option_value`
+- `action_id`
+
+## Verification
+
+After changing validators or examples, validate the generated Scalar request bodies with:
+
+```bash
+./scripts/run-scalar-prefill-validation.sh
+```

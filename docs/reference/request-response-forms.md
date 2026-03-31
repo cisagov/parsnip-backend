@@ -26,6 +26,8 @@ Response:
 
 ### `PUT /parsers/{parser_id}`
 
+Required: `parser_name`. Include it even when you are only updating associations or `configuration_id`.
+
 ```json
 {
   "parser_name": "DemoParserRenamed",

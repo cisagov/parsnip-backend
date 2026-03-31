@@ -95,7 +95,7 @@ def demo_parsers_root(base_url: str) -> None:
 def demo_parsers_item(base_url: str) -> None:
     client = DemoClient(base_url)
     section("GET/PUT/DELETE /parsers/<parser_id>")
-    _, parser_id = create_parser(client)
+    parser_name, parser_id = create_parser(client)
 
     enum_id, _ = create_enum(client)
     bitfield_id, _ = create_bitfield(client)
@@ -105,6 +105,7 @@ def demo_parsers_item(base_url: str) -> None:
     updated = client.put_json(
         f"/parsers/{parser_id}",
         {
+            "parser_name": parser_name,
             "enum_ids": [enum_id],
             "bitfield_ids": [bitfield_id],
             "object_ids": [object_id],

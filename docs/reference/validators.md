@@ -7,7 +7,7 @@ Scalar is the field-level source of truth, but these are the validation rules mo
 - `POST /parsers`
   - Requires `parser_name`
 - `PUT /parsers/{parser_id}`
-  - `parser_name` is optional
+  - Requires `parser_name`
 - `POST /configurations`
   - Requires `entry_point`, `uses_tcp`, `uses_layer_2`, `uses_udp`, `version`
 - `PUT /configurations/{configuration_id}`

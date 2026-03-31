@@ -129,15 +129,17 @@ def update_parser(parser_id):
         return error
 
     data = request.get_json() or {}
+    if "parser_name" not in data:
+        return jsonify({"error": "parser_name is required"}), 400
 
-    if "parser_name" in data:
-        parser_name = data.get("parser_name")
-        if not parser_name or not isinstance(parser_name, str):
-            return jsonify({"error": "parser_name must be a string"}), 400
-        existing = Parser.query.filter_by(parser_name=parser_name).first()
-        if existing and existing.id != parser.id:
-            return jsonify({"error": "Parser already exists"}), 409
-        parser.parser_name = parser_name
+    parser_name = data.get("parser_name")
+    if not parser_name or not isinstance(parser_name, str):
+        return jsonify({"error": "parser_name must be a string"}), 400
+
+    existing = Parser.query.filter_by(parser_name=parser_name).first()
+    if existing and existing.id != parser.id:
+        return jsonify({"error": "Parser already exists"}), 409
+    parser.parser_name = parser_name
 
     if "configuration_id" in data:
         configuration_id = data.get("configuration_id")

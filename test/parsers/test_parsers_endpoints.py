@@ -8,6 +8,22 @@ class TestParsersEndpoints:
         response = requests.post(f"{BASE_URL}/parsers/1", json={})
         assert response.status_code == 405
 
+    def test_parser_update_requires_parser_name_even_for_association_updates(self):
+        parser_name = generate_unique_name("RequireParserName")
+        create_resp = requests.post(f"{BASE_URL}/parsers", json={"parser_name": parser_name})
+        assert create_resp.status_code == 201
+        parser_id = create_resp.json()["parser_id"]
+
+        missing_name = requests.put(
+            f"{BASE_URL}/parsers/{parser_id}",
+            json={"switch_ids": []},
+        )
+        assert missing_name.status_code == 400
+        assert missing_name.json()["error"] == "parser_name is required"
+
+        delete_parser = requests.delete(f"{BASE_URL}/parsers/{parser_id}")
+        assert delete_parser.status_code == 204
+
     def test_parser_crud_and_configuration_link(self):
         parser_name = generate_unique_name("TestParser")
 

@@ -1117,7 +1117,7 @@ def build_body_specs(state: dict[str, Any]) -> dict[tuple[str, str], BodySpec]:
             "example": {"parser_name": str(state.get("create_parser_name"))},
         },
         ("put", "/parsers/{parser_id}"): {
-            "required": [],
+            "required": ["parser_name"],
             "example": {"parser_name": f"{seeded_parser}_Updated"},
         },
         ("post", "/configurations"): {

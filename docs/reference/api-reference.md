@@ -148,7 +148,7 @@ These changed and deserve special attention:
 
 | Endpoint(s) | Required fields |
 | --- | --- |
-| `POST /parsers` | `parser_name` |
+| `POST /parsers`, `PUT /parsers/{parser_id}` | `parser_name` |
 | `POST /configurations`, `PUT /configurations/{configuration_id}` | `entry_point`, `uses_tcp`, `uses_layer_2`, `uses_udp`, `version` |
 | `PUT /parsers/{parser_id}/configuration` | `configuration_id` |
 | `POST /enums`, `PUT /enums/{enum_id}`, `POST /parsers/{parser_id}/enums` | `enum_name`, `enum_reference`, `enum_notes`, `enum_size`, `enum_endianness` |

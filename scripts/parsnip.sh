@@ -34,7 +34,12 @@ PY
 }
 
 start_backend_dev() {
-  ./scripts/run-docs-workbench.sh
+  local no_seed=${1:-}
+  if [ "$no_seed" = "--no-seed" ]; then
+    ./scripts/run-docs-workbench.sh --no-seed
+  else
+    ./scripts/run-docs-workbench.sh
+  fi
 }
 
 start_backend_prod() {
@@ -58,18 +63,22 @@ usage() {
 Parsnip launcher
 
 Usage:
-  ./scripts/parsnip.sh                # interactive menu
-  ./scripts/parsnip.sh <command>
+  ./scripts/parsnip.sh                          # interactive menu
+  ./scripts/parsnip.sh <command> [options]
 
 Commands:
   menu                  Open interactive menu
-  backend-dev           Start the dev workbench (API + seeded Scalar docs)
+  backend-dev           Start the dev workbench (API + Scalar docs + seeded examples)
   backend-prod          Start the production-style backend (API only, no seeded docs data)
   demo                  Refresh both demo artifacts
   help                  Show this message
 
+Options:
+  --no-seed             Skip seeding demo data into the database (backend-dev only)
+
 Examples:
   ./scripts/parsnip.sh backend-dev
+  ./scripts/parsnip.sh backend-dev --no-seed
   ./scripts/parsnip.sh backend-prod
   ./scripts/parsnip.sh demo
 EOF
@@ -81,17 +90,19 @@ menu() {
 
 Parsnip Command Menu
   1) Start Dev Backend (API + Scalar docs + seeded examples)
-  2) Start Production Backend (API only)
-  3) Run Demo Artifacts
-  4) Exit
+  2) Start Dev Backend (API + Scalar docs, no seeded examples)
+  3) Start Production Backend (API only)
+  4) Run Demo Artifacts
+  5) Exit
 EOF
 
-    read -r -p "Select an option [1-4]: " choice
+    read -r -p "Select an option [1-5]: " choice
     case "$choice" in
       1) start_backend_dev ;;
-      2) start_backend_prod ;;
-      3) run_demo ;;
-      4) exit 0 ;;
+      2) start_backend_dev --no-seed ;;
+      3) start_backend_prod ;;
+      4) run_demo ;;
+      5) exit 0 ;;
       *) echo "Invalid choice: $choice" >&2 ;;
     esac
   done
@@ -99,9 +110,16 @@ EOF
 
 main() {
   local cmd=${1:-menu}
+  local no_seed=""
+  for arg in "$@"; do
+    if [ "$arg" = "--no-seed" ]; then
+      no_seed="--no-seed"
+    fi
+  done
+
   case "$cmd" in
     menu) menu ;;
-    backend-dev) start_backend_dev ;;
+    backend-dev) start_backend_dev "$no_seed" ;;
     backend-prod) start_backend_prod ;;
     demo) run_demo ;;
     help|-h|--help) usage ;;

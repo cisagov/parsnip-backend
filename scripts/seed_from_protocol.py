@@ -109,8 +109,9 @@ def main():
 
     # -----------------------------------------------------------------------
     # Load source files
+    # config.json lives inside the general scope folder
     # -----------------------------------------------------------------------
-    config = load_json(os.path.join(protocol_dir, "config.json"))
+    config = load_json(os.path.join(protocol_dir, "general", "config.json"))
     protocol_name = config["Protocol"]
     scope_names = config.get("Scopes", ["general"])
     print(f"Protocol     : {protocol_name}")

@@ -1,7 +1,11 @@
-from flask import Blueprint, jsonify, request
+import io
+import json
+import zipfile
+
+from flask import Blueprint, Response, jsonify, request
 
 from blueprints.configuration_associations import _create_configuration
-from models import db, Bitfield, Configuration, Enum, Object, Parser, Switch
+from models import db, Bitfield, Configuration, Enum, Object, Parser, Scope, Switch
 from serializers import configuration_docx_dict, parser_docx_dict
 
 
@@ -235,3 +239,259 @@ def disassociate_parser_configuration(parser_id):
     parser.configuration_id = None
     db.session.commit()
     return '', 204
+
+@parsers_bp.route('/parsers/<int:parser_id>/generate_il', methods=['GET'])
+def generate_intermediate_language(parser_id):
+    parser, error = _get_parser(parser_id)
+    if error:
+        return error
+
+    config = parser.configuration
+    if not config:
+        return jsonify({"error": "Parser has no configuration"}), 404
+
+    # scope_id -> scope_name lookup for this configuration
+    scope_map = {scope.id: scope.name for scope in config.scopes}
+    scope_names = [scope.name for scope in config.scopes]
+
+    # Pre-flatten all bitfield fields and object fields for reference-count queries
+    all_bitfield_fields = [f for bf in parser.bitfields for f in bf.fields]
+    all_object_fields   = [f for obj in parser.objects  for f in obj.fields]
+
+    # Result: { scope_name: { "config.json": {...}, "enums.json": [...], ... } }
+    # This mirrors the on-disk folder structure described in the comments above.
+    result = {}
+
+    for scope in config.scopes:
+        scope_name = scope.name
+        scope_id   = scope.id
+        scope_result = {}
+
+        # -----------------------------------------------------------------------
+        # create config file — lives in the general scope folder only
+        # -----------------------------------------------------------------------
+        if scope_name == "general":
+            scope_result["config.json"] = {
+                "ParsnipVersion": config.version or "1.0",
+                "Protocol": parser.parser_name,
+                "protocolShortDescription": config.short_description or "",
+                "protocolLongDescription":  config.long_description  or "",
+                "Ports": [
+                    {"protocol": pt.protocol, "port": pt.port}
+                    for pt in config.port_tuples
+                ],
+                "usesTCP":    config.uses_tcp_ip,
+                "usesUDP":    config.uses_udp,
+                "usesLayer2": config.uses_layer_2,
+                # NOTE: CustomFieldTypes maps to UserType records, but the
+                # protocol-format schema for this field is not yet defined —
+                # outputting an empty list until the mapping is clarified.
+                "CustomFieldTypes": [],
+                "EntryPoint": config.entry_point,
+                "Scopes": scope_names,
+            }
+
+        # -----------------------------------------------------------------------
+        # create enums file for this scope folder
+        # -----------------------------------------------------------------------
+        scope_enums = [e for e in parser.enums if e.scope_id == scope_id]
+        if scope_enums:
+            enums_json = []
+            for enum in scope_enums:
+                # Count bitfield fields that reference this enum by name
+                ref_count = sum(
+                    1 for f in all_bitfield_fields
+                    if f.field_type == "enum" and f.reference_type == enum.name
+                )
+                fields = []
+                for ev in enum.values:
+                    # Enum values were stored as strings; convert back to int when possible
+                    try:
+                        val = int(ev.field_value)
+                    except (TypeError, ValueError):
+                        val = ev.field_value
+                    fields.append({
+                        "name":         ev.field_name,
+                        "loggingValue": ev.log_value  or "",
+                        "value":        val,
+                        "notes":        ev.field_note or "",
+                    })
+                enums_json.append({
+                    "name":           enum.name,
+                    "reference":      enum.reference or "",
+                    "notes":          enum.note      or "",
+                    "scope":          "",
+                    "size":           enum.size,
+                    "fields":         fields,
+                    "referenceCount": ref_count,
+                })
+            scope_result["enums.json"] = enums_json
+
+        # -----------------------------------------------------------------------
+        # create bitfields file for this scope folder
+        # -----------------------------------------------------------------------
+        scope_bitfields = [b for b in parser.bitfields if b.scope_id == scope_id]
+        if scope_bitfields:
+            bitfields_json = []
+            for bf in scope_bitfields:
+                # Count object fields of type "bitfield" that reference this bitfield
+                ref_count = sum(
+                    1 for f in all_object_fields
+                    if f.type == "bitfield" and f.reference_type == bf.bitfield_name
+                )
+                fields = []
+                for f in bf.fields:
+                    field_entry = {
+                        "name":          f.field_name,
+                        "description":   f.field_description or "",
+                        "notes":         f.field_note        or "",
+                        "type":          f.field_type,
+                        "referenceType": f.reference_type or None,
+                        "bits":          str(f.starting_bit) if f.starting_bit == f.ending_bit else f"{f.starting_bit}..{f.ending_bit}",
+                    }
+                    # Resolve the scope name of the referenced enum, if any
+                    if f.reference_type:
+                        ref_enum = next(
+                            (e for e in parser.enums if e.name == f.reference_type),
+                            None,
+                        )
+                        if ref_enum and ref_enum.scope_id in scope_map:
+                            field_entry["scope"] = scope_map[ref_enum.scope_id]
+                    fields.append(field_entry)
+                bitfields_json.append({
+                    "name":           bf.bitfield_name,
+                    "reference":      bf.bitfield_reference or "",
+                    "notes":          bf.bitfield_note      or "",
+                    "size":           bf.bitfield_size,
+                    "fields":         fields,
+                    "referenceCount": ref_count,
+                })
+            scope_result["bitfields.json"] = bitfields_json
+
+        # -----------------------------------------------------------------------
+        # create objects file for this scope folder
+        # -----------------------------------------------------------------------
+        scope_objects = [o for o in parser.objects if o.scope_id == scope_id]
+        if scope_objects:
+            objects_json = []
+            for obj in scope_objects:
+                # Count object fields of type "object" that reference this object
+                ref_count = sum(
+                    1 for f in all_object_fields
+                    if f.type == "object" and f.reference_type == obj.name
+                )
+                depends_on = [
+                    {"name": dep.name, "type": dep.type, "size": dep.size}
+                    for dep in obj.depends_on
+                ]
+                fields_out = []
+                for f in sorted(obj.fields, key=lambda x: x.offset):
+                    # Reverse-map API types back to protocol types.
+                    # NOTE: "addr" was mapped to "bytes" during seeding and cannot
+                    # be recovered — fields originally typed "addr" will appear as
+                    # "bytes" in the generated IL.
+                    proto_type = "bits" if f.type == "bitfield" else f.type
+
+                    field_entry = {
+                        "name":        f.name,
+                        "description": f.description or "",
+                        "notes":       f.notes       or "",
+                        "type":        proto_type,
+                    }
+                    if f.reference_type:
+                        field_entry["referenceType"] = f.reference_type
+                    if f.reference_scope:
+                        field_entry["scope"] = f.reference_scope
+                    if f.size is not None:
+                        field_entry["size"] = f.size
+                    if f.element_type:
+                        field_entry["elementType"] = f.element_type
+
+                    # Inputs (primary inputs; additional inputs kept separate)
+                    primary_inputs    = [i for i in f.input_items if not i.is_additional]
+                    additional_inputs = [i for i in f.input_items if     i.is_additional]
+                    if primary_inputs:
+                        field_entry["inputs"] = [{"source": i.source} for i in primary_inputs]
+                    if additional_inputs:
+                        field_entry["additionalInputs"] = [{"source": i.source} for i in additional_inputs]
+
+                    # Until conditional (list / bounded-bytes termination condition)
+                    if f.until_conditionals:
+                        until = f.until_conditionals[0]
+                        until_entry = {
+                            "conditionType": until.condition_type,
+                            "indicator":     until.indicator,
+                        }
+                        if until.minus is not None:
+                            until_entry["minus"] = until.minus
+                        field_entry["until"] = until_entry
+
+                    fields_out.append(field_entry)
+
+                objects_json.append({
+                    "name":             obj.name,
+                    "reference":        obj.reference or "",
+                    "notes":            obj.note      or "",
+                    "scope":            "",
+                    "logIndependently": obj.log_independently,
+                    "logWithParent":    obj.log_with_parent,
+                    "dependsOn":        depends_on,
+                    "fields":           fields_out,
+                    "referenceCount":   ref_count,
+                })
+            scope_result["objects.json"] = objects_json
+
+        # -----------------------------------------------------------------------
+        # create switches file for this scope folder (only when present)
+        # -----------------------------------------------------------------------
+        scope_switches = [s for s in parser.switches if s.scope_id == scope_id]
+        if scope_switches:
+            switches_json = []
+            for sw in scope_switches:
+                dependencies = [
+                    {
+                        "name":          dep.name,
+                        "type":          dep.type,
+                        "size":          dep.size,
+                        "referenceType": dep.reference_type,
+                        "scope":         dep.scope,
+                    }
+                    for dep in sw.dependencies
+                ]
+                options = []
+                for opt in sw.options:
+                    opt_entry = {"value": opt.value}
+                    if opt.action:
+                        opt_entry["action"] = {
+                            "name":          opt.action.action_name,
+                            "type":          opt.action.action_type,
+                            "referenceType": opt.action.reference_type,
+                            "scope":         opt.action.scope,
+                        }
+                    options.append(opt_entry)
+                switches_json.append({
+                    "name":         sw.name,
+                    "dependencies": dependencies,
+                    "options":      options,
+                })
+            scope_result["switches.json"] = switches_json
+
+        result[scope_name] = scope_result
+
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, mode='w', compression=zipfile.ZIP_DEFLATED) as zf:
+        for scope_name, files in result.items():
+            for filename, content in files.items():
+                zf.writestr(
+                    f"{scope_name}/{filename}",
+                    json.dumps(content, indent=4),
+                )
+    buf.seek(0)
+
+    zip_name = f"{parser.parser_name}.zip"
+    return Response(
+        buf.getvalue(),
+        status=200,
+        mimetype='application/zip',
+        headers={"Content-Disposition": f"attachment; filename={zip_name}"},
+    )

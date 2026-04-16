@@ -52,6 +52,16 @@ def api_get(base_url, path):
     return resp.json()
 
 
+def api_put(base_url, path, payload):
+    url = f"{base_url}{path}"
+    resp = requests.put(url, json=payload)
+    if not resp.ok:
+        print(f"  ERROR {resp.status_code} PUT {path}", file=sys.stderr)
+        print(f"  Payload: {json.dumps(payload, indent=2)}", file=sys.stderr)
+        print(f"  Response: {resp.text}", file=sys.stderr)
+        sys.exit(1)
+
+
 def parse_bits(bits_str):
     """Parse '4..7' into (starting_bit=4, ending_bit=7). Single-bit '3' → (3, 3)."""
     if ".." in bits_str:
@@ -345,8 +355,20 @@ def main():
                 "scope_id":         scope_id,
                 "object_field_ids": of_ids,
             })
-            object_id_map[obj_name] = obj_resp["object_id"]
-            print(f"id={obj_resp['object_id']} ({len(of_ids)} fields)")
+            obj_id = obj_resp["object_id"]
+            object_id_map[obj_name] = obj_id
+            print(f"id={obj_id} ({len(of_ids)} fields)")
+
+            # Associate dependsOn entries with the newly created object
+            for dep_def in obj_def.get("dependsOn", []):
+                dep_resp = api_post(base_url, "/dependencies", {
+                    "name": dep_def.get("name"),
+                    "type": dep_def.get("type"),
+                    "size": dep_def.get("size"),
+                })
+                api_put(base_url, f"/objects/{obj_id}/dependencies", {
+                    "dependency_id": dep_resp["dependency_id"],
+                })
 
     # -----------------------------------------------------------------------
     # Summary

@@ -128,6 +128,9 @@ def main():
     print(f"Scopes       : {scope_names}")
     print()
 
+    def _load_if_present(path):
+        return load_json(path) if os.path.isfile(path) else []
+
     scope_files = {}
     for scope_name in scope_names:
         scope_path = os.path.join(protocol_dir, scope_name)
@@ -135,9 +138,10 @@ def main():
             print(f"WARNING: scope directory not found, skipping: {scope_path}", file=sys.stderr)
             continue
         scope_files[scope_name] = {
-            "enums":     load_json(os.path.join(scope_path, "enums.json")),
-            "bitfields": load_json(os.path.join(scope_path, "bitfields.json")),
-            "objects":   load_json(os.path.join(scope_path, "objects.json")),
+            "enums":     _load_if_present(os.path.join(scope_path, "enums.json")),
+            "bitfields": _load_if_present(os.path.join(scope_path, "bitfields.json")),
+            "objects":   _load_if_present(os.path.join(scope_path, "objects.json")),
+            "switches":  _load_if_present(os.path.join(scope_path, "switches.json")),
         }
 
     # -----------------------------------------------------------------------
@@ -157,7 +161,7 @@ def main():
     # Step 2 — Configuration
     # -----------------------------------------------------------------------
     print("Creating configuration ...", end=" ")
-    config_resp = api_post(base_url, "/configurations", {
+    config_payload = {
         "entry_point":       config["EntryPoint"],
         "uses_tcp":          config.get("usesTCP", False),
         "uses_udp":          config.get("usesUDP", False),
@@ -166,9 +170,26 @@ def main():
         "short_description": config.get("protocolShortDescription"),
         "long_description":  config.get("protocolLongDescription"),
         "port_tuple_ids":    port_tuple_ids,
-    })
+    }
+    if config.get("conversionFile"):
+        config_payload["conversion_file"] = config["conversionFile"]
+    if config.get("signatureFile"):
+        config_payload["signature_file"] = config["signatureFile"]
+    config_resp = api_post(base_url, "/configurations", config_payload)
     configuration_id = config_resp["configuration_id"]
     print(f"id={configuration_id}")
+
+    # -----------------------------------------------------------------------
+    # Step 2.5 — CustomFieldTypes (UserType records on the configuration)
+    # -----------------------------------------------------------------------
+    for user_type in config.get("CustomFieldTypes", []):
+        print(f"Creating user_type '{user_type.get('name')}' ...", end=" ")
+        ut_resp = api_post(base_url, f"/configurations/{configuration_id}/user_types", {
+            "type_name":     user_type.get("name"),
+            "function_name": user_type.get("interpretingFunction"),
+            "return_type":   user_type.get("returnType"),
+        })
+        print(f"id={ut_resp['user_type_id']}")
 
     # -----------------------------------------------------------------------
     # Step 3 — Parser
@@ -324,23 +345,83 @@ def main():
                 # --- until conditionals (e.g. list fields with COUNT/BYTES) ---
                 until_data = field_def.get("until")
                 if until_data:
-                    until_resp = api_post(base_url, "/until_conditionals", {
+                    until_payload = {
                         "condition_type": until_data["conditionType"],
                         "indicator":      until_data["indicator"],
-                    })
+                    }
+                    if until_data.get("minus") is not None:
+                        until_payload["minus"] = until_data["minus"]
+                    until_resp = api_post(base_url, "/until_conditionals", until_payload)
                     of_payload["until_conditional_ids"] = [until_resp["until_conditional_id"]]
 
-                # --- inputs (e.g. length passed to a sub-object) ---
-                inputs_data = field_def.get("inputs", [])
-                if inputs_data:
-                    input_ids = []
-                    for inp in inputs_data:
-                        inp_resp = api_post(base_url, "/inputs", {
-                            "source":      inp["source"],
-                            "is_additional": inp.get("isAdditional", False),
-                        })
-                        input_ids.append(inp_resp["input_id"])
+                # --- inputs ---
+                # The IL uses `input` (singular) for switch-driven fields with
+                # exactly one input, and `inputs` (plural) otherwise.
+                # `additionalInputs` is a separate list flagged is_additional=True.
+                input_ids = []
+                singular_input = field_def.get("input")
+                if singular_input:
+                    inp_payload = {
+                        "source":        singular_input["source"],
+                        "is_additional": False,
+                    }
+                    if singular_input.get("minus") is not None:
+                        inp_payload["minus"] = singular_input["minus"]
+                    inp_resp = api_post(base_url, "/inputs", inp_payload)
+                    input_ids.append(inp_resp["input_id"])
+
+                for inp in field_def.get("inputs", []):
+                    inp_payload = {
+                        "source":        inp["source"],
+                        "is_additional": False,
+                    }
+                    if inp.get("minus") is not None:
+                        inp_payload["minus"] = inp["minus"]
+                    inp_resp = api_post(base_url, "/inputs", inp_payload)
+                    input_ids.append(inp_resp["input_id"])
+
+                for inp in field_def.get("additionalInputs", []):
+                    inp_payload = {
+                        "source":        inp["source"],
+                        "is_additional": True,
+                    }
+                    if inp.get("minus") is not None:
+                        inp_payload["minus"] = inp["minus"]
+                    inp_resp = api_post(base_url, "/inputs", inp_payload)
+                    input_ids.append(inp_resp["input_id"])
+
+                if input_ids:
                     of_payload["input_ids"] = input_ids
+
+                # --- conditional (per-field predicate on indicator/operator/value) ---
+                conditional_data = field_def.get("conditional")
+                if conditional_data:
+                    if isinstance(conditional_data, dict) and "or" in conditional_data:
+                        tuples = conditional_data["or"]
+                        cond_and, cond_or = False, True
+                    elif isinstance(conditional_data, dict) and "and" in conditional_data:
+                        tuples = conditional_data["and"]
+                        cond_and, cond_or = True, False
+                    else:
+                        tuples = [conditional_data]
+                        cond_and, cond_or = False, False
+
+                    tuple_ids = []
+                    for tup in tuples:
+                        value = tup.get("value")
+                        tup_resp = api_post(base_url, "/conditional_tuples", {
+                            "indicator": tup.get("indicator", ""),
+                            "operator":  tup.get("operator", ""),
+                            "value":     str(value) if value is not None else "",
+                        })
+                        tuple_ids.append(tup_resp["conditional_tuple_id"])
+
+                    cond_resp = api_post(base_url, "/conditional_fields", {
+                        "conditional_and":      cond_and,
+                        "conditional_or":       cond_or,
+                        "conditional_tuple_ids": tuple_ids,
+                    })
+                    of_payload["conditional_field_ids"] = [cond_resp["conditional_field_id"]]
 
                 of_resp = api_post(base_url, "/object_fields", of_payload)
                 of_ids.append(of_resp["object_field_id"])
@@ -373,6 +454,106 @@ def main():
                 })
 
     # -----------------------------------------------------------------------
+    # Step 8 — Switches
+    # -----------------------------------------------------------------------
+    def _create_switch_action(action_def):
+        """Create a SwitchAction from an IL action dict; returns its id."""
+        action_type = map_object_field_type(action_def.get("type"))
+        element_type = action_def.get("elementType")
+        action_payload = {
+            "switch_action_name":           action_def.get("name"),
+            "switch_action_type":           action_type,
+            "switch_action_reference_type": action_def.get("referenceType"),
+            "switch_action_scope":          action_def.get("scope"),
+        }
+        if element_type is not None:
+            action_payload["switch_action_element_type"] = map_object_field_type(element_type)
+        if action_def.get("size") is not None:
+            action_payload["switch_action_size"] = action_def["size"]
+
+        until = action_def.get("until")
+        if until:
+            action_payload["switch_action_until_condition_type"] = until.get("conditionType")
+            if until.get("indicator") is not None:
+                action_payload["switch_action_until_indicator"] = until["indicator"]
+            if until.get("minus") is not None:
+                action_payload["switch_action_until_minus"] = until["minus"]
+
+        action_resp = api_post(base_url, "/switch_actions", action_payload)
+        action_id = action_resp["switch_action_id"]
+
+        # Inputs live on the action, posted one-at-a-time to the scoped endpoint.
+        for inp in action_def.get("inputs", []):
+            inp_payload = {
+                "source":        inp["source"],
+                "is_additional": False,
+            }
+            if inp.get("minus") is not None:
+                inp_payload["minus"] = inp["minus"]
+            api_post(base_url, f"/switch_actions/{action_id}/inputs", inp_payload)
+
+        return action_id
+
+    switch_id_map = {}
+    for scope_name, files in scope_files.items():
+        scope_id = scope_id_map.get(scope_name, default_scope_id)
+        for sw_def in files.get("switches", []):
+            sw_name = sw_def["name"]
+            print(f"Creating switch '{sw_name}' ...", end=" ")
+
+            # Options and actions
+            option_ids = []
+            for opt_def in sw_def.get("options", []):
+                action_id = None
+                if opt_def.get("action"):
+                    action_id = _create_switch_action(opt_def["action"])
+                opt_resp = api_post(base_url, "/switch_options", {
+                    "switch_option_value": opt_def.get("value"),
+                    "action_id":           action_id,
+                })
+                option_ids.append(opt_resp["switch_option_id"])
+
+            default_action_id = None
+            if sw_def.get("default"):
+                default_action_id = _create_switch_action(sw_def["default"])
+
+            # Create the switch itself
+            sw_payload = {
+                "switch_name":       sw_name,
+                "switch_option_ids": option_ids,
+                "scope_id":          scope_id,
+            }
+            if default_action_id is not None:
+                sw_payload["default_action_id"] = default_action_id
+            sw_resp = api_post(base_url, f"/parsers/{parser_id}/switches", sw_payload)
+            switch_id = sw_resp["switch_id"]
+            switch_id_map[sw_name] = switch_id
+
+            # Primary + additional dependencies
+            def _post_dep(dep_def):
+                return api_post(base_url, "/dependencies", {
+                    "name":           dep_def.get("name"),
+                    "type":           dep_def.get("type"),
+                    "size":           dep_def.get("size"),
+                    "reference_type": dep_def.get("referenceType"),
+                    "scope":          dep_def.get("scope"),
+                })
+
+            primary_dep = sw_def.get("dependsOn")
+            if primary_dep:
+                dep_resp = _post_dep(primary_dep)
+                api_put(base_url, f"/switches/{switch_id}/dependencies", {
+                    "dependency_id": dep_resp["dependency_id"],
+                })
+            for dep_def in sw_def.get("additionalDependsOn", []):
+                dep_resp = _post_dep(dep_def)
+                api_put(base_url, f"/switches/{switch_id}/dependencies", {
+                    "dependency_id": dep_resp["dependency_id"],
+                })
+
+            print(f"id={switch_id} ({len(option_ids)} options)")
+
+    # -----------------------------------------------------------------------
     # Summary
     # -----------------------------------------------------------------------
     print()
@@ -383,6 +564,7 @@ def main():
     print(f"  enums           : {len(enum_id_map)}  {list(enum_id_map)}")
     print(f"  bitfields       : {len(bitfield_id_map)}  {list(bitfield_id_map)}")
     print(f"  objects         : {len(object_id_map)}  {list(object_id_map)}")
+    print(f"  switches        : {len(switch_id_map)}  {list(switch_id_map)}")
 
 
 if __name__ == "__main__":

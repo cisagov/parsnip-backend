@@ -470,15 +470,17 @@ def generate_intermediate_language(parser_id):
                         "value":        val,
                         "notes":        ev.field_note or "",
                     })
-                enums_json.append({
+                enum_entry = {
                     "name": enum.name,
                     "reference": enum.reference or "",
                     "notes": enum.note or "",
-                    "scope": scope_name,
                     "size": enum.size,
                     "fields": fields,
                     "referenceCount": ref_count,
-                })
+                }
+                if scope_name != "general":
+                    enum_entry["scope"] = scope_name
+                enums_json.append(enum_entry)
             scope_result["enums.json"] = enums_json
 
         scope_bitfields = [b for b in parser.bitfields if b.scope_id == scope_id]
@@ -592,17 +594,19 @@ def generate_intermediate_language(parser_id):
 
                     fields_out.append(field_entry)
 
-                objects_json.append({
+                object_entry = {
                     "name": obj.name,
                     "reference": obj.reference or "",
                     "notes": obj.note or "",
-                    "scope": scope_name,
                     "logIndependently": obj.log_independently,
                     "logWithParent": obj.log_with_parent,
                     "dependsOn": depends_on,
                     "fields": fields_out,
                     "referenceCount": ref_count,
-                })
+                }
+                if scope_name != "general":
+                    object_entry["scope"] = scope_name
+                objects_json.append(object_entry)
             scope_result["objects.json"] = objects_json
 
         scope_switches = [s for s in parser.switches if s.scope_id == scope_id]
@@ -633,10 +637,11 @@ def generate_intermediate_language(parser_id):
 
                 switch_entry = {
                     "name": sw.name,
-                    "scope": scope_name,
                     "options": options,
                     "referenceCount": ref_count,
                 }
+                if scope_name != "general":
+                    switch_entry["scope"] = scope_name
                 if primary_dependency:
                     switch_entry["dependsOn"] = _serialize_dependency(primary_dependency, reference_scope_lookups)
                 if additional_dependencies:

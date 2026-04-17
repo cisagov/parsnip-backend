@@ -32,6 +32,20 @@ def _serialize_input(entry):
     return data
 
 
+def _coerce_conditional_value(value):
+    # Conditional values are stored as strings (to accommodate symbolic enum
+    # refs like "HART_IP_ENUM::MessageType::REQUEST"), but numeric comparisons
+    # in the IL are authored as ints. Round-trip numeric strings back to ints.
+    if value is None:
+        return ""
+    if isinstance(value, str):
+        try:
+            return int(value)
+        except ValueError:
+            return value
+    return value
+
+
 def _serialize_conditional(field):
     if not field.conditional_fields:
         return None
@@ -42,7 +56,7 @@ def _serialize_conditional(field):
         tuples.append({
             "indicator": entry.indicator or "",
             "operator": entry.operator or "",
-            "value": entry.value if entry.value is not None else "",
+            "value": _coerce_conditional_value(entry.value),
         })
 
     if not tuples:
@@ -128,27 +142,17 @@ def _serialize_switch_action(action, lookups):
 
 
 def _field_references(field, target_type, target_name):
-    field_type = _normalize_type(field.type)
-    element_type = _normalize_type(field.element_type)
+    # referenceCount only includes direct type-matching refs; list.elementType
+    # refs are excluded to match HART-IP baseline semantics.
     if field.reference_type != target_name:
         return False
-    if field_type == target_type:
-        return True
-    if field_type == "list" and element_type == target_type:
-        return True
-    return False
+    return _normalize_type(field.type) == target_type
 
 
 def _action_references(action, target_type, target_name):
-    action_type = _normalize_type(action.action_type)
-    element_type = _normalize_type(action.element_type)
     if action.reference_type != target_name:
         return False
-    if action_type == target_type:
-        return True
-    if action_type == "list" and element_type == target_type:
-        return True
-    return False
+    return _normalize_type(action.action_type) == target_type
 
 
 def _associate_parser_resources(parser, data):

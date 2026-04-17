@@ -365,6 +365,8 @@ def main():
                     "name": dep_def.get("name"),
                     "type": dep_def.get("type"),
                     "size": dep_def.get("size"),
+                    "reference_type": dep_def.get("referenceType"),
+                    "scope": dep_def.get("scope"),
                 })
                 api_put(base_url, f"/objects/{obj_id}/dependencies", {
                     "dependency_id": dep_resp["dependency_id"],

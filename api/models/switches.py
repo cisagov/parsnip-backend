@@ -8,8 +8,10 @@ class Switch(db.Model):
     name = db.Column(db.String, nullable=False)
     parser_id = db.Column(db.Integer, db.ForeignKey('parsers.parser_id', ondelete='CASCADE'), nullable=True)
     scope_id = db.Column(db.Integer, db.ForeignKey('scopes.scope_id', ondelete='RESTRICT'), nullable=False)
+    default_action_id = db.Column(db.Integer, db.ForeignKey('switch_actions.id', ondelete='SET NULL'), nullable=True)
     parser = db.relationship('Parser', back_populates='switches')
     options = db.relationship('SwitchOption', backref='switch', lazy=True)
+    default_action = db.relationship('SwitchAction', foreign_keys=[default_action_id], lazy=True)
     dependencies = db.relationship(
         'Dependency',
         secondary='switch_dependency_associations',
@@ -37,6 +39,11 @@ class SwitchAction(db.Model):
     action_type = db.Column(db.String, nullable=False)
     reference_type = db.Column(db.String, nullable=False)
     scope = db.Column(db.String, nullable=False)
+    size = db.Column(db.Integer, nullable=True)
+    element_type = db.Column(db.String, nullable=True)
+    until_condition_type = db.Column(db.String, nullable=True)
+    until_indicator = db.Column(db.String, nullable=True)
+    until_minus = db.Column(db.Integer, nullable=True)
 
     def as_dict(self, include_id=True):
         data = {
@@ -44,6 +51,11 @@ class SwitchAction(db.Model):
             "action_type": self.action_type,
             "reference_type": self.reference_type,
             "scope": self.scope,
+            "size": self.size,
+            "element_type": self.element_type,
+            "until_condition_type": self.until_condition_type,
+            "until_indicator": self.until_indicator,
+            "until_minus": self.until_minus,
         }
         if include_id:
             data["action_id"] = self.id

@@ -1,11 +1,12 @@
 from flask import Blueprint, jsonify, request
 
-from models import db, Parser, Switch, SwitchOption, SwitchAction
+from models import db, Parser, Switch, SwitchOption, SwitchAction, Input
 from scope_utils import resolve_scope_id
 from serializers import (
     switch_docx_dict,
     switch_option_docx_dict,
     switch_action_docx_dict,
+    input_docx_dict,
     impacted_parsers_for_parser_id,
 )
 from validators import (
@@ -101,6 +102,11 @@ def add_switch_to_parser(parser_id: int):
         return scope_error
 
     switch = Switch(name=data.get("switch_name"), parser_id=parser.id, scope_id=scope_id)
+    if "default_action_id" in data and data.get("default_action_id") is not None:
+        action, error = _get_action(data.get("default_action_id"))
+        if error:
+            return error
+        switch.default_action_id = action.id
     db.session.add(switch)
     db.session.flush()
 
@@ -177,6 +183,11 @@ def add_switch():
         return scope_error
 
     switch = Switch(name=data.get("switch_name"), scope_id=scope_id)
+    if "default_action_id" in data and data.get("default_action_id") is not None:
+        action, error = _get_action(data.get("default_action_id"))
+        if error:
+            return error
+        switch.default_action_id = action.id
     db.session.add(switch)
     db.session.flush()
 
@@ -216,6 +227,14 @@ def update_switch(switch_id: int):
         if scope_error:
             return scope_error
         switch.scope_id = scope_id
+    if "default_action_id" in data:
+        if data.get("default_action_id") is not None:
+            action, error = _get_action(data.get("default_action_id"))
+            if error:
+                return error
+            switch.default_action_id = action.id
+        else:
+            switch.default_action_id = None
 
     apply_error = _apply_switch_options(switch, data.get("switch_option_ids"))
     if apply_error:
@@ -477,6 +496,11 @@ def add_switch_action():
         action_type=data.get("switch_action_type"),
         reference_type=data.get("switch_action_reference_type"),
         scope=data.get("switch_action_scope"),
+        size=data.get("switch_action_size"),
+        element_type=data.get("switch_action_element_type"),
+        until_condition_type=data.get("switch_action_until_condition_type"),
+        until_indicator=data.get("switch_action_until_indicator"),
+        until_minus=data.get("switch_action_until_minus"),
     )
     db.session.add(action)
     db.session.commit()
@@ -511,6 +535,16 @@ def update_switch_action(action_id: int):
         action.reference_type = data.get("switch_action_reference_type")
     if "switch_action_scope" in data:
         action.scope = data.get("switch_action_scope")
+    if "switch_action_size" in data:
+        action.size = data.get("switch_action_size")
+    if "switch_action_element_type" in data:
+        action.element_type = data.get("switch_action_element_type")
+    if "switch_action_until_condition_type" in data:
+        action.until_condition_type = data.get("switch_action_until_condition_type")
+    if "switch_action_until_indicator" in data:
+        action.until_indicator = data.get("switch_action_until_indicator")
+    if "switch_action_until_minus" in data:
+        action.until_minus = data.get("switch_action_until_minus")
 
     db.session.commit()
     return '', 204
@@ -531,3 +565,66 @@ def delete_switch_action(action_id: int):
     db.session.delete(action)
     db.session.commit()
     return jsonify({"impacted_switch_option_ids": impacted_options}), 200
+
+
+@switches_bp.route('/switch_actions/<int:action_id>/inputs', methods=['GET'])
+def list_inputs_for_action(action_id: int):
+    action, error = _get_action(action_id)
+    if error:
+        return error
+
+    inputs = Input.query.filter_by(switch_action_id=action_id).all()
+    return jsonify({
+        "num_inputs": len(inputs),
+        "inputs": [input_docx_dict(inp) for inp in inputs],
+    }), 200
+
+
+@switches_bp.route('/switch_actions/<int:action_id>/inputs', methods=['POST'])
+def add_input_to_action(action_id: int):
+    action, error = _get_action(action_id)
+    if error:
+        return error
+
+    data = request.get_json() or {}
+    if "source" not in data:
+        return jsonify({"error": "source is required"}), 400
+    if not isinstance(data.get("source"), str):
+        return jsonify({"error": "source must be a string"}), 400
+    if "is_additional" in data and not isinstance(data.get("is_additional"), bool):
+        return jsonify({"error": "is_additional must be a boolean"}), 400
+    if "minus" in data and data.get("minus") is not None and not isinstance(data.get("minus"), int):
+        return jsonify({"error": "minus must be an integer"}), 400
+
+    new_input = Input(
+        source=data.get("source"),
+        is_additional=data.get("is_additional", False),
+        minus=data.get("minus"),
+        switch_action_id=action_id,
+    )
+    db.session.add(new_input)
+    db.session.commit()
+    return jsonify({"input_id": new_input.id}), 201
+
+
+@switches_bp.route('/switch_actions/<int:action_id>/inputs', methods=['DELETE'])
+def disassociate_input_from_action(action_id: int):
+    action, error = _get_action(action_id)
+    if error:
+        return error
+
+    data = request.get_json() or {}
+    input_id = data.get("input_id")
+    if input_id is None:
+        return jsonify({"error": "input_id is required"}), 400
+
+    inp = Input.query.get(input_id)
+    if not inp:
+        return jsonify({"error": "Input not found"}), 404
+
+    if inp.switch_action_id != action_id:
+        return jsonify({"error": "Input not associated with this switch action"}), 404
+
+    inp.switch_action_id = None
+    db.session.commit()
+    return '', 204

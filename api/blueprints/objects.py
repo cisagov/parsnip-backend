@@ -127,6 +127,8 @@ def _validate_input_payload(data: dict):
         return {"error": "source must be a string"}, 400
     if not isinstance(data.get("is_additional"), bool):
         return {"error": "is_additional must be a boolean"}, 400
+    if "minus" in data and data.get("minus") is not None and not isinstance(data.get("minus"), int):
+        return {"error": "minus must be an integer"}, 400
     return None, None
 
 
@@ -768,6 +770,7 @@ def add_input_to_field(field_id):
     new_input = Input(
         source=data.get("source"),
         is_additional=data.get("is_additional"),
+        minus=data.get("minus"),
         object_field_id=field_id,
     )
     db.session.add(new_input)
@@ -836,6 +839,7 @@ def create_input():
     new_input = Input(
         source=data.get("source"),
         is_additional=data.get("is_additional"),
+        minus=data.get("minus"),
         object_field_id=None,
     )
     db.session.add(new_input)
@@ -864,6 +868,8 @@ def update_input(input_id):
 
     inp.source = data.get("source")
     inp.is_additional = data.get("is_additional")
+    if "minus" in data:
+        inp.minus = data.get("minus")
     db.session.commit()
     return '', 204
 

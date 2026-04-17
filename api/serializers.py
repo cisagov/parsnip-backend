@@ -218,6 +218,7 @@ def input_docx_dict(inp: Input) -> dict:
         "input_id": inp.id,
         "source": inp.source,
         "is_additional": inp.is_additional,
+        "minus": inp.minus,
     }
 
 
@@ -259,6 +260,7 @@ def switch_docx_dict(switch: Switch, include_id: bool = True) -> dict:
         "scope_id": switch.scope_id,
         "switch_name": switch.name,
         "switch_option_ids": [opt.id for opt in switch.options],
+        "default_action_id": switch.default_action_id,
     }
     if include_id:
         data["switch_id"] = switch.id
@@ -281,6 +283,12 @@ def switch_action_docx_dict(action: SwitchAction, include_id: bool = True) -> di
         "switch_action_type": action.action_type,
         "switch_action_reference_type": action.reference_type,
         "switch_action_scope": action.scope,
+        "switch_action_size": action.size,
+        "switch_action_element_type": action.element_type,
+        "switch_action_until_condition_type": action.until_condition_type,
+        "switch_action_until_indicator": action.until_indicator,
+        "switch_action_until_minus": action.until_minus,
+        "input_ids": [inp.id for inp in getattr(action, "input_items", [])],
     }
     if include_id:
         data["switch_action_id"] = action.id

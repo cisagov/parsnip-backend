@@ -83,13 +83,18 @@ class Input(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     source = db.Column(db.String, nullable=False)
     is_additional = db.Column(db.Boolean, nullable=False)
+    minus = db.Column(db.Integer, nullable=True)
     object_field_id = db.Column(db.Integer, db.ForeignKey('object_fields.id', ondelete='CASCADE'), nullable=True)
+    switch_action_id = db.Column(db.Integer, db.ForeignKey('switch_actions.id', ondelete='CASCADE'), nullable=True)
     object_field = db.relationship('ObjectField', backref='input_items', lazy=True)
+    switch_action = db.relationship('SwitchAction', backref='input_items', lazy=True)
 
     def as_dict(self, custom_keys=False):
         return {
             "id": self.id,
             "source": self.source,
             "is_additional": self.is_additional,
+            "minus": self.minus,
             "object_field_id": self.object_field_id,
+            "switch_action_id": self.switch_action_id,
         }

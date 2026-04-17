@@ -206,8 +206,8 @@ def validate_object_field_data(data, is_update=False):
         return {"error": "'offset' must be an integer"}, 400
     if 'name' in data and not isinstance(data.get('name'), str):
         return {"error": "'name' must be a string"}, 400
-    if 'type' in data and data['type'] not in VALID_FIELD_TYPES:
-        return {"error": f"'type' must be one of {', '.join(VALID_FIELD_TYPES)}"}, 400
+    if 'type' in data and not isinstance(data.get('type'), str):
+        return {"error": "'type' must be a string"}, 400
 
     if 'type' in data and data['type'] in ['enum', 'object', 'bitfield', 'switch']:
         if not data.get('reference_type'):
@@ -298,8 +298,8 @@ def validate_conditional_tuple_data(data, is_update=False):
         return {"error": "'indicator' must be a string"}, 400
     if "operator" in data and not isinstance(data.get("operator"), str):
         return {"error": "'operator' must be a string"}, 400
-    if "value" in data and not isinstance(data.get("value"), int):
-        return {"error": "'value' must be an integer"}, 400
+    if "value" in data and not isinstance(data.get("value"), (int, str)):
+        return {"error": "'value' must be an integer or string"}, 400
 
     return None, None
 
@@ -413,14 +413,29 @@ def validate_switch_action_data(data, require_fields=False):
         if missing:
             return {"error": f"Missing required fields: {', '.join(missing)}"}, 400
 
-    for field in [
-        "switch_action_name",
-        "switch_action_type",
-        "switch_action_reference_type",
-        "switch_action_scope",
-    ]:
+    for field in ["switch_action_name", "switch_action_type"]:
         if field in data and not isinstance(data.get(field), str):
             return {"error": f"'{field}' must be a string"}, 400
+
+    for field in [
+        "switch_action_reference_type",
+        "switch_action_scope",
+        "switch_action_element_type",
+    ]:
+        if field in data and data.get(field) is not None and not isinstance(data.get(field), str):
+            return {"error": f"'{field}' must be a string"}, 400
+
+    if "switch_action_size" in data and data.get("switch_action_size") is not None:
+        if not isinstance(data.get("switch_action_size"), int):
+            return {"error": "'switch_action_size' must be an integer"}, 400
+
+    for until_field in ["switch_action_until_condition_type", "switch_action_until_indicator"]:
+        if until_field in data and data.get(until_field) is not None and not isinstance(data.get(until_field), str):
+            return {"error": f"'{until_field}' must be a string"}, 400
+
+    if "switch_action_until_minus" in data and data.get("switch_action_until_minus") is not None:
+        if not isinstance(data.get("switch_action_until_minus"), int):
+            return {"error": "'switch_action_until_minus' must be an integer"}, 400
 
     return None, None
 

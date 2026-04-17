@@ -148,7 +148,7 @@ class ConditionalTuple(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     indicator = db.Column(db.String)
     operator = db.Column(db.String)
-    value = db.Column(db.Integer)
+    value = db.Column(db.String)
     conditional_field_id = db.Column(
         db.Integer,
         db.ForeignKey('conditional_fields.id', ondelete='CASCADE'),

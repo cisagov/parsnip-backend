@@ -3,7 +3,7 @@ import sys
 from logging.config import fileConfig
 
 from alembic import context
-from sqlalchemy import engine_from_config, pool
+from sqlalchemy import String, engine_from_config, pool
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
@@ -26,6 +26,11 @@ def get_database_url():
 target_metadata = db.metadata
 
 
+# alembic's default version_num column is varchar(32). Our revision IDs can
+# exceed that length, so pin the column type wide enough to accommodate them.
+VERSION_TABLE_COLUMN_TYPE = String(length=64)
+
+
 def run_migrations_offline():
     url = get_database_url()
     context.configure(
@@ -33,6 +38,7 @@ def run_migrations_offline():
         target_metadata=target_metadata,
         literal_binds=True,
         compare_type=True,
+        version_table_column_type=VERSION_TABLE_COLUMN_TYPE,
     )
 
     with context.begin_transaction():
@@ -52,6 +58,7 @@ def run_migrations_online():
             connection=connection,
             target_metadata=target_metadata,
             compare_type=True,
+            version_table_column_type=VERSION_TABLE_COLUMN_TYPE,
         )
 
         with context.begin_transaction():

@@ -400,12 +400,7 @@ def validate_switch_option_data(data, require_fields=False):
 
 def validate_switch_action_data(data, require_fields=False):
     if require_fields:
-        required_fields = [
-            "switch_action_name",
-            "switch_action_type",
-            "switch_action_reference_type",
-            "switch_action_scope",
-        ]
+        required_fields = ["switch_action_name", "switch_action_type"]
         missing = [field for field in required_fields if field not in data]
         if missing:
             return {"error": f"Missing required fields: {', '.join(missing)}"}, 400
@@ -433,6 +428,18 @@ def validate_switch_action_data(data, require_fields=False):
     if "switch_action_until_minus" in data and data.get("switch_action_until_minus") is not None:
         if not isinstance(data.get("switch_action_until_minus"), int):
             return {"error": "'switch_action_until_minus' must be an integer"}, 400
+
+    # Complex action types (enum/object/bitfield/switch) reference another
+    # entity by name; list actions carry their target in element_type. For
+    # those cases, the relevant key is required. Void and primitive actions
+    # legitimately have no reference.
+    action_type = data.get("switch_action_type")
+    if action_type in COMPLEX_TYPES or action_type == "switch":
+        if not data.get("switch_action_reference_type"):
+            return {"error": "'switch_action_reference_type' is required when 'switch_action_type' is enum/object/bitfield/switch"}, 400
+    if action_type == "list":
+        if not data.get("switch_action_element_type"):
+            return {"error": "'switch_action_element_type' is required when 'switch_action_type' is list"}, 400
 
     return None, None
 

@@ -4,6 +4,13 @@ set -euo pipefail
 ROOT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 cd "$ROOT_DIR"
 
+NO_SEED=0
+for arg in "$@"; do
+  if [ "$arg" = "--no-seed" ]; then
+    NO_SEED=1
+  fi
+done
+
 if command -v docker-compose >/dev/null 2>&1; then
   COMPOSE=(docker-compose)
 elif command -v docker >/dev/null 2>&1 && docker compose version >/dev/null 2>&1; then
@@ -82,17 +89,28 @@ echo "[scalar-docs] Installing docs/demo/test dependencies..."
 pip install --upgrade pip
 pip install -r api/requirements.txt -r docs/requirements-docs.txt -r demo_tests/requirements.txt -r test/requirements.txt
 
-echo "[scalar-docs] Preparing seeded example IDs for Scalar try-it defaults..."
-PYTHONPATH=api "$VENV/bin/python" scripts/seed_scalar_examples.py \
-  --base-url "$API_BASE_URL" \
-  --output "$EXAMPLE_STATE_FILE"
+if [ "$NO_SEED" -eq 0 ]; then
+  echo "[scalar-docs] Preparing seeded example IDs for Scalar try-it defaults..."
+  PYTHONPATH=api "$VENV/bin/python" scripts/seed_scalar_examples.py \
+    --base-url "$API_BASE_URL" \
+    --output "$EXAMPLE_STATE_FILE"
+else
+  echo "[scalar-docs] Skipping demo data seeding (--no-seed)"
+fi
 
 echo "[scalar-docs] Generating OpenAPI spec: ${OPENAPI_FILE}"
-PYTHONPATH=api "$VENV/bin/python" scripts/generate_openapi.py \
-  --output "$OPENAPI_FILE" \
-  --api-base-url "$API_BASE_URL" \
-  --examples-state "$EXAMPLE_STATE_FILE" \
-  --sample-responses
+if [ "$NO_SEED" -eq 0 ]; then
+  PYTHONPATH=api "$VENV/bin/python" scripts/generate_openapi.py \
+    --output "$OPENAPI_FILE" \
+    --api-base-url "$API_BASE_URL" \
+    --examples-state "$EXAMPLE_STATE_FILE" \
+    --sample-responses
+else
+  PYTHONPATH=api "$VENV/bin/python" scripts/generate_openapi.py \
+    --output "$OPENAPI_FILE" \
+    --api-base-url "$API_BASE_URL" \
+    --sample-responses
+fi
 
 echo "[scalar-docs] Ready"
 echo "  Docs (Scalar):   http://${DOCS_HOST}:${DOCS_PORT}/"

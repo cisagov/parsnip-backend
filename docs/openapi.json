@@ -10,7 +10,7 @@
     "license": {
       "name": "Apache-2.0"
     },
-    "x-generated-on": "2026-03-31"
+    "x-generated-on": "2026-04-14"
   },
   "servers": [
     {
@@ -525,7 +525,7 @@
                       "bitfield_field_type": "uint"
                     }
                   ],
-                  "num_bitfield_fields": 5
+                  "num_bitfield_fields": 4
                 }
               }
             }
@@ -1180,12 +1180,12 @@
                 ]
               },
               "example": {
-                "bitfield_name": "ScalarTryBitfield_1774986503",
+                "bitfield_name": "ScalarTryBitfield_1776206057",
                 "bitfield_reference": "BitfieldRef",
                 "bitfield_note": "Bitfield notes",
                 "bitfield_size": 32,
                 "bitfield_endianness": "big",
-                "scope_id": 2,
+                "scope_id": 1,
                 "bitfield_field_ids": [
                   1
                 ]
@@ -1290,7 +1290,7 @@
                       "scope_id": 1
                     }
                   ],
-                  "num_bitfields": 10
+                  "num_bitfields": 9
                 }
               }
             }
@@ -1792,7 +1792,7 @@
                 "bitfield_note": "Updated bitfield notes",
                 "bitfield_size": 32,
                 "bitfield_endianness": "little",
-                "scope_id": 2,
+                "scope_id": 1,
                 "bitfield_field_ids": [
                   1
                 ]
@@ -2601,7 +2601,7 @@
                       ]
                     }
                   ],
-                  "num_conditional_fields": 19
+                  "num_conditional_fields": 18
                 }
               }
             }
@@ -3807,7 +3807,7 @@
                       "value": 1
                     }
                   ],
-                  "num_conditional_tuples": 29
+                  "num_conditional_tuples": 28
                 }
               }
             }
@@ -4607,7 +4607,7 @@
                       "version": "1.0.0"
                     }
                   ],
-                  "num_of_configurations": 33
+                  "num_of_configurations": 32
                 }
               }
             }
@@ -6545,7 +6545,7 @@
                 ]
               },
               "example": {
-                "scope_id": 2
+                "scope_id": 1
               }
             }
           }
@@ -6661,7 +6661,7 @@
                 ]
               },
               "example": {
-                "scope_id": 2
+                "scope_id": 1
               }
             }
           }
@@ -7267,7 +7267,7 @@
                       "configuration_id": 1,
                       "function_name": "to_uint",
                       "return_type": "uint",
-                      "type_name": "scalar_user_type_1774986513913",
+                      "type_name": "scalar_user_type_1776206066082",
                       "user_type_id": 1
                     }
                   ]
@@ -7569,7 +7569,7 @@
                       "license": "Apache-2.0"
                     }
                   ],
-                  "num_copyright_entries": 54
+                  "num_copyright_entries": 53
                 }
               }
             }
@@ -7685,7 +7685,7 @@
                 },
                 "example": {
                   "impacted_configurations": [
-                    55
+                    54
                   ],
                   "impacted_parser_names": [
                     "ScalarSeedParser"
@@ -8191,7 +8191,7 @@
                 ]
               },
               "example": {
-                "name": "ScalarTryDependency_1774986503",
+                "name": "ScalarTryDependency_1776206057",
                 "type": "uint",
                 "size": 8,
                 "reference_type": "enum_ref",
@@ -8309,7 +8309,7 @@
                       "dependency_id": 1,
                       "description": "Dependency description",
                       "endianness": "big",
-                      "name": "scalar_dep_1774986502610",
+                      "name": "scalar_dep_1776206057474",
                       "notes": "Dependency notes",
                       "object_ids": [
                         1
@@ -8323,7 +8323,7 @@
                       "type": "uint"
                     }
                   ],
-                  "num_dependencies": 59
+                  "num_dependencies": 58
                 }
               }
             }
@@ -8615,7 +8615,7 @@
                   "dependency_id": 1,
                   "description": "Dependency description",
                   "endianness": "big",
-                  "name": "scalar_dep_1774986515880",
+                  "name": "scalar_dep_1776206067725",
                   "notes": "Dependency notes",
                   "object_ids": [
                     1
@@ -9080,7 +9080,7 @@
                       "enum_value_note": "Enum value note"
                     }
                   ],
-                  "num_enum_values": 64
+                  "num_enum_values": 63
                 }
               }
             }
@@ -9699,12 +9699,12 @@
                 ]
               },
               "example": {
-                "enum_name": "ScalarTryEnum_1774986503",
+                "enum_name": "ScalarTryEnum_1776206057",
                 "enum_reference": "RFC-TEST",
                 "enum_notes": "Enum description",
                 "enum_size": 8,
                 "enum_endianness": "big",
-                "scope_id": 2,
+                "scope_id": 1,
                 "enum_value_ids": [
                   1
                 ]
@@ -9809,7 +9809,7 @@
                       "scope_id": 1
                     }
                   ],
-                  "num_enums": 69
+                  "num_enums": 68
                 }
               }
             }
@@ -10311,7 +10311,7 @@
                 "enum_notes": "Updated enum description",
                 "enum_size": 8,
                 "enum_endianness": "little",
-                "scope_id": 2,
+                "scope_id": 1,
                 "enum_value_ids": [
                   1
                 ]
@@ -11166,7 +11166,7 @@
                       "source": "scalar.seed.input"
                     }
                   ],
-                  "num_inputs": 79
+                  "num_inputs": 78
                 }
               }
             }
@@ -11931,7 +11931,7 @@
                   ]
                 },
                 "example": {
-                  "num_object_fields": 84,
+                  "num_object_fields": 83,
                   "object_fields": [
                     {
                       "conditional_field_ids": [
@@ -14307,13 +14307,13 @@
                 ]
               },
               "example": {
-                "object_name": "ScalarTryObject_1774986503",
+                "object_name": "ScalarTryObject_1776206057",
                 "object_reference": "ObjectRef",
                 "object_note": "Object notes",
                 "log_independently": false,
                 "log_with_parent": true,
                 "endianness": "big",
-                "scope_id": 2,
+                "scope_id": 1,
                 "object_field_ids": [
                   1
                 ]
@@ -14404,7 +14404,7 @@
                   ]
                 },
                 "example": {
-                  "num_objects": 101,
+                  "num_objects": 100,
                   "objects": [
                     {
                       "log_independently": false,
@@ -14919,7 +14919,7 @@
                 "log_independently": true,
                 "log_with_parent": false,
                 "endianness": "little",
-                "scope_id": 2,
+                "scope_id": 1,
                 "object_field_ids": [
                   1
                 ]
@@ -15267,7 +15267,7 @@
                       "dependency_id": 1,
                       "description": "Dependency description",
                       "endianness": "big",
-                      "name": "scalar_dep_1774986525862",
+                      "name": "scalar_dep_1776206077048",
                       "notes": "Dependency notes",
                       "object_ids": [
                         1
@@ -16197,7 +16197,7 @@
                 ]
               },
               "example": {
-                "parser_name": "ScalarCreateParser_1774986502341",
+                "parser_name": "ScalarCreateParser",
                 "configuration_id": 1,
                 "enum_ids": [
                   1
@@ -16302,7 +16302,7 @@
                   ]
                 },
                 "example": {
-                  "num_parsers": 337,
+                  "num_parsers": 334,
                   "parsers": [
                     {
                       "bitfield_ids": [
@@ -16823,7 +16823,7 @@
                 ]
               },
               "example": {
-                "parser_name": "ScalarSeedParser_1774986502341_Updated",
+                "parser_name": "ScalarSeedParser_Updated",
                 "configuration_id": 1,
                 "enum_ids": [
                   1
@@ -17005,12 +17005,12 @@
                 ]
               },
               "example": {
-                "bitfield_name": "ScalarSeedParser_1774986502341_ScopedBitfield",
+                "bitfield_name": "ScalarSeedParser_ScopedBitfield",
                 "bitfield_reference": "BitfieldRef",
                 "bitfield_note": "Bitfield notes",
                 "bitfield_size": 32,
                 "bitfield_endianness": "big",
-                "scope_id": 2,
+                "scope_id": 1,
                 "bitfield_field_ids": [
                   1
                 ]
@@ -17661,7 +17661,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 3
+            "example": 2
           }
         ],
         "requestBody": {
@@ -18230,12 +18230,12 @@
                 ]
               },
               "example": {
-                "enum_name": "ScalarSeedParser_1774986502341_ScopedEnum",
+                "enum_name": "ScalarSeedParser_ScopedEnum",
                 "enum_reference": "RFC-TEST",
                 "enum_notes": "Enum description",
                 "enum_size": 8,
                 "enum_endianness": "big",
-                "scope_id": 2,
+                "scope_id": 1,
                 "enum_value_ids": [
                   1
                 ]
@@ -18826,13 +18826,13 @@
                 ]
               },
               "example": {
-                "object_name": "ScalarSeedParser_1774986502341_ScopedObject",
+                "object_name": "ScalarSeedParser_ScopedObject",
                 "object_reference": "ObjectRef",
                 "object_note": "Object notes",
                 "log_independently": false,
                 "log_with_parent": true,
                 "endianness": "big",
-                "scope_id": 2,
+                "scope_id": 1,
                 "object_field_ids": [
                   1
                 ]
@@ -19400,8 +19400,8 @@
                 ]
               },
               "example": {
-                "switch_name": "ScalarSeedParser_1774986502341_ScopedSwitch",
-                "scope_id": 2,
+                "switch_name": "ScalarSeedParser_ScopedSwitch",
+                "scope_id": 1,
                 "switch_option_ids": [
                   1
                 ]
@@ -19993,7 +19993,7 @@
                   ]
                 },
                 "example": {
-                  "num_port_tuples": 138,
+                  "num_port_tuples": 137,
                   "port_tuples": [
                     {
                       "configuration_id": 1,
@@ -20571,7 +20571,7 @@
                 ]
               },
               "example": {
-                "name": "ScalarTryScope_1774986503"
+                "name": "ScalarTryScope_1776206057"
               }
             }
           }
@@ -20631,7 +20631,7 @@
                   ]
                 },
                 "example": {
-                  "num_scopes": 286,
+                  "num_scopes": 284,
                   "scopes": [
                     {
                       "configuration_id": 1,
@@ -20830,7 +20830,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 2
+            "example": 1
           }
         ]
       },
@@ -20871,7 +20871,7 @@
                 },
                 "example": {
                   "configuration_id": 1,
-                  "name": "scalar_scope_1774986534862",
+                  "name": "scalar_scope_1776206085126",
                   "scope_id": 1
                 }
               }
@@ -20955,7 +20955,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 2
+            "example": 1
           }
         ]
       },
@@ -21048,7 +21048,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 2
+            "example": 1
           }
         ],
         "requestBody": {
@@ -21211,7 +21211,7 @@
                 ]
               },
               "example": {
-                "switch_action_name": "ScalarTrySwitch_action_1774986503",
+                "switch_action_name": "ScalarTrySwitch_action_1776206057",
                 "switch_action_type": "uint",
                 "switch_action_reference_type": "uint",
                 "switch_action_scope": "global"
@@ -21284,7 +21284,7 @@
                   ]
                 },
                 "example": {
-                  "num_switch_actions": 148,
+                  "num_switch_actions": 147,
                   "switch_actions": [
                     {
                       "switch_action_id": 1,
@@ -21942,7 +21942,7 @@
                   ]
                 },
                 "example": {
-                  "num_switch_options": 153,
+                  "num_switch_options": 152,
                   "switch_options": [
                     {
                       "action_id": 1,
@@ -22896,8 +22896,8 @@
                 ]
               },
               "example": {
-                "switch_name": "ScalarTrySwitch_1774986503",
-                "scope_id": 2,
+                "switch_name": "ScalarTrySwitch_1776206057",
+                "scope_id": 1,
                 "switch_option_ids": [
                   1
                 ]
@@ -22968,7 +22968,7 @@
                   ]
                 },
                 "example": {
-                  "num_switches": 161,
+                  "num_switches": 160,
                   "switches": [
                     {
                       "scope_id": 1,
@@ -23430,7 +23430,7 @@
               },
               "example": {
                 "switch_name": "ScalarSwitchUpdated",
-                "scope_id": 2,
+                "scope_id": 1,
                 "switch_option_ids": [
                   1
                 ]
@@ -23778,7 +23778,7 @@
                       "dependency_id": 1,
                       "description": "Dependency description",
                       "endianness": "big",
-                      "name": "scalar_dep_1774986539709",
+                      "name": "scalar_dep_1776206089005",
                       "notes": "Dependency notes",
                       "object_ids": [
                         1
@@ -24600,7 +24600,7 @@
                   ]
                 },
                 "example": {
-                  "num_until_conditionals": 174,
+                  "num_until_conditionals": 173,
                   "until_conditionals": [
                     {
                       "condition_type": "size",
@@ -25193,7 +25193,7 @@
                 ]
               },
               "example": {
-                "type_name": "ScalarTryUser_type_1774986503",
+                "type_name": "ScalarTryUser_type_1776206057",
                 "function_name": "to_uint",
                 "return_type": "uint"
               }
@@ -25265,13 +25265,13 @@
                   ]
                 },
                 "example": {
-                  "num_user_types": 178,
+                  "num_user_types": 177,
                   "user_types": [
                     {
                       "configuration_id": 1,
                       "function_name": "to_uint",
                       "return_type": "uint",
-                      "type_name": "scalar_user_type_1774986502639",
+                      "type_name": "scalar_user_type_1776206057497",
                       "user_type_id": 1
                     }
                   ]
@@ -25519,7 +25519,7 @@
                   "configuration_id": 1,
                   "function_name": "to_uint",
                   "return_type": "uint",
-                  "type_name": "scalar_user_type_1774986542532",
+                  "type_name": "scalar_user_type_1776206091223",
                   "user_type_id": 1
                 }
               }

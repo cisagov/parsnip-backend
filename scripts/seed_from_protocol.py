@@ -73,7 +73,6 @@ def parse_bits(bits_str):
 
 OBJECT_FIELD_TYPE_MAP = {
     "bits": "bitfield",
-    "addr": "bytes",
 }
 
 COMPLEX_OBJECT_FIELD_TYPES = {"enum", "object", "bitfield", "switch"}

@@ -68,6 +68,14 @@ def _normalize_object_field_payload(data: dict) -> dict:
     for src, dest in mapping.items():
         if src in data and dest not in data:
             data[dest] = data.get(src)
+
+    # Coerce null → "" for optional string fields so UI-authored rows match
+    # seeder-authored rows (and the IL-baseline convention of empty-string
+    # placeholders rather than null).
+    for text_field in ("description", "notes"):
+        if data.get(text_field) is None:
+            data[text_field] = ""
+
     return data
 
 

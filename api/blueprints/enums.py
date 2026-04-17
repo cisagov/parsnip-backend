@@ -34,6 +34,10 @@ def _normalize_enum_value_payload(data):
         "log_value": data.get("enum_log_value"),
         "field_note": data.get("enum_value_note"),
     }
+    # Coerce null → "" for field_note so UI-authored rows match seeder-authored
+    # rows (baseline IL uses empty-string placeholders rather than null).
+    if normalized.get("field_note") is None:
+        normalized["field_note"] = ""
     if "enum_id" in data:
         normalized["enum_id"] = data.get("enum_id")
     return normalized

@@ -61,12 +61,14 @@ def _serialize_conditional(field):
 
     if not tuples:
         return None
+    # Single-tuple conditionals always emit bare in the IL baseline — the
+    # and/or wrappers only appear when there are 2+ predicates to combine.
+    if len(tuples) == 1:
+        return tuples[0]
     if conditional.conditional_or:
         return {"or": tuples}
     if conditional.conditional_and:
         return {"and": tuples}
-    if len(tuples) == 1:
-        return tuples[0]
     return {"and": tuples}
 
 

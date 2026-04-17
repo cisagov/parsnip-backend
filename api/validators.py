@@ -148,11 +148,8 @@ def validate_enum_data(data, required_fields=None):
     if data.get('note') is not None and not isinstance(data.get('note'), str):
         return {"error": "'note' must be a string if provided"}, 400
 
-    if data.get('size') is None or not isinstance(data.get('size'), int) or data.get('size') < 0:
-        return {"error": "'size' must be a non-negative integer"}, 400
-
-    if data.get('size') not in [8, 16, 32, 64]:
-        return {"error": "'size' must be one of the following values: 8, 16, 32, 64"}, 400
+    if data.get('size') is None or not isinstance(data.get('size'), int) or data.get('size') < 1 or data.get('size') > 64:
+        return {"error": "'size' must be an integer between 1 and 64"}, 400
 
     if 'endianness' in data and data.get('endianness') is not None:
         if data.get('endianness') not in VALID_ENDIANNESS:

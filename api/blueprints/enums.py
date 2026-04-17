@@ -9,7 +9,7 @@ enums_bp = Blueprint('enums', __name__)
 
 
 ENUM_REQUIRED_FIELDS = ["name", "reference", "note", "size", "endianness"]
-ENUM_VALUE_REQUIRED_FIELDS = ["field_value", "field_name", "log_value", "field_note"]
+ENUM_VALUE_REQUIRED_FIELDS = ["field_value", "field_name", "log_value"]
 
 
 def _normalize_enum_payload(data):

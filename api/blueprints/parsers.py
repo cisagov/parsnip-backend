@@ -11,16 +11,6 @@ from serializers import configuration_docx_dict, parser_docx_dict
 
 parsers_bp = Blueprint('parsers', __name__)
 
-UNTIL_TYPE_MAP = {
-    "byte_count": "BYTECOUNT",
-    "field_value": "COUNT",
-    "count": "COUNT",
-    "end_of_data": "ENDOFDATA",
-    "BYTECOUNT": "BYTECOUNT",
-    "COUNT": "COUNT",
-    "ENDOFDATA": "ENDOFDATA",
-}
-
 
 def _get_parser(parser_id: int):
     parser = Parser.query.get(parser_id)
@@ -70,9 +60,7 @@ def _serialize_until(condition_type, indicator, minus):
     if not condition_type:
         return None
 
-    data = {
-        "conditionType": UNTIL_TYPE_MAP.get(condition_type, str(condition_type).upper()),
-    }
+    data = {"conditionType": condition_type}
     if indicator:
         data["indicator"] = indicator
     if minus is not None:

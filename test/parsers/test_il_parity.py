@@ -27,9 +27,10 @@ from ..utils import BASE_URL
 
 
 BACKEND_ROOT = Path(__file__).resolve().parents[2]
-COMPARE_SCRIPT = BACKEND_ROOT / "scripts" / "compare_il.py"
+PARSNIP_ROOT = BACKEND_ROOT.parent
+COMPARE_SCRIPT = PARSNIP_ROOT / "tooling" / "compare_il.py"
 DEFAULT_BASELINE = (
-    BACKEND_ROOT.parent / "icsnpp-hart-ip" / "parsnip_files" / "intermediate_language"
+    PARSNIP_ROOT / "icsnpp-hart-ip" / "parsnip_files" / "intermediate_language"
 )
 
 

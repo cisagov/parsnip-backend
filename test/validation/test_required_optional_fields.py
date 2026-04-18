@@ -243,7 +243,11 @@ def test_switch_option_and_action_required_fields():
     )
     assert missing_action.status_code == 400
 
-    missing_scope_action = requests.post(
+    # Primitive action types (uint/int/bool/float/bytes/string) legitimately
+    # have no scope — scope is only required for complex types (enum/object/
+    # bitfield/switch) where it qualifies the reference lookup. A scope-less
+    # primitive action should still be accepted.
+    primitive_no_scope_action = requests.post(
         f"{BASE_URL}/switch_actions",
         json={
             "switch_action_name": generate_unique_name("ReqAction"),
@@ -251,7 +255,15 @@ def test_switch_option_and_action_required_fields():
             "switch_action_reference_type": "uint",
         },
     )
-    assert missing_scope_action.status_code == 400
+    assert primitive_no_scope_action.status_code == 201
+
+    missing_type_action = requests.post(
+        f"{BASE_URL}/switch_actions",
+        json={
+            "switch_action_name": generate_unique_name("ReqAction"),
+        },
+    )
+    assert missing_type_action.status_code == 400
 
     action_create = requests.post(f"{BASE_URL}/switch_actions", json=TestData.get_switch_action_data())
     assert action_create.status_code == 201

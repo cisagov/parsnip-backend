@@ -426,8 +426,8 @@ def generate_intermediate_language(parser_id):
                 "usesTCP": config.uses_tcp_ip,
                 "usesUDP": config.uses_udp,
                 "usesLayer2": config.uses_layer_2,
-                "conversionFile": config.conversion_file,
-                "signatureFile": config.signature_file,
+                "conversionFile": config.conversion_file or "",
+                "signatureFile": config.signature_file or "",
                 "CustomFieldTypes": [
                     {
                         "name": user_type.type_name,

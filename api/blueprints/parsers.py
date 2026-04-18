@@ -388,6 +388,16 @@ def generate_intermediate_language(parser_id):
     if not config:
         return jsonify({"error": "Parser has no configuration"}), 404
 
+    # Preflight: fail fast on invalid graph/type state rather than emit
+    # structurally broken IL. See il_preflight module for invariants.
+    from il_preflight import run_preflight
+    diagnostics, resolved_entry_point = run_preflight(parser)
+    if diagnostics:
+        return jsonify({
+            "error": "IL preflight failed",
+            "diagnostics": diagnostics,
+        }), 422
+
     scope_map = {scope.id: scope.name for scope in config.scopes}
     scope_names = [scope.name for scope in config.scopes]
     reference_scope_lookups = {
@@ -436,7 +446,7 @@ def generate_intermediate_language(parser_id):
                     }
                     for user_type in sorted(config.user_types, key=lambda item: item.type_name or "")
                 ],
-                "EntryPoint": config.entry_point,
+                "EntryPoint": resolved_entry_point,
                 "Scopes": scope_names,
             }
 

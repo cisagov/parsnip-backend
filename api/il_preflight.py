@@ -1,0 +1,291 @@
+"""IL export preflight — invariant checks run before generate_il emission.
+
+Partial IL export hides data corruption behind artifacts that look parseable,
+so emission aborts (via 422 at the caller) if any invariant fails. Diagnostics
+are returned structured so the caller can surface them to UIs or logs without
+re-parsing free-text.
+
+Invariants:
+
+1. ``entry_point`` resolves to exactly one object. Qualified form
+   (``scope.object``) must match; bare form (``object``) must resolve to a
+   single object across all scopes.
+2. Every ``ObjectField``/``SwitchAction`` with a complex type
+   (enum/bitfield/object/switch) references an entity that exists in the
+   parser, in the declared scope if specified.
+3. Every ``ObjectField``/``SwitchAction`` whose ``type`` is not a built-in is
+   declared in ``configuration.user_types``.
+4. Cardinality: a single ``ObjectField`` carries at most one
+   ``conditional_field`` and at most one ``until_conditional``. The emitter
+   currently silently takes ``[0]`` on these collections — preflight catches
+   the latent corruption here rather than letting the emitter drop data.
+"""
+from __future__ import annotations
+
+from collections import defaultdict
+from typing import Any, Dict, List, Optional, Tuple
+
+from models import COMPLEX_TYPES, VALID_FIELD_TYPES
+
+
+# Non-built-in types that may legitimately appear as field/action ``type`` or
+# ``element_type`` values. Built-ins from models.base.VALID_FIELD_TYPES cover
+# scalar + reference keywords; these are the additional shapes the emitter
+# routes through (``bits`` is the IL output form of a bitfield reference).
+_REFERENCE_TYPE_SET_BY_KEYWORD = {
+    "enum": "enums",
+    "bitfield": "bitfields",
+    "object": "objects",
+    "switch": "switches",
+}
+
+
+def run_preflight(parser) -> Tuple[List[Dict[str, Any]], Optional[str]]:
+    """Validate the parser's DB state for IL emission.
+
+    Returns:
+        (diagnostics, resolved_entry_point)
+        diagnostics: empty on success, list of structured violations otherwise.
+        resolved_entry_point: qualified ``scope.object`` string on success, else None.
+    """
+    config = parser.configuration
+    if config is None:
+        return [{"kind": "missing_configuration", "reason": "Parser has no configuration"}], None
+
+    scope_name_by_id = {scope.id: scope.name for scope in config.scopes}
+
+    # Indices of entities available in this parser, keyed by (scope_name, entity_name)
+    indices: Dict[str, set] = {
+        "enum":     {(scope_name_by_id.get(e.scope_id), e.name) for e in parser.enums},
+        "bitfield": {(scope_name_by_id.get(b.scope_id), b.bitfield_name) for b in parser.bitfields},
+        "object":   {(scope_name_by_id.get(o.scope_id), o.name) for o in parser.objects},
+        "switch":   {(scope_name_by_id.get(s.scope_id), s.name) for s in parser.switches},
+    }
+
+    user_type_names = {ut.type_name for ut in config.user_types if ut.type_name}
+
+    diagnostics: List[Dict[str, Any]] = []
+
+    # ---- 1. entry_point resolution ----
+    resolved_entry_point = _check_entry_point(config, parser, diagnostics)
+
+    # ---- 2 + 3 + 4. field / action / cardinality checks ----
+    for obj in parser.objects:
+        scope_name = scope_name_by_id.get(obj.scope_id)
+        for field in obj.fields:
+            _check_object_field(
+                obj, field, scope_name, indices, user_type_names, diagnostics,
+            )
+
+    for switch in parser.switches:
+        switch_scope = scope_name_by_id.get(switch.scope_id)
+        actions: List[Any] = []
+        for option in switch.options:
+            if option.action is not None:
+                actions.append(option.action)
+        if switch.default_action is not None:
+            actions.append(switch.default_action)
+        for action in actions:
+            _check_switch_action(switch, action, switch_scope, indices, user_type_names, diagnostics)
+
+    return diagnostics, resolved_entry_point
+
+
+def _check_entry_point(config, parser, diagnostics: List[Dict[str, Any]]) -> Optional[str]:
+    raw = (config.entry_point or "").strip()
+    if not raw:
+        diagnostics.append({
+            "kind": "entry_point_missing",
+            "reason": "entry_point is required for IL export",
+        })
+        return None
+
+    scope_name_by_id = {scope.id: scope.name for scope in config.scopes}
+    # Collect objects by bare name across scopes
+    by_name: Dict[str, List[Tuple[str, Any]]] = defaultdict(list)
+    for obj in parser.objects:
+        by_name[obj.name].append((scope_name_by_id.get(obj.scope_id), obj))
+
+    if "." in raw:
+        scope_part, _, object_part = raw.partition(".")
+        if not any(s == scope_part and o.name == object_part for s, o in (
+            (scope_name_by_id.get(obj.scope_id), obj) for obj in parser.objects
+        )):
+            diagnostics.append({
+                "kind": "entry_point_not_found",
+                "entry_point": raw,
+                "reason": f"no object '{object_part}' exists in scope '{scope_part}'",
+            })
+            return None
+        return raw
+
+    # Bare form: resolve uniquely
+    candidates = by_name.get(raw, [])
+    if not candidates:
+        diagnostics.append({
+            "kind": "entry_point_not_found",
+            "entry_point": raw,
+            "reason": f"no object named '{raw}' exists in any scope",
+        })
+        return None
+    if len(candidates) > 1:
+        diagnostics.append({
+            "kind": "entry_point_ambiguous",
+            "entry_point": raw,
+            "candidate_scopes": sorted([s for s, _ in candidates if s]),
+            "reason": (
+                f"'{raw}' matches {len(candidates)} objects across scopes; "
+                "qualify as 'scope.object'"
+            ),
+        })
+        return None
+    scope, _obj = candidates[0]
+    return f"{scope}.{raw}"
+
+
+def _check_object_field(obj, field, scope_name, indices, user_type_names, diagnostics):
+    ftype = field.type
+
+    # Cardinality (emitter silently picks [0] otherwise)
+    if len(field.conditional_fields) > 1:
+        diagnostics.append({
+            "kind": "field_multiple_conditionals",
+            "object": obj.name,
+            "field": field.name,
+            "count": len(field.conditional_fields),
+            "reason": "emitter supports at most one conditional per field",
+        })
+    if len(field.until_conditionals) > 1:
+        diagnostics.append({
+            "kind": "field_multiple_untils",
+            "object": obj.name,
+            "field": field.name,
+            "count": len(field.until_conditionals),
+            "reason": "emitter supports at most one until per field",
+        })
+
+    # Type must be built-in or declared user type
+    if ftype and ftype not in VALID_FIELD_TYPES and ftype not in user_type_names:
+        diagnostics.append({
+            "kind": "field_undeclared_type",
+            "object": obj.name,
+            "field": field.name,
+            "type": ftype,
+            "reason": (
+                "type is neither a built-in nor a declared custom type; "
+                "declare it in configuration CustomFieldTypes"
+            ),
+        })
+
+    # Complex reference existence
+    if ftype in _REFERENCE_TYPE_SET_BY_KEYWORD:
+        _check_reference_exists(
+            kind=ftype,
+            ref_name=field.reference_type,
+            ref_scope=field.reference_scope,
+            indices=indices,
+            diagnostics=diagnostics,
+            owner_kind="object_field",
+            owner_context={"object": obj.name, "field": field.name},
+        )
+
+    # list element type: if it's a complex-type keyword, reference_type must resolve
+    if ftype == "list" and field.element_type in _REFERENCE_TYPE_SET_BY_KEYWORD:
+        _check_reference_exists(
+            kind=field.element_type,
+            ref_name=field.reference_type,
+            ref_scope=field.reference_scope,
+            indices=indices,
+            diagnostics=diagnostics,
+            owner_kind="object_field",
+            owner_context={"object": obj.name, "field": field.name, "element_type": field.element_type},
+        )
+
+
+def _check_switch_action(switch, action, switch_scope, indices, user_type_names, diagnostics):
+    atype = action.action_type
+
+    # Type validity (built-in or declared custom)
+    if atype and atype not in VALID_FIELD_TYPES and atype not in user_type_names:
+        diagnostics.append({
+            "kind": "switch_action_undeclared_type",
+            "switch": switch.name,
+            "action": action.action_name,
+            "type": atype,
+            "reason": (
+                "type is neither a built-in nor a declared custom type; "
+                "declare it in configuration CustomFieldTypes"
+            ),
+        })
+
+    # Complex references on the action itself
+    if atype in _REFERENCE_TYPE_SET_BY_KEYWORD:
+        _check_reference_exists(
+            kind=atype,
+            ref_name=action.reference_type,
+            ref_scope=action.scope,
+            indices=indices,
+            diagnostics=diagnostics,
+            owner_kind="switch_action",
+            owner_context={"switch": switch.name, "action": action.action_name},
+        )
+
+    # list action: element_type may be a complex keyword referencing another entity
+    if atype == "list" and action.element_type in _REFERENCE_TYPE_SET_BY_KEYWORD:
+        _check_reference_exists(
+            kind=action.element_type,
+            ref_name=action.reference_type,
+            ref_scope=action.scope,
+            indices=indices,
+            diagnostics=diagnostics,
+            owner_kind="switch_action",
+            owner_context={
+                "switch": switch.name,
+                "action": action.action_name,
+                "element_type": action.element_type,
+            },
+        )
+
+
+def _check_reference_exists(
+    kind: str,
+    ref_name: Optional[str],
+    ref_scope: Optional[str],
+    indices: Dict[str, set],
+    diagnostics: List[Dict[str, Any]],
+    owner_kind: str,
+    owner_context: Dict[str, Any],
+) -> None:
+    if not ref_name:
+        diagnostics.append({
+            "kind": f"{owner_kind}_missing_reference",
+            "referenced_kind": kind,
+            **owner_context,
+            "reason": f"{kind}-typed {owner_kind} has no reference_type set",
+        })
+        return
+
+    index = indices.get(kind, set())
+    if ref_scope:
+        if (ref_scope, ref_name) not in index:
+            diagnostics.append({
+                "kind": f"{owner_kind}_reference_not_found",
+                "referenced_kind": kind,
+                "reference_type": ref_name,
+                "reference_scope": ref_scope,
+                **owner_context,
+                "reason": (
+                    f"no {kind} named '{ref_name}' exists in scope '{ref_scope}'"
+                ),
+            })
+        return
+
+    # Scope unspecified: accept any match across scopes
+    if not any(name == ref_name for _scope, name in index):
+        diagnostics.append({
+            "kind": f"{owner_kind}_reference_not_found",
+            "referenced_kind": kind,
+            "reference_type": ref_name,
+            **owner_context,
+            "reason": f"no {kind} named '{ref_name}' exists in any scope",
+        })

@@ -15,7 +15,7 @@ class TestGenerateIlEndpoint:
         parser_id = create_parser.json()["parser_id"]
 
         config_payload = {
-            "entry_point": "general.Packet",
+            "entry_point": "general.Payload",
             "uses_tcp": True,
             "uses_udp": False,
             "uses_layer_2": False,
@@ -135,7 +135,7 @@ class TestGenerateIlEndpoint:
         switches_json = json.loads(archive.read("general/switches.json"))
 
         assert config_json["Protocol"] == parser_name
-        assert config_json["EntryPoint"] == "general.Packet"
+        assert config_json["EntryPoint"] == "general.Payload"
         assert config_json["Scopes"] == ["general"]
 
         assert enums_json[0]["name"] == "MessageType"

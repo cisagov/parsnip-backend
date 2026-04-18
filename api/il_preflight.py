@@ -103,44 +103,74 @@ def _check_entry_point(config, parser, diagnostics: List[Dict[str, Any]]) -> Opt
     scope_name_by_id = {scope.id: scope.name for scope in config.scopes}
     # Collect objects by bare name across scopes
     by_name: Dict[str, List[Tuple[str, Any]]] = defaultdict(list)
+    scope_name_of: Dict[int, str] = {}
     for obj in parser.objects:
+        scope_name_of[obj.id] = scope_name_by_id.get(obj.scope_id)
         by_name[obj.name].append((scope_name_by_id.get(obj.scope_id), obj))
+
+    resolved_obj = None
+    resolved_qualified = None
 
     if "." in raw:
         scope_part, _, object_part = raw.partition(".")
-        if not any(s == scope_part and o.name == object_part for s, o in (
-            (scope_name_by_id.get(obj.scope_id), obj) for obj in parser.objects
-        )):
+        matches = [
+            obj for obj in parser.objects
+            if scope_name_by_id.get(obj.scope_id) == scope_part and obj.name == object_part
+        ]
+        if not matches:
             diagnostics.append({
                 "kind": "entry_point_not_found",
                 "entry_point": raw,
                 "reason": f"no object '{object_part}' exists in scope '{scope_part}'",
             })
             return None
-        return raw
+        resolved_obj = matches[0]
+        resolved_qualified = raw
+    else:
+        # Bare form: resolve uniquely
+        candidates = by_name.get(raw, [])
+        if not candidates:
+            diagnostics.append({
+                "kind": "entry_point_not_found",
+                "entry_point": raw,
+                "reason": f"no object named '{raw}' exists in any scope",
+            })
+            return None
+        if len(candidates) > 1:
+            diagnostics.append({
+                "kind": "entry_point_ambiguous",
+                "entry_point": raw,
+                "candidate_scopes": sorted([s for s, _ in candidates if s]),
+                "reason": (
+                    f"'{raw}' matches {len(candidates)} objects across scopes; "
+                    "qualify as 'scope.object'"
+                ),
+            })
+            return None
+        scope, resolved_obj = candidates[0]
+        resolved_qualified = f"{scope}.{raw}"
 
-    # Bare form: resolve uniquely
-    candidates = by_name.get(raw, [])
-    if not candidates:
+    # Entry-point object must have no declared dependencies. A top-level
+    # envelope has no outer context to thread inputs in from, so the
+    # compiler's top-level wrapper can't satisfy a parameterized entry.
+    # Caught here rather than letting spicyc fail at codegen.
+    if resolved_obj is not None and len(resolved_obj.depends_on) > 0:
+        dep_names = [dep.name for dep in resolved_obj.depends_on]
         diagnostics.append({
-            "kind": "entry_point_not_found",
-            "entry_point": raw,
-            "reason": f"no object named '{raw}' exists in any scope",
-        })
-        return None
-    if len(candidates) > 1:
-        diagnostics.append({
-            "kind": "entry_point_ambiguous",
-            "entry_point": raw,
-            "candidate_scopes": sorted([s for s, _ in candidates if s]),
+            "kind": "entry_point_parameterized",
+            "entry_point": resolved_qualified,
+            "object": resolved_obj.name,
+            "dependencies": dep_names,
             "reason": (
-                f"'{raw}' matches {len(candidates)} objects across scopes; "
-                "qualify as 'scope.object'"
+                f"entry_point object '{resolved_obj.name}' has "
+                f"{len(dep_names)} dependencies ({', '.join(dep_names)}) — "
+                "entry points must be unparameterized envelopes because "
+                "the packet boundary cannot supply dependency inputs"
             ),
         })
         return None
-    scope, _obj = candidates[0]
-    return f"{scope}.{raw}"
+
+    return resolved_qualified
 
 
 def _check_object_field(obj, field, scope_name, indices, user_type_names, diagnostics):

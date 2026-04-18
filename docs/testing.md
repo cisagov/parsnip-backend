@@ -3,7 +3,7 @@
 ## Unified Launcher
 
 ```bash
-./scripts/parsnip.sh
+./tooling/parsnip.sh
 ```
 
 The launcher now exposes only:
@@ -15,7 +15,7 @@ The launcher now exposes only:
 ## Full Test Suite
 
 ```bash
-./scripts/run-tests.sh
+./tooling/run-tests.sh
 ```
 
 Behavior:
@@ -28,7 +28,7 @@ Behavior:
 Keep Docker running:
 
 ```bash
-KEEP_DOCKER=1 ./scripts/run-tests.sh
+KEEP_DOCKER=1 ./tooling/run-tests.sh
 ```
 
 ## Demo Outputs
@@ -36,7 +36,7 @@ KEEP_DOCKER=1 ./scripts/run-tests.sh
 Refresh both demo artifacts:
 
 ```bash
-./scripts/parsnip.sh demo
+./tooling/parsnip.sh demo
 ```
 
 Artifacts:
@@ -46,7 +46,7 @@ Artifacts:
 ## Scalar Try-It Testing
 
 ```bash
-./scripts/parsnip.sh backend-dev
+./tooling/parsnip.sh backend-dev
 ```
 
 Includes:
@@ -62,7 +62,7 @@ Open:
 ## Scalar Prefill Validation Script
 
 ```bash
-./scripts/run-scalar-prefill-validation.sh
+./tooling/run-scalar-prefill-validation.sh
 ```
 
 This command executes every discovered API operation using the same prefilled path/body defaults used by Scalar and writes a report to:
@@ -72,7 +72,7 @@ This command executes every discovered API operation using the same prefilled pa
 
 ```bash
 source .venv/bin/activate
-PYTHONPATH=api .venv/bin/python scripts/audit_openapi_consistency.py
+PYTHONPATH=api .venv/bin/python tooling/audit_openapi_consistency.py
 ```
 
 This checks:
@@ -83,7 +83,7 @@ This checks:
 ## Static Docs Build
 
 ```bash
-./scripts/build-scalar-docs.sh
+./tooling/build-scalar-docs.sh
 ```
 
 Output:

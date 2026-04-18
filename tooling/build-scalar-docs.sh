@@ -37,10 +37,10 @@ except Exception:
 PY
 then
   echo "[scalar-docs-build] API is reachable; generating sampled response schemas."
-  PYTHONPATH=api "$VENV/bin/python" scripts/seed_scalar_examples.py \
+  PYTHONPATH=api "$VENV/bin/python" tooling/seed_scalar_examples.py \
     --base-url "$API_BASE_URL" \
     --output "$EXAMPLE_STATE_FILE"
-  PYTHONPATH=api "$VENV/bin/python" scripts/generate_openapi.py \
+  PYTHONPATH=api "$VENV/bin/python" tooling/generate_openapi.py \
     --output "$OPENAPI_FILE" \
     --api-base-url "$API_BASE_URL" \
     --examples-state "$EXAMPLE_STATE_FILE" \
@@ -50,7 +50,7 @@ else
     echo "[scalar-docs-build] API not reachable; reusing existing OpenAPI spec at $OPENAPI_FILE"
   else
     echo "[scalar-docs-build] API not reachable and no existing spec; generating fallback OpenAPI."
-    PYTHONPATH=api "$VENV/bin/python" scripts/generate_openapi.py \
+    PYTHONPATH=api "$VENV/bin/python" tooling/generate_openapi.py \
       --output "$OPENAPI_FILE" \
       --api-base-url "$API_BASE_URL"
   fi

@@ -6,9 +6,9 @@ Reads config.json, enums.json, bitfields.json, and objects.json from the
 protocol directory structure and POSTs all resources to the backend API.
 
 Usage:
-    python scripts/seed_from_protocol.py
-    python scripts/seed_from_protocol.py --base-url http://localhost:5000
-    python scripts/seed_from_protocol.py --protocol-dir /path/to/simple_protocol
+    python tooling/seed_from_protocol.py
+    python tooling/seed_from_protocol.py --base-url http://localhost:5000
+    python tooling/seed_from_protocol.py --protocol-dir /path/to/simple_protocol
 """
 
 import argparse

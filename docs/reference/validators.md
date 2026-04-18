@@ -188,5 +188,5 @@ Association belongs on the parent-side routes:
 After changing validators or examples, validate the generated Scalar request bodies with:
 
 ```bash
-./scripts/run-scalar-prefill-validation.sh
+./tooling/run-scalar-prefill-validation.sh
 ```

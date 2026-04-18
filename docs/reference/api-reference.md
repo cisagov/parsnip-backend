@@ -181,7 +181,7 @@ These are intentional and enforced:
 ## Verification Commands
 
 ```bash
-PYTHONPATH=api .venv/bin/python scripts/generate_openapi.py --output docs/openapi.json
-./scripts/run-scalar-prefill-validation.sh
-source .venv/bin/activate && PYTHONPATH=api .venv/bin/python scripts/audit_openapi_consistency.py
+PYTHONPATH=api .venv/bin/python tooling/generate_openapi.py --output docs/openapi.json
+./tooling/run-scalar-prefill-validation.sh
+source .venv/bin/activate && PYTHONPATH=api .venv/bin/python tooling/audit_openapi_consistency.py
 ```

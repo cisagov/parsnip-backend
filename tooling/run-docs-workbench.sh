@@ -91,7 +91,7 @@ pip install -r api/requirements.txt -r docs/requirements-docs.txt -r demo_tests/
 
 if [ "$NO_SEED" -eq 0 ]; then
   echo "[scalar-docs] Preparing seeded example IDs for Scalar try-it defaults..."
-  PYTHONPATH=api "$VENV/bin/python" scripts/seed_scalar_examples.py \
+  PYTHONPATH=api "$VENV/bin/python" tooling/seed_scalar_examples.py \
     --base-url "$API_BASE_URL" \
     --output "$EXAMPLE_STATE_FILE"
 else
@@ -100,13 +100,13 @@ fi
 
 echo "[scalar-docs] Generating OpenAPI spec: ${OPENAPI_FILE}"
 if [ "$NO_SEED" -eq 0 ]; then
-  PYTHONPATH=api "$VENV/bin/python" scripts/generate_openapi.py \
+  PYTHONPATH=api "$VENV/bin/python" tooling/generate_openapi.py \
     --output "$OPENAPI_FILE" \
     --api-base-url "$API_BASE_URL" \
     --examples-state "$EXAMPLE_STATE_FILE" \
     --sample-responses
 else
-  PYTHONPATH=api "$VENV/bin/python" scripts/generate_openapi.py \
+  PYTHONPATH=api "$VENV/bin/python" tooling/generate_openapi.py \
     --output "$OPENAPI_FILE" \
     --api-base-url "$API_BASE_URL" \
     --sample-responses

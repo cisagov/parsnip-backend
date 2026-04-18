@@ -1,7 +1,7 @@
 """IL parity regression gate: emitted IL vs canonical HART-IP baseline.
 
 Calls ``GET /parsers/{id}/generate_il`` for the seeded ``HART_IP`` parser,
-extracts the returned zip, and runs ``scripts/compare_il.py`` against the
+extracts the returned zip, and runs ``tooling/compare_il.py`` against the
 canonical baseline under ``icsnpp-hart-ip/parsnip_files/intermediate_language``.
 
 The baseline is the "golden rubric" for backend emitter parity. Any diff
@@ -11,7 +11,7 @@ mismatch.
 
 The test is skipped when the ``HART_IP`` parser isn't present so this file
 never flips to hard failure on a fresh container — seed it via
-``scripts/seed_from_protocol.py`` to activate the gate.
+``tooling/seed_from_protocol.py`` to activate the gate.
 """
 import importlib.util
 import io
@@ -59,7 +59,7 @@ class TestIlParity:
         parser_id = _find_parser_id_by_name("HART_IP")
         if parser_id is None:
             pytest.skip(
-                "HART_IP parser not seeded — run scripts/seed_from_protocol.py "
+                "HART_IP parser not seeded — run tooling/seed_from_protocol.py "
                 "to enable the IL parity gate"
             )
 

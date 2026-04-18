@@ -12,7 +12,7 @@ Resource scoping note:
 ## One Command Entry Point
 
 ```bash
-./scripts/parsnip.sh
+./tooling/parsnip.sh
 ```
 
 This opens a simplified interactive menu with four choices:
@@ -24,9 +24,9 @@ This opens a simplified interactive menu with four choices:
 ## Common Commands
 
 ```bash
-./scripts/parsnip.sh backend-dev
-./scripts/parsnip.sh backend-prod
-./scripts/parsnip.sh demo
+./tooling/parsnip.sh backend-dev
+./tooling/parsnip.sh backend-prod
+./tooling/parsnip.sh demo
 ```
 
 ## Scalar Docs (Primary Docs System)
@@ -34,7 +34,7 @@ This opens a simplified interactive menu with four choices:
 Start the dev workbench (recommended):
 
 ```bash
-./scripts/parsnip.sh backend-dev
+./tooling/parsnip.sh backend-dev
 ```
 
 This command:
@@ -56,7 +56,7 @@ Then open:
 Build static docs snapshot:
 
 ```bash
-./scripts/build-scalar-docs.sh
+./tooling/build-scalar-docs.sh
 ```
 
 Output is written to `site/`.
@@ -64,7 +64,7 @@ Output is written to `site/`.
 Validate all Scalar prefilled operations against a live API:
 
 ```bash
-./scripts/run-scalar-prefill-validation.sh
+./tooling/run-scalar-prefill-validation.sh
 ```
 
 Writes:
@@ -74,7 +74,7 @@ Audit OpenAPI contract completeness against the Flask route map:
 
 ```bash
 source .venv/bin/activate
-PYTHONPATH=api .venv/bin/python scripts/audit_openapi_consistency.py
+PYTHONPATH=api .venv/bin/python tooling/audit_openapi_consistency.py
 ```
 
 ## Testing and Demo Artifacts
@@ -86,8 +86,8 @@ PYTHONPATH=api .venv/bin/python scripts/audit_openapi_consistency.py
 Regenerate artifacts:
 
 ```bash
-./scripts/parsnip.sh demo
-./scripts/run-tests.sh
+./tooling/parsnip.sh demo
+./tooling/run-tests.sh
 ```
 
 ## Production Notes

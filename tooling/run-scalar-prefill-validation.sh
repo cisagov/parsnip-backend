@@ -56,7 +56,7 @@ pip install --upgrade pip >/dev/null
 pip install -r api/requirements.txt -r demo_tests/requirements.txt -r test/requirements.txt >/dev/null
 
 echo "[scalar-validate] Running validation..."
-PYTHONPATH=api "$VENV/bin/python" scripts/validate_scalar_prefills.py \
+PYTHONPATH=api "$VENV/bin/python" tooling/validate_scalar_prefills.py \
   --base-url "$API_BASE_URL" \
   --report "$REPORT_FILE"
 

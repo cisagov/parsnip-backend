@@ -11,15 +11,15 @@ Scope note:
 Unified launcher:
 
 ```bash
-./scripts/parsnip.sh
+./tooling/parsnip.sh
 ```
 
 Direct commands:
 
 ```bash
-./scripts/parsnip.sh backend-dev
-./scripts/parsnip.sh backend-prod
-./scripts/parsnip.sh demo
+./tooling/parsnip.sh backend-dev
+./tooling/parsnip.sh backend-prod
+./tooling/parsnip.sh demo
 ```
 
 ## Scalar Docs
@@ -27,7 +27,7 @@ Direct commands:
 Start local Scalar docs:
 
 ```bash
-./scripts/parsnip.sh backend-dev
+./tooling/parsnip.sh backend-dev
 ```
 
 Open:
@@ -38,16 +38,16 @@ Open:
 Build static snapshot:
 
 ```bash
-./scripts/build-scalar-docs.sh
+./tooling/build-scalar-docs.sh
 ```
 
 Other verification helpers:
 
 ```bash
-./scripts/run-tests.sh
-./scripts/run-scalar-prefill-validation.sh
+./tooling/run-tests.sh
+./tooling/run-scalar-prefill-validation.sh
 source .venv/bin/activate
-PYTHONPATH=api .venv/bin/python scripts/audit_openapi_consistency.py
+PYTHONPATH=api .venv/bin/python tooling/audit_openapi_consistency.py
 ```
 
 ## API Basics

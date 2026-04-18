@@ -56,7 +56,7 @@ def create_app(
             return jsonify(
                 {
                     "error": "openapi spec not found",
-                    "hint": "Run scripts/generate_openapi.py to regenerate docs/openapi.json",
+                    "hint": "Run tooling/generate_openapi.py to regenerate docs/openapi.json",
                 }
             ), 404
         return send_file(openapi_path, mimetype="application/json")

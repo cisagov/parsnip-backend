@@ -36,9 +36,9 @@ PY
 start_backend_dev() {
   local no_seed=${1:-}
   if [ "$no_seed" = "--no-seed" ]; then
-    ./scripts/run-docs-workbench.sh --no-seed
+    ./tooling/run-docs-workbench.sh --no-seed
   else
-    ./scripts/run-docs-workbench.sh
+    ./tooling/run-docs-workbench.sh
   fi
 }
 
@@ -51,8 +51,8 @@ start_backend_prod() {
 }
 
 run_demo() {
-  ./scripts/run-demo.sh
-  ./scripts/run-demo-markdown.sh
+  ./tooling/run-demo.sh
+  ./tooling/run-demo-markdown.sh
   echo "Demo artifacts refreshed:"
   echo "  docs/demo-results.md"
   echo "  docs/demo-results-formatted.md"
@@ -63,8 +63,8 @@ usage() {
 Parsnip launcher
 
 Usage:
-  ./scripts/parsnip.sh                          # interactive menu
-  ./scripts/parsnip.sh <command> [options]
+  ./tooling/parsnip.sh                          # interactive menu
+  ./tooling/parsnip.sh <command> [options]
 
 Commands:
   menu                  Open interactive menu
@@ -77,10 +77,10 @@ Options:
   --no-seed             Skip seeding demo data into the database (backend-dev only)
 
 Examples:
-  ./scripts/parsnip.sh backend-dev
-  ./scripts/parsnip.sh backend-dev --no-seed
-  ./scripts/parsnip.sh backend-prod
-  ./scripts/parsnip.sh demo
+  ./tooling/parsnip.sh backend-dev
+  ./tooling/parsnip.sh backend-dev --no-seed
+  ./tooling/parsnip.sh backend-prod
+  ./tooling/parsnip.sh demo
 EOF
 }
 

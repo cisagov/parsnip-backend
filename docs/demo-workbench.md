@@ -5,7 +5,7 @@ Scalar Try-It is now the primary test surface for API validation.
 ## Start Docs
 
 ```bash
-./scripts/parsnip.sh backend-dev
+./tooling/parsnip.sh backend-dev
 ```
 
 This startup flow:
@@ -33,5 +33,5 @@ Defaults are generated with:
 
 - Create endpoints use generated names to reduce collision risk.
 - If you delete seeded records during testing, regenerate state by restarting docs.
-- The full pytest/demo workflows remain available via `./scripts/run-tests.sh` and `./scripts/parsnip.sh demo`.
-- To validate every prefilled operation automatically, run `./scripts/run-scalar-prefill-validation.sh`.
+- The full pytest/demo workflows remain available via `./tooling/run-tests.sh` and `./tooling/parsnip.sh demo`.
+- To validate every prefilled operation automatically, run `./tooling/run-scalar-prefill-validation.sh`.

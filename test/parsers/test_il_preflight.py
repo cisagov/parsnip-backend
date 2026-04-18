@@ -203,3 +203,128 @@ class TestIlPreflight:
             assert "field_undeclared_type" in _kinds(response)
         finally:
             _cleanup(parser_id, config_id)
+
+    def test_object_field_sub_byte_enum_requires_bitfield(self):
+        parser_id, _ = _create_parser()
+        config_id = _create_config(parser_id, entry_point="general.Body")
+
+        enum_response = requests.post(
+            f"{BASE_URL}/parsers/{parser_id}/enums",
+            json={
+                "enum_name": "MessageType",
+                "enum_reference": "message_type",
+                "enum_notes": "",
+                "enum_size": 4,
+                "enum_endianness": "big",
+            },
+        )
+        assert enum_response.status_code == 201
+
+        obj_response = requests.post(
+            f"{BASE_URL}/parsers/{parser_id}/objects",
+            json={
+                "object_name": "Body",
+                "object_reference": "",
+                "object_note": "",
+                "log_independently": False,
+                "log_with_parent": True,
+            },
+        )
+        assert obj_response.status_code == 201
+        object_id = obj_response.json()["object_id"]
+
+        field_response = requests.post(
+            f"{BASE_URL}/objects/{object_id}/object_fields",
+            json={
+                "object_field_offset": 0,
+                "object_field_name": "messageType",
+                "object_field_type": "enum",
+                "object_field_reference_type": "MessageType",
+                "object_field_reference_scope": "general",
+            },
+        )
+        assert field_response.status_code == 201
+
+        try:
+            response = requests.get(f"{BASE_URL}/parsers/{parser_id}/generate_il")
+            assert response.status_code == 422
+            kinds = _kinds(response)
+            assert "object_field_sub_byte_enum_requires_bitfield" in kinds
+            diagnostic = next(
+                d
+                for d in response.json()["diagnostics"]
+                if d["kind"] == "object_field_sub_byte_enum_requires_bitfield"
+            )
+            assert diagnostic["object"] == "Body"
+            assert diagnostic["field"] == "messageType"
+            assert diagnostic["enum"] == "MessageType"
+            assert diagnostic["enum_size"] == 4
+        finally:
+            _cleanup(parser_id, config_id)
+
+    def test_switch_action_sub_byte_enum_requires_bitfield(self):
+        parser_id, _ = _create_parser()
+        config_id = _create_config(parser_id, entry_point="general.Body")
+
+        enum_response = requests.post(
+            f"{BASE_URL}/parsers/{parser_id}/enums",
+            json={
+                "enum_name": "MessageType",
+                "enum_reference": "message_type",
+                "enum_notes": "",
+                "enum_size": 4,
+                "enum_endianness": "big",
+            },
+        )
+        assert enum_response.status_code == 201
+
+        obj_response = requests.post(
+            f"{BASE_URL}/parsers/{parser_id}/objects",
+            json={
+                "object_name": "Body",
+                "object_reference": "",
+                "object_note": "",
+                "log_independently": True,
+                "log_with_parent": False,
+            },
+        )
+        assert obj_response.status_code == 201
+
+        action_response = requests.post(
+            f"{BASE_URL}/switch_actions",
+            json={
+                "switch_action_name": "messageType",
+                "switch_action_type": "enum",
+                "switch_action_reference_type": "MessageType",
+                "switch_action_scope": "general",
+            },
+        )
+        assert action_response.status_code == 201
+        action_id = action_response.json()["switch_action_id"]
+
+        switch_response = requests.post(
+            f"{BASE_URL}/parsers/{parser_id}/switches",
+            json={
+                "switch_name": "BodySwitch",
+                "switch_option_ids": [],
+                "default_action_id": action_id,
+            },
+        )
+        assert switch_response.status_code == 201
+
+        try:
+            response = requests.get(f"{BASE_URL}/parsers/{parser_id}/generate_il")
+            assert response.status_code == 422
+            kinds = _kinds(response)
+            assert "switch_action_sub_byte_enum_requires_bitfield" in kinds
+            diagnostic = next(
+                d
+                for d in response.json()["diagnostics"]
+                if d["kind"] == "switch_action_sub_byte_enum_requires_bitfield"
+            )
+            assert diagnostic["switch"] == "BodySwitch"
+            assert diagnostic["action"] == "messageType"
+            assert diagnostic["enum"] == "MessageType"
+            assert diagnostic["enum_size"] == 4
+        finally:
+            _cleanup(parser_id, config_id)

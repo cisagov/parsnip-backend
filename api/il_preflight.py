@@ -19,6 +19,9 @@ Invariants:
    ``conditional_field`` and at most one ``until_conditional``. The emitter
    currently silently takes ``[0]`` on these collections — preflight catches
    the latent corruption here rather than letting the emitter drop data.
+5. Standalone enum fields/actions must not reference sub-byte enums. Narrow
+   enums belong inside bitfields; the current codegen/runtime path does not
+   support a bare ``enum`` field/action with size < 8 bits.
 """
 from __future__ import annotations
 
@@ -61,6 +64,7 @@ def run_preflight(parser) -> Tuple[List[Dict[str, Any]], Optional[str]]:
         "object":   {(scope_name_by_id.get(o.scope_id), o.name) for o in parser.objects},
         "switch":   {(scope_name_by_id.get(s.scope_id), s.name) for s in parser.switches},
     }
+    enum_sizes_by_name = {e.name: e.size for e in parser.enums}
 
     user_type_names = {ut.type_name for ut in config.user_types if ut.type_name}
 
@@ -74,7 +78,7 @@ def run_preflight(parser) -> Tuple[List[Dict[str, Any]], Optional[str]]:
         scope_name = scope_name_by_id.get(obj.scope_id)
         for field in obj.fields:
             _check_object_field(
-                obj, field, scope_name, indices, user_type_names, diagnostics,
+                obj, field, scope_name, indices, enum_sizes_by_name, user_type_names, diagnostics,
             )
 
     for switch in parser.switches:
@@ -86,7 +90,15 @@ def run_preflight(parser) -> Tuple[List[Dict[str, Any]], Optional[str]]:
         if switch.default_action is not None:
             actions.append(switch.default_action)
         for action in actions:
-            _check_switch_action(switch, action, switch_scope, indices, user_type_names, diagnostics)
+            _check_switch_action(
+                switch,
+                action,
+                switch_scope,
+                indices,
+                enum_sizes_by_name,
+                user_type_names,
+                diagnostics,
+            )
 
     return diagnostics, resolved_entry_point
 
@@ -173,7 +185,7 @@ def _check_entry_point(config, parser, diagnostics: List[Dict[str, Any]]) -> Opt
     return resolved_qualified
 
 
-def _check_object_field(obj, field, scope_name, indices, user_type_names, diagnostics):
+def _check_object_field(obj, field, scope_name, indices, enum_sizes_by_name, user_type_names, diagnostics):
     ftype = field.type
 
     # Cardinality (emitter silently picks [0] otherwise)
@@ -218,6 +230,14 @@ def _check_object_field(obj, field, scope_name, indices, user_type_names, diagno
             owner_kind="object_field",
             owner_context={"object": obj.name, "field": field.name},
         )
+        if ftype == "enum":
+            _check_sub_byte_enum_usage(
+                owner_kind="object_field",
+                owner_context={"object": obj.name, "field": field.name},
+                ref_name=field.reference_type,
+                enum_sizes_by_name=enum_sizes_by_name,
+                diagnostics=diagnostics,
+            )
 
     # list element type: if it's a complex-type keyword, reference_type must resolve
     if ftype == "list" and field.element_type in _REFERENCE_TYPE_SET_BY_KEYWORD:
@@ -232,7 +252,7 @@ def _check_object_field(obj, field, scope_name, indices, user_type_names, diagno
         )
 
 
-def _check_switch_action(switch, action, switch_scope, indices, user_type_names, diagnostics):
+def _check_switch_action(switch, action, switch_scope, indices, enum_sizes_by_name, user_type_names, diagnostics):
     atype = action.action_type
 
     # Type validity (built-in or declared custom)
@@ -259,6 +279,14 @@ def _check_switch_action(switch, action, switch_scope, indices, user_type_names,
             owner_kind="switch_action",
             owner_context={"switch": switch.name, "action": action.action_name},
         )
+        if atype == "enum":
+            _check_sub_byte_enum_usage(
+                owner_kind="switch_action",
+                owner_context={"switch": switch.name, "action": action.action_name},
+                ref_name=action.reference_type,
+                enum_sizes_by_name=enum_sizes_by_name,
+                diagnostics=diagnostics,
+            )
 
     # list action: element_type may be a complex keyword referencing another entity
     if atype == "list" and action.element_type in _REFERENCE_TYPE_SET_BY_KEYWORD:
@@ -319,3 +347,30 @@ def _check_reference_exists(
             **owner_context,
             "reason": f"no {kind} named '{ref_name}' exists in any scope",
         })
+
+
+def _check_sub_byte_enum_usage(
+    *,
+    owner_kind: str,
+    owner_context: Dict[str, Any],
+    ref_name: Optional[str],
+    enum_sizes_by_name: Dict[str, Optional[int]],
+    diagnostics: List[Dict[str, Any]],
+) -> None:
+    if not ref_name:
+        return
+
+    enum_size = enum_sizes_by_name.get(ref_name)
+    if enum_size is None or enum_size >= 8:
+        return
+
+    diagnostics.append({
+        "kind": f"{owner_kind}_sub_byte_enum_requires_bitfield",
+        **owner_context,
+        "enum": ref_name,
+        "enum_size": enum_size,
+        "reason": (
+            f"enum '{ref_name}' is {enum_size} bits wide; standalone enum "
+            "fields/actions narrower than 8 bits must be modeled inside a bitfield"
+        ),
+    })

@@ -5,6 +5,7 @@ import zipfile
 from flask import Blueprint, Response, jsonify, request
 
 from blueprints.configuration_associations import _create_configuration
+from il_import import ImportError as IlImportError, materialize_il_bundle
 from models import db, Bitfield, Configuration, Enum, Object, Parser, Switch
 from serializers import configuration_docx_dict, parser_docx_dict
 
@@ -707,3 +708,91 @@ def generate_intermediate_language(parser_id):
         mimetype='application/zip',
         headers={"Content-Disposition": f"attachment; filename={zip_name}"},
     )
+
+
+def _read_pil_bundle(file_storage) -> dict:
+    """Read a .pil (zip) upload into the scope->filename->parsed-json bundle shape."""
+    try:
+        raw = file_storage.read()
+    except Exception as exc:  # noqa: BLE001
+        raise IlImportError(f"could not read upload: {exc}", status=400)
+
+    try:
+        zf = zipfile.ZipFile(io.BytesIO(raw))
+    except zipfile.BadZipFile as exc:
+        raise IlImportError(f"upload is not a valid zip/pil: {exc}", status=400)
+
+    bundle: dict = {}
+    for info in zf.infolist():
+        if info.is_dir():
+            continue
+        parts = info.filename.split("/")
+        if len(parts) != 2:
+            continue
+        scope_name, filename = parts
+        if not filename.endswith(".json"):
+            continue
+        try:
+            payload = json.loads(zf.read(info).decode("utf-8"))
+        except json.JSONDecodeError as exc:
+            raise IlImportError(
+                f"malformed JSON in {info.filename}: {exc}",
+                status=400,
+            )
+        bundle.setdefault(scope_name, {})[filename] = payload
+    return bundle
+
+
+@parsers_bp.route('/parsers/import', methods=['POST'])
+def import_parser():
+    """Materialize a .pil bundle into a new parser in a single transaction.
+
+    Accepts ``multipart/form-data`` with a ``file`` part carrying the .pil zip.
+    Optional ``on_conflict`` form field selects how to handle a duplicate
+    parser name: ``error`` (default, 409), ``rename`` (append " (N)"), or
+    ``replace`` (delete the existing parser first).
+    """
+    upload = request.files.get('file')
+    if upload is None:
+        return jsonify({"error": "file upload is required (multipart form field 'file')"}), 400
+
+    on_conflict = (request.form.get('on_conflict') or 'error').lower()
+    parser_name_override = request.form.get('parser_name') or None
+
+    try:
+        bundle = _read_pil_bundle(upload)
+        parser, counts = materialize_il_bundle(
+            bundle,
+            parser_name_override=parser_name_override,
+            on_conflict=on_conflict,
+        )
+
+        # Preflight catches invariant failures against the freshly-built graph.
+        # Roll back before returning 422 so a structurally-broken import can't
+        # leave orphaned rows behind.
+        from il_preflight import run_preflight
+        diagnostics, _ = run_preflight(parser)
+        if diagnostics:
+            db.session.rollback()
+            return jsonify({
+                "error": "IL preflight failed",
+                "diagnostics": diagnostics,
+            }), 422
+
+        db.session.commit()
+        return jsonify({
+            "parser_id": parser.id,
+            "parser_name": parser.parser_name,
+            "configuration_id": parser.configuration_id,
+            "counts": counts,
+        }), 201
+
+    except IlImportError as exc:
+        db.session.rollback()
+        payload = {"error": exc.message}
+        if exc.details is not None:
+            payload["details"] = exc.details
+        return jsonify(payload), exc.status
+    except Exception as exc:  # noqa: BLE001
+        db.session.rollback()
+        return jsonify({"error": f"import failed: {exc}"}), 500

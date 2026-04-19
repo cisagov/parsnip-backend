@@ -450,7 +450,10 @@ def generate_intermediate_language(parser_id):
                 "Scopes": scope_names,
             }
 
-        scope_enums = [e for e in parser.enums if e.scope_id == scope_id]
+        scope_enums = sorted(
+            (e for e in parser.enums if e.scope_id == scope_id),
+            key=lambda e: e.name or "",
+        )
         if scope_enums:
             enums_json = []
             for enum in scope_enums:
@@ -475,7 +478,12 @@ def generate_intermediate_language(parser_id):
                     if _normalize_type(dep.type) == "enum" and dep.reference_type == enum.name
                 )
                 fields = []
-                for ev in enum.values:
+                def _ev_sort_key(ev):
+                    try:
+                        return (0, int(ev.field_value))
+                    except (TypeError, ValueError):
+                        return (1, ev.field_value or "")
+                for ev in sorted(enum.values, key=_ev_sort_key):
                     try:
                         val = int(ev.field_value)
                     except (TypeError, ValueError):
@@ -499,7 +507,10 @@ def generate_intermediate_language(parser_id):
                 enums_json.append(enum_entry)
             scope_result["enums.json"] = enums_json
 
-        scope_bitfields = [b for b in parser.bitfields if b.scope_id == scope_id]
+        scope_bitfields = sorted(
+            (b for b in parser.bitfields if b.scope_id == scope_id),
+            key=lambda b: b.bitfield_name or "",
+        )
         if scope_bitfields:
             bitfields_json = []
             for bf in scope_bitfields:
@@ -508,7 +519,7 @@ def generate_intermediate_language(parser_id):
                     if _field_references(f, "bits", bf.bitfield_name)
                 )
                 fields = []
-                for f in bf.fields:
+                for f in sorted(bf.fields, key=lambda x: (x.starting_bit if x.starting_bit is not None else 0, x.ending_bit if x.ending_bit is not None else 0)):
                     field_entry = {
                         "name": f.field_name,
                         "description": f.field_description or "",
@@ -535,7 +546,10 @@ def generate_intermediate_language(parser_id):
                 })
             scope_result["bitfields.json"] = bitfields_json
 
-        scope_objects = [o for o in parser.objects if o.scope_id == scope_id]
+        scope_objects = sorted(
+            (o for o in parser.objects if o.scope_id == scope_id),
+            key=lambda o: o.name or "",
+        )
         if scope_objects:
             objects_json = []
             for obj in scope_objects:
@@ -625,7 +639,10 @@ def generate_intermediate_language(parser_id):
                 objects_json.append(object_entry)
             scope_result["objects.json"] = objects_json
 
-        scope_switches = [s for s in parser.switches if s.scope_id == scope_id]
+        scope_switches = sorted(
+            (s for s in parser.switches if s.scope_id == scope_id),
+            key=lambda s: s.name or "",
+        )
         if scope_switches:
             switches_json = []
             for sw in scope_switches:
@@ -645,7 +662,7 @@ def generate_intermediate_language(parser_id):
                     if primary_dependency is None or dep.id != primary_dependency.id
                 ]
                 options = []
-                for opt in sorted(sw.options, key=lambda item: item.id):
+                for opt in sorted(sw.options, key=lambda item: item.value or ""):
                     opt_entry = {"value": opt.value}
                     if opt.action:
                         opt_entry["action"] = _serialize_switch_action(opt.action, reference_scope_lookups)

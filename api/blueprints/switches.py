@@ -269,7 +269,7 @@ def list_switch_options_for_switch(switch_id: int):
     if error:
         return error
 
-    options = SwitchOption.query.filter_by(switch_id=switch.id).all()
+    options = SwitchOption.query.filter_by(switch_id=switch.id).order_by(SwitchOption.id).all()
     return jsonify({
         "num_switch_options": len(options),
         "switch_options": [switch_option_docx_dict(opt) for opt in options],
@@ -573,7 +573,7 @@ def list_inputs_for_action(action_id: int):
     if error:
         return error
 
-    inputs = Input.query.filter_by(switch_action_id=action_id).all()
+    inputs = Input.query.filter_by(switch_action_id=action_id).order_by(Input.id).all()
     return jsonify({
         "num_inputs": len(inputs),
         "inputs": [input_docx_dict(inp) for inp in inputs],

@@ -757,7 +757,7 @@ def list_inputs_for_field(field_id):
     if not field:
         return jsonify({"error": "Object field not found"}), 404
 
-    inputs = Input.query.filter_by(object_field_id=field_id).all()
+    inputs = Input.query.filter_by(object_field_id=field_id).order_by(Input.id).all()
     return jsonify({
         "num_inputs": len(inputs),
         "inputs": [input_docx_dict(item) for item in inputs],
@@ -903,7 +903,7 @@ def list_until_conditionals_for_field(field_id):
     if not field:
         return jsonify({"error": "Object field not found"}), 404
 
-    entries = UntilConditional.query.filter_by(object_field_id=field_id).all()
+    entries = UntilConditional.query.filter_by(object_field_id=field_id).order_by(UntilConditional.id).all()
     return jsonify({
         "num_until_conditionals": len(entries),
         "until_conditionals": [until_conditional_docx_dict(entry) for entry in entries],
@@ -1054,7 +1054,7 @@ def list_conditional_fields_for_field(field_id):
     if not field:
         return jsonify({"error": "Object field not found"}), 404
 
-    entries = ConditionalField.query.filter_by(object_field_id=field_id).all()
+    entries = ConditionalField.query.filter_by(object_field_id=field_id).order_by(ConditionalField.id).all()
     return jsonify({
         "num_conditional_fields": len(entries),
         "conditional_fields": [conditional_field_docx_dict(entry) for entry in entries],
@@ -1231,7 +1231,7 @@ def list_conditional_tuples_for_field(conditional_id):
     if not entry:
         return jsonify({"error": "Conditional field not found"}), 404
 
-    tuples = ConditionalTuple.query.filter_by(conditional_field_id=conditional_id).all()
+    tuples = ConditionalTuple.query.filter_by(conditional_field_id=conditional_id).order_by(ConditionalTuple.id).all()
     return jsonify({
         "num_conditional_tuples": len(tuples),
         "conditional_tuples": [conditional_tuple_docx_dict(item) for item in tuples],

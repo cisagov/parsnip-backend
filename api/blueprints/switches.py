@@ -1,6 +1,6 @@
 from flask import Blueprint, jsonify, request
 
-from models import db, Parser, Switch, SwitchOption, SwitchAction, Input
+from models import db, Dependency, Parser, Switch, SwitchOption, SwitchAction, Input
 from scope_utils import resolve_scope_id
 from serializers import (
     switch_docx_dict,
@@ -628,3 +628,170 @@ def disassociate_input_from_action(action_id: int):
     inp.switch_action_id = None
     db.session.commit()
     return '', 204
+
+
+# Map the UI's "bits" terminology to the backend's internal "bitfield" type.
+_ACTION_TYPE_MAP = {"bits": "bitfield"}
+
+
+def _coerce_action_type(raw):
+    if raw is None:
+        return None
+    return _ACTION_TYPE_MAP.get(raw, raw)
+
+
+def _build_switch_action(action_data: dict) -> SwitchAction:
+    """Materialize a SwitchFormOption.action or default_action payload as a
+    SwitchAction row (with its inputs). Caller is responsible for committing.
+    """
+    until_condition_type = action_data.get("switch_action_until_condition_type") or action_data.get("until_condition_type")
+    until_indicator = action_data.get("switch_action_until_indicator") or action_data.get("until_indicator")
+    until_minus = action_data.get("switch_action_until_minus") if "switch_action_until_minus" in action_data else action_data.get("until_minus")
+
+    action = SwitchAction(
+        action_name=action_data.get("switch_action_name") or action_data.get("action_name"),
+        action_type=_coerce_action_type(
+            action_data.get("switch_action_type") or action_data.get("action_type")
+        ),
+        reference_type=action_data.get("switch_action_reference_type") or action_data.get("reference_type"),
+        scope=action_data.get("switch_action_scope") or action_data.get("reference_scope") or action_data.get("scope"),
+        size=action_data.get("switch_action_size") if "switch_action_size" in action_data else action_data.get("action_size"),
+        element_type=_coerce_action_type(
+            action_data.get("switch_action_element_type") or action_data.get("element_type")
+        ),
+        until_condition_type=until_condition_type,
+        until_indicator=until_indicator,
+        until_minus=until_minus,
+    )
+    db.session.add(action)
+    db.session.flush()
+
+    for inp in action_data.get("inputs", []) or []:
+        src = (inp.get("source") or "").strip()
+        if not src:
+            continue
+        db.session.add(Input(
+            source=src,
+            is_additional=bool(inp.get("is_additional", False)),
+            minus=inp.get("minus"),
+            switch_action_id=action.id,
+        ))
+    return action
+
+
+@switches_bp.route('/switches/<int:switch_id>/upsert-tree', methods=['POST'])
+def upsert_switch_tree(switch_id: int):
+    """Atomically replace a switch's children (options + actions + dependencies
+    + default action) from a single payload. The entire operation runs inside
+    one SQLAlchemy transaction so a failure mid-rebuild cannot leave the switch
+    in a partially-gutted state.
+
+    Request body matches the frontend SwitchFormResult shape:
+        {
+          "switch_name": str,
+          "selected_enum_name": str | null,
+          "selected_dependency_name": str | null,
+          "additional_dependencies": [DependencyCreatePayload],
+          "options": [{switch_option_value, action_name, action_type, ...,
+                       reference_type?, reference_scope?, action_size?,
+                       element_type?, inputs?: [{source, is_additional, minus?}]}],
+          "default_action": {action_name, action_type, ...} | null
+        }
+    """
+    switch, error = _get_switch(switch_id)
+    if error:
+        return error
+
+    data = request.get_json() or {}
+    switch_name = data.get("switch_name")
+    if not switch_name or not isinstance(switch_name, str):
+        return jsonify({"error": "switch_name is required"}), 400
+
+    try:
+        # Null the default action first so deleting it below doesn't violate the FK.
+        switch.name = switch_name
+        switch.default_action_id = None
+        db.session.flush()
+
+        # Clear existing children.
+        old_option_ids = [opt.id for opt in switch.options]
+        old_action_ids = [opt.action_id for opt in switch.options if opt.action_id is not None]
+        for opt in list(switch.options):
+            db.session.delete(opt)
+        for aid in old_action_ids:
+            action = SwitchAction.query.get(aid)
+            if action is not None:
+                db.session.delete(action)
+        for dep in list(switch.dependencies):
+            switch.dependencies.remove(dep)
+        db.session.flush()
+
+        # Build new options + actions.
+        for opt_data in data.get("options", []) or []:
+            action_payload = {
+                "action_name": opt_data.get("action_name"),
+                "action_type": opt_data.get("action_type"),
+                "reference_type": opt_data.get("reference_type"),
+                "reference_scope": opt_data.get("reference_scope"),
+                "action_size": opt_data.get("action_size"),
+                "element_type": opt_data.get("element_type"),
+                "inputs": opt_data.get("inputs", []),
+            }
+            # Default scope when a reference is named but no scope given —
+            # mirrors the frontend's prior per-call default of 'general'.
+            if action_payload["reference_type"] and not action_payload["reference_scope"]:
+                action_payload["reference_scope"] = "general"
+            action = _build_switch_action(action_payload)
+            option = SwitchOption(
+                switch_id=switch.id,
+                value=str(opt_data.get("switch_option_value") or ""),
+                action_id=action.id,
+            )
+            db.session.add(option)
+
+        # Build new default action.
+        if data.get("default_action"):
+            da_data = dict(data["default_action"])
+            if da_data.get("reference_type") and not da_data.get("reference_scope"):
+                da_data["reference_scope"] = "general"
+            da_data["inputs"] = da_data.get("inputs", [])
+            default_action = _build_switch_action(da_data)
+            switch.default_action_id = default_action.id
+
+        # Materialize dependencies.
+        selected_enum_name = data.get("selected_enum_name")
+        if selected_enum_name:
+            dep = Dependency(
+                name=data.get("selected_dependency_name") or selected_enum_name,
+                type="enum",
+                reference_type=selected_enum_name,
+                scope="general",
+            )
+            db.session.add(dep)
+            db.session.flush()
+            switch.dependencies.append(dep)
+
+        for dep_data in data.get("additional_dependencies", []) or []:
+            dep = Dependency(
+                name=dep_data.get("name"),
+                type=dep_data.get("type"),
+                size=dep_data.get("size"),
+                reference_type=dep_data.get("reference_type"),
+                scope=dep_data.get("scope"),
+            )
+            db.session.add(dep)
+            db.session.flush()
+            switch.dependencies.append(dep)
+
+        db.session.commit()
+    except Exception as exc:  # noqa: BLE001
+        db.session.rollback()
+        return jsonify({"error": f"switch upsert failed: {exc}"}), 500
+
+    return jsonify({
+        "switch_id": switch.id,
+        "switch_name": switch.name,
+        "option_count": len(switch.options),
+        "dependency_count": len(switch.dependencies),
+        "default_action_id": switch.default_action_id,
+    }), 200

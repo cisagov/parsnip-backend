@@ -1371,3 +1371,81 @@ def delete_conditional_tuple(tuple_id):
     db.session.delete(tup)
     db.session.commit()
     return jsonify({"impacted_conditional_field_ids": impacted}), 200
+
+
+@objects_bp.route('/object_fields/<int:field_id>/upsert-advanced', methods=['POST'])
+def upsert_object_field_advanced(field_id: int):
+    """Atomically replace an object field's advanced children (inputs,
+    conditional, until) in a single transaction. Avoids the data-loss window
+    a frontend clear-then-rebuild sequence has when a mid-stream POST fails.
+
+    Body:
+        {
+          "inputs":      [{source, is_additional, minus?}],
+          "conditional": {"logic": "AND"|"OR"|null, "tuples": [{indicator, operator, value}]} | null,
+          "until":       {"condition_type": str, "indicator"?: str, "minus"?: int} | null
+        }
+    """
+    field = ObjectField.query.get(field_id)
+    if not field:
+        return jsonify({"error": "Object field not found"}), 404
+
+    data = request.get_json() or {}
+    inputs_data = data.get("inputs", []) or []
+    conditional_data = data.get("conditional")
+    until_data = data.get("until")
+
+    try:
+        Input.query.filter_by(object_field_id=field_id).delete(synchronize_session=False)
+        existing_cfs = ConditionalField.query.filter_by(object_field_id=field_id).all()
+        for cf in existing_cfs:
+            db.session.delete(cf)
+        UntilConditional.query.filter_by(object_field_id=field_id).delete(synchronize_session=False)
+        db.session.flush()
+
+        for inp in inputs_data:
+            src = (inp.get("source") or "").strip()
+            if not src:
+                continue
+            db.session.add(Input(
+                source=src,
+                is_additional=bool(inp.get("is_additional", False)),
+                minus=inp.get("minus"),
+                object_field_id=field_id,
+            ))
+
+        if conditional_data:
+            cf = ConditionalField(
+                object_field_id=field_id,
+                conditional_and=(conditional_data.get("logic") == "AND"),
+                conditional_or=(conditional_data.get("logic") == "OR"),
+            )
+            db.session.add(cf)
+            db.session.flush()
+            for tup in conditional_data.get("tuples", []) or []:
+                db.session.add(ConditionalTuple(
+                    indicator=tup.get("indicator", ""),
+                    operator=tup.get("operator", ""),
+                    value=str(tup.get("value")) if tup.get("value") is not None else "",
+                    conditional_field_id=cf.id,
+                ))
+
+        if until_data:
+            db.session.add(UntilConditional(
+                condition_type=until_data.get("condition_type"),
+                indicator=until_data.get("indicator"),
+                minus=until_data.get("minus"),
+                object_field_id=field_id,
+            ))
+
+        db.session.commit()
+    except Exception as exc:  # noqa: BLE001
+        db.session.rollback()
+        return jsonify({"error": f"object_field advanced upsert failed: {exc}"}), 500
+
+    return jsonify({
+        "object_field_id": field_id,
+        "input_count": Input.query.filter_by(object_field_id=field_id).count(),
+        "conditional_field_count": ConditionalField.query.filter_by(object_field_id=field_id).count(),
+        "until_conditional_count": UntilConditional.query.filter_by(object_field_id=field_id).count(),
+    }), 200

@@ -1,7 +1,19 @@
 from flask import Blueprint, jsonify, request
 from sqlalchemy.exc import IntegrityError
 
-from models import db, Configuration, Copyright, Parser, PortTuple, Scope, UserType
+from models import (
+    db,
+    Bitfield,
+    Configuration,
+    Copyright,
+    Enum,
+    Object,
+    Parser,
+    PortTuple,
+    Scope,
+    Switch,
+    UserType,
+)
 from scope_utils import ensure_scope
 from serializers import (
     configuration_docx_dict,
@@ -712,6 +724,23 @@ def disassociate_configuration_scope(configuration_id):
     scope = Scope.query.get(scope_id)
     if not scope or scope.configuration_id != config.id:
         return jsonify({"error": "Scope not associated with configuration"}), 404
+
+    # A scope referenced by any parser entity can't be detached — the FK
+    # would still resolve but export iterates config.scopes for the name map,
+    # so orphaned references would silently fall out of the emitted IL.
+    usage = {
+        "enums": Enum.query.filter_by(scope_id=scope_id).count(),
+        "bitfields": Bitfield.query.filter_by(scope_id=scope_id).count(),
+        "objects": Object.query.filter_by(scope_id=scope_id).count(),
+        "switches": Switch.query.filter_by(scope_id=scope_id).count(),
+    }
+    if any(usage.values()):
+        return jsonify({
+            "error": "Scope still in use; remove dependent entities first",
+            "scope_id": scope_id,
+            "scope_name": scope.name,
+            "usage": usage,
+        }), 409
 
     scope.configuration_id = None
     db.session.commit()

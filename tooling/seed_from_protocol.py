@@ -103,6 +103,11 @@ def main():
         ),
         help="Path to protocol directory (default: ../../simple_protocol relative to this script)",
     )
+    arg_parser.add_argument(
+        "--parser-name",
+        default=None,
+        help="Override the parser name (defaults to config.json Protocol). Use when seeding a duplicate for parity comparisons.",
+    )
     args = arg_parser.parse_args()
 
     base_url = args.base_url.rstrip("/")
@@ -121,7 +126,7 @@ def main():
     # config.json lives inside the general scope folder
     # -----------------------------------------------------------------------
     config = load_json(os.path.join(protocol_dir, "general", "config.json"))
-    protocol_name = config["Protocol"]
+    protocol_name = args.parser_name or config["Protocol"]
     scope_names = config.get("Scopes", ["general"])
     print(f"Protocol     : {protocol_name}")
     print(f"Scopes       : {scope_names}")

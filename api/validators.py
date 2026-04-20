@@ -1,4 +1,4 @@
-from models import VALID_FIELD_TYPES, VALID_UINT_SIZES, VALID_ENDIANNESS, COMPLEX_TYPES
+from models import VALID_FIELD_TYPES, VALID_UINT_SIZES, VALID_ADDR_SIZES, VALID_ENDIANNESS, COMPLEX_TYPES
 
 
 def validate_optional_scope_id(data, field_name='scope_id'):
@@ -210,6 +210,14 @@ def validate_object_field_data(data, is_update=False):
         if not data.get('reference_type'):
             return {"error": "'reference_type' is required when 'type' is one of ['enum', 'object', 'bitfield', 'switch']"}, 400
 
+    if 'type' in data and data['type'] in ('uint', 'int') and 'size' in data and data['size'] is not None:
+        if data['size'] not in VALID_UINT_SIZES:
+            return {"error": f"'size' must be one of {VALID_UINT_SIZES} for uint/int types"}, 400
+
+    if 'type' in data and data['type'] == 'addr' and 'size' in data and data['size'] is not None:
+        if data['size'] not in VALID_ADDR_SIZES:
+            return {"error": f"'size' must be one of {VALID_ADDR_SIZES} for addr type"}, 400
+
     if 'endianness' in data and data.get('endianness') is not None:
         if data.get('endianness') not in VALID_ENDIANNESS:
             return {"error": "'endianness' must be either 'big' or 'little'"}, 400
@@ -420,6 +428,11 @@ def validate_switch_action_data(data, require_fields=False):
     if "switch_action_size" in data and data.get("switch_action_size") is not None:
         if not isinstance(data.get("switch_action_size"), int):
             return {"error": "'switch_action_size' must be an integer"}, 400
+        action_type = data.get("switch_action_type")
+        if action_type in ('uint', 'int') and data["switch_action_size"] not in VALID_UINT_SIZES:
+            return {"error": f"'switch_action_size' must be one of {VALID_UINT_SIZES} for uint/int types"}, 400
+        if action_type == 'addr' and data["switch_action_size"] not in VALID_ADDR_SIZES:
+            return {"error": f"'switch_action_size' must be one of {VALID_ADDR_SIZES} for addr type"}, 400
 
     for until_field in ["switch_action_until_condition_type", "switch_action_until_indicator"]:
         if until_field in data and data.get(until_field) is not None and not isinstance(data.get(until_field), str):

@@ -224,36 +224,6 @@ def validate_object_field_data(data, is_update=False):
 
     return None, None
 
-def validate_object_dependency_data(data):
-    if 'scope' in data and 'reference_scope' not in data:
-        data['reference_scope'] = data.get('scope')
-
-    required_fields = ["name", "type"]
-    missing_fields = [field for field in required_fields if field not in data]
-
-    if missing_fields:
-        return {"error": f"Missing required fields: {', '.join(missing_fields)}"}, 400
-
-    if not isinstance(data["name"], str):
-        return {"error": "'name' must be a string"}, 400
-    if not isinstance(data["type"], str):
-        return {"error": "'type' must be a string"}, 400
-
-    if "size" in data and not isinstance(data["size"], int):
-        return {"error": "'size' must be an integer if provided"}, 400
-    if "reference_type" in data and not isinstance(data["reference_type"], str):
-        return {"error": "'reference_type' must be a string if provided"}, 400
-    if "reference_scope" in data and not isinstance(data["reference_scope"], str):
-        return {"error": "'reference_scope' must be a string if provided"}, 400
-
-    if data['type'] in COMPLEX_TYPES:
-        if 'reference_type' not in data or not isinstance(data['reference_type'], str):
-            return {"error": "'reference_type' is required when 'type' is enum/object/bitfield"}, 400
-        if 'reference_scope' not in data or not isinstance(data['reference_scope'], str):
-            return {"error": "'reference_scope' is required when 'reference_type' is provided"}, 400
-
-    return None, None
-
 
 def validate_until_conditional_data(data, required_fields=None):
     if required_fields is None:
@@ -338,30 +308,6 @@ def validate_porttuple_data(data):
 
     if not isinstance(data.get('number'), int):
         return {"error": "'number' must be an integer"}, 400
-
-    return None, None
-
-def validate_switch_dependency_data(data):
-    required_fields = ["name", "type"]
-    missing_fields = [field for field in required_fields if field not in data]
-
-    if missing_fields:
-        return {"error": f"Missing required fields: {', '.join(missing_fields)}"}, 400
-
-    if not isinstance(data.get('name'), str):
-        return {"error": "'name' must be a string"}, 400
-
-    if not isinstance(data.get('type'), str):
-        return {"error": "'type' must be a string"}, 400
-
-    # Validate type is valid
-    if data['type'] not in VALID_FIELD_TYPES and data['type'] not in COMPLEX_TYPES:
-        return {"error": f"'type' must be one of {VALID_FIELD_TYPES + COMPLEX_TYPES}"}, 400
-
-    # If type requires size, validate it
-    if data['type'] in ['uint', 'int'] and 'size' in data:
-        if data['size'] not in VALID_UINT_SIZES:
-            return {"error": f"'size' must be one of {VALID_UINT_SIZES}"}, 400
 
     return None, None
 

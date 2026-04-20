@@ -13,6 +13,7 @@ from validators import (
     validate_switch_data,
     validate_switch_option_data,
     validate_switch_action_data,
+    validate_dependency_data,
 )
 
 switches_bp = Blueprint('switches', __name__)
@@ -709,6 +710,15 @@ def upsert_switch_tree(switch_id: int):
     switch_name = data.get("switch_name")
     if not switch_name or not isinstance(switch_name, str):
         return jsonify({"error": "switch_name is required"}), 400
+
+    # Validate embedded dependency payloads before any DB mutation so a malformed
+    # entry can't leave the switch half-rebuilt.
+    for idx, dep_data in enumerate(data.get("additional_dependencies", []) or []):
+        error_response, error_code = validate_dependency_data(dep_data, require_fields=True)
+        if error_response:
+            error_response = dict(error_response)
+            error_response["error"] = f"additional_dependencies[{idx}]: {error_response['error']}"
+            return jsonify(error_response), error_code
 
     try:
         # Null the default action first so deleting it below doesn't violate the FK.

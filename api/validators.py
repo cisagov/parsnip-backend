@@ -206,6 +206,27 @@ def validate_object_field_data(data, is_update=False):
     if 'type' in data and not isinstance(data.get('type'), str):
         return {"error": "'type' must be a string"}, 400
 
+    # NOTE: we do NOT assert `type in VALID_FIELD_TYPES` here — user-declared
+    # custom types (registered on the parser's Configuration) are referenced
+    # by name through this same field. The preflight (il_preflight.py) resolves
+    # custom vs built-in at export time with full parser context.
+
+    if 'element_type' in data and data.get('element_type') is not None:
+        if not isinstance(data['element_type'], str):
+            return {"error": "'element_type' must be a string"}, 400
+        if data['element_type'] not in VALID_FIELD_TYPES:
+            return {"error": f"'element_type' must be one of: {', '.join(sorted(VALID_FIELD_TYPES))}"}, 400
+
+    # Cross-field list↔element_type contract. Enforced on create; PATCH is
+    # relaxed because partial updates can't see the post-merge state here.
+    if not is_update:
+        field_type = data.get('type')
+        element_type = data.get('element_type')
+        if field_type == 'list' and not element_type:
+            return {"error": "'element_type' is required when 'type' is 'list'"}, 400
+        if field_type and field_type != 'list' and element_type:
+            return {"error": "'element_type' must only be set when 'type' is 'list'"}, 400
+
     if 'type' in data and data['type'] in ['enum', 'object', 'bitfield', 'switch']:
         if not data.get('reference_type'):
             return {"error": "'reference_type' is required when 'type' is one of ['enum', 'object', 'bitfield', 'switch']"}, 400

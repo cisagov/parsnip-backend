@@ -10,7 +10,7 @@
     "license": {
       "name": "Apache-2.0"
     },
-    "x-generated-on": "2026-04-14"
+    "x-generated-on": "2026-04-19"
   },
   "servers": [
     {
@@ -525,7 +525,7 @@
                       "bitfield_field_type": "uint"
                     }
                   ],
-                  "num_bitfield_fields": 4
+                  "num_bitfield_fields": 5
                 }
               }
             }
@@ -1180,12 +1180,12 @@
                 ]
               },
               "example": {
-                "bitfield_name": "ScalarTryBitfield_1776206057",
+                "bitfield_name": "ScalarTryBitfield_1776650356",
                 "bitfield_reference": "BitfieldRef",
                 "bitfield_note": "Bitfield notes",
                 "bitfield_size": 32,
                 "bitfield_endianness": "big",
-                "scope_id": 1,
+                "scope_id": 3,
                 "bitfield_field_ids": [
                   1
                 ]
@@ -1290,7 +1290,7 @@
                       "scope_id": 1
                     }
                   ],
-                  "num_bitfields": 9
+                  "num_bitfields": 10
                 }
               }
             }
@@ -1792,7 +1792,7 @@
                 "bitfield_note": "Updated bitfield notes",
                 "bitfield_size": 32,
                 "bitfield_endianness": "little",
-                "scope_id": 1,
+                "scope_id": 3,
                 "bitfield_field_ids": [
                   1
                 ]
@@ -2601,7 +2601,7 @@
                       ]
                     }
                   ],
-                  "num_conditional_fields": 18
+                  "num_conditional_fields": 19
                 }
               }
             }
@@ -3480,7 +3480,7 @@
                             "description": "Comparison operator used by the condition (for example `==`, `!=`, `>`, `<`)."
                           },
                           "value": {
-                            "type": "integer",
+                            "type": "string",
                             "description": "Comparison value used by the condition."
                           }
                         },
@@ -3511,7 +3511,7 @@
                       "conditional_tuple_id": 1,
                       "indicator": "seed_flag",
                       "operator": "==",
-                      "value": 1
+                      "value": "1"
                     }
                   ],
                   "num_conditional_tuples": 1
@@ -3773,7 +3773,7 @@
                             "description": "Comparison operator used by the condition (for example `==`, `!=`, `>`, `<`)."
                           },
                           "value": {
-                            "type": "integer",
+                            "type": "string",
                             "description": "Comparison value used by the condition."
                           }
                         },
@@ -3804,10 +3804,10 @@
                       "conditional_tuple_id": 1,
                       "indicator": "seed_flag",
                       "operator": "==",
-                      "value": 1
+                      "value": "1"
                     }
                   ],
-                  "num_conditional_tuples": 28
+                  "num_conditional_tuples": 29
                 }
               }
             }
@@ -4031,7 +4031,7 @@
                       "description": "Comparison operator used by the condition (for example `==`, `!=`, `>`, `<`)."
                     },
                     "value": {
-                      "type": "integer",
+                      "type": "string",
                       "description": "Comparison value used by the condition."
                     }
                   },
@@ -4047,7 +4047,7 @@
                   "conditional_tuple_id": 1,
                   "indicator": "seed_flag",
                   "operator": "==",
-                  "value": 1
+                  "value": "1"
                 }
               }
             }
@@ -4607,7 +4607,7 @@
                       "version": "1.0.0"
                     }
                   ],
-                  "num_of_configurations": 32
+                  "num_of_configurations": 65
                 }
               }
             }
@@ -4714,9 +4714,7 @@
                   ]
                 },
                 "example": {
-                  "impacted_parser_names": [
-                    "ScalarSeedParser"
-                  ]
+                  "impacted_parser_names": []
                 }
               }
             }
@@ -4799,7 +4797,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 2
           }
         ]
       },
@@ -4823,7 +4821,7 @@
                       "description": "Unique identifier of the configuration record."
                     },
                     "conversion_file": {
-                      "type": "string",
+                      "type": "null",
                       "description": "Filename or path to the conversion helper script."
                     },
                     "copyright_id": {
@@ -4835,15 +4833,15 @@
                       "description": "Name of the top-level parser function entry point."
                     },
                     "ethernet_protocol_number": {
-                      "type": "integer",
+                      "type": "null",
                       "description": "EtherType/protocol number used for Layer-2 parsing (for example `2048`)."
                     },
                     "gitignore": {
-                      "type": "string",
+                      "type": "null",
                       "description": "Gitignore pattern text associated with generated parser artifacts."
                     },
                     "long_description": {
-                      "type": "string",
+                      "type": "null",
                       "description": "Detailed human-readable description of parser behavior and intent."
                     },
                     "port_tuple_ids": {
@@ -4854,11 +4852,11 @@
                       "description": "List of related port tuple IDs."
                     },
                     "short_description": {
-                      "type": "string",
+                      "type": "null",
                       "description": "Short human-readable summary of the parser/configuration."
                     },
                     "signature_file": {
-                      "type": "string",
+                      "type": "null",
                       "description": "Filename or path to the signature definition file."
                     },
                     "user_type_ids": {
@@ -4906,17 +4904,17 @@
                 },
                 "example": {
                   "configuration_id": 1,
-                  "conversion_file": "conversion.py",
+                  "conversion_file": null,
                   "copyright_id": 1,
-                  "entry_point": "parse",
-                  "ethernet_protocol_number": 2048,
-                  "gitignore": "*.tmp",
-                  "long_description": "Seed parser long description for Scalar docs generation.",
+                  "entry_point": "scratch",
+                  "ethernet_protocol_number": null,
+                  "gitignore": null,
+                  "long_description": null,
                   "port_tuple_ids": [
                     1
                   ],
-                  "short_description": "Seed parser short description",
-                  "signature_file": "signature.py",
+                  "short_description": null,
+                  "signature_file": null,
                   "user_type_ids": [
                     1
                   ],
@@ -5006,7 +5004,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 2
           }
         ]
       },
@@ -5119,7 +5117,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 2
           }
         ],
         "requestBody": {
@@ -5336,7 +5334,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 2
           }
         ],
         "requestBody": {
@@ -5464,7 +5462,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 2
           }
         ],
         "requestBody": {
@@ -5580,7 +5578,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 2
           }
         ],
         "requestBody": {
@@ -5763,7 +5761,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 2
           }
         ]
       }
@@ -5878,7 +5876,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 2
           }
         ],
         "requestBody": {
@@ -6000,7 +5998,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 2
           }
         ],
         "requestBody": {
@@ -6116,7 +6114,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 2
           }
         ],
         "requestBody": {
@@ -6293,7 +6291,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 2
           }
         ]
       }
@@ -6408,7 +6406,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 2
           }
         ],
         "requestBody": {
@@ -6524,7 +6522,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 2
           }
         ],
         "requestBody": {
@@ -6545,7 +6543,7 @@
                 ]
               },
               "example": {
-                "scope_id": 1
+                "scope_id": 3
               }
             }
           }
@@ -6640,7 +6638,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 2
           }
         ],
         "requestBody": {
@@ -6661,7 +6659,7 @@
                 ]
               },
               "example": {
-                "scope_id": 1
+                "scope_id": 3
               }
             }
           }
@@ -6811,7 +6809,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 2
           }
         ]
       }
@@ -6926,7 +6924,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 2
           }
         ],
         "requestBody": {
@@ -7054,7 +7052,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 2
           }
         ],
         "requestBody": {
@@ -7170,7 +7168,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 2
           }
         ],
         "requestBody": {
@@ -7267,7 +7265,7 @@
                       "configuration_id": 1,
                       "function_name": "to_uint",
                       "return_type": "uint",
-                      "type_name": "scalar_user_type_1776206066082",
+                      "type_name": "scalar_user_type_1776650378055",
                       "user_type_id": 1
                     }
                   ]
@@ -7353,7 +7351,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 2
           }
         ]
       }
@@ -7569,7 +7567,7 @@
                       "license": "Apache-2.0"
                     }
                   ],
-                  "num_copyright_entries": 53
+                  "num_copyright_entries": 54
                 }
               }
             }
@@ -7685,11 +7683,9 @@
                 },
                 "example": {
                   "impacted_configurations": [
-                    54
+                    109
                   ],
-                  "impacted_parser_names": [
-                    "ScalarSeedParser"
-                  ]
+                  "impacted_parser_names": []
                 }
               }
             }
@@ -8191,7 +8187,7 @@
                 ]
               },
               "example": {
-                "name": "ScalarTryDependency_1776206057",
+                "name": "ScalarTryDependency_1776650356",
                 "type": "uint",
                 "size": 8,
                 "reference_type": "enum_ref",
@@ -8309,7 +8305,7 @@
                       "dependency_id": 1,
                       "description": "Dependency description",
                       "endianness": "big",
-                      "name": "scalar_dep_1776206057474",
+                      "name": "scalar_dep_1776650355865",
                       "notes": "Dependency notes",
                       "object_ids": [
                         1
@@ -8323,7 +8319,7 @@
                       "type": "uint"
                     }
                   ],
-                  "num_dependencies": 58
+                  "num_dependencies": 59
                 }
               }
             }
@@ -8615,7 +8611,7 @@
                   "dependency_id": 1,
                   "description": "Dependency description",
                   "endianness": "big",
-                  "name": "scalar_dep_1776206067725",
+                  "name": "scalar_dep_1776650382015",
                   "notes": "Dependency notes",
                   "object_ids": [
                     1
@@ -9080,7 +9076,7 @@
                       "enum_value_note": "Enum value note"
                     }
                   ],
-                  "num_enum_values": 63
+                  "num_enum_values": 64
                 }
               }
             }
@@ -9699,12 +9695,12 @@
                 ]
               },
               "example": {
-                "enum_name": "ScalarTryEnum_1776206057",
+                "enum_name": "ScalarTryEnum_1776650356",
                 "enum_reference": "RFC-TEST",
                 "enum_notes": "Enum description",
                 "enum_size": 8,
                 "enum_endianness": "big",
-                "scope_id": 1,
+                "scope_id": 3,
                 "enum_value_ids": [
                   1
                 ]
@@ -9809,7 +9805,7 @@
                       "scope_id": 1
                     }
                   ],
-                  "num_enums": 68
+                  "num_enums": 69
                 }
               }
             }
@@ -10311,7 +10307,7 @@
                 "enum_notes": "Updated enum description",
                 "enum_size": 8,
                 "enum_endianness": "little",
-                "scope_id": 1,
+                "scope_id": 3,
                 "enum_value_ids": [
                   1
                 ]
@@ -11133,6 +11129,10 @@
                             "type": "boolean",
                             "description": "If `true`, this input is supplemental rather than primary."
                           },
+                          "minus": {
+                            "type": "null",
+                            "description": "Integer decrement applied when evaluating the until-condition."
+                          },
                           "source": {
                             "type": "string",
                             "description": "Expression or path used as the input source (for example `packet.length`)."
@@ -11142,6 +11142,7 @@
                         "required": [
                           "input_id",
                           "is_additional",
+                          "minus",
                           "source"
                         ]
                       },
@@ -11163,10 +11164,11 @@
                     {
                       "input_id": 1,
                       "is_additional": false,
+                      "minus": null,
                       "source": "scalar.seed.input"
                     }
                   ],
-                  "num_inputs": 78
+                  "num_inputs": 157
                 }
               }
             }
@@ -11385,6 +11387,10 @@
                       "type": "boolean",
                       "description": "If `true`, this input is supplemental rather than primary."
                     },
+                    "minus": {
+                      "type": "null",
+                      "description": "Integer decrement applied when evaluating the until-condition."
+                    },
                     "source": {
                       "type": "string",
                       "description": "Expression or path used as the input source (for example `packet.length`)."
@@ -11394,12 +11400,14 @@
                   "required": [
                     "input_id",
                     "is_additional",
+                    "minus",
                     "source"
                   ]
                 },
                 "example": {
                   "input_id": 1,
                   "is_additional": false,
+                  "minus": null,
                   "source": "scalar.seed.input"
                 }
               }
@@ -11931,7 +11939,7 @@
                   ]
                 },
                 "example": {
-                  "num_object_fields": 83,
+                  "num_object_fields": 84,
                   "object_fields": [
                     {
                       "conditional_field_ids": [
@@ -13496,6 +13504,10 @@
                             "type": "boolean",
                             "description": "If `true`, this input is supplemental rather than primary."
                           },
+                          "minus": {
+                            "type": "null",
+                            "description": "Integer decrement applied when evaluating the until-condition."
+                          },
                           "source": {
                             "type": "string",
                             "description": "Expression or path used as the input source (for example `packet.length`)."
@@ -13505,6 +13517,7 @@
                         "required": [
                           "input_id",
                           "is_additional",
+                          "minus",
                           "source"
                         ]
                       },
@@ -13526,6 +13539,7 @@
                     {
                       "input_id": 1,
                       "is_additional": false,
+                      "minus": null,
                       "source": "scalar.seed.input"
                     }
                   ],
@@ -14152,6 +14166,264 @@
         ]
       }
     },
+    "/object_fields/{field_id}/upsert-advanced": {
+      "post": {
+        "summary": "POST object_fields field_id upsert-advanced",
+        "description": "For this object field, a new upsert-advanced you forge. (Create a new upsert-advanced and associate it with the object field.)",
+        "operationId": "post_object_fields_field_id_upsert-advanced",
+        "tags": [
+          "object_fields"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "conditional_field_count": {
+                      "type": "integer",
+                      "description": "Value for conditional field count."
+                    },
+                    "input_count": {
+                      "type": "integer",
+                      "description": "Value for input count."
+                    },
+                    "object_field_id": {
+                      "type": "integer",
+                      "description": "Unique identifier of the object field record."
+                    },
+                    "until_conditional_count": {
+                      "type": "integer",
+                      "description": "Value for until conditional count."
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "conditional_field_count",
+                    "input_count",
+                    "object_field_id",
+                    "until_conditional_count"
+                  ]
+                },
+                "example": {
+                  "conditional_field_count": 1,
+                  "input_count": 1,
+                  "object_field_id": 1,
+                  "until_conditional_count": 1
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable reason why the request could not be completed."
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": "Human-readable message"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable reason why the request could not be completed."
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": "Human-readable message"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable reason why the request could not be completed."
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": "Human-readable message"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "field_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "inputs": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "source": {
+                          "type": "string",
+                          "description": "Expression or path used as the input source (for example `packet.length`)."
+                        },
+                        "is_additional": {
+                          "type": "boolean",
+                          "description": "If `true`, this input is supplemental rather than primary."
+                        }
+                      },
+                      "additionalProperties": false,
+                      "required": [
+                        "source",
+                        "is_additional"
+                      ]
+                    },
+                    "description": "Array of input records."
+                  },
+                  "conditional": {
+                    "type": "object",
+                    "properties": {
+                      "logic": {
+                        "type": "string",
+                        "description": "Value for logic."
+                      },
+                      "tuples": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "indicator": {
+                              "type": "string",
+                              "description": "Field or signal name referenced by the condition."
+                            },
+                            "operator": {
+                              "type": "string",
+                              "description": "Comparison operator used by the condition (for example `==`, `!=`, `>`, `<`)."
+                            },
+                            "value": {
+                              "type": "integer",
+                              "description": "Comparison value used by the condition."
+                            }
+                          },
+                          "additionalProperties": false,
+                          "required": [
+                            "indicator",
+                            "operator",
+                            "value"
+                          ]
+                        },
+                        "description": "Value for tuples."
+                      }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                      "logic",
+                      "tuples"
+                    ],
+                    "description": "Value for conditional."
+                  },
+                  "until": {
+                    "type": "object",
+                    "properties": {
+                      "condition_type": {
+                        "type": "string",
+                        "description": "Until-condition mode (for example `size`)."
+                      },
+                      "indicator": {
+                        "type": "string",
+                        "description": "Field or signal name referenced by the condition."
+                      },
+                      "minus": {
+                        "type": "integer",
+                        "description": "Integer decrement applied when evaluating the until-condition."
+                      }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                      "condition_type",
+                      "indicator",
+                      "minus"
+                    ],
+                    "description": "Value for until."
+                  }
+                },
+                "additionalProperties": false,
+                "required": []
+              },
+              "example": {
+                "inputs": [
+                  {
+                    "source": "field.length",
+                    "is_additional": false
+                  }
+                ],
+                "conditional": {
+                  "logic": "AND",
+                  "tuples": [
+                    {
+                      "indicator": "flag",
+                      "operator": "==",
+                      "value": 1
+                    }
+                  ]
+                },
+                "until": {
+                  "condition_type": "size",
+                  "indicator": "length",
+                  "minus": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/objects": {
       "post": {
         "summary": "POST objects",
@@ -14307,13 +14579,13 @@
                 ]
               },
               "example": {
-                "object_name": "ScalarTryObject_1776206057",
+                "object_name": "ScalarTryObject_1776650356",
                 "object_reference": "ObjectRef",
                 "object_note": "Object notes",
                 "log_independently": false,
                 "log_with_parent": true,
                 "endianness": "big",
-                "scope_id": 1,
+                "scope_id": 3,
                 "object_field_ids": [
                   1
                 ]
@@ -14404,7 +14676,7 @@
                   ]
                 },
                 "example": {
-                  "num_objects": 100,
+                  "num_objects": 203,
                   "objects": [
                     {
                       "log_independently": false,
@@ -14919,7 +15191,7 @@
                 "log_independently": true,
                 "log_with_parent": false,
                 "endianness": "little",
-                "scope_id": 1,
+                "scope_id": 3,
                 "object_field_ids": [
                   1
                 ]
@@ -15267,7 +15539,7 @@
                       "dependency_id": 1,
                       "description": "Dependency description",
                       "endianness": "big",
-                      "name": "scalar_dep_1776206077048",
+                      "name": "scalar_dep_1776650402588",
                       "notes": "Dependency notes",
                       "object_ids": [
                         1
@@ -16197,8 +16469,8 @@
                 ]
               },
               "example": {
-                "parser_name": "ScalarCreateParser",
-                "configuration_id": 1,
+                "parser_name": "ScalarCreateParser_1776650355527",
+                "configuration_id": 2,
                 "enum_ids": [
                   1
                 ],
@@ -16302,7 +16574,7 @@
                   ]
                 },
                 "example": {
-                  "num_parsers": 334,
+                  "num_parsers": 340,
                   "parsers": [
                     {
                       "bitfield_ids": [
@@ -16823,8 +17095,8 @@
                 ]
               },
               "example": {
-                "parser_name": "ScalarSeedParser_Updated",
-                "configuration_id": 1,
+                "parser_name": "ScalarSeedParser_1776650355527_Updated",
+                "configuration_id": 2,
                 "enum_ids": [
                   1
                 ],
@@ -17005,12 +17277,12 @@
                 ]
               },
               "example": {
-                "bitfield_name": "ScalarSeedParser_ScopedBitfield",
+                "bitfield_name": "ScalarSeedParser_1776650355527_ScopedBitfield",
                 "bitfield_reference": "BitfieldRef",
                 "bitfield_note": "Bitfield notes",
                 "bitfield_size": 32,
                 "bitfield_endianness": "big",
-                "scope_id": 1,
+                "scope_id": 3,
                 "bitfield_field_ids": [
                   1
                 ]
@@ -17546,7 +17818,7 @@
                 ]
               },
               "example": {
-                "configuration_id": 1
+                "configuration_id": 2
               }
             }
           }
@@ -17661,7 +17933,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 2
+            "example": 3
           }
         ],
         "requestBody": {
@@ -17884,7 +18156,7 @@
                       "description": "Filename or path to the conversion helper script."
                     },
                     "copyright_id": {
-                      "type": "integer",
+                      "type": "null",
                       "description": "Unique identifier of the copyright entry record."
                     },
                     "entry_point": {
@@ -17906,7 +18178,7 @@
                     "port_tuple_ids": {
                       "type": "array",
                       "items": {
-                        "type": "integer"
+                        "type": "string"
                       },
                       "description": "List of related port tuple IDs."
                     },
@@ -17921,7 +18193,7 @@
                     "user_type_ids": {
                       "type": "array",
                       "items": {
-                        "type": "integer"
+                        "type": "string"
                       },
                       "description": "List of related user type IDs."
                     },
@@ -17964,19 +18236,15 @@
                 "example": {
                   "configuration_id": 1,
                   "conversion_file": "conversion.py",
-                  "copyright_id": 1,
+                  "copyright_id": null,
                   "entry_point": "parse",
                   "ethernet_protocol_number": 2048,
                   "gitignore": "*.tmp",
                   "long_description": "Seed parser long description for Scalar docs generation.",
-                  "port_tuple_ids": [
-                    1
-                  ],
+                  "port_tuple_ids": [],
                   "short_description": "Seed parser short description",
                   "signature_file": "signature.py",
-                  "user_type_ids": [
-                    1
-                  ],
+                  "user_type_ids": [],
                   "uses_layer_2": false,
                   "uses_tcp": true,
                   "uses_udp": false,
@@ -18230,12 +18498,12 @@
                 ]
               },
               "example": {
-                "enum_name": "ScalarSeedParser_ScopedEnum",
+                "enum_name": "ScalarSeedParser_1776650355527_ScopedEnum",
                 "enum_reference": "RFC-TEST",
                 "enum_notes": "Enum description",
                 "enum_size": 8,
                 "enum_endianness": "big",
-                "scope_id": 1,
+                "scope_id": 3,
                 "enum_value_ids": [
                   1
                 ]
@@ -18660,6 +18928,110 @@
         ]
       }
     },
+    "/parsers/{parser_id}/generate_il": {
+      "get": {
+        "summary": "GET parsers parser_id generate_il",
+        "description": "Generate il linked to this parser, see you will. (List the generate il associated with the parser.)",
+        "operationId": "get_parsers_parser_id_generate_il",
+        "tags": [
+          "parsers"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary",
+                  "description": "Binary application/zip payload."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable reason why the request could not be completed."
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": "Human-readable message"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable reason why the request could not be completed."
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": "Human-readable message"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable reason why the request could not be completed."
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": "Human-readable message"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "parser_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ]
+      }
+    },
     "/parsers/{parser_id}/objects": {
       "post": {
         "summary": "POST parsers parser_id objects",
@@ -18826,13 +19198,13 @@
                 ]
               },
               "example": {
-                "object_name": "ScalarSeedParser_ScopedObject",
+                "object_name": "ScalarSeedParser_1776650355527_ScopedObject",
                 "object_reference": "ObjectRef",
                 "object_note": "Object notes",
                 "log_independently": false,
                 "log_with_parent": true,
                 "endianness": "big",
-                "scope_id": 1,
+                "scope_id": 3,
                 "object_field_ids": [
                   1
                 ]
@@ -19155,7 +19527,7 @@
                   ]
                 },
                 "example": {
-                  "num_objects": 1,
+                  "num_objects": 2,
                   "objects": [
                     {
                       "log_independently": false,
@@ -19400,8 +19772,8 @@
                 ]
               },
               "example": {
-                "switch_name": "ScalarSeedParser_ScopedSwitch",
-                "scope_id": 1,
+                "switch_name": "ScalarSeedParser_1776650355527_ScopedSwitch",
+                "scope_id": 3,
                 "switch_option_ids": [
                   1
                 ]
@@ -19666,6 +20038,10 @@
                       "items": {
                         "type": "object",
                         "properties": {
+                          "default_action_id": {
+                            "type": "null",
+                            "description": "ID of the related default action record."
+                          },
                           "scope_id": {
                             "type": "integer",
                             "description": "Unique identifier of the scope record."
@@ -19688,6 +20064,7 @@
                         },
                         "additionalProperties": false,
                         "required": [
+                          "default_action_id",
                           "scope_id",
                           "switch_id",
                           "switch_name",
@@ -19707,6 +20084,7 @@
                   "num_switches": 1,
                   "switches": [
                     {
+                      "default_action_id": null,
                       "scope_id": 1,
                       "switch_id": 1,
                       "switch_name": "ScalarSwitch",
@@ -19800,6 +20178,231 @@
             "example": 1
           }
         ]
+      }
+    },
+    "/parsers/import": {
+      "post": {
+        "summary": "POST parsers import",
+        "description": "Clear, the path is not yet. (Perform the documented operation for this endpoint.)",
+        "operationId": "post_parsers_import",
+        "tags": [
+          "parsers"
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "configuration_id": {
+                      "type": "integer",
+                      "description": "Unique identifier of the configuration record."
+                    },
+                    "counts": {
+                      "type": "object",
+                      "properties": {
+                        "bitfield_fields": {
+                          "type": "integer",
+                          "description": "Array of bitfield field records."
+                        },
+                        "bitfields": {
+                          "type": "integer",
+                          "description": "Array of bitfield records."
+                        },
+                        "dependencies": {
+                          "type": "integer",
+                          "description": "Array of dependency records."
+                        },
+                        "enum_values": {
+                          "type": "integer",
+                          "description": "Array of enum value records."
+                        },
+                        "enums": {
+                          "type": "integer",
+                          "description": "Array of enum records."
+                        },
+                        "object_fields": {
+                          "type": "integer",
+                          "description": "Array of object field records."
+                        },
+                        "objects": {
+                          "type": "integer",
+                          "description": "Array of object records."
+                        },
+                        "scopes": {
+                          "type": "integer",
+                          "description": "Array of scope records."
+                        },
+                        "switches": {
+                          "type": "integer",
+                          "description": "Array of switch records."
+                        },
+                        "user_types": {
+                          "type": "integer",
+                          "description": "Array of user type records."
+                        }
+                      },
+                      "additionalProperties": false,
+                      "required": [
+                        "bitfield_fields",
+                        "bitfields",
+                        "dependencies",
+                        "enum_values",
+                        "enums",
+                        "object_fields",
+                        "objects",
+                        "scopes",
+                        "switches",
+                        "user_types"
+                      ],
+                      "description": "Value for counts."
+                    },
+                    "parser_id": {
+                      "type": "integer",
+                      "description": "Unique identifier of the parser record."
+                    },
+                    "parser_name": {
+                      "type": "string",
+                      "description": "Human-readable parser name used when creating or renaming a parser."
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "configuration_id",
+                    "counts",
+                    "parser_id",
+                    "parser_name"
+                  ]
+                },
+                "example": {
+                  "configuration_id": 1,
+                  "counts": {
+                    "bitfield_fields": 0,
+                    "bitfields": 0,
+                    "dependencies": 0,
+                    "enum_values": 0,
+                    "enums": 0,
+                    "object_fields": 0,
+                    "objects": 1,
+                    "scopes": 1,
+                    "switches": 0,
+                    "user_types": 0
+                  },
+                  "parser_id": 1,
+                  "parser_name": "ScalarSeedParser_1776650416093 (2)"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable reason why the request could not be completed."
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": "Human-readable message"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable reason why the request could not be completed."
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": "Human-readable message"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable reason why the request could not be completed."
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": "Human-readable message"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "Zipped .pil bundle produced by /parsers/{parser_id}/generate_il."
+                  },
+                  "on_conflict": {
+                    "type": "string",
+                    "enum": [
+                      "error",
+                      "rename",
+                      "replace"
+                    ],
+                    "description": "Strategy when a parser with the same name exists."
+                  },
+                  "parser_name": {
+                    "type": "string",
+                    "description": "Optional override for the imported parser's name."
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              },
+              "example": {
+                "file": "/home/rush/work/parsers/parsnip/parsnip/parsnip-backend/docs/openapi-example-bundle.pil",
+                "on_conflict": "rename"
+              }
+            }
+          }
+        }
       }
     },
     "/port_tuples": {
@@ -19993,7 +20596,7 @@
                   ]
                 },
                 "example": {
-                  "num_port_tuples": 137,
+                  "num_port_tuples": 141,
                   "port_tuples": [
                     {
                       "configuration_id": 1,
@@ -20108,9 +20711,7 @@
                   ]
                 },
                 "example": {
-                  "impacted_parser_names": [
-                    "ScalarSeedParser"
-                  ]
+                  "impacted_parser_names": []
                 }
               }
             }
@@ -20571,7 +21172,7 @@
                 ]
               },
               "example": {
-                "name": "ScalarTryScope_1776206057"
+                "name": "ScalarTryScope_1776650356"
               }
             }
           }
@@ -20631,7 +21232,7 @@
                   ]
                 },
                 "example": {
-                  "num_scopes": 284,
+                  "num_scopes": 438,
                   "scopes": [
                     {
                       "configuration_id": 1,
@@ -20745,9 +21346,7 @@
                   ]
                 },
                 "example": {
-                  "impacted_parser_names": [
-                    "ScalarSeedParser"
-                  ]
+                  "impacted_parser_names": []
                 }
               }
             }
@@ -20830,7 +21429,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 3
           }
         ]
       },
@@ -20871,7 +21470,7 @@
                 },
                 "example": {
                   "configuration_id": 1,
-                  "name": "scalar_scope_1776206085126",
+                  "name": "scalar_scope_1776650420333",
                   "scope_id": 1
                 }
               }
@@ -20955,7 +21554,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 3
           }
         ]
       },
@@ -21048,7 +21647,7 @@
             "schema": {
               "type": "integer"
             },
-            "example": 1
+            "example": 3
           }
         ],
         "requestBody": {
@@ -21211,7 +21810,7 @@
                 ]
               },
               "example": {
-                "switch_action_name": "ScalarTrySwitch_action_1776206057",
+                "switch_action_name": "ScalarTrySwitch_action_1776650356",
                 "switch_action_type": "uint",
                 "switch_action_reference_type": "uint",
                 "switch_action_scope": "global"
@@ -21244,6 +21843,17 @@
                       "items": {
                         "type": "object",
                         "properties": {
+                          "input_ids": {
+                            "type": "array",
+                            "items": {
+                              "type": "integer"
+                            },
+                            "description": "List of related input IDs."
+                          },
+                          "switch_action_element_type": {
+                            "type": "null",
+                            "description": "Value for switch action element type."
+                          },
                           "switch_action_id": {
                             "type": "integer",
                             "description": "Unique identifier of the switch action record."
@@ -21260,18 +21870,40 @@
                             "type": "string",
                             "description": "Scope where the switch action applies."
                           },
+                          "switch_action_size": {
+                            "type": "null",
+                            "description": "Value for switch action size."
+                          },
                           "switch_action_type": {
                             "type": "string",
                             "description": "Type produced or selected by the switch action."
+                          },
+                          "switch_action_until_condition_type": {
+                            "type": "null",
+                            "description": "Value for switch action until condition type."
+                          },
+                          "switch_action_until_indicator": {
+                            "type": "null",
+                            "description": "Value for switch action until indicator."
+                          },
+                          "switch_action_until_minus": {
+                            "type": "null",
+                            "description": "Value for switch action until minus."
                           }
                         },
                         "additionalProperties": false,
                         "required": [
+                          "input_ids",
+                          "switch_action_element_type",
                           "switch_action_id",
                           "switch_action_name",
                           "switch_action_reference_type",
                           "switch_action_scope",
-                          "switch_action_type"
+                          "switch_action_size",
+                          "switch_action_type",
+                          "switch_action_until_condition_type",
+                          "switch_action_until_indicator",
+                          "switch_action_until_minus"
                         ]
                       },
                       "description": "Array of switch action records."
@@ -21284,14 +21916,22 @@
                   ]
                 },
                 "example": {
-                  "num_switch_actions": 147,
+                  "num_switch_actions": 151,
                   "switch_actions": [
                     {
+                      "input_ids": [
+                        1
+                      ],
+                      "switch_action_element_type": null,
                       "switch_action_id": 1,
                       "switch_action_name": "ScalarAction",
                       "switch_action_reference_type": "uint",
                       "switch_action_scope": "global",
-                      "switch_action_type": "uint"
+                      "switch_action_size": null,
+                      "switch_action_type": "uint",
+                      "switch_action_until_condition_type": null,
+                      "switch_action_until_indicator": null,
+                      "switch_action_until_minus": null
                     }
                   ]
                 }
@@ -21504,6 +22144,17 @@
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "input_ids": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer"
+                      },
+                      "description": "List of related input IDs."
+                    },
+                    "switch_action_element_type": {
+                      "type": "null",
+                      "description": "Value for switch action element type."
+                    },
                     "switch_action_id": {
                       "type": "integer",
                       "description": "Unique identifier of the switch action record."
@@ -21520,26 +22171,56 @@
                       "type": "string",
                       "description": "Scope where the switch action applies."
                     },
+                    "switch_action_size": {
+                      "type": "null",
+                      "description": "Value for switch action size."
+                    },
                     "switch_action_type": {
                       "type": "string",
                       "description": "Type produced or selected by the switch action."
+                    },
+                    "switch_action_until_condition_type": {
+                      "type": "null",
+                      "description": "Value for switch action until condition type."
+                    },
+                    "switch_action_until_indicator": {
+                      "type": "null",
+                      "description": "Value for switch action until indicator."
+                    },
+                    "switch_action_until_minus": {
+                      "type": "null",
+                      "description": "Value for switch action until minus."
                     }
                   },
                   "additionalProperties": false,
                   "required": [
+                    "input_ids",
+                    "switch_action_element_type",
                     "switch_action_id",
                     "switch_action_name",
                     "switch_action_reference_type",
                     "switch_action_scope",
-                    "switch_action_type"
+                    "switch_action_size",
+                    "switch_action_type",
+                    "switch_action_until_condition_type",
+                    "switch_action_until_indicator",
+                    "switch_action_until_minus"
                   ]
                 },
                 "example": {
+                  "input_ids": [
+                    1
+                  ],
+                  "switch_action_element_type": null,
                   "switch_action_id": 1,
                   "switch_action_name": "ScalarAction",
                   "switch_action_reference_type": "uint",
                   "switch_action_scope": "global",
-                  "switch_action_type": "uint"
+                  "switch_action_size": null,
+                  "switch_action_type": "uint",
+                  "switch_action_until_condition_type": null,
+                  "switch_action_until_indicator": null,
+                  "switch_action_until_minus": null
                 }
               }
             }
@@ -21756,6 +22437,419 @@
         }
       }
     },
+    "/switch_actions/{action_id}/inputs": {
+      "post": {
+        "summary": "POST switch_actions action_id inputs",
+        "description": "For this switch action, a new input you forge. (Create a new input and associate it with the switch action.)",
+        "operationId": "post_switch_actions_action_id_inputs",
+        "tags": [
+          "switch_actions"
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "input_id": {
+                      "type": "integer",
+                      "description": "Unique identifier of the input record."
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "input_id"
+                  ]
+                },
+                "example": {
+                  "input_id": 1
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable reason why the request could not be completed."
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": "Human-readable message"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable reason why the request could not be completed."
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": "Human-readable message"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable reason why the request could not be completed."
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": "Human-readable message"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "action_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "string",
+                    "description": "Expression or path used as the input source (for example `packet.length`)."
+                  },
+                  "is_additional": {
+                    "type": "boolean",
+                    "description": "If `true`, this input is supplemental rather than primary."
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "source"
+                ]
+              },
+              "example": {
+                "source": "packet.length",
+                "is_additional": false
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "DELETE switch_actions action_id inputs",
+        "description": "From this switch action, a input you unbind. (Remove the input association from the switch action.)",
+        "operationId": "delete_switch_actions_action_id_inputs",
+        "tags": [
+          "switch_actions"
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable reason why the request could not be completed."
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": "Human-readable message"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable reason why the request could not be completed."
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": "Human-readable message"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable reason why the request could not be completed."
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": "Human-readable message"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "action_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "input_id": {
+                    "type": "integer",
+                    "description": "Unique identifier of the input record."
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "input_id"
+                ]
+              },
+              "example": {
+                "input_id": 2
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "GET switch_actions action_id inputs",
+        "description": "Inputs linked to this switch action, see you will. (List the inputs associated with the switch action.)",
+        "operationId": "get_switch_actions_action_id_inputs",
+        "tags": [
+          "switch_actions"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "inputs": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "input_id": {
+                            "type": "integer",
+                            "description": "Unique identifier of the input record."
+                          },
+                          "is_additional": {
+                            "type": "boolean",
+                            "description": "If `true`, this input is supplemental rather than primary."
+                          },
+                          "minus": {
+                            "type": "null",
+                            "description": "Integer decrement applied when evaluating the until-condition."
+                          },
+                          "source": {
+                            "type": "string",
+                            "description": "Expression or path used as the input source (for example `packet.length`)."
+                          }
+                        },
+                        "additionalProperties": false,
+                        "required": [
+                          "input_id",
+                          "is_additional",
+                          "minus",
+                          "source"
+                        ]
+                      },
+                      "description": "Array of input records."
+                    },
+                    "num_inputs": {
+                      "type": "integer",
+                      "description": "Total number of inputs returned in this response."
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "inputs",
+                    "num_inputs"
+                  ]
+                },
+                "example": {
+                  "inputs": [
+                    {
+                      "input_id": 1,
+                      "is_additional": false,
+                      "minus": null,
+                      "source": "scalar.seed.action_input"
+                    }
+                  ],
+                  "num_inputs": 1
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable reason why the request could not be completed."
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": "Human-readable message"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable reason why the request could not be completed."
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": "Human-readable message"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable reason why the request could not be completed."
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": "Human-readable message"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "action_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ]
+      }
+    },
     "/switch_options": {
       "post": {
         "summary": "POST switch_options",
@@ -21942,7 +23036,7 @@
                   ]
                 },
                 "example": {
-                  "num_switch_options": 152,
+                  "num_switch_options": 159,
                   "switch_options": [
                     {
                       "action_id": 1,
@@ -22641,6 +23735,17 @@
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "input_ids": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer"
+                      },
+                      "description": "List of related input IDs."
+                    },
+                    "switch_action_element_type": {
+                      "type": "null",
+                      "description": "Value for switch action element type."
+                    },
                     "switch_action_id": {
                       "type": "integer",
                       "description": "Unique identifier of the switch action record."
@@ -22657,26 +23762,56 @@
                       "type": "string",
                       "description": "Scope where the switch action applies."
                     },
+                    "switch_action_size": {
+                      "type": "null",
+                      "description": "Value for switch action size."
+                    },
                     "switch_action_type": {
                       "type": "string",
                       "description": "Type produced or selected by the switch action."
+                    },
+                    "switch_action_until_condition_type": {
+                      "type": "null",
+                      "description": "Value for switch action until condition type."
+                    },
+                    "switch_action_until_indicator": {
+                      "type": "null",
+                      "description": "Value for switch action until indicator."
+                    },
+                    "switch_action_until_minus": {
+                      "type": "null",
+                      "description": "Value for switch action until minus."
                     }
                   },
                   "additionalProperties": false,
                   "required": [
+                    "input_ids",
+                    "switch_action_element_type",
                     "switch_action_id",
                     "switch_action_name",
                     "switch_action_reference_type",
                     "switch_action_scope",
-                    "switch_action_type"
+                    "switch_action_size",
+                    "switch_action_type",
+                    "switch_action_until_condition_type",
+                    "switch_action_until_indicator",
+                    "switch_action_until_minus"
                   ]
                 },
                 "example": {
+                  "input_ids": [
+                    1
+                  ],
+                  "switch_action_element_type": null,
                   "switch_action_id": 1,
                   "switch_action_name": "ScalarAction",
                   "switch_action_reference_type": "uint",
                   "switch_action_scope": "global",
-                  "switch_action_type": "uint"
+                  "switch_action_size": null,
+                  "switch_action_type": "uint",
+                  "switch_action_until_condition_type": null,
+                  "switch_action_until_indicator": null,
+                  "switch_action_until_minus": null
                 }
               }
             }
@@ -22896,8 +24031,8 @@
                 ]
               },
               "example": {
-                "switch_name": "ScalarTrySwitch_1776206057",
-                "scope_id": 1,
+                "switch_name": "ScalarTrySwitch_1776650356",
+                "scope_id": 3,
                 "switch_option_ids": [
                   1
                 ]
@@ -22930,6 +24065,10 @@
                       "items": {
                         "type": "object",
                         "properties": {
+                          "default_action_id": {
+                            "type": "null",
+                            "description": "ID of the related default action record."
+                          },
                           "scope_id": {
                             "type": "integer",
                             "description": "Unique identifier of the scope record."
@@ -22952,6 +24091,7 @@
                         },
                         "additionalProperties": false,
                         "required": [
+                          "default_action_id",
                           "scope_id",
                           "switch_id",
                           "switch_name",
@@ -22968,9 +24108,10 @@
                   ]
                 },
                 "example": {
-                  "num_switches": 160,
+                  "num_switches": 167,
                   "switches": [
                     {
+                      "default_action_id": null,
                       "scope_id": 1,
                       "switch_id": 1,
                       "switch_name": "ScalarSwitch",
@@ -23189,6 +24330,10 @@
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "default_action_id": {
+                      "type": "null",
+                      "description": "ID of the related default action record."
+                    },
                     "scope_id": {
                       "type": "integer",
                       "description": "Unique identifier of the scope record."
@@ -23211,6 +24356,7 @@
                   },
                   "additionalProperties": false,
                   "required": [
+                    "default_action_id",
                     "scope_id",
                     "switch_id",
                     "switch_name",
@@ -23218,6 +24364,7 @@
                   ]
                 },
                 "example": {
+                  "default_action_id": null,
                   "scope_id": 1,
                   "switch_id": 1,
                   "switch_name": "ScalarSwitch",
@@ -23430,7 +24577,7 @@
               },
               "example": {
                 "switch_name": "ScalarSwitchUpdated",
-                "scope_id": 1,
+                "scope_id": 3,
                 "switch_option_ids": [
                   1
                 ]
@@ -23778,7 +24925,7 @@
                       "dependency_id": 1,
                       "description": "Dependency description",
                       "endianness": "big",
-                      "name": "scalar_dep_1776206089005",
+                      "name": "scalar_dep_1776650431442",
                       "notes": "Dependency notes",
                       "object_ids": [
                         1
@@ -24404,6 +25551,309 @@
         ]
       }
     },
+    "/switches/{switch_id}/upsert-tree": {
+      "post": {
+        "summary": "POST switches switch_id upsert-tree",
+        "description": "For this switch, a new upsert-tree you forge. (Create a new upsert-tree and associate it with the switch.)",
+        "operationId": "post_switches_switch_id_upsert-tree",
+        "tags": [
+          "switches"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "default_action_id": {
+                      "type": "integer",
+                      "description": "ID of the related default action record."
+                    },
+                    "dependency_count": {
+                      "type": "integer",
+                      "description": "Value for dependency count."
+                    },
+                    "option_count": {
+                      "type": "integer",
+                      "description": "Value for option count."
+                    },
+                    "switch_id": {
+                      "type": "integer",
+                      "description": "Unique identifier of the switch record."
+                    },
+                    "switch_name": {
+                      "type": "string",
+                      "description": "Switch structure name."
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "default_action_id",
+                    "dependency_count",
+                    "option_count",
+                    "switch_id",
+                    "switch_name"
+                  ]
+                },
+                "example": {
+                  "default_action_id": 1,
+                  "dependency_count": 0,
+                  "option_count": 1,
+                  "switch_id": 1,
+                  "switch_name": "ScalarSeedParser_1776650433318_ScopedSwitch"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable reason why the request could not be completed."
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": "Human-readable message"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable reason why the request could not be completed."
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": "Human-readable message"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable reason why the request could not be completed."
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": "Human-readable message"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "switch_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "switch_name": {
+                    "type": "string",
+                    "description": "Switch structure name."
+                  },
+                  "selected_enum_name": {
+                    "type": "null",
+                    "description": "Value for selected enum name."
+                  },
+                  "selected_dependency_name": {
+                    "type": "null",
+                    "description": "Value for selected dependency name."
+                  },
+                  "additional_dependencies": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Value for additional dependencies."
+                  },
+                  "options": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "switch_option_value": {
+                          "type": "string",
+                          "description": "Match/discriminant value for this switch option."
+                        },
+                        "action_name": {
+                          "type": "string",
+                          "description": "Value for action name."
+                        },
+                        "action_type": {
+                          "type": "string",
+                          "description": "Value for action type."
+                        },
+                        "reference_type": {
+                          "type": "null",
+                          "description": "Referenced type name for complex dependency types."
+                        },
+                        "reference_scope": {
+                          "type": "null",
+                          "description": "Value for reference scope."
+                        },
+                        "action_size": {
+                          "type": "integer",
+                          "description": "Value for action size."
+                        },
+                        "element_type": {
+                          "type": "null",
+                          "description": "Value for element type."
+                        },
+                        "inputs": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Array of input records."
+                        }
+                      },
+                      "additionalProperties": false,
+                      "required": [
+                        "switch_option_value",
+                        "action_name",
+                        "action_type",
+                        "reference_type",
+                        "reference_scope",
+                        "action_size",
+                        "element_type",
+                        "inputs"
+                      ]
+                    },
+                    "description": "Value for options."
+                  },
+                  "default_action": {
+                    "type": "object",
+                    "properties": {
+                      "action_name": {
+                        "type": "string",
+                        "description": "Value for action name."
+                      },
+                      "action_type": {
+                        "type": "string",
+                        "description": "Value for action type."
+                      },
+                      "reference_type": {
+                        "type": "null",
+                        "description": "Referenced type name for complex dependency types."
+                      },
+                      "reference_scope": {
+                        "type": "null",
+                        "description": "Value for reference scope."
+                      },
+                      "action_size": {
+                        "type": "integer",
+                        "description": "Value for action size."
+                      },
+                      "element_type": {
+                        "type": "null",
+                        "description": "Value for element type."
+                      },
+                      "inputs": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "Array of input records."
+                      }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                      "action_name",
+                      "action_type",
+                      "reference_type",
+                      "reference_scope",
+                      "action_size",
+                      "element_type",
+                      "inputs"
+                    ],
+                    "description": "Value for default action."
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "switch_name"
+                ]
+              },
+              "example": {
+                "switch_name": "ScalarSeedParser_1776650355527_ScopedSwitch",
+                "selected_enum_name": null,
+                "selected_dependency_name": null,
+                "additional_dependencies": [],
+                "options": [
+                  {
+                    "switch_option_value": "1",
+                    "action_name": "parse_first",
+                    "action_type": "uint",
+                    "reference_type": null,
+                    "reference_scope": null,
+                    "action_size": 8,
+                    "element_type": null,
+                    "inputs": []
+                  }
+                ],
+                "default_action": {
+                  "action_name": "parse_default",
+                  "action_type": "uint",
+                  "reference_type": null,
+                  "reference_scope": null,
+                  "action_size": 8,
+                  "element_type": null,
+                  "inputs": []
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/until_conditionals": {
       "post": {
         "summary": "POST until_conditionals",
@@ -24600,7 +26050,7 @@
                   ]
                 },
                 "example": {
-                  "num_until_conditionals": 173,
+                  "num_until_conditionals": 181,
                   "until_conditionals": [
                     {
                       "condition_type": "size",
@@ -25193,7 +26643,7 @@
                 ]
               },
               "example": {
-                "type_name": "ScalarTryUser_type_1776206057",
+                "type_name": "ScalarTryUser_type_1776650356",
                 "function_name": "to_uint",
                 "return_type": "uint"
               }
@@ -25265,13 +26715,13 @@
                   ]
                 },
                 "example": {
-                  "num_user_types": 177,
+                  "num_user_types": 185,
                   "user_types": [
                     {
                       "configuration_id": 1,
                       "function_name": "to_uint",
                       "return_type": "uint",
-                      "type_name": "scalar_user_type_1776206057497",
+                      "type_name": "scalar_user_type_1776650355926",
                       "user_type_id": 1
                     }
                   ]
@@ -25381,9 +26831,7 @@
                   ]
                 },
                 "example": {
-                  "impacted_parser_names": [
-                    "ScalarSeedParser"
-                  ]
+                  "impacted_parser_names": []
                 }
               }
             }
@@ -25519,7 +26967,7 @@
                   "configuration_id": 1,
                   "function_name": "to_uint",
                   "return_type": "uint",
-                  "type_name": "scalar_user_type_1776206091223",
+                  "type_name": "scalar_user_type_1776650437689",
                   "user_type_id": 1
                 }
               }

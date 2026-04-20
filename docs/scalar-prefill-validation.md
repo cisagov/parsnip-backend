@@ -1,6 +1,6 @@
 # Scalar Prefill Validation
 
-- Total operations: `179`
+- Total operations: `186`
 - Failures: `0`
 
 ## Results
@@ -104,6 +104,7 @@
 | `PUT` | `/object_fields/{field_id}/until_conditionals` | `204` | PASS |
 | `DELETE` | `/object_fields/{field_id}/until_conditionals` | `204` | PASS |
 | `GET` | `/object_fields/{field_id}/until_conditionals` | `200` | PASS |
+| `POST` | `/object_fields/{field_id}/upsert-advanced` | `200` | PASS |
 | `POST` | `/objects` | `201` | PASS |
 | `GET` | `/objects` | `200` | PASS |
 | `DELETE` | `/objects/{object_id}` | `200` | PASS |
@@ -133,6 +134,7 @@
 | `PUT` | `/parsers/{parser_id}/enums` | `204` | PASS |
 | `DELETE` | `/parsers/{parser_id}/enums` | `204` | PASS |
 | `GET` | `/parsers/{parser_id}/enums` | `200` | PASS |
+| `GET` | `/parsers/{parser_id}/generate_il` | `200` | PASS |
 | `POST` | `/parsers/{parser_id}/objects` | `201` | PASS |
 | `PUT` | `/parsers/{parser_id}/objects` | `204` | PASS |
 | `DELETE` | `/parsers/{parser_id}/objects` | `204` | PASS |
@@ -141,6 +143,7 @@
 | `PUT` | `/parsers/{parser_id}/switches` | `204` | PASS |
 | `DELETE` | `/parsers/{parser_id}/switches` | `204` | PASS |
 | `GET` | `/parsers/{parser_id}/switches` | `200` | PASS |
+| `POST` | `/parsers/import` | `201` | PASS |
 | `POST` | `/port_tuples` | `201` | PASS |
 | `GET` | `/port_tuples` | `200` | PASS |
 | `DELETE` | `/port_tuples/{port_tuple_id}` | `200` | PASS |
@@ -156,6 +159,9 @@
 | `DELETE` | `/switch_actions/{action_id}` | `200` | PASS |
 | `GET` | `/switch_actions/{action_id}` | `200` | PASS |
 | `PUT` | `/switch_actions/{action_id}` | `204` | PASS |
+| `POST` | `/switch_actions/{action_id}/inputs` | `201` | PASS |
+| `DELETE` | `/switch_actions/{action_id}/inputs` | `204` | PASS |
+| `GET` | `/switch_actions/{action_id}/inputs` | `200` | PASS |
 | `POST` | `/switch_options` | `201` | PASS |
 | `GET` | `/switch_options` | `200` | PASS |
 | `DELETE` | `/switch_options/{option_id}` | `200` | PASS |
@@ -176,6 +182,7 @@
 | `PUT` | `/switches/{switch_id}/switch_options` | `204` | PASS |
 | `DELETE` | `/switches/{switch_id}/switch_options` | `204` | PASS |
 | `GET` | `/switches/{switch_id}/switch_options` | `200` | PASS |
+| `POST` | `/switches/{switch_id}/upsert-tree` | `200` | PASS |
 | `POST` | `/until_conditionals` | `201` | PASS |
 | `GET` | `/until_conditionals` | `200` | PASS |
 | `DELETE` | `/until_conditionals/{until_id}` | `200` | PASS |

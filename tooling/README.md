@@ -38,9 +38,9 @@ diffing (`compare_il.py`).
 
 - `compare_il.py` — canonical semantic diff for Parsnip IL directories.
   Normalizes field order, conditional shapes, and scope ordering so
-  structurally equivalent IL doesn't read as different. Used by
-  `test/parsers/test_il_parity.py` as a regression gate against the
-  HART_IP baseline.
+  structurally equivalent IL doesn't read as different. The cross-boundary
+  regression gate that exercises it against the HART_IP baseline lives at
+  the parsnip/ superproject level: `../tooling/il_parity_check.py`.
 - `parsnip.sh` — umbrella command (`backend-dev`, `backend-prod`,
   `demo`, etc.).
 - `run-tests.sh` — full backend test suite runner.

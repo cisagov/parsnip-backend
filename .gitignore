@@ -9,11 +9,14 @@ site/
 # Scalar docs runtime artifacts
 docs/openapi-example-state.json
 docs/openapi-example-bundle.pil
+# Generated reports — rerun the tool, don't commit
+docs/scalar-prefill-validation.md
+docs/test-results.md
+docs/demo-results.md
+docs/demo-results-formatted.md
 # docs workbench scratch (mktemp'd per run)
 .docs-workbench.compose.override.*.yml
 # Local scratch workspace
 .tmp/
-# Internal planning docs
-docs/plan-internal.md
 # Export artifacts
 api/exported_data.json

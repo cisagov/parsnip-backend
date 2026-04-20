@@ -31,18 +31,6 @@ Keep Docker running:
 KEEP_DOCKER=1 ./tooling/run-tests.sh
 ```
 
-## Demo Outputs
-
-Refresh both demo artifacts:
-
-```bash
-./tooling/parsnip.sh demo
-```
-
-Artifacts:
-- `docs/demo-results.md`
-- `docs/demo-results-formatted.md`
-
 ## Scalar Try-It Testing
 
 ```bash
@@ -65,8 +53,7 @@ Open:
 ./tooling/run-scalar-prefill-validation.sh
 ```
 
-This command executes every discovered API operation using the same prefilled path/body defaults used by Scalar and writes a report to:
-- `docs/scalar-prefill-validation.md`
+Executes every discovered API operation using the prefilled path/body defaults Scalar uses. Writes a markdown summary to `REPORT_FILE` (override with `REPORT_FILE=/tmp/report.md ./tooling/run-scalar-prefill-validation.sh`). The report is intentionally not committed.
 
 ## OpenAPI Consistency Audit
 
@@ -88,7 +75,3 @@ This checks:
 
 Output:
 - `site/`
-
-## Latest Recorded Test Artifact
-
-- `docs/test-results.md`

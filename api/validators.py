@@ -436,11 +436,19 @@ def validate_dependency_data(data, require_fields=False):
     if "type" in data and not isinstance(data.get("type"), str):
         return {"error": "'type' must be a string"}, 400
 
+    # Unlike object-field / switch-action types, dependency types do not support
+    # user-declared custom types — dependencies pass raw wire values through to
+    # child parsers, so only built-in keywords are meaningful here.
+    if "type" in data and data["type"] not in VALID_FIELD_TYPES:
+        return {"error": f"'type' must be one of: {', '.join(sorted(VALID_FIELD_TYPES))}"}, 400
+
     if "size" in data and data.get("size") is not None:
         if not isinstance(data.get("size"), int):
             return {"error": "'size' must be an integer"}, 400
         if data.get("type") in ["uint", "int"] and data.get("size") not in VALID_UINT_SIZES:
-            return {"error": f"'size' must be one of {VALID_UINT_SIZES}"}, 400
+            return {"error": f"'size' must be one of {VALID_UINT_SIZES} for uint/int types"}, 400
+        if data.get("type") == "addr" and data.get("size") not in VALID_ADDR_SIZES:
+            return {"error": f"'size' must be one of {VALID_ADDR_SIZES} for addr type"}, 400
 
     if "reference_type" in data and data.get("reference_type") is not None:
         if not isinstance(data.get("reference_type"), str):

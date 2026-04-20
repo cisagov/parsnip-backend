@@ -358,10 +358,7 @@ def main():
                     until_resp = api_post(base_url, "/until_conditionals", until_payload)
                     of_payload["until_conditional_ids"] = [until_resp["until_conditional_id"]]
 
-                # --- inputs ---
-                # The IL uses `input` (singular) for switch-driven fields with
-                # exactly one input, and `inputs` (plural) otherwise.
-                # `additionalInputs` is a separate list flagged is_additional=True.
+                # IL uses `input` (singular) for one-input switch-driven fields, `inputs` otherwise. `additionalInputs` → is_additional=True.
                 input_ids = []
                 singular_input = field_def.get("input")
                 if singular_input:

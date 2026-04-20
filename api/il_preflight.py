@@ -31,10 +31,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from models import COMPLEX_TYPES, VALID_FIELD_TYPES
 
 
-# Non-built-in types that may legitimately appear as field/action ``type`` or
-# ``element_type`` values. Built-ins from models.base.VALID_FIELD_TYPES cover
-# scalar + reference keywords; these are the additional shapes the emitter
-# routes through (``bits`` is the IL output form of a bitfield reference).
+# Complex-type keywords the emitter routes through. ``bits`` is the IL output form of a bitfield reference.
 _REFERENCE_TYPE_SET_BY_KEYWORD = {
     "enum": "enums",
     "bitfield": "bitfields",
@@ -162,10 +159,7 @@ def _check_entry_point(config, parser, diagnostics: List[Dict[str, Any]]) -> Opt
         scope, resolved_obj = candidates[0]
         resolved_qualified = f"{scope}.{raw}"
 
-    # Entry-point object must have no declared dependencies. A top-level
-    # envelope has no outer context to thread inputs in from, so the
-    # compiler's top-level wrapper can't satisfy a parameterized entry.
-    # Caught here rather than letting spicyc fail at codegen.
+    # Entry point must be unparameterized — the compiler's top-level wrapper can't supply dependency inputs.
     if resolved_obj is not None and len(resolved_obj.depends_on) > 0:
         dep_names = [dep.name for dep in resolved_obj.depends_on]
         diagnostics.append({

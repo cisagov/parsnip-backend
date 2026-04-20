@@ -429,10 +429,7 @@ def validate_switch_action_data(data, require_fields=False):
         if not isinstance(data.get("switch_action_until_minus"), int):
             return {"error": "'switch_action_until_minus' must be an integer"}, 400
 
-    # Complex action types (enum/object/bitfield/switch) reference another
-    # entity by name; list actions carry their target in element_type. For
-    # those cases, the relevant key is required. Void and primitive actions
-    # legitimately have no reference.
+    # Complex and list actions require a reference target; void/primitive actions do not.
     action_type = data.get("switch_action_type")
     if action_type in COMPLEX_TYPES or action_type == "switch":
         if not data.get("switch_action_reference_type"):

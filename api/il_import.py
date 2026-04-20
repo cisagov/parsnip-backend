@@ -480,10 +480,7 @@ def materialize_il_bundle(
 
     scope_ids = _scope_id_map(config)
 
-    # Order matches the seeder: enums → bitfields → objects → switches.
-    # Iterate scopes in the declared order so "general" lands first, which
-    # keeps dependency-resolution hints stable even though referenceCount
-    # doesn't affect structure.
+    # Order matches the seeder (enums → bitfields → objects → switches); "general" lands first.
     for scope_name in scope_names:
         scope_id = scope_ids.get(scope_name)
         if scope_id is None:

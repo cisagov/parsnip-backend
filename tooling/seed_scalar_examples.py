@@ -303,10 +303,7 @@ def create_seed_state(base_url: str) -> dict:
         },
     ).json()["dependency_id"]
 
-    # Scratch configuration isolated from the primary parser. All
-    # /configurations/{configuration_id}/* association tests use this one so
-    # DELETE /configurations/{id} can succeed (the primary config holds
-    # references that legitimately block deletion).
+    # Second config so DELETE /configurations/{id} examples don't block on the primary parser's references.
     scratch_configuration_id = req(
         "POST",
         base_url,

@@ -5,6 +5,8 @@ Parsnip is a Flask + PostgreSQL backend for protocol parser configuration data, 
 - a full pytest suite
 - Scalar API documentation as the full docs surface
 
+This repo is self-contained — `./tooling/parsnip.sh` handles local dev, docs, tests, and production entry points without needing anything outside this directory. It also slots in as a submodule of the `parsnip` superproject when you want to run it alongside the frontend and compiler.
+
 Resource scoping note:
 - Enums, bitfields, objects, and switches now use `scope_id`.
 - If a request omits `scope_id`, the API resolves a default `general` scope automatically.

@@ -97,11 +97,22 @@ def audit(spec: dict) -> list[str]:
                 if code == "204":
                     continue
                 resp = responses.get(code, {})
-                content = resp.get("content", {}).get("application/json", {})
-                if "schema" not in content:
-                    errors.append(f"{method.upper()} {path} {code}: missing json schema")
-                if "example" not in content:
-                    errors.append(f"{method.upper()} {path} {code}: missing json example")
+                content_map = resp.get("content", {})
+                if not content_map:
+                    errors.append(f"{method.upper()} {path} {code}: missing response content")
+                    continue
+                json_content = content_map.get("application/json")
+                if json_content is not None:
+                    if "schema" not in json_content:
+                        errors.append(f"{method.upper()} {path} {code}: missing json schema")
+                    if "example" not in json_content:
+                        errors.append(f"{method.upper()} {path} {code}: missing json example")
+                else:
+                    # Non-JSON responses (e.g. application/zip for .pil exports)
+                    # just need a schema declared on whatever content-type they use.
+                    for ct, payload in content_map.items():
+                        if "schema" not in payload:
+                            errors.append(f"{method.upper()} {path} {code}: missing {ct} schema")
 
             for code in ("400", "404", "500"):
                 resp = responses.get(code)

@@ -6,8 +6,13 @@ __pycache__/
 .venv*/
 # Static docs build output
 site/
-# Scalar docs runtime artifact
+# Scalar docs runtime artifacts
 docs/openapi-example-state.json
+docs/openapi-example-bundle.pil
+# docs workbench scratch (mktemp'd per run)
+.docs-workbench.compose.override.*.yml
+# Local scratch workspace
+.tmp/
 # Internal planning docs
 docs/plan-internal.md
 # Export artifacts

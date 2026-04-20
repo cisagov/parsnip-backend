@@ -569,6 +569,7 @@ def delete_switch_action(action_id: int):
 
 @switches_bp.route('/switch_actions/<int:action_id>/inputs', methods=['GET'])
 def list_inputs_for_action(action_id: int):
+    """List inputs attached to a switch action."""
     action, error = _get_action(action_id)
     if error:
         return error
@@ -582,6 +583,7 @@ def list_inputs_for_action(action_id: int):
 
 @switches_bp.route('/switch_actions/<int:action_id>/inputs', methods=['POST'])
 def add_input_to_action(action_id: int):
+    """Attach a new input to a switch action."""
     action, error = _get_action(action_id)
     if error:
         return error
@@ -609,6 +611,7 @@ def add_input_to_action(action_id: int):
 
 @switches_bp.route('/switch_actions/<int:action_id>/inputs', methods=['DELETE'])
 def disassociate_input_from_action(action_id: int):
+    """Detach an input from a switch action."""
     action, error = _get_action(action_id)
     if error:
         return error

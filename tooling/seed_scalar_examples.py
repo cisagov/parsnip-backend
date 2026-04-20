@@ -103,8 +103,9 @@ def create_seed_state(base_url: str) -> dict:
         },
         expected=(201,),
     )
-    state["configuration_id"] = config_resp.json()["configuration_id"]
-    configuration_id = int(state["configuration_id"])
+    primary_configuration_id = int(config_resp.json()["configuration_id"])
+    state["primary_configuration_id"] = primary_configuration_id
+    configuration_id = primary_configuration_id  # retained for the primary-parser seed block below
 
     global_general_scope_id = ensure_scope(base_url, "general")
     configuration_general_scope_id = ensure_scope(base_url, "general", configuration_id=configuration_id)
@@ -184,6 +185,21 @@ def create_seed_state(base_url: str) -> dict:
             "scope_id": global_general_scope_id,
         },
     ).json()["object_id"]
+
+    entry_object_id = req(
+        "POST",
+        base_url,
+        "/objects",
+        body={
+            "object_name": "parse",
+            "object_reference": "EntryPointObject",
+            "object_note": "Entry point object matching config.entry_point='parse'.",
+            "log_independently": False,
+            "log_with_parent": True,
+            "endianness": "big",
+            "scope_id": configuration_general_scope_id,
+        },
+    ).json()["object_id"]
     object_field_id = req(
         "POST",
         base_url,
@@ -246,6 +262,13 @@ def create_seed_state(base_url: str) -> dict:
         },
     ).json()["switch_action_id"]
 
+    switch_action_input_id = req(
+        "POST",
+        base_url,
+        f"/switch_actions/{switch_action_id}/inputs",
+        body={"source": "scalar.seed.action_input", "is_additional": False},
+    ).json()["input_id"]
+
     switch_option_id = req(
         "POST",
         base_url,
@@ -280,23 +303,41 @@ def create_seed_state(base_url: str) -> dict:
         },
     ).json()["dependency_id"]
 
+    # Scratch configuration isolated from the primary parser. All
+    # /configurations/{configuration_id}/* association tests use this one so
+    # DELETE /configurations/{id} can succeed (the primary config holds
+    # references that legitimately block deletion).
+    scratch_configuration_id = req(
+        "POST",
+        base_url,
+        "/configurations",
+        body={
+            "entry_point": "scratch",
+            "uses_tcp": True,
+            "uses_layer_2": False,
+            "uses_udp": False,
+            "version": "1.0.0",
+        },
+        expected=(201,),
+    ).json()["configuration_id"]
+
     port_tuple_id = req(
         "POST",
         base_url,
-        f"/configurations/{configuration_id}/port_tuples",
+        f"/configurations/{scratch_configuration_id}/port_tuples",
         body={"tcp_or_udp": "tcp", "number": 443},
     ).json()["port_tuple_id"]
 
     scope_id = ensure_scope(
         base_url,
         uniq("scalar_scope"),
-        configuration_id=configuration_id,
+        configuration_id=scratch_configuration_id,
     )
 
     user_type_id = req(
         "POST",
         base_url,
-        f"/configurations/{configuration_id}/user_types",
+        f"/configurations/{scratch_configuration_id}/user_types",
         body={
             "type_name": uniq("scalar_user_type"),
             "function_name": "to_uint",
@@ -307,7 +348,7 @@ def create_seed_state(base_url: str) -> dict:
     copyright_id = req(
         "POST",
         base_url,
-        f"/configurations/{configuration_id}/copyright_entries",
+        f"/configurations/{scratch_configuration_id}/copyright_entries",
         body={
             "copyright_holder_name": "Parsnip",
             "copyright_contact_email": "parsnip@example.com",
@@ -317,6 +358,7 @@ def create_seed_state(base_url: str) -> dict:
 
     state.update(
         {
+            "configuration_id": scratch_configuration_id,
             "enum_id": enum_id,
             "enum_value_id": enum_value_id,
             "bitfield_id": bitfield_id,
@@ -328,6 +370,7 @@ def create_seed_state(base_url: str) -> dict:
             "conditional_tuple_id": conditional_tuple_id,
             "until_conditional_id": until_conditional_id,
             "switch_action_id": switch_action_id,
+            "switch_action_input_id": switch_action_input_id,
             "switch_option_id": switch_option_id,
             "switch_id": switch_id,
             "dependency_id": dependency_id,
@@ -344,11 +387,39 @@ def create_seed_state(base_url: str) -> dict:
     req("PUT", base_url, f"/parsers/{parser_id}/enums", body={"enum_id": enum_id}, expected=(204,))
     req("PUT", base_url, f"/parsers/{parser_id}/bitfields", body={"bitfield_id": bitfield_id}, expected=(204,))
     req("PUT", base_url, f"/parsers/{parser_id}/objects", body={"object_id": object_id}, expected=(204,))
+    req("PUT", base_url, f"/parsers/{parser_id}/objects", body={"object_id": entry_object_id}, expected=(204,))
     req("PUT", base_url, f"/parsers/{parser_id}/switches", body={"switch_id": switch_id}, expected=(204,))
     req("PUT", base_url, f"/switches/{switch_id}/dependencies", body={"dependency_id": dependency_id}, expected=(204,))
     req("PUT", base_url, f"/objects/{object_id}/dependencies", body={"dependency_id": dependency_id}, expected=(204,))
 
+    bundle_path = export_parser_bundle(base_url, parser_id)
+    if bundle_path is not None:
+        state["parsers_import_bundle_path"] = str(bundle_path)
+
     return state
+
+
+def export_parser_bundle(base_url: str, parser_id: int) -> Path | None:
+    """Fetch the seeded parser's .pil zip and stash it under docs/ so
+    /parsers/import has a round-trippable upload body. Returns the file
+    path or None when the export route is unreachable."""
+    try:
+        response = requests.get(
+            f"{base_url.rstrip('/')}/parsers/{parser_id}/generate_il",
+            timeout=25,
+        )
+    except requests.RequestException:
+        return None
+    if response.status_code != 200:
+        return None
+    content_type = response.headers.get("Content-Type", "").lower()
+    if "zip" not in content_type:
+        return None
+
+    bundle_path = Path("docs") / "openapi-example-bundle.pil"
+    bundle_path.parent.mkdir(parents=True, exist_ok=True)
+    bundle_path.write_bytes(response.content)
+    return bundle_path.resolve()
 
 
 def parse_args() -> argparse.Namespace:

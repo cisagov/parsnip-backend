@@ -67,6 +67,7 @@ ASSOCIATION_BODY_FIELD_MAP: dict[str, str] = {
     "/switches/{switch_id}/switch_options": "switch_option_id",
     "/switches/{switch_id}/dependencies": "dependency_id",
     "/switch_options/{option_id}/switch_action": "action_id",
+    "/switch_actions/{action_id}/inputs": "input_id",
     "/object_fields/{field_id}/inputs": "input_id",
     "/object_fields/{field_id}/conditional_fields": "conditional_field_id",
     "/object_fields/{field_id}/until_conditionals": "until_conditional_id",
@@ -529,27 +530,49 @@ def default_example_for_schema(schema: dict[str, Any]) -> Any:
     return {}
 
 
-def response_block(method: str, sampled: SampledResponse | None = None) -> dict[str, dict[str, Any]]:
+BINARY_RESPONSE_PATHS: dict[tuple[str, str], str] = {
+    ("get", "/parsers/{parser_id}/generate_il"): "application/zip",
+}
+
+
+def binary_response_content(content_type: str) -> dict[str, Any]:
+    return {
+        content_type: {
+            "schema": {
+                "type": "string",
+                "format": "binary",
+                "description": f"Binary {content_type} payload.",
+            }
+        }
+    }
+
+
+def response_block(method: str, path: str, sampled: SampledResponse | None = None) -> dict[str, dict[str, Any]]:
     sampled = sampled or {}
     responses: dict[str, dict[str, Any]] = {}
     success_statuses = default_success_statuses(method)
     if sampled:
         success_statuses = sorted(sampled.keys(), key=lambda value: int(value))
 
+    binary_content_type = BINARY_RESPONSE_PATHS.get((method, path))
+
     for status in success_statuses:
         entry: dict[str, Any] = {"description": success_description(method, status)}
-        sample_for_status = sampled.get(status)
-        if sample_for_status is not None:
-            if sample_for_status.get("body") is not None:
-                sample_body = sample_for_status["body"]
-                sample_schema = infer_schema(sample_body)
-                annotate_schema_descriptions(sample_schema)
-                entry["content"] = json_content(sample_schema, sample_body)
+        if binary_content_type is not None and status == "200":
+            entry["content"] = binary_response_content(binary_content_type)
         else:
-            schema = default_success_schema(method, status)
-            if schema is not None:
-                annotate_schema_descriptions(schema)
-                entry["content"] = json_content(schema, default_example_for_schema(schema))
+            sample_for_status = sampled.get(status)
+            if sample_for_status is not None:
+                if sample_for_status.get("body") is not None:
+                    sample_body = sample_for_status["body"]
+                    sample_schema = infer_schema(sample_body)
+                    annotate_schema_descriptions(sample_schema)
+                    entry["content"] = json_content(sample_schema, sample_body)
+            else:
+                schema = default_success_schema(method, status)
+                if schema is not None:
+                    annotate_schema_descriptions(schema)
+                    entry["content"] = json_content(schema, default_example_for_schema(schema))
         responses[status] = entry
 
     error_content = json_content(ERROR_RESPONSE_SCHEMA, {"error": "Human-readable message"})
@@ -1524,6 +1547,83 @@ def build_body_specs(state: dict[str, Any]) -> dict[tuple[str, str], BodySpec]:
                 "license": "Apache-2.0",
             },
         },
+        ("post", "/switch_actions/{action_id}/inputs"): {
+            "required": ["source"],
+            "example": {"source": "packet.length", "is_additional": False},
+        },
+        ("delete", "/switch_actions/{action_id}/inputs"): {
+            "required": ["input_id"],
+            "example": {"input_id": int(state.get("switch_action_input_id", 1))},
+        },
+        ("post", "/object_fields/{field_id}/upsert-advanced"): {
+            "required": [],
+            "example": {
+                "inputs": [{"source": "field.length", "is_additional": False}],
+                "conditional": {
+                    "logic": "AND",
+                    "tuples": [{"indicator": "flag", "operator": "==", "value": 1}],
+                },
+                "until": {"condition_type": "size", "indicator": "length", "minus": 1},
+            },
+        },
+        ("post", "/switches/{switch_id}/upsert-tree"): {
+            "required": ["switch_name"],
+            "example": {
+                "switch_name": f"{seeded_parser}_ScopedSwitch",
+                "selected_enum_name": None,
+                "selected_dependency_name": None,
+                "additional_dependencies": [],
+                "options": [
+                    {
+                        "switch_option_value": "1",
+                        "action_name": "parse_first",
+                        "action_type": "uint",
+                        "reference_type": None,
+                        "reference_scope": None,
+                        "action_size": 8,
+                        "element_type": None,
+                        "inputs": [],
+                    }
+                ],
+                "default_action": {
+                    "action_name": "parse_default",
+                    "action_type": "uint",
+                    "reference_type": None,
+                    "reference_scope": None,
+                    "action_size": 8,
+                    "element_type": None,
+                    "inputs": [],
+                },
+            },
+        },
+        ("post", "/parsers/import"): {
+            "required": ["file"],
+            "content_type": "multipart/form-data",
+            "example": {
+                "file": state.get("parsers_import_bundle_path") or "path/to/parser.pil",
+                "on_conflict": "rename",
+            },
+            "schema_overrides": {
+                "type": "object",
+                "properties": {
+                    "file": {
+                        "type": "string",
+                        "format": "binary",
+                        "description": "Zipped .pil bundle produced by /parsers/{parser_id}/generate_il.",
+                    },
+                    "on_conflict": {
+                        "type": "string",
+                        "enum": ["error", "rename", "replace"],
+                        "description": "Strategy when a parser with the same name exists.",
+                    },
+                    "parser_name": {
+                        "type": "string",
+                        "description": "Optional override for the imported parser's name.",
+                    },
+                },
+                "required": ["file"],
+            },
+        },
     }
     return enrich_body_specs(specs, state)
 
@@ -1680,20 +1780,26 @@ def operation_description(method: str, path: str) -> str:
 
 def build_request_body(spec: BodySpec) -> dict[str, Any]:
     example = spec["example"]
-    schema = infer_schema(example)
-    required_fields = spec.get("required", [])
-    if isinstance(example, dict) and schema.get("type") == "object":
-        schema["required"] = required_fields
-    annotate_schema_descriptions(schema)
+    schema_override = spec.get("schema_overrides")
+    if schema_override is not None:
+        schema = schema_override
+    else:
+        schema = infer_schema(example)
+        required_fields = spec.get("required", [])
+        if isinstance(example, dict) and schema.get("type") == "object":
+            schema["required"] = required_fields
+        annotate_schema_descriptions(schema)
 
     body_required = spec.get("body_required")
     if body_required is None:
-        body_required = bool(required_fields)
+        body_required = bool(spec.get("required", []))
+
+    content_type = spec.get("content_type", "application/json")
 
     return {
         "required": bool(body_required),
         "content": {
-            "application/json": {
+            content_type: {
                 "schema": schema,
                 "example": example,
             }
@@ -1724,13 +1830,36 @@ def path_with_examples(path: str, method: str, state: dict[str, Any]) -> str:
 
 
 def _load_seed_module():
-    seed_script = ROOT_DIR / "scripts" / "seed_scalar_examples.py"
+    seed_script = ROOT_DIR / "tooling" / "seed_scalar_examples.py"
     spec = importlib.util.spec_from_file_location("seed_scalar_examples", seed_script)
     if spec is None or spec.loader is None:
         raise RuntimeError(f"Unable to load seed script: {seed_script}")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+def build_multipart_request(spec: BodySpec, state: dict[str, Any]) -> tuple[dict, dict] | None:
+    """Translate a spec carrying content_type=multipart/form-data into the
+    (files, data) pair `requests` expects. Returns None if the referenced
+    upload payload is missing so callers can skip the sample cleanly."""
+    example = spec.get("example") or {}
+    files: dict[str, Any] = {}
+    data: dict[str, Any] = {}
+    bundle_path = state.get("parsers_import_bundle_path")
+    if bundle_path:
+        path = Path(bundle_path)
+        if path.exists():
+            files["file"] = (path.name, path.read_bytes(), "application/zip")
+    for key, value in example.items():
+        if key == "file":
+            continue
+        if value is None:
+            continue
+        data[key] = value
+    if not files:
+        return None
+    return files, data
 
 
 def maybe_json_body(response) -> Any | None:
@@ -1811,18 +1940,39 @@ def sample_operation_responses(
 
         request_path = path_with_examples(path, method, state)
         body = None
+        spec = None
         if method in {"post", "put", "patch", "delete"}:
             spec = body_spec_for(method, path, body_specs, state)
             if spec is not None:
                 body = spec.get("example")
 
+        multipart_payload = None
+        if spec is not None and spec.get("content_type") == "multipart/form-data":
+            multipart_payload = build_multipart_request(spec, state)
+            if multipart_payload is None:
+                print(
+                    f"[openapi-sample] SKIP {method.upper()} {path}: multipart upload payload unavailable",
+                    file=sys.stderr,
+                )
+                continue
+
         try:
-            response = requests.request(
-                method.upper(),
-                api_base_url.rstrip("/") + request_path,
-                json=body,
-                timeout=25,
-            )
+            if multipart_payload is not None:
+                files, data = multipart_payload
+                response = requests.request(
+                    method.upper(),
+                    api_base_url.rstrip("/") + request_path,
+                    files=files,
+                    data=data,
+                    timeout=25,
+                )
+            else:
+                response = requests.request(
+                    method.upper(),
+                    api_base_url.rstrip("/") + request_path,
+                    json=body,
+                    timeout=25,
+                )
         except Exception as exc:
             print(
                 f"[openapi-sample] WARN request failed for {method.upper()} {path}: {exc}",
@@ -1902,7 +2052,7 @@ def build_spec(api_base_url: str, example_state: dict[str, Any], *, sample_respo
                 "description": operation_description(method, path),
                 "operationId": f"{method}_{path.strip('/').replace('/', '_').replace('{', '').replace('}', '') or 'root'}",
                 "tags": [tag],
-                "responses": response_block(method, sampled_success.get((method, path))),
+                "responses": response_block(method, path, sampled_success.get((method, path))),
             }
             if op_params:
                 operation["parameters"] = op_params

@@ -381,6 +381,7 @@ def disassociate_parser_configuration(parser_id):
 
 @parsers_bp.route('/parsers/<int:parser_id>/generate_il', methods=['GET'])
 def generate_intermediate_language(parser_id):
+    """Export the parser's current state as the canonical .pil bundle (zip of scope/*.json IL files)."""
     parser, error = _get_parser(parser_id)
     if error:
         return error

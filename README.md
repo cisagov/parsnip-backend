@@ -36,7 +36,7 @@ This opens a simplified interactive menu with four choices:
 ## Blueprints
 
 Registered in `api/api.py`:
-- `parsers` — `parsers.py` — parsers, parser configuration, `/parsers/<id>/generate_il`, `/parsers/import`
+- `parsers` — `parsers.py` — parsers, parser configuration, `/parsers/<id>/generate_il`, `/parsers/import`, `/parsers/compile`
 - `objects` — `objects.py` — objects, object fields, inputs, until/conditional children, `/object_fields/<id>/upsert-advanced`
 - `switches` — `switches.py` — switches, options, actions, `/switches/<id>/upsert-tree`
 - `enums` — `enums.py` — enums + enum values
@@ -48,6 +48,10 @@ Registered in `api/api.py`:
 
 - `GET /parsers/<id>/generate_il` — exports the parser as a `.pil` zip (per-scope `config.json` / `enums.json` / `bitfields.json` / `objects.json` / `switches.json`). Runs `il_preflight.run_preflight` first and returns `422` with structured `diagnostics` if any invariant fails (missing references, unresolved entry point, sub-byte standalone enums, etc.).
 - `POST /parsers/import` — materializes a `.pil` bundle into a new parser tree in one transaction. `multipart/form-data` with `file`; optional `on_conflict=error|rename|replace` and `parser_name` overrides. Runs preflight against the freshly-built graph and rolls back on any violation. Implementation in `api/il_import.py`.
+
+## Compile
+
+- `POST /parsers/compile` — proxies an uploaded `.pil` (`multipart/form-data` with `file`) to the parsnip compiler microservice. The service runs the compiler and then `spicyz` to produce a Zeek-loadable `.hlto`, and returns the artifact tree (base64 zip) plus the captured toolchain logs. No DB writes; the upload is ephemeral. Override the microservice URL with `PARSNIP_COMPILER_SERVICE_URL` (default `http://parsnip-compiler-service:5001`). Failures surface as HTTP 422 with the log payload; an unreachable service returns 502.
 
 ## Atomic Upsert Endpoints
 

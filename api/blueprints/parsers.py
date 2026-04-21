@@ -1,7 +1,9 @@
 import io
 import json
+import os
 import zipfile
 
+import requests
 from flask import Blueprint, Response, jsonify, request
 
 from blueprints.configuration_associations import _create_configuration
@@ -797,3 +799,39 @@ def import_parser():
     except Exception as exc:  # noqa: BLE001
         db.session.rollback()
         return jsonify({"error": f"import failed: {exc}"}), 500
+
+
+COMPILER_SERVICE_URL = os.environ.get(
+    "PARSNIP_COMPILER_SERVICE_URL",
+    "http://parsnip-compiler-service:5001",
+)
+
+
+@parsers_bp.route('/parsers/compile', methods=['POST'])
+def compile_parser():
+    """Proxy a .pil upload to the compiler microservice and return the compiled artifacts."""
+    upload = request.files.get('file')
+    if upload is None:
+        return jsonify({"error": "file upload is required (multipart form field 'file')"}), 400
+
+    try:
+        resp = requests.post(
+            f"{COMPILER_SERVICE_URL}/compile",
+            files={"file": (upload.filename or "bundle.pil", upload.stream, "application/octet-stream")},
+            timeout=600,
+        )
+    except requests.RequestException as exc:
+        return jsonify({
+            "error": "compiler service unreachable",
+            "detail": str(exc),
+        }), 502
+
+    try:
+        body = resp.json()
+    except ValueError:
+        return jsonify({
+            "error": "compiler service returned a non-JSON response",
+            "detail": resp.text[:500],
+        }), 502
+
+    return jsonify(body), resp.status_code

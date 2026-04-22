@@ -809,7 +809,12 @@ COMPILER_SERVICE_URL = os.environ.get(
 
 @parsers_bp.route('/parsers/compile', methods=['POST'])
 def compile_parser():
-    """Proxy a .pil upload to the compiler microservice and return the compiled artifacts."""
+    """Stream a .pil upload through the compiler microservice.
+
+    The microservice responds with NDJSON (one JSON event per line) so the UI
+    can render terminal-style progress live. We pass the stream straight
+    through; no re-serialization in the middle.
+    """
     upload = request.files.get('file')
     if upload is None:
         return jsonify({"error": "file upload is required (multipart form field 'file')"}), 400
@@ -818,7 +823,8 @@ def compile_parser():
         resp = requests.post(
             f"{COMPILER_SERVICE_URL}/compile",
             files={"file": (upload.filename or "bundle.pil", upload.stream, "application/octet-stream")},
-            timeout=600,
+            stream=True,
+            timeout=(10, 1800),  # 10s connect, 30min read
         )
     except requests.RequestException as exc:
         return jsonify({
@@ -826,12 +832,13 @@ def compile_parser():
             "detail": str(exc),
         }), 502
 
-    try:
-        body = resp.json()
-    except ValueError:
-        return jsonify({
-            "error": "compiler service returned a non-JSON response",
-            "detail": resp.text[:500],
-        }), 502
+    def _relay():
+        try:
+            for chunk in resp.iter_content(chunk_size=None):
+                if chunk:
+                    yield chunk
+        finally:
+            resp.close()
 
-    return jsonify(body), resp.status_code
+    mimetype = resp.headers.get('Content-Type', 'application/x-ndjson')
+    return Response(_relay(), mimetype=mimetype, status=resp.status_code)

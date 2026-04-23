@@ -1,4 +1,4 @@
-from .base import db, VALID_FIELD_TYPES, COMPLEX_TYPES, VALID_UINT_SIZES, VALID_ENDIANNESS, PARSNIP_VERSION
+from .base import db, VALID_FIELD_TYPES, COMPLEX_TYPES, VALID_UINT_SIZES, VALID_ADDR_SIZES, VALID_ENDIANNESS, PARSNIP_VERSION
 from .configuration import Configuration, UserType, PortTuple, Scope, Copyright
 from .parser import Parser
 from .enums import Enum, EnumValue, enum_value_associations
@@ -17,6 +17,7 @@ __all__ = [
     'VALID_FIELD_TYPES',
     'COMPLEX_TYPES', 
     'VALID_UINT_SIZES',
+    'VALID_ADDR_SIZES',
     'VALID_ENDIANNESS',
     'PARSNIP_VERSION',
     'Configuration',

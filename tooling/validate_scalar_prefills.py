@@ -95,8 +95,8 @@ def parse_args() -> argparse.Namespace:
 def main() -> int:
     args = parse_args()
 
-    gen = load_module(ROOT_DIR / "scripts" / "generate_openapi.py", "generate_openapi")
-    seed = load_module(ROOT_DIR / "scripts" / "seed_scalar_examples.py", "seed_scalar_examples")
+    gen = load_module(ROOT_DIR / "tooling" / "generate_openapi.py", "generate_openapi")
+    seed = load_module(ROOT_DIR / "tooling" / "seed_scalar_examples.py", "seed_scalar_examples")
 
     operations: list[tuple[str, str]] = []
     rules = sorted(
@@ -121,18 +121,44 @@ def main() -> int:
 
         request_path = gen.path_with_examples(path, method, state)
         body = None
+        body_spec = None
         if method in {"post", "put", "patch", "delete"}:
             body_spec = gen.body_spec_for(method, path, body_specs, state)
             if body_spec is not None:
                 body = body_spec.get("example")
 
         url = args.base_url.rstrip("/") + request_path
-        response = requests.request(
-            method.upper(),
-            url,
-            json=body,
-            timeout=args.timeout,
-        )
+        if body_spec is not None and body_spec.get("content_type") == "multipart/form-data":
+            multipart = gen.build_multipart_request(body_spec, state)
+            if multipart is None:
+                response = None
+                status = "skip"
+                ok = True
+                results.append({
+                    "method": method,
+                    "path": path,
+                    "status": status,
+                    "ok": ok,
+                    "url": url,
+                    "body": body,
+                    "response": "SKIP: multipart upload payload unavailable",
+                })
+                continue
+            files, data = multipart
+            response = requests.request(
+                method.upper(),
+                url,
+                files=files,
+                data=data,
+                timeout=args.timeout,
+            )
+        else:
+            response = requests.request(
+                method.upper(),
+                url,
+                json=body,
+                timeout=args.timeout,
+            )
         expected = expected_success_statuses(method)
         ok = response.status_code in expected
 

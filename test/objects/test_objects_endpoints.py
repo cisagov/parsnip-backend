@@ -148,6 +148,64 @@ def test_object_fields_and_inputs_endpoints():
     requests.delete(f"{BASE_URL}/objects/{object_id}")
 
 
+def test_object_field_type_and_element_type_validation():
+    create_object = requests.post(f"{BASE_URL}/objects", json=TestData.get_object_data())
+    assert create_object.status_code == 201
+    object_id = create_object.json()["object_id"]
+
+    # type=list without element_type rejected
+    list_no_elem = requests.post(
+        f"{BASE_URL}/objects/{object_id}/object_fields",
+        json={
+            "object_field_offset": 1,
+            "object_field_name": generate_unique_name("ListMissingElem"),
+            "object_field_type": "list",
+        },
+    )
+    assert list_no_elem.status_code == 400
+
+    # Non-list type with element_type set is rejected
+    nonlist_with_elem = requests.post(
+        f"{BASE_URL}/objects/{object_id}/object_fields",
+        json={
+            "object_field_offset": 2,
+            "object_field_name": generate_unique_name("NonListWithElem"),
+            "object_field_type": "uint",
+            "object_field_size": 8,
+            "object_field_element_type": "uint",
+        },
+    )
+    assert nonlist_with_elem.status_code == 400
+
+    # element_type outside VALID_FIELD_TYPES rejected
+    bad_elem = requests.post(
+        f"{BASE_URL}/objects/{object_id}/object_fields",
+        json={
+            "object_field_offset": 3,
+            "object_field_name": generate_unique_name("BadElem"),
+            "object_field_type": "list",
+            "object_field_element_type": "not-a-real-type",
+        },
+    )
+    assert bad_elem.status_code == 400
+
+    # Valid list-of-uint accepted
+    valid_list = requests.post(
+        f"{BASE_URL}/objects/{object_id}/object_fields",
+        json={
+            "object_field_offset": 4,
+            "object_field_name": generate_unique_name("GoodList"),
+            "object_field_type": "list",
+            "object_field_element_type": "uint",
+        },
+    )
+    assert valid_list.status_code == 201
+    field_id = valid_list.json()["object_field_id"]
+
+    requests.delete(f"{BASE_URL}/object_fields/{field_id}")
+    requests.delete(f"{BASE_URL}/objects/{object_id}")
+
+
 def test_parser_object_create_with_dependency_ids():
     _, parser_id = _create_parser()
 

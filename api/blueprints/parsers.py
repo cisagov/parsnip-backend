@@ -1,7 +1,9 @@
 import io
 import json
+import os
 import zipfile
 
+import requests
 from flask import Blueprint, Response, jsonify, request
 
 from blueprints.configuration_associations import _create_configuration
@@ -381,6 +383,7 @@ def disassociate_parser_configuration(parser_id):
 
 @parsers_bp.route('/parsers/<int:parser_id>/generate_il', methods=['GET'])
 def generate_intermediate_language(parser_id):
+    """Export the parser's current state as the canonical .pil bundle (zip of scope/*.json IL files)."""
     parser, error = _get_parser(parser_id)
     if error:
         return error
@@ -796,3 +799,46 @@ def import_parser():
     except Exception as exc:  # noqa: BLE001
         db.session.rollback()
         return jsonify({"error": f"import failed: {exc}"}), 500
+
+
+COMPILER_SERVICE_URL = os.environ.get(
+    "PARSNIP_COMPILER_SERVICE_URL",
+    "http://parsnip-compiler-service:5001",
+)
+
+
+@parsers_bp.route('/parsers/compile', methods=['POST'])
+def compile_parser():
+    """Stream a .pil upload through the compiler microservice.
+
+    The microservice responds with NDJSON (one JSON event per line) so the UI
+    can render terminal-style progress live. We pass the stream straight
+    through; no re-serialization in the middle.
+    """
+    upload = request.files.get('file')
+    if upload is None:
+        return jsonify({"error": "file upload is required (multipart form field 'file')"}), 400
+
+    try:
+        resp = requests.post(
+            f"{COMPILER_SERVICE_URL}/compile",
+            files={"file": (upload.filename or "bundle.pil", upload.stream, "application/octet-stream")},
+            stream=True,
+            timeout=(10, 1800),  # 10s connect, 30min read
+        )
+    except requests.RequestException as exc:
+        return jsonify({
+            "error": "compiler service unreachable",
+            "detail": str(exc),
+        }), 502
+
+    def _relay():
+        try:
+            for chunk in resp.iter_content(chunk_size=None):
+                if chunk:
+                    yield chunk
+        finally:
+            resp.close()
+
+    mimetype = resp.headers.get('Content-Type', 'application/x-ndjson')
+    return Response(_relay(), mimetype=mimetype, status=resp.status_code)

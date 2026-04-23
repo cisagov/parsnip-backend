@@ -3,6 +3,47 @@ import requests
 from ..utils import BASE_URL, TestData, generate_unique_name, get_general_scope_id_global
 
 
+def test_dependency_type_and_size_validation():
+    base = TestData.get_dependency_data()
+
+    unknown_type = requests.post(
+        f"{BASE_URL}/dependencies",
+        json={**base, "name": generate_unique_name("DepBadType"), "type": "not-a-real-type"},
+    )
+    assert unknown_type.status_code == 400
+
+    bad_uint_size = requests.post(
+        f"{BASE_URL}/dependencies",
+        json={**base, "name": generate_unique_name("DepBadUintSize"), "type": "uint", "size": 12},
+    )
+    assert bad_uint_size.status_code == 400
+
+    bad_addr_size = requests.post(
+        f"{BASE_URL}/dependencies",
+        json={
+            **base,
+            "name": generate_unique_name("DepBadAddrSize"),
+            "type": "addr",
+            "size": 8,
+            "reference_type": None,
+        },
+    )
+    assert bad_addr_size.status_code == 400
+
+    valid_addr = requests.post(
+        f"{BASE_URL}/dependencies",
+        json={
+            **base,
+            "name": generate_unique_name("DepAddr"),
+            "type": "addr",
+            "size": 32,
+            "reference_type": None,
+        },
+    )
+    assert valid_addr.status_code == 201
+    requests.delete(f"{BASE_URL}/dependencies/{valid_addr.json()['dependency_id']}")
+
+
 def test_parser_configuration_required_fields():
     parser_name = generate_unique_name("ReqCfgParser")
     create_parser = requests.post(f"{BASE_URL}/parsers", json={"parser_name": parser_name})

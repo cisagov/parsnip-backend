@@ -1,4 +1,4 @@
-from models import VALID_FIELD_TYPES, VALID_UINT_SIZES, VALID_ENDIANNESS, COMPLEX_TYPES
+from models import VALID_FIELD_TYPES, VALID_UINT_SIZES, VALID_ADDR_SIZES, VALID_ENDIANNESS, COMPLEX_TYPES
 
 
 def validate_optional_scope_id(data, field_name='scope_id'):
@@ -206,43 +206,42 @@ def validate_object_field_data(data, is_update=False):
     if 'type' in data and not isinstance(data.get('type'), str):
         return {"error": "'type' must be a string"}, 400
 
+    # NOTE: we do NOT assert `type in VALID_FIELD_TYPES` here — user-declared
+    # custom types (registered on the parser's Configuration) are referenced
+    # by name through this same field. The preflight (il_preflight.py) resolves
+    # custom vs built-in at export time with full parser context.
+
+    if 'element_type' in data and data.get('element_type') is not None:
+        if not isinstance(data['element_type'], str):
+            return {"error": "'element_type' must be a string"}, 400
+        if data['element_type'] not in VALID_FIELD_TYPES:
+            return {"error": f"'element_type' must be one of: {', '.join(sorted(VALID_FIELD_TYPES))}"}, 400
+
+    # Cross-field list↔element_type contract. Enforced on create; PATCH is
+    # relaxed because partial updates can't see the post-merge state here.
+    if not is_update:
+        field_type = data.get('type')
+        element_type = data.get('element_type')
+        if field_type == 'list' and not element_type:
+            return {"error": "'element_type' is required when 'type' is 'list'"}, 400
+        if field_type and field_type != 'list' and element_type:
+            return {"error": "'element_type' must only be set when 'type' is 'list'"}, 400
+
     if 'type' in data and data['type'] in ['enum', 'object', 'bitfield', 'switch']:
         if not data.get('reference_type'):
             return {"error": "'reference_type' is required when 'type' is one of ['enum', 'object', 'bitfield', 'switch']"}, 400
 
+    if 'type' in data and data['type'] in ('uint', 'int') and 'size' in data and data['size'] is not None:
+        if data['size'] not in VALID_UINT_SIZES:
+            return {"error": f"'size' must be one of {VALID_UINT_SIZES} for uint/int types"}, 400
+
+    if 'type' in data and data['type'] == 'addr' and 'size' in data and data['size'] is not None:
+        if data['size'] not in VALID_ADDR_SIZES:
+            return {"error": f"'size' must be one of {VALID_ADDR_SIZES} for addr type"}, 400
+
     if 'endianness' in data and data.get('endianness') is not None:
         if data.get('endianness') not in VALID_ENDIANNESS:
             return {"error": "'endianness' must be either 'big' or 'little'"}, 400
-
-    return None, None
-
-def validate_object_dependency_data(data):
-    if 'scope' in data and 'reference_scope' not in data:
-        data['reference_scope'] = data.get('scope')
-
-    required_fields = ["name", "type"]
-    missing_fields = [field for field in required_fields if field not in data]
-
-    if missing_fields:
-        return {"error": f"Missing required fields: {', '.join(missing_fields)}"}, 400
-
-    if not isinstance(data["name"], str):
-        return {"error": "'name' must be a string"}, 400
-    if not isinstance(data["type"], str):
-        return {"error": "'type' must be a string"}, 400
-
-    if "size" in data and not isinstance(data["size"], int):
-        return {"error": "'size' must be an integer if provided"}, 400
-    if "reference_type" in data and not isinstance(data["reference_type"], str):
-        return {"error": "'reference_type' must be a string if provided"}, 400
-    if "reference_scope" in data and not isinstance(data["reference_scope"], str):
-        return {"error": "'reference_scope' must be a string if provided"}, 400
-
-    if data['type'] in COMPLEX_TYPES:
-        if 'reference_type' not in data or not isinstance(data['reference_type'], str):
-            return {"error": "'reference_type' is required when 'type' is enum/object/bitfield"}, 400
-        if 'reference_scope' not in data or not isinstance(data['reference_scope'], str):
-            return {"error": "'reference_scope' is required when 'reference_type' is provided"}, 400
 
     return None, None
 
@@ -333,30 +332,6 @@ def validate_porttuple_data(data):
 
     return None, None
 
-def validate_switch_dependency_data(data):
-    required_fields = ["name", "type"]
-    missing_fields = [field for field in required_fields if field not in data]
-
-    if missing_fields:
-        return {"error": f"Missing required fields: {', '.join(missing_fields)}"}, 400
-
-    if not isinstance(data.get('name'), str):
-        return {"error": "'name' must be a string"}, 400
-
-    if not isinstance(data.get('type'), str):
-        return {"error": "'type' must be a string"}, 400
-
-    # Validate type is valid
-    if data['type'] not in VALID_FIELD_TYPES and data['type'] not in COMPLEX_TYPES:
-        return {"error": f"'type' must be one of {VALID_FIELD_TYPES + COMPLEX_TYPES}"}, 400
-
-    # If type requires size, validate it
-    if data['type'] in ['uint', 'int'] and 'size' in data:
-        if data['size'] not in VALID_UINT_SIZES:
-            return {"error": f"'size' must be one of {VALID_UINT_SIZES}"}, 400
-
-    return None, None
-
 
 def validate_switch_data(data, require_fields=False):
     if require_fields:
@@ -420,6 +395,11 @@ def validate_switch_action_data(data, require_fields=False):
     if "switch_action_size" in data and data.get("switch_action_size") is not None:
         if not isinstance(data.get("switch_action_size"), int):
             return {"error": "'switch_action_size' must be an integer"}, 400
+        action_type = data.get("switch_action_type")
+        if action_type in ('uint', 'int') and data["switch_action_size"] not in VALID_UINT_SIZES:
+            return {"error": f"'switch_action_size' must be one of {VALID_UINT_SIZES} for uint/int types"}, 400
+        if action_type == 'addr' and data["switch_action_size"] not in VALID_ADDR_SIZES:
+            return {"error": f"'switch_action_size' must be one of {VALID_ADDR_SIZES} for addr type"}, 400
 
     for until_field in ["switch_action_until_condition_type", "switch_action_until_indicator"]:
         if until_field in data and data.get(until_field) is not None and not isinstance(data.get(until_field), str):
@@ -429,10 +409,7 @@ def validate_switch_action_data(data, require_fields=False):
         if not isinstance(data.get("switch_action_until_minus"), int):
             return {"error": "'switch_action_until_minus' must be an integer"}, 400
 
-    # Complex action types (enum/object/bitfield/switch) reference another
-    # entity by name; list actions carry their target in element_type. For
-    # those cases, the relevant key is required. Void and primitive actions
-    # legitimately have no reference.
+    # Complex and list actions require a reference target; void/primitive actions do not.
     action_type = data.get("switch_action_type")
     if action_type in COMPLEX_TYPES or action_type == "switch":
         if not data.get("switch_action_reference_type"):
@@ -459,11 +436,19 @@ def validate_dependency_data(data, require_fields=False):
     if "type" in data and not isinstance(data.get("type"), str):
         return {"error": "'type' must be a string"}, 400
 
+    # Unlike object-field / switch-action types, dependency types do not support
+    # user-declared custom types — dependencies pass raw wire values through to
+    # child parsers, so only built-in keywords are meaningful here.
+    if "type" in data and data["type"] not in VALID_FIELD_TYPES:
+        return {"error": f"'type' must be one of: {', '.join(sorted(VALID_FIELD_TYPES))}"}, 400
+
     if "size" in data and data.get("size") is not None:
         if not isinstance(data.get("size"), int):
             return {"error": "'size' must be an integer"}, 400
         if data.get("type") in ["uint", "int"] and data.get("size") not in VALID_UINT_SIZES:
-            return {"error": f"'size' must be one of {VALID_UINT_SIZES}"}, 400
+            return {"error": f"'size' must be one of {VALID_UINT_SIZES} for uint/int types"}, 400
+        if data.get("type") == "addr" and data.get("size") not in VALID_ADDR_SIZES:
+            return {"error": f"'size' must be one of {VALID_ADDR_SIZES} for addr type"}, 400
 
     if "reference_type" in data and data.get("reference_type") is not None:
         if not isinstance(data.get("reference_type"), str):

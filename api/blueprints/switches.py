@@ -722,16 +722,21 @@ def upsert_switch_tree(switch_id: int):
 
     try:
         # Null the default action first so deleting it below doesn't violate the FK.
+        # Capture the prior id so the old SwitchAction row (and its cascaded Inputs)
+        # gets deleted rather than orphaned.
         switch.name = switch_name
+        old_default_action_id = switch.default_action_id
         switch.default_action_id = None
         db.session.flush()
 
         # Clear existing children.
         old_option_ids = [opt.id for opt in switch.options]
-        old_action_ids = [opt.action_id for opt in switch.options if opt.action_id is not None]
+        action_ids_to_delete = {opt.action_id for opt in switch.options if opt.action_id is not None}
+        if old_default_action_id is not None:
+            action_ids_to_delete.add(old_default_action_id)
         for opt in list(switch.options):
             db.session.delete(opt)
-        for aid in old_action_ids:
+        for aid in action_ids_to_delete:
             action = SwitchAction.query.get(aid)
             if action is not None:
                 db.session.delete(action)

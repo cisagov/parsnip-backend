@@ -52,7 +52,7 @@ def _normalize_object_payload(data: dict) -> dict:
     return data
 
 
-def _normalize_object_field_payload(data: dict) -> dict:
+def _normalize_object_field_payload(data: dict, is_update: bool = False) -> dict:
     mapping = {
         "object_field_offset": "offset",
         "object_field_name": "name",
@@ -71,9 +71,13 @@ def _normalize_object_field_payload(data: dict) -> dict:
 
     # Coerce null → "" for optional string fields so UI-authored rows match
     # seeder-authored rows (and the IL-baseline convention of empty-string
-    # placeholders rather than null).
+    # placeholders rather than null). Only apply on create — on partial updates
+    # an absent key must not overwrite the stored value.
     for text_field in ("description", "notes"):
-        if data.get(text_field) is None:
+        if is_update:
+            if text_field in data and data[text_field] is None:
+                data[text_field] = ""
+        elif data.get(text_field) is None:
             data[text_field] = ""
 
     return data
@@ -686,7 +690,7 @@ def update_object_field(field_id):
     if not field:
         return jsonify({"error": "Object field not found"}), 404
 
-    data = _normalize_object_field_payload(request.get_json() or {})
+    data = _normalize_object_field_payload(request.get_json() or {}, is_update=True)
     if "dependency_ids" in data:
         return _reject_parent_tracking("dependency_ids", "/objects/{object_id}/dependencies")
     error_response, error_code = validate_object_field_data(data, is_update=True)

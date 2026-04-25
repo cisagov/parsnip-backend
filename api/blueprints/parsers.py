@@ -808,29 +808,93 @@ COMPILER_SERVICE_URL = os.environ.get(
 
 
 @parsers_bp.route('/parsers/compile', methods=['POST'])
-def compile_parser():
+def compile_parser_upload():
     """Stream a .pil upload through the compiler microservice.
 
-    The microservice responds with NDJSON (one JSON event per line) so the UI
-    can render terminal-style progress live. We pass the stream straight
-    through; no re-serialization in the middle.
+    Accepts optional form field ``skip_spicyz=true`` to return raw source
+    instead of the .hlto binary.
     """
     upload = request.files.get('file')
     if upload is None:
         return jsonify({"error": "file upload is required (multipart form field 'file')"}), 400
 
+    skip_spicyz = request.form.get("skip_spicyz", "").lower() in ("1", "true", "yes")
+
     try:
         resp = requests.post(
             f"{COMPILER_SERVICE_URL}/compile",
             files={"file": (upload.filename or "bundle.pil", upload.stream, "application/octet-stream")},
+            data={"skip_spicyz": "true" if skip_spicyz else "false"},
             stream=True,
-            timeout=(10, 1800),  # 10s connect, 30min read
+            timeout=(10, 1800),
         )
     except requests.RequestException as exc:
-        return jsonify({
-            "error": "compiler service unreachable",
-            "detail": str(exc),
-        }), 502
+        return jsonify({"error": "compiler service unreachable", "detail": str(exc)}), 502
+
+    def _relay():
+        try:
+            for chunk in resp.iter_content(chunk_size=None):
+                if chunk:
+                    yield chunk
+        finally:
+            resp.close()
+
+    mimetype = resp.headers.get('Content-Type', 'application/x-ndjson')
+    return Response(_relay(), mimetype=mimetype, status=resp.status_code)
+
+@parsers_bp.route('/parsers/<int:parser_id>/compile', methods=['POST'])
+def compile_parser_by_id(parser_id):
+    """Compile a parser that already lives in the DB — no manual IL export needed.
+
+    Generates the IL bundle in-memory via the same logic as generate_il, then
+    forwards it straight to the compiler microservice. Accepts an optional JSON
+    body (or form field) ``skip_spicyz=true`` to get raw source instead of .hlto.
+
+    Streams NDJSON exactly like POST /parsers/compile so the frontend can reuse
+    the same event-handling path.
+    """
+    parser, error = _get_parser(parser_id)
+    if error:
+        return error
+
+    config = parser.configuration
+    if not config:
+        return jsonify({"error": "Parser has no configuration"}), 404
+
+    from il_preflight import run_preflight
+    diagnostics, resolved_entry_point = run_preflight(parser)
+    if diagnostics:
+        return jsonify({"error": "IL preflight failed", "diagnostics": diagnostics}), 422
+
+    # Determine skip_spicyz from either JSON body or form field.
+    skip_spicyz = False
+    if request.is_json:
+        skip_spicyz = bool(request.get_json(silent=True) or {}).get("skip_spicyz", False)
+    else:
+        skip_spicyz = request.form.get("skip_spicyz", "").lower() in ("1", "true", "yes")
+
+    # Re-use the generate_il logic to produce the zip bytes in-memory.
+    il_response = generate_intermediate_language(parser_id)
+    # generate_intermediate_language returns a Flask Response; extract bytes.
+    if isinstance(il_response, tuple):
+        # Error response — (Response, status) or (jsonify(...), status)
+        return il_response
+    if il_response.status_code != 200:
+        return il_response
+
+    pil_bytes = il_response.get_data()
+    pil_filename = f"{parser.parser_name}.pil"
+
+    try:
+        resp = requests.post(
+            f"{COMPILER_SERVICE_URL}/compile",
+            files={"file": (pil_filename, pil_bytes, "application/octet-stream")},
+            data={"skip_spicyz": "true" if skip_spicyz else "false"},
+            stream=True,
+            timeout=(10, 1800),
+        )
+    except requests.RequestException as exc:
+        return jsonify({"error": "compiler service unreachable", "detail": str(exc)}), 502
 
     def _relay():
         try:

@@ -31,7 +31,7 @@ class TestData:
         """Generate test data for creating an enum value"""
         return {
             "enum_value_name": generate_unique_name("EnumValue"),
-            "enum_value": "1",
+            "enum_value": 1,
             "enum_log_value": "ENUM_ONE",
             "enum_value_note": "Test enum value note",
         }

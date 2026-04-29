@@ -129,7 +129,7 @@ def create_seed_state(base_url: str) -> dict:
         "/enum_values",
         body={
             "enum_value_name": uniq("ScalarEnumValue"),
-            "enum_value": "1",
+            "enum_value": 1,
             "enum_log_value": "ok",
             "enum_value_note": "Enum value note",
         },
@@ -212,7 +212,6 @@ def create_seed_state(base_url: str) -> dict:
             "object_field_size": 8,
             "object_field_notes": "Object field notes",
             "object_field_reference_type": "enum_ref",
-            "object_field_element_type": "byte",
             "object_field_reference_scope": "global",
             "object_field_endianness": "big",
         },

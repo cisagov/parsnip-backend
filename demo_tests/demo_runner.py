@@ -442,7 +442,7 @@ def demo_enums_root(base_url: str) -> None:
     delete_enum(client, enum_id)
 
     value_id_one, _ = create_enum_value(client)
-    value_id_two, _ = create_enum_value(client)
+    value_id_two, _ = create_enum_value(client, value=2)
     full_payload = create_enum_payload()
     full_payload["enum_value_ids"] = [value_id_one, value_id_two]
     full_create = client.post_json("/enums", full_payload, expected=201)
@@ -480,7 +480,7 @@ def demo_enumvalues_root(base_url: str) -> None:
         f"/enum_values/{value_id}",
         {
             "enum_value_name": "UpdatedValue",
-            "enum_value": "2",
+            "enum_value": 2,
             "enum_log_value": "ENUM_TWO",
         },
         expected=204,
@@ -500,7 +500,7 @@ def demo_enums_enumvalues(base_url: str) -> None:
     after = client.get_json(f"/enums/{enum_id}/enum_values")
     show("After", after)
 
-    global_value_id, _ = create_enum_value(client)
+    global_value_id, _ = create_enum_value(client, value=2)
     client.put_json(f"/enums/{enum_id}/enum_values", {"enum_value_id": global_value_id}, expected=204)
 
     client.request("DELETE", f"/enums/{enum_id}/enum_values", json_body={"enum_value_id": value_id}, expected=204)

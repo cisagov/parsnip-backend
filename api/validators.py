@@ -10,6 +10,23 @@ def validate_optional_scope_id(data, field_name='scope_id'):
 def required_missing_fields(data, required_fields):
     return [field for field in required_fields if field not in data or data.get(field) is None]
 
+
+def coerce_enum_value_number(value):
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value
+    if isinstance(value, str):
+        stripped = value.strip()
+        if stripped.isdecimal():
+            return int(stripped)
+    return None
+
+
+def enum_max_value_for_size(size):
+    return (1 << size) - 1
+
+
 def validate_configuration_data(data, required_fields=None):
     if required_fields is None:
         required_fields = ['entry_point', 'uses_tcp', 'uses_layer_2', 'uses_udp']
@@ -69,7 +86,7 @@ def validate_bitfield_data(data, required_fields=None):
     if not isinstance(data['bitfield_name'], str):
         return {"error": "'bitfield_name' must be a string"}, 400
 
-    if not isinstance(data['bitfield_size'], int) or data['bitfield_size'] not in VALID_UINT_SIZES:
+    if type(data['bitfield_size']) is not int or data['bitfield_size'] not in VALID_UINT_SIZES:
         return {"error": f"'bitfield_size' must be one of: {VALID_UINT_SIZES}"}, 400
 
     if 'bitfield_endianness' in data and data['bitfield_endianness'] not in VALID_ENDIANNESS:
@@ -118,11 +135,15 @@ def validate_bitfield_field_data(data, required_fields=None):
         if optional in data and data[optional] is not None and not isinstance(data[optional], str):
             return {"error": f"'{optional}' must be a string"}, 400
 
-    if not isinstance(data['starting_bit'], int):
+    if type(data['starting_bit']) is not int:
         return {"error": "'starting_bit' must be an integer"}, 400
+    if data['starting_bit'] < 0:
+        return {"error": "'starting_bit' must be greater than or equal to 0"}, 400
     if 'ending_bit' in data:
-        if data['ending_bit'] is not None and not isinstance(data['ending_bit'], int):
+        if data['ending_bit'] is not None and type(data['ending_bit']) is not int:
             return {"error": "'ending_bit' must be an integer"}, 400
+        if data.get('ending_bit') is not None and data['ending_bit'] < 0:
+            return {"error": "'ending_bit' must be greater than or equal to 0"}, 400
         if data.get('ending_bit') is not None and data['starting_bit'] > data['ending_bit']:
             return {"error": "'starting_bit' cannot be greater than 'ending_bit'"}, 400
 
@@ -148,7 +169,7 @@ def validate_enum_data(data, required_fields=None):
     if data.get('note') is not None and not isinstance(data.get('note'), str):
         return {"error": "'note' must be a string if provided"}, 400
 
-    if data.get('size') is None or not isinstance(data.get('size'), int) or data.get('size') < 1 or data.get('size') > 64:
+    if data.get('size') is None or type(data.get('size')) is not int or data.get('size') < 1 or data.get('size') > 64:
         return {"error": "'size' must be an integer between 1 and 64"}, 400
 
     if 'endianness' in data and data.get('endianness') is not None:
@@ -178,8 +199,12 @@ def validate_enum_value_data(data, required_fields=None):
     if not isinstance(data.get('field_name'), str):
         return {"error": "'field_name' must be a string"}, 400
 
-    if not isinstance(data.get('field_value'), str):
-        return {"error": "'field_value' must be a string"}, 400
+    enum_value_number = coerce_enum_value_number(data.get('field_value'))
+    if enum_value_number is None:
+        return {"error": "'field_value' must be an integer"}, 400
+    if enum_value_number < 0:
+        return {"error": "'field_value' must be greater than or equal to 0"}, 400
+    data['field_value'] = enum_value_number
 
     if not isinstance(data.get('log_value'), str):
         return {"error": "'log_value' must be a string"}, 400

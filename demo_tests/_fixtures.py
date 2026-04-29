@@ -93,17 +93,17 @@ def delete_enum(client: DemoClient, enum_id: int) -> None:
     client.delete(f"/enums/{enum_id}", expected=200)
 
 
-def create_enum_value_payload() -> dict:
+def create_enum_value_payload(value: int = 1) -> dict:
     return {
         "enum_value_name": unique_name("EnumValue"),
-        "enum_value": "1",
+        "enum_value": value,
         "enum_log_value": "ENUM_ONE",
         "enum_value_note": "Demo enum value",
     }
 
 
-def create_enum_value(client: DemoClient, enum_id: int | None = None) -> Tuple[int, dict]:
-    payload = create_enum_value_payload()
+def create_enum_value(client: DemoClient, enum_id: int | None = None, value: int = 1) -> Tuple[int, dict]:
+    payload = create_enum_value_payload(value)
     if enum_id is not None:
         result = client.post_json(f"/enums/{enum_id}/enum_values", payload, expected=201)
     else:

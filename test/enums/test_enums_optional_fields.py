@@ -8,8 +8,9 @@ from ..utils import (
 )
 
 
-def _create_enum_value():
+def _create_enum_value(value=1):
     value_data = TestData.get_enum_value_data()
+    value_data["enum_value"] = value
     response = requests.post(f"{BASE_URL}/enum_values", json=value_data)
     assert response.status_code == 201
     return response.json()["enum_value_id"], value_data
@@ -17,7 +18,7 @@ def _create_enum_value():
 
 def test_post_enums_with_all_optional_fields_and_enum_fields():
     value_id_one, _ = _create_enum_value()
-    value_id_two, _ = _create_enum_value()
+    value_id_two, _ = _create_enum_value(value=2)
 
     enum_data = TestData.get_enum_data()
     enum_data["enum_value_ids"] = [value_id_one, value_id_two]

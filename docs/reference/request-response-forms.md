@@ -227,13 +227,15 @@ Response:
 ```json
 {
   "enum_value_name": "STATUS_OK",
-  "enum_value": "1",
+  "enum_value": 1,
   "enum_log_value": "ok",
   "enum_value_note": "Used when parsing succeeds."
 }
 ```
 
 Do not send `enum_id` on this route. Associate the value through `/enums/{enum_id}/enum_values`.
+
+`enum_value` is an unsigned integer. Once associated with an enum, it must fit in that enum's bit width and must be unique within that enum.
 
 ## Bitfields
 
@@ -292,11 +294,12 @@ Do not send `dependency_ids` on object creation.
   "object_field_size": 16,
   "object_field_notes": "Network-order field.",
   "object_field_reference_type": "uint",
-  "object_field_element_type": "byte",
   "object_field_reference_scope": "global",
   "object_field_endianness": "big"
 }
 ```
+
+Use `object_field_element_type` only when `object_field_type` is `list`.
 
 Do not send `dependency_ids` on object-field creation.
 

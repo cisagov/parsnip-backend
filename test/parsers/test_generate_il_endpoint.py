@@ -47,7 +47,7 @@ class TestGenerateIlEndpoint:
             f"{BASE_URL}/enums/{enum_id}/enum_values",
             json={
                 "enum_value_name": "REQUEST",
-                "enum_value": "1",
+                "enum_value": 1,
                 "enum_log_value": "REQUEST",
                 "enum_value_note": "",
             },

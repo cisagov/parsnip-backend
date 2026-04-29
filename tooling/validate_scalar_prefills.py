@@ -21,6 +21,12 @@ if str(API_DIR) not in sys.path:
 from api import app  # noqa: E402
 
 
+SKIP_OPERATIONS = {
+    ("post", "/parsers/compile"): "requires multipart upload and the external compiler service",
+    ("post", "/parsers/{parser_id}/compile"): "requires the external compiler service",
+}
+
+
 def load_module(path: Path, module_name: str):
     spec = importlib.util.spec_from_file_location(module_name, path)
     if spec is None or spec.loader is None:
@@ -116,6 +122,18 @@ def main() -> int:
     failures: list[dict[str, Any]] = []
 
     for index, (method, path) in enumerate(operations, start=1):
+        if (method, path) in SKIP_OPERATIONS:
+            results.append({
+                "method": method,
+                "path": path,
+                "status": "skip",
+                "ok": True,
+                "url": args.base_url.rstrip("/") + gen.path_with_examples(path, method, {}),
+                "body": None,
+                "response": f"SKIP: {SKIP_OPERATIONS[(method, path)]}",
+            })
+            continue
+
         state = seed.create_seed_state(args.base_url)
         body_specs = gen.build_body_specs(state)
 

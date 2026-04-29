@@ -22,6 +22,10 @@ Invariants:
 5. Standalone enum fields/actions must not reference sub-byte enums. Narrow
    enums belong inside bitfields; the current codegen/runtime path does not
    support a bare ``enum`` field/action with size < 8 bits.
+6. Enum values must be unsigned integers within the enum's bit width, and no
+   two values in the same enum may share the same number.
+7. Bitfield fields must stay inside the parent bitfield's bit width, and
+   fields in the same bitfield must not overlap.
 """
 from __future__ import annotations
 
@@ -29,6 +33,7 @@ from collections import defaultdict
 from typing import Any, Dict, List, Optional, Tuple
 
 from models import COMPLEX_TYPES, VALID_FIELD_TYPES
+from validators import coerce_enum_value_number, enum_max_value_for_size
 
 
 # Complex-type keywords the emitter routes through. ``bits`` is the IL output form of a bitfield reference.
@@ -70,6 +75,10 @@ def run_preflight(parser) -> Tuple[List[Dict[str, Any]], Optional[str]]:
     # ---- 1. entry_point resolution ----
     resolved_entry_point = _check_entry_point(config, parser, diagnostics)
 
+    # ---- 6 + 7. enum value and bitfield layout checks ----
+    _check_enum_values(parser, diagnostics)
+    _check_bitfields(parser, diagnostics)
+
     # ---- 2 + 3 + 4. field / action / cardinality checks ----
     for obj in parser.objects:
         scope_name = scope_name_by_id.get(obj.scope_id)
@@ -98,6 +107,123 @@ def run_preflight(parser) -> Tuple[List[Dict[str, Any]], Optional[str]]:
             )
 
     return diagnostics, resolved_entry_point
+
+
+def _check_enum_values(parser, diagnostics: List[Dict[str, Any]]) -> None:
+    for enum in parser.enums:
+        max_value = enum_max_value_for_size(enum.size)
+        seen: Dict[int, Any] = {}
+        for value in enum.values:
+            number = coerce_enum_value_number(value.field_value)
+            if number is None:
+                diagnostics.append({
+                    "kind": "enum_value_not_integer",
+                    "enum": enum.name,
+                    "enum_value_id": value.id,
+                    "enum_value_name": value.field_name,
+                    "raw_value": value.field_value,
+                    "reason": (
+                        f"enum value '{value.field_name}' in enum '{enum.name}' "
+                        "must be an integer"
+                    ),
+                })
+                continue
+            if number < 0 or number > max_value:
+                diagnostics.append({
+                    "kind": "enum_value_out_of_range",
+                    "enum": enum.name,
+                    "enum_size": enum.size,
+                    "enum_value_id": value.id,
+                    "enum_value_name": value.field_name,
+                    "enum_value": number,
+                    "max_value": max_value,
+                    "reason": (
+                        f"enum value '{value.field_name}' has value {number}; "
+                        f"enum '{enum.name}' is {enum.size} bits wide and "
+                        f"allows 0 through {max_value}"
+                    ),
+                })
+                continue
+
+            previous = seen.get(number)
+            if previous is not None and previous.id != value.id:
+                diagnostics.append({
+                    "kind": "enum_value_duplicate",
+                    "enum": enum.name,
+                    "enum_value": number,
+                    "enum_value_ids": [previous.id, value.id],
+                    "enum_value_names": [previous.field_name, value.field_name],
+                    "reason": (
+                        f"enum '{enum.name}' has multiple values with number "
+                        f"{number}: '{previous.field_name}' and "
+                        f"'{value.field_name}'"
+                    ),
+                })
+            else:
+                seen[number] = value
+
+
+def _check_bitfields(parser, diagnostics: List[Dict[str, Any]]) -> None:
+    for bitfield in parser.bitfields:
+        max_bit = bitfield.bitfield_size - 1
+        intervals: List[Tuple[int, int, Any]] = []
+
+        for field in bitfield.fields:
+            start = field.starting_bit
+            end = field.ending_bit if field.ending_bit is not None else start
+            if start is None or end is None:
+                diagnostics.append({
+                    "kind": "bitfield_field_missing_bits",
+                    "bitfield": bitfield.bitfield_name,
+                    "field": field.field_name,
+                    "reason": "bitfield fields must define starting_bit and ending_bit",
+                })
+                continue
+            if start < 0 or end < 0 or start > end or end > max_bit:
+                diagnostics.append({
+                    "kind": "bitfield_field_out_of_range",
+                    "bitfield": bitfield.bitfield_name,
+                    "bitfield_size": bitfield.bitfield_size,
+                    "field": field.field_name,
+                    "starting_bit": start,
+                    "ending_bit": end,
+                    "reason": (
+                        f"bitfield field '{field.field_name}' uses bits "
+                        f"{_format_bit_range(start, end)}; bitfield "
+                        f"'{bitfield.bitfield_name}' is {bitfield.bitfield_size} "
+                        f"bits wide and allows indexes 0 through {max_bit}"
+                    ),
+                })
+                continue
+
+            intervals.append((start, end, field))
+
+        intervals.sort(key=lambda item: (item[0], item[1], item[2].id))
+        for index in range(1, len(intervals)):
+            prev_start, prev_end, previous = intervals[index - 1]
+            start, end, current = intervals[index]
+            if start <= prev_end:
+                overlap_start = max(prev_start, start)
+                overlap_end = min(prev_end, end)
+                diagnostics.append({
+                    "kind": "bitfield_field_overlap",
+                    "bitfield": bitfield.bitfield_name,
+                    "fields": [previous.field_name, current.field_name],
+                    "field_ids": [previous.id, current.id],
+                    "overlap": _format_bit_range(overlap_start, overlap_end),
+                    "reason": (
+                        f"bitfield '{bitfield.bitfield_name}' has overlapping "
+                        f"fields '{previous.field_name}' and "
+                        f"'{current.field_name}' on bit range "
+                        f"{_format_bit_range(overlap_start, overlap_end)}"
+                    ),
+                })
+
+
+def _format_bit_range(start: int, end: int) -> str:
+    if start == end:
+        return str(start)
+    return f"{start}-{end}"
 
 
 def _check_entry_point(config, parser, diagnostics: List[Dict[str, Any]]) -> Optional[str]:

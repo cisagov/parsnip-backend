@@ -26,6 +26,11 @@ from api import app  # noqa: E402
 HTTP_METHOD_ORDER = ["get", "post", "put", "patch", "delete"]
 ROUTE_METHODS = {"GET", "POST", "PUT", "PATCH", "DELETE"}
 
+EXTERNAL_SAMPLE_OPERATIONS = {
+    ("post", "/parsers/compile"),
+    ("post", "/parsers/{parser_id}/compile"),
+}
+
 BodySpec = dict[str, Any]
 SampledResponse = dict[str, Any]
 
@@ -327,7 +332,7 @@ EXPLICIT_FIELD_DESCRIPTIONS = {
     "enum_endianness": "Byte order for the enum value representation (`big` or `little`).",
     "enum_value_id": "Unique identifier of the enum value record.",
     "enum_value_name": "Enum label/key name.",
-    "enum_value": "Raw enum value encoded as a string.",
+    "enum_value": "Raw enum value as an unsigned integer within the parent enum's bit width.",
     "enum_log_value": "Display/log-friendly value for the enum entry.",
     "enum_value_note": "Additional notes about the enum value.",
     "bitfield_id": "Unique identifier of the bitfield record.",
@@ -746,13 +751,13 @@ def build_full_request_examples(state: dict[str, Any]) -> dict[tuple[str, str], 
 
     enum_value_create = {
         "enum_value_name": "OK",
-        "enum_value": "1",
+        "enum_value": 1,
         "enum_log_value": "OK",
         "enum_value_note": "Enum value description",
     }
     enum_value_update = {
         "enum_value_name": "OK_UPDATED",
-        "enum_value": "2",
+        "enum_value": 2,
         "enum_log_value": "OK_UPDATED",
         "enum_value_note": "Updated enum value description",
     }
@@ -801,6 +806,8 @@ def build_full_request_examples(state: dict[str, Any]) -> dict[tuple[str, str], 
     }
     scoped_bitfield_field_create = dict(bitfield_field_create)
     scoped_bitfield_field_create["bitfield_field_name"] = "SCOPED_FLAG"
+    scoped_bitfield_field_create["bitfield_field_starting_bit"] = 8
+    scoped_bitfield_field_create["bitfield_field_ending_bit"] = 8
 
     object_create = {
         "object_name": create_name("object", state),
@@ -833,7 +840,6 @@ def build_full_request_examples(state: dict[str, Any]) -> dict[tuple[str, str], 
         "object_field_size": 8,
         "object_field_notes": "Field notes",
         "object_field_reference_type": "enum_ref",
-        "object_field_element_type": "byte",
         "object_field_reference_scope": "global",
         "object_field_endianness": "big",
         "input_ids": [input_id],
@@ -848,7 +854,6 @@ def build_full_request_examples(state: dict[str, Any]) -> dict[tuple[str, str], 
         "object_field_size": 16,
         "object_field_notes": "Updated field notes",
         "object_field_reference_type": "enum_ref_updated",
-        "object_field_element_type": "word",
         "object_field_reference_scope": "packet",
         "object_field_endianness": "little",
         "input_ids": [input_id],
@@ -1216,7 +1221,7 @@ def build_body_specs(state: dict[str, Any]) -> dict[tuple[str, str], BodySpec]:
             "required": enum_value_required,
             "example": {
                 "enum_value_name": "OK",
-                "enum_value": "1",
+                "enum_value": 1,
                 "enum_log_value": "OK",
                 "enum_value_note": "Enum value description",
             },
@@ -1225,7 +1230,7 @@ def build_body_specs(state: dict[str, Any]) -> dict[tuple[str, str], BodySpec]:
             "required": enum_value_required,
             "example": {
                 "enum_value_name": "OK_UPDATED",
-                "enum_value": "2",
+                "enum_value": 2,
                 "enum_log_value": "OK_UPDATED",
                 "enum_value_note": "Updated enum value description",
             },
@@ -1234,7 +1239,7 @@ def build_body_specs(state: dict[str, Any]) -> dict[tuple[str, str], BodySpec]:
             "required": enum_value_required,
             "example": {
                 "enum_value_name": "E_SCOPED",
-                "enum_value": "3",
+                "enum_value": 3,
                 "enum_log_value": "Scoped value",
                 "enum_value_note": "Scoped enum value description",
             },
@@ -1304,8 +1309,8 @@ def build_body_specs(state: dict[str, Any]) -> dict[tuple[str, str], BodySpec]:
                 "bitfield_field_note": "Scoped note",
                 "bitfield_field_type": "uint",
                 "bitfield_field_reference_type": "enum_ref",
-                "bitfield_field_starting_bit": 0,
-                "bitfield_field_ending_bit": 0,
+                "bitfield_field_starting_bit": 8,
+                "bitfield_field_ending_bit": 8,
             },
         },
         ("post", "/objects"): {
@@ -1928,6 +1933,13 @@ def sample_operation_responses(
     sampled: dict[tuple[str, str], SampledResponse] = {}
 
     for index, (method, path) in enumerate(operations, start=1):
+        if (method, path) in EXTERNAL_SAMPLE_OPERATIONS:
+            print(
+                f"[openapi-sample] SKIP {method.upper()} {path}: compiler service unavailable in docs sampling",
+                file=sys.stderr,
+            )
+            continue
+
         try:
             state = seed_module.create_seed_state(api_base_url)
         except Exception as exc:

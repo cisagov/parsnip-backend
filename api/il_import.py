@@ -180,7 +180,7 @@ def _materialize_enums(
         for field in enum_def.get("fields", []) or []:
             values.append(EnumValue(
                 field_name=field.get("name"),
-                field_value=str(field["value"]) if field.get("value") is not None else None,
+                field_value=field.get("value"),
                 log_value=field.get("loggingValue") or field.get("name"),
                 field_note=field.get("notes", "") or "",
             ))

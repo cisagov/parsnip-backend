@@ -55,7 +55,7 @@ def test_enumvalues_global_endpoints():
 
     update_payload = {
         "enum_value_name": value_data["enum_value_name"],
-        "enum_value": "2",
+        "enum_value": 2,
         "enum_log_value": "ENUM_TWO",
         "enum_value_note": "Updated",
     }

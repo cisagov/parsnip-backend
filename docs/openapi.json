@@ -10,7 +10,7 @@
     "license": {
       "name": "Apache-2.0"
     },
-    "x-generated-on": "2026-04-19"
+    "x-generated-on": "2026-04-29"
   },
   "servers": [
     {
@@ -1180,7 +1180,7 @@
                 ]
               },
               "example": {
-                "bitfield_name": "ScalarTryBitfield_1776650356",
+                "bitfield_name": "ScalarTryBitfield_1777485340",
                 "bitfield_reference": "BitfieldRef",
                 "bitfield_note": "Bitfield notes",
                 "bitfield_size": 32,
@@ -1968,8 +1968,8 @@
                 "bitfield_field_note": "Scoped note",
                 "bitfield_field_type": "uint",
                 "bitfield_field_reference_type": "enum_ref",
-                "bitfield_field_starting_bit": 0,
-                "bitfield_field_ending_bit": 0
+                "bitfield_field_starting_bit": 8,
+                "bitfield_field_ending_bit": 8
               }
             }
           }
@@ -7265,7 +7265,7 @@
                       "configuration_id": 1,
                       "function_name": "to_uint",
                       "return_type": "uint",
-                      "type_name": "scalar_user_type_1776650378055",
+                      "type_name": "scalar_user_type_1777485351519",
                       "user_type_id": 1
                     }
                   ]
@@ -8187,7 +8187,7 @@
                 ]
               },
               "example": {
-                "name": "ScalarTryDependency_1776650356",
+                "name": "ScalarTryDependency_1777485340",
                 "type": "uint",
                 "size": 8,
                 "reference_type": "enum_ref",
@@ -8305,7 +8305,7 @@
                       "dependency_id": 1,
                       "description": "Dependency description",
                       "endianness": "big",
-                      "name": "scalar_dep_1776650355865",
+                      "name": "scalar_dep_1777485339463",
                       "notes": "Dependency notes",
                       "object_ids": [
                         1
@@ -8611,7 +8611,7 @@
                   "dependency_id": 1,
                   "description": "Dependency description",
                   "endianness": "big",
-                  "name": "scalar_dep_1776650382015",
+                  "name": "scalar_dep_1777485353643",
                   "notes": "Dependency notes",
                   "object_ids": [
                     1
@@ -8973,8 +8973,8 @@
                     "description": "Enum label/key name."
                   },
                   "enum_value": {
-                    "type": "string",
-                    "description": "Raw enum value encoded as a string."
+                    "type": "integer",
+                    "description": "Raw enum value as an unsigned integer within the parent enum's bit width."
                   },
                   "enum_log_value": {
                     "type": "string",
@@ -8995,7 +8995,7 @@
               },
               "example": {
                 "enum_value_name": "OK",
-                "enum_value": "1",
+                "enum_value": 1,
                 "enum_log_value": "OK",
                 "enum_value_note": "Enum value description"
               }
@@ -9028,8 +9028,8 @@
                             "description": "Display/log-friendly value for the enum entry."
                           },
                           "enum_value": {
-                            "type": "string",
-                            "description": "Raw enum value encoded as a string."
+                            "type": "integer",
+                            "description": "Raw enum value as an unsigned integer within the parent enum's bit width."
                           },
                           "enum_value_id": {
                             "type": "integer",
@@ -9070,7 +9070,7 @@
                   "enum_values": [
                     {
                       "enum_log_value": "ok",
-                      "enum_value": "1",
+                      "enum_value": 1,
                       "enum_value_id": 1,
                       "enum_value_name": "ScalarEnumValue",
                       "enum_value_note": "Enum value note"
@@ -9292,8 +9292,8 @@
                       "description": "Display/log-friendly value for the enum entry."
                     },
                     "enum_value": {
-                      "type": "string",
-                      "description": "Raw enum value encoded as a string."
+                      "type": "integer",
+                      "description": "Raw enum value as an unsigned integer within the parent enum's bit width."
                     },
                     "enum_value_id": {
                       "type": "integer",
@@ -9319,7 +9319,7 @@
                 },
                 "example": {
                   "enum_log_value": "ok",
-                  "enum_value": "1",
+                  "enum_value": 1,
                   "enum_value_id": 1,
                   "enum_value_name": "ScalarEnumValue",
                   "enum_value_note": "Enum value note"
@@ -9513,8 +9513,8 @@
                     "description": "Enum label/key name."
                   },
                   "enum_value": {
-                    "type": "string",
-                    "description": "Raw enum value encoded as a string."
+                    "type": "integer",
+                    "description": "Raw enum value as an unsigned integer within the parent enum's bit width."
                   },
                   "enum_log_value": {
                     "type": "string",
@@ -9535,7 +9535,7 @@
               },
               "example": {
                 "enum_value_name": "OK_UPDATED",
-                "enum_value": "2",
+                "enum_value": 2,
                 "enum_log_value": "OK_UPDATED",
                 "enum_value_note": "Updated enum value description"
               }
@@ -9695,7 +9695,7 @@
                 ]
               },
               "example": {
-                "enum_name": "ScalarTryEnum_1776650356",
+                "enum_name": "ScalarTryEnum_1777485340",
                 "enum_reference": "RFC-TEST",
                 "enum_notes": "Enum description",
                 "enum_size": 8,
@@ -10442,8 +10442,8 @@
                     "description": "Enum label/key name."
                   },
                   "enum_value": {
-                    "type": "string",
-                    "description": "Raw enum value encoded as a string."
+                    "type": "integer",
+                    "description": "Raw enum value as an unsigned integer within the parent enum's bit width."
                   },
                   "enum_log_value": {
                     "type": "string",
@@ -10464,7 +10464,7 @@
               },
               "example": {
                 "enum_value_name": "E_SCOPED",
-                "enum_value": "3",
+                "enum_value": 3,
                 "enum_log_value": "Scoped value",
                 "enum_value_note": "Scoped enum value description"
               }
@@ -10729,8 +10729,8 @@
                             "description": "Display/log-friendly value for the enum entry."
                           },
                           "enum_value": {
-                            "type": "string",
-                            "description": "Raw enum value encoded as a string."
+                            "type": "integer",
+                            "description": "Raw enum value as an unsigned integer within the parent enum's bit width."
                           },
                           "enum_value_id": {
                             "type": "integer",
@@ -10771,7 +10771,7 @@
                   "enum_values": [
                     {
                       "enum_log_value": "ok",
-                      "enum_value": "1",
+                      "enum_value": 1,
                       "enum_value_id": 1,
                       "enum_value_name": "ScalarEnumValue",
                       "enum_value_note": "Enum value note"
@@ -11755,10 +11755,6 @@
                     "type": "string",
                     "description": "Referenced enum/object/bitfield/switch name for indirect field types."
                   },
-                  "object_field_element_type": {
-                    "type": "string",
-                    "description": "Element type for array/list style object fields."
-                  },
                   "object_field_reference_scope": {
                     "type": "string",
                     "description": "Scope where `object_field_reference_type` should be resolved."
@@ -11804,7 +11800,6 @@
                 "object_field_size": 8,
                 "object_field_notes": "Field notes",
                 "object_field_reference_type": "enum_ref",
-                "object_field_element_type": "byte",
                 "object_field_reference_scope": "global",
                 "object_field_endianness": "big",
                 "input_ids": [
@@ -11864,7 +11859,7 @@
                             "description": "Human-readable description of the object field meaning."
                           },
                           "object_field_element_type": {
-                            "type": "string",
+                            "type": "null",
                             "description": "Element type for array/list style object fields."
                           },
                           "object_field_endianness": {
@@ -11949,7 +11944,7 @@
                         1
                       ],
                       "object_field_description": "Object field description",
-                      "object_field_element_type": "byte",
+                      "object_field_element_type": null,
                       "object_field_endianness": "big",
                       "object_field_id": 1,
                       "object_field_name": "ScalarObjectField",
@@ -12193,7 +12188,7 @@
                       "description": "Human-readable description of the object field meaning."
                     },
                     "object_field_element_type": {
-                      "type": "string",
+                      "type": "null",
                       "description": "Element type for array/list style object fields."
                     },
                     "object_field_endianness": {
@@ -12266,7 +12261,7 @@
                     1
                   ],
                   "object_field_description": "Object field description",
-                  "object_field_element_type": "byte",
+                  "object_field_element_type": null,
                   "object_field_endianness": "big",
                   "object_field_id": 1,
                   "object_field_name": "ScalarObjectField",
@@ -12492,10 +12487,6 @@
                     "type": "string",
                     "description": "Referenced enum/object/bitfield/switch name for indirect field types."
                   },
-                  "object_field_element_type": {
-                    "type": "string",
-                    "description": "Element type for array/list style object fields."
-                  },
                   "object_field_reference_scope": {
                     "type": "string",
                     "description": "Scope where `object_field_reference_type` should be resolved."
@@ -12537,7 +12528,6 @@
                 "object_field_size": 16,
                 "object_field_notes": "Updated field notes",
                 "object_field_reference_type": "enum_ref_updated",
-                "object_field_element_type": "word",
                 "object_field_reference_scope": "packet",
                 "object_field_endianness": "little",
                 "input_ids": [
@@ -14579,7 +14569,7 @@
                 ]
               },
               "example": {
-                "object_name": "ScalarTryObject_1776650356",
+                "object_name": "ScalarTryObject_1777485340",
                 "object_reference": "ObjectRef",
                 "object_note": "Object notes",
                 "log_independently": false,
@@ -15539,7 +15529,7 @@
                       "dependency_id": 1,
                       "description": "Dependency description",
                       "endianness": "big",
-                      "name": "scalar_dep_1776650402588",
+                      "name": "scalar_dep_1777485364890",
                       "notes": "Dependency notes",
                       "object_ids": [
                         1
@@ -15789,10 +15779,6 @@
                     "type": "string",
                     "description": "Referenced enum/object/bitfield/switch name for indirect field types."
                   },
-                  "object_field_element_type": {
-                    "type": "string",
-                    "description": "Element type for array/list style object fields."
-                  },
                   "object_field_reference_scope": {
                     "type": "string",
                     "description": "Scope where `object_field_reference_type` should be resolved."
@@ -15838,7 +15824,6 @@
                 "object_field_size": 8,
                 "object_field_notes": "Field notes",
                 "object_field_reference_type": "enum_ref",
-                "object_field_element_type": "byte",
                 "object_field_reference_scope": "global",
                 "object_field_endianness": "big",
                 "input_ids": [
@@ -16130,7 +16115,7 @@
                             "description": "Human-readable description of the object field meaning."
                           },
                           "object_field_element_type": {
-                            "type": "string",
+                            "type": "null",
                             "description": "Element type for array/list style object fields."
                           },
                           "object_field_endianness": {
@@ -16215,7 +16200,7 @@
                         1
                       ],
                       "object_field_description": "Object field description",
-                      "object_field_element_type": "byte",
+                      "object_field_element_type": null,
                       "object_field_endianness": "big",
                       "object_field_id": 1,
                       "object_field_name": "ScalarObjectField",
@@ -16469,7 +16454,7 @@
                 ]
               },
               "example": {
-                "parser_name": "ScalarCreateParser_1776650355527",
+                "parser_name": "ScalarCreateParser_1777485339219",
                 "configuration_id": 2,
                 "enum_ids": [
                   1
@@ -17095,7 +17080,7 @@
                 ]
               },
               "example": {
-                "parser_name": "ScalarSeedParser_1776650355527_Updated",
+                "parser_name": "ScalarSeedParser_1777485339219_Updated",
                 "configuration_id": 2,
                 "enum_ids": [
                   1
@@ -17277,7 +17262,7 @@
                 ]
               },
               "example": {
-                "bitfield_name": "ScalarSeedParser_1776650355527_ScopedBitfield",
+                "bitfield_name": "ScalarSeedParser_1777485339219_ScopedBitfield",
                 "bitfield_reference": "BitfieldRef",
                 "bitfield_note": "Bitfield notes",
                 "bitfield_size": 32,
@@ -17621,6 +17606,122 @@
                   ],
                   "num_bitfields": 1
                 }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable reason why the request could not be completed."
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": "Human-readable message"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable reason why the request could not be completed."
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": "Human-readable message"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable reason why the request could not be completed."
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": "Human-readable message"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "parser_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ]
+      }
+    },
+    "/parsers/{parser_id}/compile": {
+      "post": {
+        "summary": "POST parsers parser_id compile",
+        "description": "For this parser, a new compile you forge. (Create a new compile and associate it with the parser.)",
+        "operationId": "post_parsers_parser_id_compile",
+        "tags": [
+          "parsers"
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {}
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {}
               }
             }
           },
@@ -18498,7 +18599,7 @@
                 ]
               },
               "example": {
-                "enum_name": "ScalarSeedParser_1776650355527_ScopedEnum",
+                "enum_name": "ScalarSeedParser_1777485339219_ScopedEnum",
                 "enum_reference": "RFC-TEST",
                 "enum_notes": "Enum description",
                 "enum_size": 8,
@@ -19198,7 +19299,7 @@
                 ]
               },
               "example": {
-                "object_name": "ScalarSeedParser_1776650355527_ScopedObject",
+                "object_name": "ScalarSeedParser_1777485339219_ScopedObject",
                 "object_reference": "ObjectRef",
                 "object_note": "Object notes",
                 "log_independently": false,
@@ -19772,7 +19873,7 @@
                 ]
               },
               "example": {
-                "switch_name": "ScalarSeedParser_1776650355527_ScopedSwitch",
+                "switch_name": "ScalarSeedParser_1777485339219_ScopedSwitch",
                 "scope_id": 3,
                 "switch_option_ids": [
                   1
@@ -20180,6 +20281,111 @@
         ]
       }
     },
+    "/parsers/compile": {
+      "post": {
+        "summary": "POST parsers compile",
+        "description": "Clear, the path is not yet. (Perform the documented operation for this endpoint.)",
+        "operationId": "post_parsers_compile",
+        "tags": [
+          "parsers"
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {}
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {}
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable reason why the request could not be completed."
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": "Human-readable message"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable reason why the request could not be completed."
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": "Human-readable message"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Human-readable reason why the request could not be completed."
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": "Human-readable message"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/parsers/import": {
       "post": {
         "summary": "POST parsers import",
@@ -20291,7 +20497,7 @@
                     "user_types": 0
                   },
                   "parser_id": 1,
-                  "parser_name": "ScalarSeedParser_1776650416093 (2)"
+                  "parser_name": "ScalarSeedParser_1777485372636 (2)"
                 }
               }
             }
@@ -20397,7 +20603,7 @@
                 ]
               },
               "example": {
-                "file": "/home/rush/work/parsers/parsnip/parsnip/parsnip-backend/docs/openapi-example-bundle.pil",
+                "file": "/home/christian/Projects/parsnip-backend/docs/openapi-example-bundle.pil",
                 "on_conflict": "rename"
               }
             }
@@ -21172,7 +21378,7 @@
                 ]
               },
               "example": {
-                "name": "ScalarTryScope_1776650356"
+                "name": "ScalarTryScope_1777485340"
               }
             }
           }
@@ -21470,7 +21676,7 @@
                 },
                 "example": {
                   "configuration_id": 1,
-                  "name": "scalar_scope_1776650420333",
+                  "name": "scalar_scope_1777485374898",
                   "scope_id": 1
                 }
               }
@@ -21810,7 +22016,7 @@
                 ]
               },
               "example": {
-                "switch_action_name": "ScalarTrySwitch_action_1776650356",
+                "switch_action_name": "ScalarTrySwitch_action_1777485340",
                 "switch_action_type": "uint",
                 "switch_action_reference_type": "uint",
                 "switch_action_scope": "global"
@@ -24031,7 +24237,7 @@
                 ]
               },
               "example": {
-                "switch_name": "ScalarTrySwitch_1776650356",
+                "switch_name": "ScalarTrySwitch_1777485340",
                 "scope_id": 3,
                 "switch_option_ids": [
                   1
@@ -24925,7 +25131,7 @@
                       "dependency_id": 1,
                       "description": "Dependency description",
                       "endianness": "big",
-                      "name": "scalar_dep_1776650431442",
+                      "name": "scalar_dep_1777485380840",
                       "notes": "Dependency notes",
                       "object_ids": [
                         1
@@ -25602,7 +25808,7 @@
                   "dependency_count": 0,
                   "option_count": 1,
                   "switch_id": 1,
-                  "switch_name": "ScalarSeedParser_1776650433318_ScopedSwitch"
+                  "switch_name": "ScalarSeedParser_1777485381865_ScopedSwitch"
                 }
               }
             }
@@ -25823,7 +26029,7 @@
                 ]
               },
               "example": {
-                "switch_name": "ScalarSeedParser_1776650355527_ScopedSwitch",
+                "switch_name": "ScalarSeedParser_1777485339219_ScopedSwitch",
                 "selected_enum_name": null,
                 "selected_dependency_name": null,
                 "additional_dependencies": [],
@@ -26643,7 +26849,7 @@
                 ]
               },
               "example": {
-                "type_name": "ScalarTryUser_type_1776650356",
+                "type_name": "ScalarTryUser_type_1777485340",
                 "function_name": "to_uint",
                 "return_type": "uint"
               }
@@ -26721,7 +26927,7 @@
                       "configuration_id": 1,
                       "function_name": "to_uint",
                       "return_type": "uint",
-                      "type_name": "scalar_user_type_1776650355926",
+                      "type_name": "scalar_user_type_1777485339496",
                       "user_type_id": 1
                     }
                   ]
@@ -26967,7 +27173,7 @@
                   "configuration_id": 1,
                   "function_name": "to_uint",
                   "return_type": "uint",
-                  "type_name": "scalar_user_type_1776650437689",
+                  "type_name": "scalar_user_type_1777485384153",
                   "user_type_id": 1
                 }
               }

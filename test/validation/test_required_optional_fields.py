@@ -115,7 +115,7 @@ def test_enum_value_required_and_optional_fields():
 
     missing_required = requests.post(
         f"{BASE_URL}/enums/{enum_id}/enum_values",
-        json={"enum_value": "1", "enum_log_value": "ONE"},
+        json={"enum_value": 1, "enum_log_value": "ONE"},
     )
     assert missing_required.status_code == 400
 
@@ -123,7 +123,7 @@ def test_enum_value_required_and_optional_fields():
         f"{BASE_URL}/enums/{enum_id}/enum_values",
         json={
             "enum_value_name": generate_unique_name("EnumVal"),
-            "enum_value": "1",
+            "enum_value": 1,
             "enum_log_value": "ONE",
             "enum_value_note": "Required enum value note",
         },

@@ -245,7 +245,7 @@ def main():
             for field in enum_def.get("fields", []):
                 ev_resp = api_post(base_url, "/enum_values", {
                     "enum_value_name": field["name"],
-                    "enum_value":      str(field["value"]),
+                    "enum_value":      field["value"],
                     "enum_log_value":  field.get("loggingValue") or field["name"],
                     "enum_value_note": field.get("notes", "") or "",
                 })

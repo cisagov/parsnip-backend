@@ -1,6 +1,18 @@
 from .base import db
 
 
+def _enum_value_number(value):
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, int):
+        return value
+    if isinstance(value, str):
+        stripped = value.strip()
+        if stripped.isdecimal():
+            return int(stripped)
+    return value
+
+
 enum_value_associations = db.Table(
     'enum_value_associations',
     db.Column('enum_id', db.Integer, db.ForeignKey('enums.id', ondelete='CASCADE'), nullable=False),
@@ -67,7 +79,7 @@ class EnumValue(db.Model):
         if custom_keys:
             return {
                 "name": self.field_name,
-                "value": self.field_value,
+                "value": _enum_value_number(self.field_value),
                 "log": self.log_value,
                 "notes": self.field_note
             }
@@ -75,7 +87,7 @@ class EnumValue(db.Model):
             return {
                 "enum_field_id": self.id,
                 "enum_field_name": self.field_name,
-                "enum_field_value": self.field_value,
+                "enum_field_value": _enum_value_number(self.field_value),
                 "enum_log_value": self.log_value,
                 "enum_field_note": self.field_note
             }

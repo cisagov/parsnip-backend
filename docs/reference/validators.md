@@ -77,6 +77,9 @@ Required fields:
 
 Also:
 
+- `enum_value` is an unsigned integer. Numeric string input may be normalized for compatibility, but clients should send an integer.
+- Values associated with an enum must fit within that enum's bit width. For example, an 8-bit enum accepts `0` through `255`.
+- Values associated with the same enum must not reuse the same `enum_value` number.
 - `POST /enum_values` must not include `enum_id`
 
 ## Bitfield Rules
@@ -110,6 +113,12 @@ Required fields:
 - `bitfield_field_reference_type`
 - `bitfield_field_starting_bit`
 - `bitfield_field_ending_bit`
+
+Also:
+
+- Bit indexes are zero-based and inclusive.
+- A field's `bitfield_field_starting_bit` and `bitfield_field_ending_bit` must be within the parent bitfield size. For example, a 16-bit bitfield accepts indexes `0` through `15`.
+- Fields associated with the same bitfield must not overlap.
 
 ## Object And Object-Field Rules
 

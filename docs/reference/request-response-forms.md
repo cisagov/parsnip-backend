@@ -235,7 +235,7 @@ Response:
 
 Do not send `enum_id` on this route. Associate the value through `/enums/{enum_id}/enum_values`.
 
-`enum_value` is an unsigned integer. Once associated with an enum, it must fit in that enum's bit width and must be unique within that enum.
+`enum_value` is an unsigned integer. Standalone values must be `0` through `18446744073709551615`. Once associated with an enum, the value must fit in that enum's bit width and must be unique within that enum.
 
 ## Bitfields
 

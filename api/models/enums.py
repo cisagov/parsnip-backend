@@ -1,16 +1,25 @@
+from sqlalchemy.types import Numeric, TypeDecorator
+
 from .base import db
 
 
-def _enum_value_number(value):
-    if isinstance(value, bool):
-        return value
-    if isinstance(value, int):
-        return value
-    if isinstance(value, str):
-        stripped = value.strip()
-        if stripped.isdecimal():
-            return int(stripped)
-    return value
+class UnsignedEnumValue(TypeDecorator):
+    """Store unsigned enum values exactly while exposing Python ints."""
+    impl = Numeric
+    cache_ok = True
+
+    def load_dialect_impl(self, dialect):
+        return dialect.type_descriptor(Numeric(precision=20, scale=0, asdecimal=True))
+
+    def process_bind_param(self, value, dialect):
+        if value is None:
+            return None
+        return int(value)
+
+    def process_result_value(self, value, dialect):
+        if value is None:
+            return None
+        return int(value)
 
 
 enum_value_associations = db.Table(
@@ -71,15 +80,22 @@ class EnumValue(db.Model):
     __tablename__ = 'enum_values'
     id = db.Column(db.Integer, primary_key=True)
     field_name = db.Column(db.String, nullable=False)
-    field_value = db.Column(db.String)
+    field_value = db.Column(UnsignedEnumValue())
     log_value = db.Column(db.String)
     field_note = db.Column(db.String)
+
+    __table_args__ = (
+        db.CheckConstraint(
+            'field_value IS NULL OR (field_value >= 0 AND field_value <= 18446744073709551615)',
+            name='ck_enum_values_field_value_unsigned64',
+        ),
+    )
 
     def as_dict(self, custom_keys=False):
         if custom_keys:
             return {
                 "name": self.field_name,
-                "value": _enum_value_number(self.field_value),
+                "value": self.field_value,
                 "log": self.log_value,
                 "notes": self.field_note
             }
@@ -87,7 +103,7 @@ class EnumValue(db.Model):
             return {
                 "enum_field_id": self.id,
                 "enum_field_name": self.field_name,
-                "enum_field_value": _enum_value_number(self.field_value),
+                "enum_field_value": self.field_value,
                 "enum_log_value": self.log_value,
                 "enum_field_note": self.field_note
             }

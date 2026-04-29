@@ -15,7 +15,7 @@ Canonical request/response shapes now live in Scalar via `docs/openapi.json`. Th
 
 - `Enum`
   - Fields: `enum_id`, `scope_id`, `enum_name`, `enum_reference`, `enum_notes`, `enum_size`, `enum_endianness`, `enum_value_ids`
-  - Enum values use integer `enum_value` numbers. Within one enum, those numbers must be unique and must fit in the unsigned range for `enum_size`.
+  - Enum values use integer `enum_value` numbers and are stored exactly in `enum_values.field_value` as an integral `numeric(20,0)` column so unsigned 64-bit enum values fit. Within one enum, those numbers must be unique and must fit in the unsigned range for `enum_size`.
 - `Bitfield`
   - Fields: `bitfield_id`, `scope_id`, `bitfield_name`, `bitfield_reference`, `bitfield_note`, `bitfield_size`, `bitfield_endianness`, `bitfield_field_ids`
   - Bitfield fields use zero-based inclusive bit indexes. Fields must stay within `bitfield_size` and must not overlap other fields in the same bitfield.

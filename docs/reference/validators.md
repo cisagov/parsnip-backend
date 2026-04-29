@@ -77,7 +77,8 @@ Required fields:
 
 Also:
 
-- `enum_value` is an unsigned integer. Numeric string input may be normalized for compatibility, but clients should send an integer.
+- `enum_value` is an unsigned integer stored in the database as `enum_values.field_value` (`numeric(20,0)` for exact unsigned 64-bit coverage). Numeric string input may be normalized for compatibility, but clients should send an integer.
+- Standalone enum values must fit within the maximum supported enum width, `0` through `18446744073709551615`; association to a specific enum may further narrow that range based on `enum_size`.
 - Values associated with an enum must fit within that enum's bit width. For example, an 8-bit enum accepts `0` through `255`.
 - Values associated with the same enum must not reuse the same `enum_value` number.
 - `POST /enum_values` must not include `enum_id`

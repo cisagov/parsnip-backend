@@ -27,6 +27,9 @@ def enum_max_value_for_size(size):
     return (1 << size) - 1
 
 
+MAX_ENUM_VALUE = enum_max_value_for_size(64)
+
+
 def validate_configuration_data(data, required_fields=None):
     if required_fields is None:
         required_fields = ['entry_point', 'uses_tcp', 'uses_layer_2', 'uses_udp']
@@ -204,6 +207,13 @@ def validate_enum_value_data(data, required_fields=None):
         return {"error": "'field_value' must be an integer"}, 400
     if enum_value_number < 0:
         return {"error": "'field_value' must be greater than or equal to 0"}, 400
+    if enum_value_number > MAX_ENUM_VALUE:
+        return {
+            "error": (
+                "'field_value' must fit within an unsigned 64-bit integer "
+                f"(0 through {MAX_ENUM_VALUE})"
+            )
+        }, 400
     data['field_value'] = enum_value_number
 
     if not isinstance(data.get('log_value'), str):

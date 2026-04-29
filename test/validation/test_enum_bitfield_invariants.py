@@ -3,6 +3,9 @@ import requests
 from ..utils import BASE_URL, TestData, generate_unique_name
 
 
+MAX_UNSIGNED_64 = 18446744073709551615
+
+
 def _create_enum(size=8):
     payload = TestData.get_enum_data()
     payload["enum_size"] = size
@@ -92,6 +95,33 @@ def test_enum_value_range_is_checked_against_parent_enum_size():
         assert "out of range" in associate.json()["error"]
     finally:
         requests.delete(f"{BASE_URL}/enum_values/{value_id}")
+        requests.delete(f"{BASE_URL}/enums/{enum_id}")
+
+
+def test_enum_value_supports_unsigned_64_bit_boundary():
+    enum_id, _ = _create_enum(size=64)
+    value_id = None
+    try:
+        created = requests.post(
+            f"{BASE_URL}/enums/{enum_id}/enum_values",
+            json=_enum_value_payload(MAX_UNSIGNED_64),
+        )
+        assert created.status_code == 201
+        value_id = created.json()["enum_value_id"]
+
+        retrieved = requests.get(f"{BASE_URL}/enum_values/{value_id}")
+        assert retrieved.status_code == 200
+        assert retrieved.json()["enum_value"] == MAX_UNSIGNED_64
+
+        too_large = requests.post(
+            f"{BASE_URL}/enum_values",
+            json=_enum_value_payload(MAX_UNSIGNED_64 + 1),
+        )
+        assert too_large.status_code == 400
+        assert "unsigned 64-bit integer" in too_large.json()["error"]
+    finally:
+        if value_id is not None:
+            requests.delete(f"{BASE_URL}/enum_values/{value_id}")
         requests.delete(f"{BASE_URL}/enums/{enum_id}")
 
 

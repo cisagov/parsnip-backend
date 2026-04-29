@@ -1180,7 +1180,7 @@
                 ]
               },
               "example": {
-                "bitfield_name": "ScalarTryBitfield_1777485340",
+                "bitfield_name": "ScalarTryBitfield_1777495250",
                 "bitfield_reference": "BitfieldRef",
                 "bitfield_note": "Bitfield notes",
                 "bitfield_size": 32,
@@ -7265,7 +7265,7 @@
                       "configuration_id": 1,
                       "function_name": "to_uint",
                       "return_type": "uint",
-                      "type_name": "scalar_user_type_1777485351519",
+                      "type_name": "scalar_user_type_1777495261440",
                       "user_type_id": 1
                     }
                   ]
@@ -8187,7 +8187,7 @@
                 ]
               },
               "example": {
-                "name": "ScalarTryDependency_1777485340",
+                "name": "ScalarTryDependency_1777495250",
                 "type": "uint",
                 "size": 8,
                 "reference_type": "enum_ref",
@@ -8305,7 +8305,7 @@
                       "dependency_id": 1,
                       "description": "Dependency description",
                       "endianness": "big",
-                      "name": "scalar_dep_1777485339463",
+                      "name": "scalar_dep_1777495249315",
                       "notes": "Dependency notes",
                       "object_ids": [
                         1
@@ -8611,7 +8611,7 @@
                   "dependency_id": 1,
                   "description": "Dependency description",
                   "endianness": "big",
-                  "name": "scalar_dep_1777485353643",
+                  "name": "scalar_dep_1777495263658",
                   "notes": "Dependency notes",
                   "object_ids": [
                     1
@@ -8974,7 +8974,9 @@
                   },
                   "enum_value": {
                     "type": "integer",
-                    "description": "Raw enum value as an unsigned integer within the parent enum's bit width."
+                    "description": "Raw enum value as an unsigned integer. It must fit within the parent enum's bit width and within the backend's unsigned 64-bit maximum.",
+                    "minimum": 0,
+                    "maximum": 18446744073709551615
                   },
                   "enum_log_value": {
                     "type": "string",
@@ -9029,7 +9031,9 @@
                           },
                           "enum_value": {
                             "type": "integer",
-                            "description": "Raw enum value as an unsigned integer within the parent enum's bit width."
+                            "description": "Raw enum value as an unsigned integer. It must fit within the parent enum's bit width and within the backend's unsigned 64-bit maximum.",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615
                           },
                           "enum_value_id": {
                             "type": "integer",
@@ -9293,7 +9297,9 @@
                     },
                     "enum_value": {
                       "type": "integer",
-                      "description": "Raw enum value as an unsigned integer within the parent enum's bit width."
+                      "description": "Raw enum value as an unsigned integer. It must fit within the parent enum's bit width and within the backend's unsigned 64-bit maximum.",
+                      "minimum": 0,
+                      "maximum": 18446744073709551615
                     },
                     "enum_value_id": {
                       "type": "integer",
@@ -9514,7 +9520,9 @@
                   },
                   "enum_value": {
                     "type": "integer",
-                    "description": "Raw enum value as an unsigned integer within the parent enum's bit width."
+                    "description": "Raw enum value as an unsigned integer. It must fit within the parent enum's bit width and within the backend's unsigned 64-bit maximum.",
+                    "minimum": 0,
+                    "maximum": 18446744073709551615
                   },
                   "enum_log_value": {
                     "type": "string",
@@ -9695,7 +9703,7 @@
                 ]
               },
               "example": {
-                "enum_name": "ScalarTryEnum_1777485340",
+                "enum_name": "ScalarTryEnum_1777495250",
                 "enum_reference": "RFC-TEST",
                 "enum_notes": "Enum description",
                 "enum_size": 8,
@@ -10443,7 +10451,9 @@
                   },
                   "enum_value": {
                     "type": "integer",
-                    "description": "Raw enum value as an unsigned integer within the parent enum's bit width."
+                    "description": "Raw enum value as an unsigned integer. It must fit within the parent enum's bit width and within the backend's unsigned 64-bit maximum.",
+                    "minimum": 0,
+                    "maximum": 18446744073709551615
                   },
                   "enum_log_value": {
                     "type": "string",
@@ -10730,7 +10740,9 @@
                           },
                           "enum_value": {
                             "type": "integer",
-                            "description": "Raw enum value as an unsigned integer within the parent enum's bit width."
+                            "description": "Raw enum value as an unsigned integer. It must fit within the parent enum's bit width and within the backend's unsigned 64-bit maximum.",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615
                           },
                           "enum_value_id": {
                             "type": "integer",
@@ -14569,7 +14581,7 @@
                 ]
               },
               "example": {
-                "object_name": "ScalarTryObject_1777485340",
+                "object_name": "ScalarTryObject_1777495250",
                 "object_reference": "ObjectRef",
                 "object_note": "Object notes",
                 "log_independently": false,
@@ -15529,7 +15541,7 @@
                       "dependency_id": 1,
                       "description": "Dependency description",
                       "endianness": "big",
-                      "name": "scalar_dep_1777485364890",
+                      "name": "scalar_dep_1777495275168",
                       "notes": "Dependency notes",
                       "object_ids": [
                         1
@@ -16454,7 +16466,7 @@
                 ]
               },
               "example": {
-                "parser_name": "ScalarCreateParser_1777485339219",
+                "parser_name": "ScalarCreateParser_1777495249071",
                 "configuration_id": 2,
                 "enum_ids": [
                   1
@@ -17080,7 +17092,7 @@
                 ]
               },
               "example": {
-                "parser_name": "ScalarSeedParser_1777485339219_Updated",
+                "parser_name": "ScalarSeedParser_1777495249071_Updated",
                 "configuration_id": 2,
                 "enum_ids": [
                   1
@@ -17262,7 +17274,7 @@
                 ]
               },
               "example": {
-                "bitfield_name": "ScalarSeedParser_1777485339219_ScopedBitfield",
+                "bitfield_name": "ScalarSeedParser_1777495249071_ScopedBitfield",
                 "bitfield_reference": "BitfieldRef",
                 "bitfield_note": "Bitfield notes",
                 "bitfield_size": 32,
@@ -18599,7 +18611,7 @@
                 ]
               },
               "example": {
-                "enum_name": "ScalarSeedParser_1777485339219_ScopedEnum",
+                "enum_name": "ScalarSeedParser_1777495249071_ScopedEnum",
                 "enum_reference": "RFC-TEST",
                 "enum_notes": "Enum description",
                 "enum_size": 8,
@@ -19299,7 +19311,7 @@
                 ]
               },
               "example": {
-                "object_name": "ScalarSeedParser_1777485339219_ScopedObject",
+                "object_name": "ScalarSeedParser_1777495249071_ScopedObject",
                 "object_reference": "ObjectRef",
                 "object_note": "Object notes",
                 "log_independently": false,
@@ -19873,7 +19885,7 @@
                 ]
               },
               "example": {
-                "switch_name": "ScalarSeedParser_1777485339219_ScopedSwitch",
+                "switch_name": "ScalarSeedParser_1777495249071_ScopedSwitch",
                 "scope_id": 3,
                 "switch_option_ids": [
                   1
@@ -20497,7 +20509,7 @@
                     "user_types": 0
                   },
                   "parser_id": 1,
-                  "parser_name": "ScalarSeedParser_1777485372636 (2)"
+                  "parser_name": "ScalarSeedParser_1777495282807 (2)"
                 }
               }
             }
@@ -21378,7 +21390,7 @@
                 ]
               },
               "example": {
-                "name": "ScalarTryScope_1777485340"
+                "name": "ScalarTryScope_1777495250"
               }
             }
           }
@@ -21676,7 +21688,7 @@
                 },
                 "example": {
                   "configuration_id": 1,
-                  "name": "scalar_scope_1777485374898",
+                  "name": "scalar_scope_1777495285021",
                   "scope_id": 1
                 }
               }
@@ -22016,7 +22028,7 @@
                 ]
               },
               "example": {
-                "switch_action_name": "ScalarTrySwitch_action_1777485340",
+                "switch_action_name": "ScalarTrySwitch_action_1777495250",
                 "switch_action_type": "uint",
                 "switch_action_reference_type": "uint",
                 "switch_action_scope": "global"
@@ -24237,7 +24249,7 @@
                 ]
               },
               "example": {
-                "switch_name": "ScalarTrySwitch_1777485340",
+                "switch_name": "ScalarTrySwitch_1777495250",
                 "scope_id": 3,
                 "switch_option_ids": [
                   1
@@ -25131,7 +25143,7 @@
                       "dependency_id": 1,
                       "description": "Dependency description",
                       "endianness": "big",
-                      "name": "scalar_dep_1777485380840",
+                      "name": "scalar_dep_1777495290967",
                       "notes": "Dependency notes",
                       "object_ids": [
                         1
@@ -25808,7 +25820,7 @@
                   "dependency_count": 0,
                   "option_count": 1,
                   "switch_id": 1,
-                  "switch_name": "ScalarSeedParser_1777485381865_ScopedSwitch"
+                  "switch_name": "ScalarSeedParser_1777495292004_ScopedSwitch"
                 }
               }
             }
@@ -26029,7 +26041,7 @@
                 ]
               },
               "example": {
-                "switch_name": "ScalarSeedParser_1777485339219_ScopedSwitch",
+                "switch_name": "ScalarSeedParser_1777495249071_ScopedSwitch",
                 "selected_enum_name": null,
                 "selected_dependency_name": null,
                 "additional_dependencies": [],
@@ -26849,7 +26861,7 @@
                 ]
               },
               "example": {
-                "type_name": "ScalarTryUser_type_1777485340",
+                "type_name": "ScalarTryUser_type_1777495250",
                 "function_name": "to_uint",
                 "return_type": "uint"
               }
@@ -26927,7 +26939,7 @@
                       "configuration_id": 1,
                       "function_name": "to_uint",
                       "return_type": "uint",
-                      "type_name": "scalar_user_type_1777485339496",
+                      "type_name": "scalar_user_type_1777495249347",
                       "user_type_id": 1
                     }
                   ]
@@ -27173,7 +27185,7 @@
                   "configuration_id": 1,
                   "function_name": "to_uint",
                   "return_type": "uint",
-                  "type_name": "scalar_user_type_1777485384153",
+                  "type_name": "scalar_user_type_1777495294254",
                   "user_type_id": 1
                 }
               }

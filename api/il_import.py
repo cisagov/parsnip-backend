@@ -49,6 +49,7 @@ from models import (
     UserType,
     db,
 )
+from validators import MAX_ENUM_VALUE, coerce_enum_value_number
 
 
 class ImportError(Exception):
@@ -178,9 +179,51 @@ def _materialize_enums(
     for enum_def in enum_defs:
         values = []
         for field in enum_def.get("fields", []) or []:
+            value_number = coerce_enum_value_number(field.get("value"))
+            if value_number is None:
+                raise ImportError(
+                    (
+                        f"enum '{enum_def.get('name')}' field "
+                        f"'{field.get('name')}' value must be an integer"
+                    ),
+                    status=400,
+                    details={
+                        "enum": enum_def.get("name"),
+                        "field": field.get("name"),
+                        "value": field.get("value"),
+                    },
+                )
+            if value_number < 0:
+                raise ImportError(
+                    (
+                        f"enum '{enum_def.get('name')}' field "
+                        f"'{field.get('name')}' value must be greater than or "
+                        "equal to 0"
+                    ),
+                    status=400,
+                    details={
+                        "enum": enum_def.get("name"),
+                        "field": field.get("name"),
+                        "value": field.get("value"),
+                    },
+                )
+            if value_number > MAX_ENUM_VALUE:
+                raise ImportError(
+                    (
+                        f"enum '{enum_def.get('name')}' field "
+                        f"'{field.get('name')}' value must fit within an "
+                        f"unsigned 64-bit integer (0 through {MAX_ENUM_VALUE})"
+                    ),
+                    status=400,
+                    details={
+                        "enum": enum_def.get("name"),
+                        "field": field.get("name"),
+                        "value": field.get("value"),
+                    },
+                )
             values.append(EnumValue(
                 field_name=field.get("name"),
-                field_value=field.get("value"),
+                field_value=value_number,
                 log_value=field.get("loggingValue") or field.get("name"),
                 field_note=field.get("notes", "") or "",
             ))

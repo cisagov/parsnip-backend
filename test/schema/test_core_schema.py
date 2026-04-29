@@ -23,6 +23,52 @@ def _get_columns(cursor, table_name):
     return {row[0] for row in cursor.fetchall()}
 
 
+def _get_column_data_type(cursor, table_name, column_name):
+    cursor.execute(
+        """
+        SELECT data_type
+        FROM information_schema.columns
+        WHERE table_schema = 'public'
+          AND table_name = %s
+          AND column_name = %s
+        """,
+        (table_name, column_name),
+    )
+    row = cursor.fetchone()
+    assert row is not None, f"Missing column {table_name}.{column_name}"
+    return row[0]
+
+
+def _get_numeric_precision_scale(cursor, table_name, column_name):
+    cursor.execute(
+        """
+        SELECT numeric_precision, numeric_scale
+        FROM information_schema.columns
+        WHERE table_schema = 'public'
+          AND table_name = %s
+          AND column_name = %s
+        """,
+        (table_name, column_name),
+    )
+    row = cursor.fetchone()
+    assert row is not None, f"Missing column {table_name}.{column_name}"
+    return row
+
+
+def _get_check_constraints(cursor, table_name):
+    cursor.execute(
+        """
+        SELECT constraint_name
+        FROM information_schema.table_constraints
+        WHERE table_schema = 'public'
+          AND table_name = %s
+          AND constraint_type = 'CHECK'
+        """,
+        (table_name,),
+    )
+    return {row[0] for row in cursor.fetchall()}
+
+
 def test_core_schema_tables_and_columns():
     expected = {
         "parsers": {
@@ -219,6 +265,12 @@ def test_core_schema_tables_and_columns():
 
             enum_value_columns = _get_columns(cursor, "enum_values")
             assert "enum_id" not in enum_value_columns
+            assert _get_column_data_type(cursor, "enum_values", "field_value") == "numeric"
+            assert _get_numeric_precision_scale(cursor, "enum_values", "field_value") == (20, 0)
+            assert (
+                "ck_enum_values_field_value_unsigned64"
+                in _get_check_constraints(cursor, "enum_values")
+            )
 
             dependency_columns = _get_columns(cursor, "dependencies")
             assert "switch_id" not in dependency_columns

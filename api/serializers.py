@@ -23,18 +23,6 @@ from models import (
 )
 
 
-def _enum_value_number(value):
-    if isinstance(value, bool):
-        return value
-    if isinstance(value, int):
-        return value
-    if isinstance(value, str):
-        stripped = value.strip()
-        if stripped.isdecimal():
-            return int(stripped)
-    return value
-
-
 def parser_docx_dict(parser: Parser) -> dict:
     object_ids = [obj.id for obj in Object.query.filter_by(parser_id=parser.id).all()]
     bitfield_ids = [bf.id for bf in Bitfield.query.filter_by(parser_id=parser.id).all()]
@@ -134,7 +122,7 @@ def enum_value_docx_dict(value: EnumValue) -> dict:
     return {
         "enum_value_id": value.id,
         "enum_value_name": value.field_name,
-        "enum_value": _enum_value_number(value.field_value),
+        "enum_value": value.field_value,
         "enum_log_value": value.log_value,
         "enum_value_note": value.field_note,
     }

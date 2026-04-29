@@ -483,19 +483,14 @@ def generate_intermediate_language(parser_id):
                 )
                 fields = []
                 def _ev_sort_key(ev):
-                    try:
-                        return (0, int(ev.field_value))
-                    except (TypeError, ValueError):
-                        return (1, ev.field_value or "")
+                    if ev.field_value is None:
+                        return -1
+                    return ev.field_value
                 for ev in sorted(enum.values, key=_ev_sort_key):
-                    try:
-                        val = int(ev.field_value)
-                    except (TypeError, ValueError):
-                        val = ev.field_value
                     fields.append({
                         "name":         ev.field_name,
                         "loggingValue": ev.log_value  or "",
-                        "value":        val,
+                        "value":        ev.field_value,
                         "notes":        ev.field_note or "",
                     })
                 enum_entry = {

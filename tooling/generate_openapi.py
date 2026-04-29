@@ -33,6 +33,7 @@ EXTERNAL_SAMPLE_OPERATIONS = {
 
 BodySpec = dict[str, Any]
 SampledResponse = dict[str, Any]
+MAX_ENUM_VALUE = 18446744073709551615
 
 
 TAG_DESCRIPTIONS = {
@@ -332,7 +333,7 @@ EXPLICIT_FIELD_DESCRIPTIONS = {
     "enum_endianness": "Byte order for the enum value representation (`big` or `little`).",
     "enum_value_id": "Unique identifier of the enum value record.",
     "enum_value_name": "Enum label/key name.",
-    "enum_value": "Raw enum value as an unsigned integer within the parent enum's bit width.",
+    "enum_value": "Raw enum value as an unsigned integer. It must fit within the parent enum's bit width and within the backend's unsigned 64-bit maximum.",
     "enum_log_value": "Display/log-friendly value for the enum entry.",
     "enum_value_note": "Additional notes about the enum value.",
     "bitfield_id": "Unique identifier of the bitfield record.",
@@ -443,6 +444,9 @@ def annotate_schema_descriptions(schema: dict[str, Any], *, field_name: str | No
 
     if field_name and "description" not in schema:
         schema["description"] = field_description_for_name(field_name)
+    if field_name == "enum_value" and schema.get("type") == "integer":
+        schema.setdefault("minimum", 0)
+        schema.setdefault("maximum", MAX_ENUM_VALUE)
 
     schema_type = schema.get("type")
     if isinstance(schema_type, list):

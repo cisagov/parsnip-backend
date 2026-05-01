@@ -1,0 +1,24 @@
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scroll-behavior: auto;
+  background: #05070d;
+}
+
+#scalar-reference {
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* Defensive fallback in case any AI agent control is present. */
+[data-testid*="agent"],
+button[aria-label*="Ask AI"],
+button[title*="Ask AI"] {
+  display: none !important;
+}

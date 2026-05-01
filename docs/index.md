@@ -1,109 +1,68 @@
-# Parsnip Parser Backend API
+# Parsnip Backend API
 
-A Flask-based REST API for managing protocol parser configurations, including enums, bitfields, objects, and switches. Built with PostgreSQL for data persistence and providing comprehensive CRUD operations with both global and configuration-scoped endpoints.
+Parsnip is a Flask + PostgreSQL backend for parser metadata and parser generation configuration.
 
-## Quick Start
+Scope note:
+- Enums, bitfields, objects, and switches expose `scope_id`.
+- If `scope_id` is omitted on create/update, the API resolves a default `general` scope.
 
-### Using Docker Compose (Recommended)
+## Quickstart
 
-- Start the services:
-```
-docker-compose up --build
-```
+Unified launcher:
 
-- Services:
-       - API: Flask application at `http://localhost:5000`
-       - Database: PostgreSQL 16 at `localhost:5432`
-
-- Verify the API is running:
-```
-curl http://localhost:5000/configurations
+```bash
+./tooling/parsnip.sh
 ```
 
-- Stop services:
-```
-docker-compose down
-```
+Direct commands:
 
-### Local Development Setup
-
-- Install dependencies:
-```
-python3 -m venv venv
-source venv/bin/activate
-pip install -r api/requirements.txt
+```bash
+./tooling/parsnip.sh backend-dev
+./tooling/parsnip.sh backend-prod
+./tooling/parsnip.sh demo
 ```
 
-- Start PostgreSQL and update DB URI in `api/api.py` if needed
-- Run the API:
-```
-cd api && python api.py
-```
+## Scalar Docs
 
-## Basic Usage
+Start local Scalar docs:
 
-### Create a Configuration
-
-```
-curl -X POST http://localhost:5000/configurations \
-  -H "Content-Type: application/json" \
-  -d '{
-    "parser_name": "http",
-    "entry_point": "parse_http",
-    "uses_tcp_ip": true,
-    "uses_udp": false,
-    "uses_layer_2": false,
-    "scope": ["web"],
-    "short_description": "HTTP protocol parser",
-    "long_description": "Parses HTTP request and response messages"
-  }'
+```bash
+./tooling/parsnip.sh backend-dev
 ```
 
-### Create an Enum
+Open:
+- `http://127.0.0.1:8000/`
+- Scalar is the full docs surface (API reference + embedded guides in intro markdown).
+- This mode starts from a clean local database and pre-seeds valid example records so `scope_id`-aware requests work in `Try it`.
 
-```
-curl -X POST http://localhost:5000/configurations/http/enums \
-  -H "Content-Type: application/json" \
-  -d '{
-    "name": "HttpMethod",
-    "reference": "RFC 7231",
-    "size": 8
-  }'
-```
+Build static snapshot:
 
-### Get All Configurations
-
-```
-curl http://localhost:5000/configurations
+```bash
+./tooling/build-scalar-docs.sh
 ```
 
-### Export All Data
+Other verification helpers:
 
-```
-curl http://localhost:5000/export_data -o data.zip
-```
-
-## Architecture Overview
-
-Five blueprints by domain:
-
-1. configurations
-2. enums
-3. bitfields
-4. objects
-5. switches
-
-Global vs. configuration-scoped endpoints:
-
-- Global: `/resource`
-- Scoped: `/configurations/<parser_name>/resource`
-
-## Docs and Reference
-
-Docs quick start:
-
-```
-pip install -r requirements-docs.txt
-PYTHONPATH=api mkdocs serve -f mkdocs.yml
+```bash
+./tooling/run-tests.sh
+./tooling/run-scalar-prefill-validation.sh
+source .venv/bin/activate
+PYTHONPATH=api .venv/bin/python tooling/audit_openapi_consistency.py
 ```
 
+## API Basics
+
+- Base URL: `http://localhost:5000`
+- Health check: `GET /health`
+
+```bash
+curl http://localhost:5000/health
+```
+
+## Canonical References
+
+- Request/response forms: `docs/reference/request-response-forms.md`
+- API contract notes: `docs/reference/api-reference.md`
+- Route index: `docs/reference/blueprints.md`
+- Data model: `docs/reference/models.md`
+- Validation: `docs/reference/validators.md`

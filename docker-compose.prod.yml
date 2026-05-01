@@ -1,0 +1,6 @@
+services:
+  api:
+    restart: unless-stopped
+    volumes: []
+  db:
+    restart: unless-stopped

@@ -1,5 +1,4 @@
-# Documentation tooling (MkDocs + mkdocstrings)
+# Documentation tooling (Scalar docs app + markdown rendering)
 # Install in a dev environment only; not required to run the API.
-mkdocs==1.6.1
-mkdocs-material==9.6.22
-mkdocstrings[python]==0.30.1
+Flask==2.3.3
+Markdown==3.8.2

@@ -1,18 +1,32 @@
 from .base import db
 
 
+bitfield_field_associations = db.Table(
+    'bitfield_field_associations',
+    db.Column('bitfield_id', db.Integer, db.ForeignKey('bitfields.id', ondelete='CASCADE'), nullable=False),
+    db.Column('bitfield_field_id', db.Integer, db.ForeignKey('bitfield_fields.id', ondelete='CASCADE'), nullable=False, unique=True),
+    db.PrimaryKeyConstraint('bitfield_id', 'bitfield_field_id'),
+)
+
+
 class Bitfield(db.Model):
-    """Bitfield model (bit-level structure).
-    """
+    """Bitfield model (bit-level structure) scoped to a parser."""
     __tablename__ = 'bitfields'
     id = db.Column(db.Integer, primary_key=True)
-    configuration_id = db.Column(db.Integer, db.ForeignKey('configurations.id', ondelete='CASCADE'), nullable=True)
+    parser_id = db.Column(db.Integer, db.ForeignKey('parsers.parser_id', ondelete='CASCADE'), nullable=True)
+    scope_id = db.Column(db.Integer, db.ForeignKey('scopes.scope_id', ondelete='RESTRICT'), nullable=False)
+    parser = db.relationship('Parser', back_populates='bitfields')
     bitfield_name = db.Column(db.String, nullable=False)
     bitfield_reference = db.Column(db.String, nullable=True)
     bitfield_note = db.Column(db.String, nullable=True)
     bitfield_size = db.Column(db.Integer, nullable=False)
     endianness = db.Column(db.String, nullable=True)
-    fields = db.relationship("BitfieldField", backref="bitfield", cascade="all, delete-orphan")
+    fields = db.relationship(
+        "BitfieldField",
+        secondary=bitfield_field_associations,
+        lazy=True,
+        passive_deletes=True,
+    )
 
     def as_dict(self, custom_keys=False):
         if custom_keys:
@@ -27,6 +41,7 @@ class Bitfield(db.Model):
         else:
             return {
                 "id": self.id,
+                "scope_id": self.scope_id,
                 "bitfield_name": self.bitfield_name,
                 "bitfield_reference": self.bitfield_reference,
                 "bitfield_note": self.bitfield_note,
@@ -43,13 +58,12 @@ class BitfieldField(db.Model):
     """
     __tablename__ = 'bitfield_fields'
     id = db.Column(db.Integer, primary_key=True)
-    bitfield_id = db.Column(db.Integer, db.ForeignKey('bitfields.id'), nullable=False)
     field_name = db.Column(db.String, nullable=False)
     field_description = db.Column(db.String, nullable=True)
     field_note = db.Column(db.String, nullable=True)
     field_type = db.Column(db.String, nullable=False)
     reference_type = db.Column(db.String, nullable=True)
-    field_scope = db.Column(db.String, nullable=True)
+    bit_range = db.Column(db.String, nullable=True)
     starting_bit = db.Column(db.Integer, nullable=False)
     ending_bit = db.Column(db.Integer, nullable=True)
 
@@ -63,13 +77,10 @@ class BitfieldField(db.Model):
                 "referenceType": self.reference_type,
                 "bits": self.bit_range
             }
-            if self.field_scope:
-                data["scope"] = self.field_scope
             return data
         else:
-            data = {
+            return {
                 "id": self.id,
-                "bitfield_id": self.bitfield_id,
                 "field_name": self.field_name,
                 "field_description": self.field_description,
                 "field_note": self.field_note,
@@ -78,6 +89,3 @@ class BitfieldField(db.Model):
                 "starting_bit": self.starting_bit,
                 "ending_bit": self.ending_bit
             }
-            if self.field_scope:
-                data["field_scope"] = self.field_scope
-            return data

@@ -1,165 +1,144 @@
-# Parsnip Parser Backend API
+# Parsnip Backend API
 
-A Flask-based REST API for managing protocol parser configurations, including enums, bitfields, objects, and switches. Built with PostgreSQL for data persistence and providing comprehensive CRUD operations with both global and configuration-scoped endpoints.
+Parsnip is a Flask + PostgreSQL backend for protocol parser configuration data, with:
+- a full REST API (blueprints under `api/blueprints/`)
+- canonical Parsnip IL (`.pil`) export and import in a single call
+- atomic tree-upsert endpoints for switches and object-field advanced children
+- Scalar API documentation as the full docs surface
+- a full pytest suite, including IL parity + preflight tests
 
-See docs/index.md for more (served via MkDocs).
+This repo is self-contained — `./tooling/parsnip.sh` handles local dev, docs, tests, and production entry points without needing anything outside this directory. It also slots in as a submodule of the `parsnip` superproject when you want to run it alongside the frontend and compiler.
 
-## Quick Start
+Resource scoping note:
+- Enums, bitfields, objects, and switches use `scope_id`.
+- If a request omits `scope_id`, the API resolves a default `general` scope automatically.
 
-### Using Docker Compose (Recommended)
+## One Command Entry Point
 
-1. **Start the services:**
-   ```
-   docker-compose up --build
-   ```
-
-   This starts:
-   - **API**: Flask application at `http://localhost:5000`
-   - **Database**: PostgreSQL 16 at `localhost:5432`
-
-2. **Verify the API is running:**
-   ```
-   curl http://localhost:5000/configurations
-   ```
-
-3. **Stop services:**
-   ```
-   docker-compose down
-   ```
-
-### Local Development Setup
-
-1. **Install dependencies:**
-   ```
-   python3 -m venv venv
-   source venv/bin/activate
-   pip install -r api/requirements.txt
-   ```
-
-2. **Start PostgreSQL:**
-   - Ensure PostgreSQL is running locally
-   - Update database URI in `api/api.py` if needed (default: `postgresql://user:password@localhost/mydb`)
-
-3. **Run the API:**
-   ```
-   cd api
-   python api.py
-   ```
-
-## Requirements
-
-- Python 3.9+
-- PostgreSQL 16
-- Docker and Docker Compose (for containerized deployment)
-
-Core dependencies: Flask 2.3.3, Flask-SQLAlchemy 3.0.5, Flask-CORS 4.0.0, psycopg2-binary 2.9.7
-
-## Basic Usage
-
-### Create a Configuration
-
-```
-curl -X POST http://localhost:5000/configurations \
-  -H "Content-Type: application/json" \
-  -d '{
-    "parser_name": "http",
-    "entry_point": "parse_http",
-    "uses_tcp_ip": true,
-    "uses_udp": false,
-    "uses_layer_2": false,
-    "scope": ["web"],
-    "short_description": "HTTP protocol parser",
-    "long_description": "Parses HTTP request and response messages"
-  }'
+```bash
+./tooling/parsnip.sh
 ```
 
-### Create an Enum
+This opens a simplified interactive menu with four choices:
+- Dev Backend
+- Production Backend
+- Demo
+- Exit
 
-```
-curl -X POST http://localhost:5000/configurations/http/enums \
-  -H "Content-Type: application/json" \
-  -d '{
-    "name": "HttpMethod",
-    "reference": "RFC 7231",
-    "size": 8
-  }'
-```
+## Common Commands
 
-### Get All Configurations
-
-```
-curl http://localhost:5000/configurations
+```bash
+./tooling/parsnip.sh backend-dev
+./tooling/parsnip.sh backend-prod
+./tooling/parsnip.sh demo
 ```
 
-### Export All Data
+## Blueprints
 
-```
-curl http://localhost:5000/export_data -o data.zip
+Registered in `api/api.py`:
+- `parsers` — `parsers.py` — parsers, parser configuration, `/parsers/<id>/generate_il`, `/parsers/import`, `/parsers/compile`
+- `objects` — `objects.py` — objects, object fields, inputs, until/conditional children, `/object_fields/<id>/upsert-advanced`
+- `switches` — `switches.py` — switches, options, actions, `/switches/<id>/upsert-tree`
+- `enums` — `enums.py` — enums + enum values
+- `bitfields` — `bitfields.py` — bitfields + bitfield fields
+- `dependencies` — `dependencies.py` — parser/switch/object dependencies
+- `configuration_associations` — `configuration_associations.py` — configurations, scopes, port tuples, user types, copyrights
+
+## IL Export / Import
+
+- `GET /parsers/<id>/generate_il` — exports the parser as a `.pil` zip (per-scope `config.json` / `enums.json` / `bitfields.json` / `objects.json` / `switches.json`). Runs `il_preflight.run_preflight` first and returns `422` with structured `diagnostics` if any invariant fails (missing references, unresolved entry point, sub-byte standalone enums, etc.).
+- `POST /parsers/import` — materializes a `.pil` bundle into a new parser tree in one transaction. `multipart/form-data` with `file`; optional `on_conflict=error|rename|replace` and `parser_name` overrides. Runs preflight against the freshly-built graph and rolls back on any violation. Implementation in `api/il_import.py`.
+
+## Compile
+
+- `POST /parsers/compile` — proxies an uploaded `.pil` (`multipart/form-data` with `file`) to the parsnip compiler microservice. The service runs the compiler and then `spicyz` to produce a Zeek-loadable `.hlto`, and returns the artifact tree (base64 zip) plus the captured toolchain logs. No DB writes; the upload is ephemeral. Override the microservice URL with `PARSNIP_COMPILER_SERVICE_URL` (default `http://parsnip-compiler-service:5001`). Failures surface as HTTP 422 with the log payload; an unreachable service returns 502.
+
+## Atomic Upsert Endpoints
+
+Tree-shaped edits ship as one transaction to avoid frontend-choreographed partial-failure windows:
+- `POST /switches/<id>/upsert-tree` — replace switch name, options, per-option actions + inputs, default action, enum-derived + additional dependencies.
+- `POST /object_fields/<id>/upsert-advanced` — replace an object field's inputs, conditional field + tuples, and until conditional.
+
+## Scalar Docs (Primary Docs System)
+
+Start the dev workbench (recommended):
+
+```bash
+./tooling/parsnip.sh backend-dev
 ```
 
-## Project Structure
+This command:
+- starts Docker services (`api` + `db`) with docs-safe CORS
+- resets the local Docker database volume so the docs workbench always uses the clean current schema
+- waits for API health
+- installs/updates Python dependencies in `.venv`
+- seeds docs example data for valid Try-It defaults
+- regenerates `docs/openapi.json`
+- serves Scalar docs locally
+- shuts down everything cleanly on `Ctrl+C`
 
+This is the prefilled testing mode. It seeds valid example records so Scalar `Try it` requests already have working `scope_id`, parser, and association defaults.
+
+Then open:
+- `http://127.0.0.1:8000/` (full Scalar docs experience)
+
+Regenerate the spec manually:
+
+```bash
+source .venv/bin/activate
+PYTHONPATH=api .venv/bin/python tooling/generate_openapi.py
 ```
-backend/
-├── api/
-│   ├── api.py                    # Main Flask application
-│   ├── blueprints/               # API route handlers
-│   ├── models/                   # SQLAlchemy data models
-│   ├── validators.py             # Input validation
-│   └── requirements.txt          # Python dependencies
-├── test/                         # pytest test suite
-├── docs/                         # Auto-generated reference only (mkdocs)
-│   ├── requirements-docs.txt     # Python dependencies for mkdocs
-│   └── reference/                # mkdocstrings stubs for code reference
-├── docker-compose.yml            # Docker services configuration
-└── README.md                     # This file
+
+Build static docs snapshot:
+
+```bash
+./tooling/build-scalar-docs.sh
 ```
+
+Output is written to `site/`.
+
+Validate all Scalar prefilled operations against a live API:
+
+```bash
+./tooling/run-scalar-prefill-validation.sh
+```
+
+Audit OpenAPI contract completeness against the Flask route map:
+
+```bash
+source .venv/bin/activate
+PYTHONPATH=api .venv/bin/python tooling/audit_openapi_consistency.py
+```
+
+## Migrations
+
+Alembic migrations live under `api/migrations/versions/`. The Docker entrypoint runs `alembic upgrade head` on container start.
+
+Add a migration:
+
+```bash
+source .venv/bin/activate
+cd api && alembic revision -m "short description"
+```
+
+Keep revision IDs ≤ 32 characters — the `alembic_version` column caps there.
 
 ## Testing
 
-**Prerequisites**: Docker services must be running (`docker-compose up -d`)
-
-```
-# Run all tests
-pytest test/ -v
-
-# Run specific test categories
-pytest test/availability/ -v
-pytest test/roundtrip/ -v
+```bash
+./tooling/run-tests.sh
 ```
 
-Testing details live alongside tests and in code docstrings.
+Test tree under `test/`: `parsers/` (endpoints, generate_il, preflight), `roundtrip/` (per-entity CRUD), `validation/`, `schema/`, `scopes/`, `conditionals/`, `availability/`, `impacted/`, `enums/`, `enumvalues/`, `objects/`, `bitfields/`, `configuration_associations/`.
 
-## Documentation
+## Production Notes
 
-Full documentation lives at docs/index.md and is served using MkDocs.
+- `backend-prod` uses `docker-compose.yml` + `docker-compose.prod.yml`.
+- Production override removes API source bind mounts and enables restart policies.
+- `backend-prod` does not seed Scalar example data or run the local Scalar server.
+- Set environment values explicitly for production deployments (`DB_*`, `CORS_ORIGINS`, and related secrets/config).
 
-Serve locally from backend/:
+## Repo Requirements
 
-```
-pip install -r requirements-docs.txt
-mkdocs serve -f mkdocs.yml
-```
-
-Reference (auto-generated from docstrings):
-- Models: docs/reference/models.md
-- Blueprints: docs/reference/blueprints.md
-- Validators: docs/reference/validators.md
-
-## Architecture Overview
-
-The API is organized into five main blueprints, each managing a specific domain:
-
-1. **configurations**: Parser configurations, port tuples, and user types
-2. **enums**: Enumeration types and their values
-3. **bitfields**: Bitfield structures and their fields
-4. **objects**: Protocol objects, fields, and dependencies
-5. **switches**: Switch statements with dependencies and options
-
-The API provides two endpoint patterns:
-- **Global**: `/resource` - Access resources across all configurations
-- **Configuration-scoped**: `/configurations/<parser_name>/resource` - Access resources within a specific configuration
-
-## License
-
-See repository root for license information.
+- Docker + Docker Compose (`docker compose` or `docker-compose`)
+- Python 3.9+

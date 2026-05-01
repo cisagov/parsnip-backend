@@ -1,36 +1,47 @@
 import requests
-import pytest
 
-from ..utils import BASE_URL, TestData
+from ..utils import BASE_URL, TestData, generate_unique_name
 
 class TestConfigurationsAvailability:
-    """Test basic availability of configurations API endpoint"""
+    """Test basic availability of parser configuration endpoints"""
 
-    def test_get_configurations(self):
-        """Test GET /configurations endpoint availability"""
-        response = requests.get(f"{BASE_URL}/configurations")
-        assert response.status_code == 200
-        assert response.headers.get("Content-Type") == "application/json"
-        data = response.json()
-        assert isinstance(data, list)
+    def test_get_parser_configuration(self):
+        """Test parser and top-level configuration endpoint availability."""
+        parser_name = generate_unique_name("ConfigParser")
+        create_parser = requests.post(f"{BASE_URL}/parsers", json={"parser_name": parser_name})
+        assert create_parser.status_code == 201
+        parser_id = create_parser.json()["parser_id"]
 
-    def test_get_specific_configuration(self):
-        """Test GET /configurations/{name} endpoint availability"""
-        # Create a configuration first
         config_data = TestData.get_configuration_data()
-        parser_name = config_data["parser_name"]
+        create_config = requests.post(
+            f"{BASE_URL}/parsers/{parser_id}/configuration",
+            json=config_data,
+        )
+        assert create_config.status_code == 201
+        configuration_id = create_config.json()["configuration_id"]
 
-        # POST to create the configuration
-        create_response = requests.post(f"{BASE_URL}/configurations", json=config_data)
-        assert create_response.status_code == 201
-
-        # Now GET the specific configuration
-        response = requests.get(f"{BASE_URL}/configurations/{parser_name}")
+        response = requests.get(f"{BASE_URL}/parsers/{parser_id}/configuration")
         assert response.status_code == 200
         assert response.headers.get("Content-Type") == "application/json"
         data = response.json()
-        assert data["parser_name"] == parser_name
+        assert data["configuration_id"] == configuration_id
+        assert data["entry_point"] == config_data["entry_point"]
 
-        # Clean up - delete the configuration
-        delete_response = requests.delete(f"{BASE_URL}/configurations/{parser_name}")
-        assert delete_response.status_code == 204
+        list_response = requests.get(f"{BASE_URL}/configurations")
+        assert list_response.status_code == 200
+        assert "num_of_configurations" in list_response.json()
+        assert any(
+            config["configuration_id"] == configuration_id
+            for config in list_response.json()["configurations"]
+        )
+
+        item_response = requests.get(f"{BASE_URL}/configurations/{configuration_id}")
+        assert item_response.status_code == 200
+        assert item_response.json()["configuration_id"] == configuration_id
+
+        delete_assoc = requests.delete(f"{BASE_URL}/parsers/{parser_id}/configuration")
+        assert delete_assoc.status_code == 204
+        delete_config = requests.delete(f"{BASE_URL}/configurations/{configuration_id}")
+        assert delete_config.status_code == 200
+        delete_parser = requests.delete(f"{BASE_URL}/parsers/{parser_id}")
+        assert delete_parser.status_code == 204

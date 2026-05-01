@@ -292,6 +292,11 @@ def _apply_object_fields(obj: Object, field_ids):
 
     return None
 
+def _has_duplicate_offset(object_id: int, offset: int, exclude_field_id: int) -> bool:
+    query = ObjectField.query.filter_by(object_id=object_id, offset=offset)
+    if exclude_field_id is not None:
+        query = query.filter(ObjectField.id != exclude_field_id)
+    return db.session.query(query.exists()).scalar()
 
 @objects_bp.route('/parsers/<int:parser_id>/objects', methods=['GET'])
 def list_objects_for_parser_docx(parser_id):
@@ -533,6 +538,9 @@ def add_object_field(object_id):
         return jsonify({"error": "Object not found"}), 404
 
     data = _normalize_object_field_payload(request.get_json() or {})
+
+    if _has_duplicate_offset(object_id, data['offset'], exclude_field_id=None):
+        return jsonify({"error": "'offset' must be unique within the object"}), 400
     if "dependency_ids" in data:
         return _reject_parent_tracking("dependency_ids", "/objects/{object_id}/dependencies")
     error_response, error_code = validate_object_field_data(data)
@@ -702,6 +710,12 @@ def update_object_field(field_id):
     until_ids = _extract_list_field(data, ["until_conditional_ids"])
 
     if 'offset' in data:
+        if field.object_id is not None and _has_duplicate_offset(
+            field.object_id,
+            data['offset'],
+            exclude_field_id=field.id,
+        ):
+            return jsonify({"error": "'offset' must be unique within the object"}), 400
         field.offset = data['offset']
     if 'name' in data:
         field.name = data['name']

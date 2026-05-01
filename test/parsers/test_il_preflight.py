@@ -204,6 +204,62 @@ class TestIlPreflight:
         finally:
             _cleanup(parser_id, config_id)
 
+    def test_object_field_offset_gap(self):
+        parser_id, _ = _create_parser()
+        config_id = _create_config(parser_id, entry_point="general.Body")
+
+        obj_response = requests.post(
+            f"{BASE_URL}/parsers/{parser_id}/objects",
+            json={
+                "object_name": "Body",
+                "object_reference": "",
+                "object_note": "",
+                "log_independently": False,
+                "log_with_parent": True,
+            },
+        )
+        assert obj_response.status_code == 201
+        object_id = obj_response.json()["object_id"]
+
+        field_a = requests.post(
+            f"{BASE_URL}/objects/{object_id}/object_fields",
+            json={
+                "object_field_offset": 0,
+                "object_field_name": "first",
+                "object_field_type": "uint",
+                "object_field_size": 8,
+            },
+        )
+        assert field_a.status_code == 201
+
+        field_b = requests.post(
+            f"{BASE_URL}/objects/{object_id}/object_fields",
+            json={
+                "object_field_offset": 2,
+                "object_field_name": "third",
+                "object_field_type": "uint",
+                "object_field_size": 8,
+            },
+        )
+        assert field_b.status_code == 201
+
+        try:
+            response = requests.get(f"{BASE_URL}/parsers/{parser_id}/generate_il")
+            assert response.status_code == 422
+            kinds = _kinds(response)
+            assert "object_field_offset_gap" in kinds
+            diagnostic = next(
+                d
+                for d in response.json()["diagnostics"]
+                if d["kind"] == "object_field_offset_gap"
+            )
+            assert diagnostic["object"] == "Body"
+            assert diagnostic["missing_offsets"] == [1]
+            assert diagnostic["previous_offset"] == 0
+            assert diagnostic["next_offset"] == 2
+        finally:
+            _cleanup(parser_id, config_id)
+    
     def test_object_field_sub_byte_enum_requires_bitfield(self):
         parser_id, _ = _create_parser()
         config_id = _create_config(parser_id, entry_point="general.Body")

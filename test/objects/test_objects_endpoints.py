@@ -10,7 +10,6 @@ def _create_parser():
 
     return parser_name, create_parser.json()["parser_id"]
 
-
 def test_parser_objects_association_roundtrip():
     _, parser_id = _create_parser()
 
@@ -205,6 +204,38 @@ def test_object_field_type_and_element_type_validation():
     requests.delete(f"{BASE_URL}/object_fields/{field_id}")
     requests.delete(f"{BASE_URL}/objects/{object_id}")
 
+
+def test_object_field_offsets_must_be_unique_within_object():
+    create_object = requests.post(f"{BASE_URL}/objects", json=TestData.get_object_data())
+    assert create_object.status_code == 201
+    object_id = create_object.json()["object_id"]
+
+    first = requests.post(
+        f"{BASE_URL}/objects/{object_id}/object_fields",
+        json={
+            "object_field_offset": 7,
+            "object_field_name": generate_unique_name("FirstOffset"),
+            "object_field_type": "uint",
+            "object_field_size": 8,
+        },
+    )
+    assert first.status_code == 201
+    first_id = first.json()["object_field_id"]
+
+    duplicate = requests.post(
+        f"{BASE_URL}/objects/{object_id}/object_fields",
+        json={
+            "object_field_offset": 7,
+            "object_field_name": generate_unique_name("DuplicateOffset"),
+            "object_field_type": "uint",
+            "object_field_size": 8,
+        },
+    )
+    assert duplicate.status_code == 400
+    assert "must be unique within the object" in duplicate.json()["error"]
+
+    requests.delete(f"{BASE_URL}/object_fields/{first_id}")
+    requests.delete(f"{BASE_URL}/objects/{object_id}")
 
 def test_parser_object_create_with_dependency_ids():
     _, parser_id = _create_parser()

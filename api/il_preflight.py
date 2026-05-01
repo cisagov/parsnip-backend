@@ -26,6 +26,9 @@ Invariants:
    two values in the same enum may share the same number.
 7. Bitfield fields must stay inside the parent bitfield's bit width, and
    fields in the same bitfield must not overlap.
+8. Object field offsets must not have gaps when ordered by offset. This is
+   enforced at preflight/export time (not during authoring) so users can build
+   incrementally.
 """
 from __future__ import annotations
 
@@ -82,6 +85,7 @@ def run_preflight(parser) -> Tuple[List[Dict[str, Any]], Optional[str]]:
     # ---- 2 + 3 + 4. field / action / cardinality checks ----
     for obj in parser.objects:
         scope_name = scope_name_by_id.get(obj.scope_id)
+        _check_object_field_offsets(obj, diagnostics)
         for field in obj.fields:
             _check_object_field(
                 obj, field, scope_name, indices, enum_sizes_by_name, user_type_names, diagnostics,
@@ -219,6 +223,52 @@ def _check_bitfields(parser, diagnostics: List[Dict[str, Any]]) -> None:
                     ),
                 })
 
+
+def _check_object_field_offsets(obj, diagnostics: List[Dict[str, Any]]) -> None:
+    if len(obj.fields) < 2:
+        return
+
+    offsets = sorted(
+        (field.offset, field.id, field.name)
+        for field in obj.fields
+        if field.offset is not None
+    )
+    if len(offsets) < 2:
+        return
+
+    for index in range(1, len(offsets)):
+        prev_offset, prev_id, prev_name = offsets[index - 1]
+        curr_offset, curr_id, curr_name = offsets[index]
+        expected = prev_offset + 1
+        if curr_offset == prev_offset:
+            diagnostics.append({
+                "kind": "object_field_offset_duplicate",
+                "object": obj.name,
+                "field_ids": [prev_id, curr_id],
+                "fields": [prev_name, curr_name],
+                "offset": curr_offset,
+                "reason": (
+                    f"object '{obj.name}' has duplicate field offsets at {curr_offset} "
+                    f"for '{prev_name}' and '{curr_name}'"
+                ),
+            })
+            continue
+        if curr_offset > expected:
+            diagnostics.append({
+                "kind": "object_field_offset_gap",
+                "object": obj.name,
+                "previous_field_id": prev_id,
+                "previous_field": prev_name,
+                "previous_offset": prev_offset,
+                "next_field_id": curr_id,
+                "next_field": curr_name,
+                "next_offset": curr_offset,
+                "missing_offsets": list(range(expected, curr_offset)),
+                "reason": (
+                    f"object '{obj.name}' has a gap between offsets {prev_offset} and "
+                    f"{curr_offset}; missing {expected} through {curr_offset - 1}"
+                ),
+            })
 
 def _format_bit_range(start: int, end: int) -> str:
     if start == end:

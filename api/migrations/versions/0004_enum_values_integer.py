@@ -53,7 +53,7 @@ def upgrade():
         existing_type=sa.String(),
         type_=sa.Numeric(precision=20, scale=0),
         existing_nullable=True,
-        postgresql_using='field_value::numeric(20, 0)',
+        postgresql_using='btrim(field_value)::numeric(20, 0)',
     )
     op.create_check_constraint(
         'ck_enum_values_field_value_unsigned64',
